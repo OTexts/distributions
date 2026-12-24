@@ -120,8 +120,14 @@ $$
   F(x) = 1 - e^{-\beta x}\sum_{k=0}^{\alpha-1}\frac{(\beta x)^k}{k!}.
 $$
 
-**Exponential family.** The gamma distribution belongs to the [exponential family](families.qmd), with natural parameters $\alpha - 1$ and $-\beta$ for the statistics $\log x$ and $x$.
-So $\sum\log x_i$ and $\sum x_i$ contain all the information in a sample about the parameters, and the estimates [below](#estimation) depend on nothing else.
+**Exponential family.** The log density is
+$$
+  \log f(x) = (\alpha - 1)\log x - \beta x + \alpha\log\beta - \log\Gamma(\alpha).
+$$
+The parameters and $x$ only occur together in the first two terms, each of which is a function of the parameters multiplied by a function of $x$.
+This makes the gamma distribution a member of the [exponential family](families.qmd).
+The multipliers $\alpha - 1$ and $-\beta$ are its natural parameters, and $\log x$ and $x$ are its sufficient statistics.
+For a sample, $\sum\log x_i$ and $\sum x_i$ therefore contain all the information about the parameters, and the maximum likelihood estimates [below](#estimation) depend on the data only through them.
 
 **Logarithms.** $\text{E}[\log X] = \psi(\alpha) - \log\beta$, where $\psi$ is the digamma function.
 
