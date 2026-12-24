@@ -88,7 +88,7 @@ Suppose events occur at random, at a constant average rate of $\beta$ per unit o
 Then the time until the first event has an [exponential distribution](exponential.qmd) with rate $\beta$, and so does the time between each event and the next.
 The total time until the $\alpha$th event is the sum of $\alpha$ of these gaps, and it has a $\text{Gamma}(\alpha, \beta)$ distribution.
 
-Simulate this below with $\beta = 1$.
+The figure simulates this process with $\beta = 1$.
 The top panel shows the events in the latest simulation, with the last one filled in.
 The histogram collects the total waiting times, and the line is the gamma density.
 
@@ -106,7 +106,7 @@ This is how the figure works.
 In R, `generate()` uses a method that is faster for large $\alpha$, and allows any $\alpha > 0$.
 
 ::: {.callout-note collapse="true"}
-## Why is the waiting time a gamma variable?
+## Derivation of the density
 
 Let $X$ be the time of the $\alpha$th event, and let $N$ be the number of events up to time $x$, which has a [Poisson distribution](poisson.qmd) with mean $\beta x$.
 The $\alpha$th event happens after time $x$ only if there have been fewer than $\alpha$ events by then:
