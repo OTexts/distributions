@@ -32,6 +32,7 @@ bibliography: references.bib
 format:
   otexts-html:
     toc-depth: 2
+    code-summary: "R code for this figure" # shown when code-fold is true
     number-sections: false # chapters will be added over time
     theme:
       light: [book.scss]

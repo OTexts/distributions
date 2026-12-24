@@ -19,6 +19,37 @@ When the shape parameter is an integer, it is also called the Erlang distributio
 The plot below shows the density for any shape $\alpha$ and rate $\beta$.
 The axes are fixed so that distributions can be compared, unless "Rescale axes" is selected.
 
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(distributional)
+library(ggplot2)
+
+shape <- 3
+rate <- 1
+dist <- dist_gamma(shape, rate)
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean(dist), median(dist), max(0, (shape - 1) / rate))
+)
+ggplot() +
+  geom_vline(aes(xintercept = x, colour = name), data = averages, linewidth = 0.8) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(0, 15),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  coord_cartesian(xlim = c(0, 15), ylim = c(0, 0.8)) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
+```
+
 ```{ojs}
 //| echo: false
 
@@ -128,6 +159,68 @@ The figure below simulates this process with $\beta = 1$.
 The top panel shows the events in the latest simulation, with the last one filled in.
 The histogram collects the total waiting times, and the line is the gamma density.
 
+```{r}
+#| label: waiting-times-code
+#| code-fold: true
+#| message: false
+#| output: false
+
+library(distributional)
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+library(tidyr)
+
+alpha <- 3
+simulations <- expand_grid(simulation = 1:500, event = 1:alpha) |>
+  mutate(
+    gap = generate(dist_exponential(1), n())[[1]],
+    time = cumsum(gap),
+    .by = simulation
+  )
+
+timeline <- simulations |>
+  filter(simulation == 500) |>
+  ggplot(aes(x = time, y = 0)) +
+  geom_segment(
+    aes(xend = time - gap),
+    colour = rep_len(c("grey25", "grey60"), alpha),
+    linewidth = 2
+  ) +
+  geom_point(
+    shape = 21,
+    size = 3,
+    stroke = 1,
+    colour = "#E69F00",
+    fill = rep(c("white", "#E69F00"), c(alpha - 1, 1))
+  ) +
+  scale_y_continuous(breaks = NULL) +
+  coord_cartesian(xlim = c(0, 20)) +
+  labs(x = "Time", y = NULL)
+
+waiting_times <- simulations |>
+  filter(event == alpha) |>
+  ggplot(aes(x = time)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    binwidth = 0.5,
+    boundary = 0,
+    fill = "#56B4E9",
+    alpha = 0.6
+  ) +
+  geom_function(
+    fun = \(x) density(dist_gamma(alpha, 1), x)[[1]],
+    xlim = c(0, 20),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  coord_cartesian(xlim = c(0, 20)) +
+  labs(x = "Total waiting time", y = "Density")
+
+timeline / waiting_times + plot_layout(heights = c(1, 4))
+```
+
 ```{ojs}
 //| echo: false
 
@@ -203,6 +296,32 @@ The variance does not depend on the rate.
 **Hazard.** If $X$ is a lifetime, the hazard $h(x) = f(x)/S(x)$ is the failure rate at age $x$ among those that have survived so far.
 It decreases with age if $\alpha < 1$, is constant if $\alpha = 1$, and increases if $\alpha > 1$.
 In every case it approaches $\beta$, so very old items fail at a nearly constant rate.
+
+```{r}
+#| label: hazard-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+shape <- 3
+rate <- 1
+# The upper tail from pgamma() is more accurate than 1 - cdf(dist, x)
+hazard <- function(x) {
+  dgamma(x, shape, rate) / pgamma(x, shape, rate, lower.tail = FALSE)
+}
+ggplot() +
+  geom_hline(yintercept = rate, colour = "#000000") +
+  geom_function(
+    fun = hazard,
+    xlim = c(0, 15),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  coord_cartesian(xlim = c(0, 15), ylim = c(0, 2.5)) +
+  labs(x = "x", y = "Hazard h(x)")
+```
 
 ```{ojs}
 //| echo: false
@@ -365,7 +484,7 @@ Winter months are reliably damp, while summer months are often dry and occasiona
 
 ```{r}
 #| label: fig-rain
-#| echo: false
+#| code-fold: true
 #| fig-asp: 0.75
 #| fig-cap: "Monthly rainfall in Melbourne, 1855–2010, with the fitted gamma densities."
 #| fig-alt: >-
@@ -387,13 +506,13 @@ ggplot(rain, aes(rain)) +
     aes(y = after_stat(density)),
     binwidth = 10,
     boundary = 0,
-    fill = colours[["area"]],
+    fill = "#56B4E9",
     alpha = 0.6
   ) +
   geom_line(
     aes(y = density),
     data = curves,
-    colour = colours[["curve"]],
+    colour = "#0072B2",
     linewidth = 0.8
   ) +
   facet_wrap(vars(month)) +
