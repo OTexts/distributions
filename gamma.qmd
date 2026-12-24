@@ -22,7 +22,7 @@ The axes are fixed so that distributions can be compared, unless "Rescale axes" 
 ```{ojs}
 //| echo: false
 
-import {explorer, hazard, probability, waitingTimes} from "./js/widgets.js"
+import {explorer, hazard, waitingTimes} from "./js/widgets.js"
 explorer({Plot, Inputs}, spec)
 ```
 
@@ -46,6 +46,54 @@ Doubling the rate halves every value, while the density keeps its shape.
 key_facts("gamma")
 ```
 :::
+
+## Using distributional
+
+Create a gamma distribution with `dist_gamma()`.
+The second argument is the rate; to use the scale instead, name it.
+
+```{r}
+#| label: create
+
+library(distributional)
+dist_gamma(shape = 3, rate = 0.5)
+dist_gamma(shape = 3, scale = 2)
+```
+
+Like all distributions in the package, it is a vector, so several can be handled at once.
+Here are three with the same mean but different shapes.
+
+```{r}
+#| label: vector
+
+dist <- dist_gamma(shape = c(1, 2, 8), rate = c(1, 2, 8))
+mean(dist)
+variance(dist)
+skewness(dist)
+```
+
+Probabilities and quantiles come from `cdf()` and `quantile()`, random values from `generate()`, and intervals from `hilo()` and `hdr()`.
+
+```{r}
+#| label: functions
+
+cdf(dist, 2)
+quantile(dist, 0.95)
+hilo(dist, 90)
+```
+
+### Live R code {.unnumbered}
+
+You can edit and run this code here, without installing anything.
+The first run takes several seconds, while R is downloaded.
+
+```{webr}
+library(distributional)
+dist <- dist_gamma(shape = 3, rate = 1)
+mean(dist)
+cdf(dist, 5)
+generate(dist, 5)
+```
 
 ## Parameterisations
 
@@ -160,62 +208,6 @@ In every case it approaches $\beta$, so very old items fail at a nearly constant
 //| echo: false
 
 hazard({Plot, Inputs}, spec)
-```
-
-## Using distributional
-
-Create a gamma distribution with `dist_gamma()`.
-The second argument is the rate; to use the scale instead, name it.
-
-```{r}
-#| label: create
-
-library(distributional)
-dist_gamma(shape = 3, rate = 0.5)
-dist_gamma(shape = 3, scale = 2)
-```
-
-Like all distributions in the package, it is a vector, so several can be handled at once.
-Here are three with the same mean but different shapes.
-
-```{r}
-#| label: vector
-
-dist <- dist_gamma(shape = c(1, 2, 8), rate = c(1, 2, 8))
-mean(dist)
-variance(dist)
-skewness(dist)
-```
-
-Probabilities and quantiles come from `cdf()` and `quantile()`, random values from `generate()`, and intervals from `hilo()` and `hdr()`.
-
-```{r}
-#| label: functions
-
-cdf(dist, 2)
-quantile(dist, 0.95)
-hilo(dist, 90)
-```
-
-The probability that $X$ lies in an interval is the area under the density.
-
-```{ojs}
-//| echo: false
-
-probability({Plot, Inputs}, spec)
-```
-
-### Live R code {.unnumbered}
-
-You can edit and run this code here, without installing anything.
-The first run takes several seconds, while R is downloaded.
-
-```{webr}
-library(distributional)
-dist <- dist_gamma(shape = 3, rate = 1)
-mean(dist)
-cdf(dist, 5)
-generate(dist, 5)
 ```
 
 ## Related distributions
