@@ -3,6 +3,18 @@ $theme-main: #2f4b6e;
 
 /*-- scss:rules --*/
 
+// Warning shown when JavaScript is off (js/no-javascript.html)
+.no-javascript {
+  position: sticky;
+  top: 0;
+  z-index: 2000;
+  padding: 0.8rem 1.2rem;
+  background: #fff3cd;
+  border-bottom: 3px solid #e69f00;
+  color: #222;
+  font-family: "Fira Sans", sans-serif;
+}
+
 // Interactive figures (js/widgets.js)
 .widget {
   margin: 1.5rem 0;

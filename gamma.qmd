@@ -24,8 +24,6 @@ import {explorer, probability, waitingTimes} from "./js/widgets.js"
 explorer({Plot, Inputs}, spec)
 ```
 
-<noscript>The interactive figures need JavaScript. The other figures and all of the text do not.</noscript>
-
 The **shape** $\alpha$ controls the form of the density.
 
 * If $\alpha < 1$, the density is unbounded at zero and always decreasing.

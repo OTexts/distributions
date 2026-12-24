@@ -36,6 +36,8 @@ format:
       light: [book.scss]
     include-in-header:
       - file: js/live-on-request.html
+    include-before-body:
+      - file: js/no-javascript.html
     filters:
       - links.lua
       - live
