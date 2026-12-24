@@ -1,0 +1,87 @@
+// Distribution functions for the interactive figures. Everything else in the
+// book is computed with the distributional package, and tests/test-js.R checks
+// that these agree with it.
+
+const LANCZOS = [
+  676.5203681218851, -1259.1392167224028, 771.32342877765313,
+  -176.61502916214059, 12.507343278686905, -0.13857109526572012,
+  9.9843695780195716e-6, 1.5056327351493116e-7,
+];
+
+export function lgamma(z) {
+  if (z < 0.5) {
+    return Math.log(Math.PI / Math.sin(Math.PI * z)) - lgamma(1 - z);
+  }
+  const x = LANCZOS.reduce(
+    (sum, c, i) => sum + c / (z + i),
+    0.99999999999980993
+  );
+  const t = z + 6.5;
+  return 0.5 * Math.log(2 * Math.PI) + (z - 0.5) * Math.log(t) - t + Math.log(x);
+}
+
+// Regularised lower incomplete gamma function: a series for small x and a
+// continued fraction (Lentz's method) for large x
+export function pgamma(x, a) {
+  if (x <= 0) return 0;
+  if (x === Infinity) return 1;
+  const front = Math.exp(a * Math.log(x) - x - lgamma(a));
+  if (x < a + 1) {
+    let term = 1 / a;
+    let sum = term;
+    for (let n = 1; n < 1000 && term > sum * 1e-16; n++) {
+      term *= x / (a + n);
+      sum += term;
+    }
+    return front * sum;
+  }
+  let b = x + 1 - a;
+  let c = 1e300;
+  let d = 1 / b;
+  let h = d;
+  for (let i = 1; i < 1000; i++) {
+    const an = -i * (i - a);
+    b += 2;
+    d = 1 / (an * d + b);
+    c = b + an / c;
+    const delta = d * c;
+    h *= delta;
+    if (Math.abs(delta - 1) < 1e-16) break;
+  }
+  return 1 - front * h;
+}
+
+// Quantile of a distribution on (0, Infinity), by bisection
+function positiveQuantile(cdf, p) {
+  if (p <= 0) return 0;
+  if (p >= 1) return Infinity;
+  let upper = 1;
+  while (cdf(upper) < p) upper *= 2;
+  let lower = 0;
+  for (let i = 0; i < 200 && upper - lower > 1e-14 * upper; i++) {
+    const mid = (lower + upper) / 2;
+    if (cdf(mid) < p) lower = mid;
+    else upper = mid;
+  }
+  return (lower + upper) / 2;
+}
+
+// For each distribution, functions of its parameters, which are given as an
+// object named by the arguments of the distributional constructor
+export const distributions = {
+  gamma: {
+    pdf(x, { shape, rate }) {
+      if (x < 0) return 0;
+      if (x === 0) return shape < 1 ? Infinity : shape === 1 ? rate : 0;
+      return Math.exp(
+        shape * Math.log(rate) + (shape - 1) * Math.log(x) - rate * x - lgamma(shape)
+      );
+    },
+    cdf: (x, { shape, rate }) => pgamma(rate * x, shape),
+    quantile: (p, { shape, rate }) =>
+      positiveQuantile((x) => pgamma(x, shape), p) / rate,
+    mean: ({ shape, rate }) => shape / rate,
+    mode: ({ shape, rate }) => Math.max(0, (shape - 1) / rate),
+    sd: ({ shape, rate }) => Math.sqrt(shape) / rate,
+  },
+};
