@@ -1,6 +1,8 @@
-# Monthly rainfall at the Melbourne Regional Office, 1855-2014, from the Global
-# Historical Climatology Network daily data (NOAA, station ASN00086071).
-# Only months with a rainfall observation on every day are kept.
+# Monthly rainfall at the Melbourne Regional Office, April 1855 to December 2010,
+# from the Global Historical Climatology Network daily data (NOAA, station
+# ASN00086071).
+# Only months with a rainfall observation on every day are kept. Later years are
+# dropped, as most of their months have missing days.
 library(tidyverse)
 
 url <- "https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_station/ASN00086071.csv.gz"
@@ -16,7 +18,7 @@ read_csv(
     rain = sum(value) / 10, # tenths of mm
     .by = c(year, month)
   ) |>
-  filter(days == days_in_month(make_date(year, month))) |>
+  filter(year <= 2010, days == days_in_month(make_date(year, month))) |>
   arrange(year, month) |>
   select(year, month, rain) |>
   write_csv(here::here("data/melbourne_rain.csv"))

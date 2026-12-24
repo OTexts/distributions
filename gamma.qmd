@@ -319,9 +319,9 @@ For example, if the prior for a Poisson mean is $\text{Gamma}(\alpha, \beta)$, t
 ## Example: rainfall in Melbourne
 
 The gamma distribution has long been used for rainfall totals [@Thom1958].
-The file [`melbourne_rain.csv`](data/melbourne_rain.csv) contains the total rainfall in Melbourne, in millimetres, for each month from 1855 to 2014 with complete records.
+The file [`melbourne_rain.csv`](data/melbourne_rain.csv) contains the total rainfall in Melbourne, in millimetres, for each month from April 1855 to December 2010.
 The daily rainfall was supplied by the Australian Bureau of Meteorology for its Melbourne Regional Office station, and obtained from the Global Historical Climatology Network [@GHCN2012; @GHCNdaily].
-No rain at all was recorded in April 1923, so that month is omitted.
+No rain at all was recorded in April 1923, so that month is excluded from the analysis below.
 
 ```{r}
 #| label: rain
@@ -370,7 +370,7 @@ Winter months are reliably damp, while summer months are often dry and occasiona
 #| label: fig-rain
 #| echo: false
 #| fig-asp: 0.75
-#| fig-cap: "Monthly rainfall in Melbourne, 1855–2014, with the fitted gamma densities."
+#| fig-cap: "Monthly rainfall in Melbourne, 1855–2010, with the fitted gamma densities."
 #| fig-alt: >-
 #|   Twelve histograms of rainfall, one for each month, with a fitted density curve on each.
 #|   The curves for January to March are strongly skewed, with many small values and long right tails.
