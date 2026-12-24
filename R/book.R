@@ -1,19 +1,22 @@
-# Helpers which turn data/distributions.yml into the tables and figures of the
+# Helpers which turn the files in data/distributions into the tables and figures of the
 # chapters. Sourced by before-each-chapter.R and the tests.
 
+# The data for one distribution or, with no name, a named list of them all
 distribution_data <- function(name = NULL) {
+  if (is.null(name)) {
+    files <- list.files(here::here("data/distributions"), pattern = "\\.yml$")
+    names <- tools::file_path_sans_ext(files)
+    return(lapply(setNames(names, names), distribution_data))
+  }
   # YAML such as [0.2, 10] is read as a list, because the types differ
   as_numbers <- function(x) if (is.list(x)) unlist(x) else x
-  entries <- yaml::read_yaml(here::here("data/distributions.yml")) |>
-    lapply(\(d) {
-      d$parameters <- lapply(d$parameters, \(p) {
-        p$range <- as_numbers(p$range)
-        p
-      })
-      d$figure <- lapply(d$figure, as_numbers)
-      d
-    })
-  if (is.null(name)) entries else entries[[name]]
+  d <- yaml::read_yaml(here::here("data/distributions", paste0(name, ".yml")))
+  d$parameters <- lapply(d$parameters, \(p) {
+    p$range <- as_numbers(p$range)
+    p
+  })
+  d$figure <- lapply(d$figure, as_numbers)
+  d
 }
 
 math <- function(x) paste0("$", x, "$")

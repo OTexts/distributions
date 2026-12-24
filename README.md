@@ -16,7 +16,7 @@ The interactive figures use JavaScript modules, so view the book with `make prev
 
 ## Adding a distribution
 
-1. Add an entry to `data/distributions.yml`. It supplies the key facts, the related distributions, the settings of the interactive figures, and the tests.
+1. Add a file to `data/distributions/`, described in the [README](data/distributions/README.md) there. It supplies the key facts, the related distributions, the settings of the interactive figures, and the tests.
 2. Add its functions to `js/distributions.js`.
 3. Run `make test`, which compares every formula with **distributional** and with numerical integration, and the JavaScript with **distributional**. The tests use the R version of each formula (`r`), so also check by eye that the displayed version (`tex`) matches it.
 4. Write the chapter, using `gamma.qmd` as the model, and list it in `_quarto.yml`.

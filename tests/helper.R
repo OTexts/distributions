@@ -1,4 +1,4 @@
-# Functions used by the expressions in data/distributions.yml
+# Functions used by the expressions in data/distributions
 
 # distributional returns a list with one element per distribution
 dens1 <- function(dist, x) density(dist, x)[[1]]
