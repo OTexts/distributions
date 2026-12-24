@@ -1,4 +1,5 @@
 /_book/
+/.deployed
 /.quarto/
 /site_libs/
 *_files/

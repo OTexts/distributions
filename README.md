@@ -10,6 +10,7 @@ You need R with the packages loaded in `before-each-chapter.R` (including [otext
 make          # test, then render into _book/
 make test     # check the formulas and the JavaScript
 make preview  # live preview
+make deploy   # render, then upload to OTexts.com/distributions
 ```
 
 The interactive figures use JavaScript modules, so view the book with `make preview` rather than opening the files directly.
