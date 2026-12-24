@@ -15,7 +15,7 @@ When the shape parameter is an integer, it is also called the **Erlang distribut
 
 ## Explore
 
-The density and cdf are shown for any shape $\alpha$ and rate $\beta$.
+The density is shown for any shape $\alpha$ and rate $\beta$.
 The axes are fixed so that distributions can be compared, unless "Rescale axes" is selected.
 
 ```{ojs}

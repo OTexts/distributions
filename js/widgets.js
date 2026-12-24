@@ -54,11 +54,9 @@ function connect(root, inputs, draw) {
   return root;
 }
 
-function panels(plots, count) {
+function plotSize(plots) {
   const width = plots.clientWidth || 700;
-  const columns = width < 560 ? 1 : count;
-  const panelWidth = Math.floor((width - 16 * (columns - 1)) / columns);
-  return { width: panelWidth, height: Math.round(Math.min(panelWidth * 0.68, 330)) };
+  return { width, height: Math.min(300, 0.6 * width) };
 }
 
 const plotOptions = {
@@ -75,13 +73,13 @@ function curve(f, [lower, upper]) {
   });
 }
 
-// ---- Density and cdf, with sliders for the parameters ----
+// ---- Density, with sliders for the parameters ----
 
 export function explorer({ Plot, Inputs }, spec) {
   const dist = distributions[spec.name];
   const { inputs, values } = parameterInputs(Inputs, spec);
   const rescale = Inputs.toggle({ label: "Rescale axes", value: false });
-  const plots = element("div", "widget-plots");
+  const plots = element("div", "");
   const call = element("code", "widget-code");
   const summary = element("p", "widget-summary");
   summary.setAttribute("aria-live", "polite");
@@ -89,7 +87,6 @@ export function explorer({ Plot, Inputs }, spec) {
   function draw() {
     const par = values();
     const f = (x) => dist.pdf(x, par);
-    const F = (x) => dist.cdf(x, par);
     const mean = dist.mean(par);
     const median = dist.quantile(0.5, par);
     const mode = dist.mode(par);
@@ -106,7 +103,7 @@ export function explorer({ Plot, Inputs }, spec) {
       { name: "Median", x: median, colour: colours.median },
       { name: "Mode", x: mode, colour: colours.mode },
     ];
-    const { width, height } = panels(plots, 2);
+    const { width, height } = plotSize(plots);
     const density = Plot.plot({
       ...plotOptions,
       width,
@@ -133,35 +130,7 @@ export function explorer({ Plot, Inputs }, spec) {
         Plot.ruleY([0]),
       ],
     });
-    const cdf = Plot.plot({
-      ...plotOptions,
-      width,
-      height,
-      ariaLabel: "Cumulative distribution function",
-      ariaDescription: `Cdf of ${code(spec, par)}`,
-      x: { domain: xlim, label: "x" },
-      y: { domain: [0, 1], label: "Cdf F(x)", grid: true },
-      marks: [
-        // From 0.5 on the vertical axis across to the curve and down
-        Plot.line(
-          [
-            [xlim[0], 0.5],
-            [median, 0.5],
-            [median, 0],
-          ],
-          { stroke: colours.median, strokeWidth: 2, clip: true }
-        ),
-        Plot.line(curve(F, xlim), {
-          x: "x",
-          y: "y",
-          stroke: colours.curve,
-          strokeWidth: 2.5,
-          clip: true,
-        }),
-        Plot.ruleY([0]),
-      ],
-    });
-    plots.replaceChildren(density, cdf);
+    plots.replaceChildren(density);
 
     call.textContent = code(spec, par);
     summary.replaceChildren(
@@ -203,12 +172,12 @@ export function probability({ Plot, Inputs }, spec, { lower = 1, upper = 4 } = {
     const f = (x) => dist.pdf(x, par);
     const [a, b] = [from.value, to.value];
     const p = Math.max(0, dist.cdf(b, par) - dist.cdf(a, par));
-    const { width } = panels(plots, 1);
+    const { width, height } = plotSize(plots);
     plots.replaceChildren(
       Plot.plot({
         ...plotOptions,
         width,
-        height: Math.min(300, 0.6 * width),
+        height,
         ariaLabel: "Density with the area between a and b shaded",
         ariaDescription: `The shaded area is ${p.toFixed(3)}`,
         x: { domain: spec.figure.x, label: "x" },
@@ -285,7 +254,7 @@ export function waitingTimes({ Plot, Inputs }) {
   function draw() {
     const alpha = events.value;
     const xlim = [0, 20];
-    const { width } = panels(plots, 1);
+    const { width, height } = plotSize(plots);
     let end = 0;
     const segments = gaps.map((gap) => ({ from: end, to: (end += gap) }));
     const timeline = Plot.plot({
@@ -329,7 +298,7 @@ export function waitingTimes({ Plot, Inputs }) {
     const histogram = Plot.plot({
       ...plotOptions,
       width,
-      height: Math.min(300, 0.6 * width),
+      height,
       ariaLabel: "Histogram of the simulated waiting times",
       ariaDescription: `${times.length} simulations, with the Gamma(${alpha}, 1) density`,
       x: { domain: xlim, label: "Total waiting time" },
