@@ -12,7 +12,6 @@ book:
     affiliation: "Monash University, Australia"
     url: "https://robjhyndman.com"
   site-url: "https://OTexts.com/distributions"
-  repo-url: "https://github.com/OTexts/distributions"
   chapters:
     - index.qmd
     - part: "Univariate continuous"
@@ -23,7 +22,7 @@ book:
     id: book
     style: "docked"
     footer: |
-      &copy; []{#current-year} [OTexts](https://OTexts.com)&trade;\
+      &copy; []{#current-year} [OTexts](https://OTexts.com)&trade; [[]{.bi .bi-github}](https://github.com/OTexts/distributions){aria-label="Source code on GitHub"}\
       [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) \
       Built with [Quarto](https://quarto.org)
 
