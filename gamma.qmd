@@ -12,7 +12,7 @@ ojs_define(spec = widget_data("gamma"))
 
 The gamma distribution describes positive quantities whose values are skewed to the right, such as waiting times, rainfall totals and insurance claims.
 It is a natural choice when a quantity is the sum of several [exponential](exponential.qmd) waiting times, but its flexible shape makes it useful much more widely.
-When the shape parameter is an integer, it is also called the **Erlang distribution**.
+When the shape parameter is an integer, it is also called the Erlang distribution.
 
 ## Density
 
