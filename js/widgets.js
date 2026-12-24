@@ -6,6 +6,7 @@
 
 import { colours } from "./colours.js";
 import { distributions } from "./distributions.js";
+import { themedPlot } from "./theme.js";
 
 const POINTS = 400;
 
@@ -59,12 +60,6 @@ function plotSize(plots) {
   return { width, height: Math.min(300, 0.6 * width) };
 }
 
-const plotOptions = {
-  style: { fontFamily: "Fira Sans, sans-serif", fontSize: "13px" },
-  marginLeft: 46,
-  marginBottom: 38,
-};
-
 function curve(f, [lower, upper]) {
   return Array.from({ length: POINTS + 1 }, (_, i) => {
     // Start just above 0, where a density can be infinite
@@ -104,14 +99,13 @@ export function explorer({ Plot, Inputs }, spec) {
       { name: "Mode", x: mode, colour: colours.mode },
     ];
     const { width, height } = plotSize(plots);
-    const density = Plot.plot({
-      ...plotOptions,
+    const density = themedPlot(Plot, {
       width,
       height,
       ariaLabel: "Probability density function",
       ariaDescription: `Density of ${code(spec, par)}`,
       x: { domain: xlim, label: "x" },
-      y: { domain: ylim, label: "Density f(x)", grid: true },
+      y: { domain: ylim, label: "Density f(x)" },
       marks: [
         ...marks.map((m) =>
           Plot.ruleX([m.x], {
@@ -127,7 +121,6 @@ export function explorer({ Plot, Inputs }, spec) {
           strokeWidth: 2.5,
           clip: true,
         }),
-        Plot.ruleY([0]),
       ],
     });
     plots.replaceChildren(density);
@@ -176,14 +169,13 @@ export function hazard({ Plot, Inputs }, spec) {
     }
     const { width, height } = plotSize(plots);
     plots.replaceChildren(
-      Plot.plot({
-        ...plotOptions,
+      themedPlot(Plot, {
         width,
         height,
         ariaLabel: "Hazard function",
         ariaDescription: `Hazard of ${code(spec, par)}, with limit ${format(limit)}`,
         x: { domain: xlim, label: "x" },
-        y: { domain: ylim, label: "Hazard h(x)", grid: true },
+        y: { domain: ylim, label: "Hazard h(x)" },
         marks: [
           Plot.ruleY([limit], { stroke: colours.reference, clip: true }),
           Plot.line(curve(h, xlim), {
@@ -193,7 +185,6 @@ export function hazard({ Plot, Inputs }, spec) {
             strokeWidth: 2.5,
             clip: true,
           }),
-          Plot.ruleY([0]),
         ],
       })
     );
@@ -234,14 +225,13 @@ export function probability({ Plot, Inputs }, spec, { lower = 1, upper = 4 } = {
     const p = Math.max(0, dist.cdf(b, par) - dist.cdf(a, par));
     const { width, height } = plotSize(plots);
     plots.replaceChildren(
-      Plot.plot({
-        ...plotOptions,
+      themedPlot(Plot, {
         width,
         height,
         ariaLabel: "Density with the area between a and b shaded",
         ariaDescription: `The shaded area is ${p.toFixed(3)}`,
         x: { domain: spec.figure.x, label: "x" },
-        y: { domain: spec.figure.y, label: "Density f(x)", grid: true },
+        y: { domain: spec.figure.y, label: "Density f(x)" },
         marks: [
           b > a
             ? Plot.areaY(curve(f, [a, b]), {
@@ -259,7 +249,6 @@ export function probability({ Plot, Inputs }, spec, { lower = 1, upper = 4 } = {
             strokeWidth: 2.5,
             clip: true,
           }),
-          Plot.ruleY([0]),
         ],
       })
     );
@@ -317,13 +306,11 @@ export function waitingTimes({ Plot, Inputs }) {
     const { width, height } = plotSize(plots);
     let end = 0;
     const segments = gaps.map((gap) => ({ from: end, to: (end += gap) }));
-    const timeline = Plot.plot({
-      ...plotOptions,
+    const timeline = themedPlot(Plot, {
       width,
-      height: 88,
+      height: 100,
       ariaLabel: "Events in the latest simulation",
       x: { domain: xlim, label: "Time" },
-      y: { domain: [-1, 1], axis: null },
       marks: [
         Plot.ruleY(segments, {
           y: 0,
@@ -355,14 +342,13 @@ export function waitingTimes({ Plot, Inputs }) {
     }));
     const line = curve((x) => pdf(x, { shape: alpha, rate: 1 }), xlim);
     const top = 1.25 * Math.max(...line.map((d) => d.y));
-    const histogram = Plot.plot({
-      ...plotOptions,
+    const histogram = themedPlot(Plot, {
       width,
       height,
       ariaLabel: "Histogram of the simulated waiting times",
       ariaDescription: `${times.length} simulations, with the Gamma(${alpha}, 1) density`,
       x: { domain: xlim, label: "Total waiting time" },
-      y: { domain: [0, top], label: "Density", grid: true },
+      y: { domain: [0, top], label: "Density" },
       marks: [
         Plot.rect(bins, {
           x1: "x1",
@@ -371,11 +357,10 @@ export function waitingTimes({ Plot, Inputs }) {
           y2: "y",
           fill: colours.area,
           fillOpacity: 0.6,
-          inset: 0.5,
+          shapeRendering: "crispEdges",
           clip: true,
         }),
         Plot.line(line, { x: "x", y: "y", stroke: colours.curve, strokeWidth: 2.5 }),
-        Plot.ruleY([0]),
       ],
     });
     plots.replaceChildren(timeline, histogram);
