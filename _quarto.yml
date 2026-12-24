@@ -33,9 +33,6 @@ book:
         - gumbel.qmd
         - generalised-extreme-value.qmd
         - g-and-k.qmd
-        - skew-normal.qmd
-        - generalised-normal.qmd
-        - stable.qmd
     - part: "Univariate continuous: positive values"
       chapters:
         - exponential.qmd
@@ -51,22 +48,14 @@ book:
         - burr.qmd
         - tweedie.qmd
         - studentised-range.qmd
-        - rayleigh.qmd
-        - beta-prime.qmd
-        - generalised-gamma.qmd
-        - gompertz.qmd
     - part: "Univariate continuous: bounded intervals"
       chapters:
         - uniform.qmd
         - beta.qmd
-        - triangular.qmd
-        - kumaraswamy.qmd
-        - von-mises.qmd
     - part: "Univariate discrete"
       chapters:
         - bernoulli.qmd
         - binomial.qmd
-        - discrete-uniform.qmd
         - categorical.qmd
         - hypergeometric.qmd
         - geometric.qmd
@@ -74,25 +63,15 @@ book:
         - poisson.qmd
         - logarithmic.qmd
         - poisson-inverse-gaussian.qmd
-        - beta-binomial.qmd
-        - zipf.qmd
-        - skellam.qmd
-        - conway-maxwell-poisson.qmd
     - part: "Multivariate continuous"
       chapters:
         - multivariate.qmd
         - multivariate-normal.qmd
         - multivariate-t.qmd
         - dirichlet.qmd
-        - wishart.qmd
-        - normal-inverse-gamma.qmd
-        - lkj.qmd
-        - copulas.qmd
     - part: "Multivariate discrete"
       chapters:
         - multinomial.qmd
-        - multivariate-hypergeometric.qmd
-        - dirichlet-multinomial.qmd
     - part: "Building distributions"
       chapters:
         - transformed.qmd

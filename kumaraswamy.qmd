@@ -1,3 +1,0 @@
-# Kumaraswamy distribution {#sec-kumaraswamy .unnumbered}
-
-To be completed.

@@ -1,3 +1,0 @@
-# Wishart distribution {#sec-wishart .unnumbered}
-
-To be completed.

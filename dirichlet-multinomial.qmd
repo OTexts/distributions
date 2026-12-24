@@ -1,3 +1,0 @@
-# Dirichlet-multinomial distribution {#sec-dirichlet-multinomial .unnumbered}
-
-To be completed.

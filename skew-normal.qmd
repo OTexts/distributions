@@ -1,3 +1,0 @@
-# Skew-normal distribution {#sec-skew-normal .unnumbered}
-
-To be completed.

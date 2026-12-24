@@ -1,3 +1,0 @@
-# Generalised normal distribution {#sec-generalised-normal .unnumbered}
-
-To be completed.
