@@ -1,0 +1,8 @@
+<script>
+// Open at most one section of the sidebar at a time
+document.addEventListener("DOMContentLoaded", () => {
+  document
+    .querySelectorAll("#quarto-sidebar ul.collapse")
+    .forEach((section) => (section.dataset.bsParent = "#quarto-sidebar"));
+});
+</script>

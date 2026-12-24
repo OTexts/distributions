@@ -9,6 +9,12 @@ nav#quarto-sidebar .menu-text {
   display: inline;
 }
 
+// Hide Home, because the book title links to the same page. Quarto needs
+// index.qmd to be the first chapter, so it can't be left out of _quarto.yml
+#quarto-sidebar .sidebar-menu-container > ul > li:first-child {
+  display: none;
+}
+
 // Warning shown when JavaScript is off (js/no-javascript.html)
 .no-javascript {
   position: sticky;

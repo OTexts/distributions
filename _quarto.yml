@@ -120,6 +120,7 @@ book:
   sidebar:
     id: book
     style: "docked"
+    collapse-level: 1
     footer: |
       &copy; []{#current-year} [OTexts](https://OTexts.com)&trade; [[]{.bi .bi-github}](https://github.com/OTexts/distributions){aria-label="Source code on GitHub"}\
       [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) \
@@ -136,6 +137,7 @@ format:
       light: [book.scss]
     include-in-header:
       - file: js/live-on-request.html
+      - file: js/sidebar.html
     include-before-body:
       - file: js/no-javascript.html
     filters:
