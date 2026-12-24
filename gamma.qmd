@@ -15,8 +15,8 @@ When the shape parameter is an integer, it is also called the **Erlang distribut
 
 ## Explore
 
-Which parameter changes the shape of the distribution, and which one only stretches it?
-To check, select "Rescale axes" and move each slider again.
+The density and cdf are shown for any shape $\alpha$ and rate $\beta$.
+The axes are fixed so that distributions can be compared, unless "Rescale axes" is selected.
 
 ```{ojs}
 //| echo: false
