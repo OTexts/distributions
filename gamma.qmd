@@ -26,6 +26,14 @@ explorer({Plot, Inputs}, spec)
 
 <noscript>The interactive figures need JavaScript. The other figures and all of the text do not.</noscript>
 
+The **shape** $\alpha$ controls the form of the density.
+
+* If $\alpha < 1$, the density is unbounded at zero and always decreasing.
+* If $\alpha = 1$, it is the [exponential](exponential.qmd) density, which starts at $\beta$ and decreases.
+* If $\alpha > 1$, it starts at zero and rises to a single peak. The larger $\alpha$ is, the more symmetric the density becomes.
+
+The **rate** $\beta$ only changes the scale. Doubling the rate halves every value, but the density keeps its form.
+
 ## Key facts
 
 ::: {.key-facts}
@@ -36,32 +44,9 @@ key_facts("gamma")
 ```
 :::
 
-## Parameters
+## Parameterisations
 
-The **shape** $\alpha$ controls the form of the density.
-
-* If $\alpha < 1$, the density is unbounded at zero and always decreasing.
-* If $\alpha = 1$, it is the [exponential](exponential.qmd) density, which starts at $\beta$ and decreases.
-* If $\alpha > 1$, it starts at zero and rises to a single peak. The larger $\alpha$ is, the more symmetric the density becomes.
-
-The **rate** $\beta$ only changes the scale. Doubling the rate halves every value, but the density keeps its form.
-
-```{r}
-#| label: fig-gamma-shapes
-#| echo: false
-#| fig-cap: "Gamma densities with four shapes, all with a mean of 1."
-#| fig-alt: "Four density curves on the same axes. With shape 0.5 the curve falls steeply from a very high value at zero. With shape 1 it decreases from 1. With shape 2 it rises to a peak at 0.5 and has a long right tail. With shape 8 it is a nearly symmetric peak just below 1."
-shapes <- c(0.5, 1, 2, 8)
-expand_grid(shape = shapes, x = seq(0.01, 3.5, by = 0.01)) |>
-  mutate(density = map2_dbl(shape, x, \(a, x) density(dist_gamma(a, a), x)[[1]])) |>
-  ggplot(aes(x, density, colour = factor(shape))) +
-  geom_line(linewidth = 0.9) +
-  coord_cartesian(ylim = c(0, 1.6)) +
-  labs(x = TeX("$x$"), y = "Density", colour = TeX("Shape $\\alpha$"))
-```
-
-### Other parameterisations {.unnumbered}
-
+This book uses the shape $\alpha$ and rate $\beta$, as **distributional** does.
 Three other versions are common, and confusing a rate with a scale is an easy mistake to make.
 
 | Parameters | Conversion to shape $\alpha$ and rate $\beta$ | Mean | Variance |
