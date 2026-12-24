@@ -89,7 +89,9 @@ export function explorer({ Plot, Inputs }, spec) {
     let { x: xlim, y: ylim } = spec.figure;
     if (rescale.value) {
       xlim = [0, dist.quantile(0.995, par)];
-      const top = mode > 0 ? f(mode) : f(dist.quantile(0.1, par));
+      // A density which is infinite at the mode has to be cut off somewhere
+      const peak = f(mode);
+      const top = Number.isFinite(peak) ? peak : f(0.02 * xlim[1]);
       ylim = [0, 1.08 * top];
     }
 
