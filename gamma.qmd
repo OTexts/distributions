@@ -20,7 +20,7 @@ The axes are fixed so that distributions can be compared, unless "Rescale axes" 
 
 ```{ojs}
 //| echo: false
-import {explorer, probability, waitingTimes} from "./js/widgets.js"
+import {explorer, hazard, probability, waitingTimes} from "./js/widgets.js"
 explorer({Plot, Inputs}, spec)
 ```
 
@@ -135,24 +135,9 @@ For a sample, $\sum\log x_i$ and $\sum x_i$ therefore contain all the informatio
 It decreases with age if $\alpha < 1$, is constant if $\alpha = 1$, and increases if $\alpha > 1$.
 In every case it approaches $\beta$, so very old items fail at a nearly constant rate.
 
-```{r}
-#| label: fig-gamma-hazard
-#| echo: false
-#| fig-cap: "Hazard functions for gamma distributions with rate 1. All of them approach the rate, shown by the dashed line."
-#| fig-alt: "Four hazard curves approaching a dashed horizontal line at 1. The curve for shape 0.5 decreases towards it from above, the curve for shape 1 lies along it, and the curves for shapes 2 and 5 increase towards it from zero, with shape 5 the slowest."
-expand_grid(shape = c(0.5, 1, 2, 5), x = seq(0.01, 12, by = 0.02)) |>
-  mutate(
-    dist = dist_gamma(shape, 1),
-    hazard = map2_dbl(shape, x, \(a, x) {
-      dist <- dist_gamma(a, 1)
-      density(dist, x)[[1]] / (1 - cdf(dist, x)[[1]])
-    })
-  ) |>
-  ggplot(aes(x, hazard, colour = factor(shape))) +
-  geom_hline(yintercept = 1, linetype = "dashed") +
-  geom_line(linewidth = 0.9) +
-  coord_cartesian(ylim = c(0, 2)) +
-  labs(x = TeX("$x$"), y = TeX("Hazard $h(x)$"), colour = TeX("Shape $\\alpha$"))
+```{ojs}
+//| echo: false
+hazard({Plot, Inputs}, spec)
 ```
 
 ## Using distributional

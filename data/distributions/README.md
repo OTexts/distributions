@@ -8,5 +8,5 @@ Each supplies the key facts table, the interactive figures, the table of related
   `tex: null` means there is no closed form.
 - `related`: `text` is displayed. `lhs` and `rhs` are R expressions which the tests check are equal.
   They can use `X` (the distribution), the parameters, `x` and `p`.
-- `figure`: the fixed axes of the interactive figures. Quote `'y'`, as YAML reads a bare `y` as true.
+- `figure`: the fixed axes of the interactive figures: `x`, `'y'` (the density) and, for lifetime distributions, `hazard`. Quote `'y'`, as YAML reads a bare `y` as true.
 - `tests`: parameter values at which everything is checked.

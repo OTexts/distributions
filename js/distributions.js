@@ -20,11 +20,12 @@ export function lgamma(z) {
   return 0.5 * Math.log(2 * Math.PI) + (z - 0.5) * Math.log(t) - t + Math.log(x);
 }
 
-// Regularised lower incomplete gamma function: a series for small x and a
-// continued fraction (Lentz's method) for large x
-export function pgamma(x, a) {
-  if (x <= 0) return 0;
-  if (x === Infinity) return 1;
+// Regularised incomplete gamma functions: a series for small x and a continued
+// fraction (Lentz's method) for large x. Each tail is found directly where it is
+// small, as 1 minus the other would lose accuracy
+function gammaTails(x, a) {
+  if (x <= 0) return { lower: 0, upper: 1 };
+  if (x === Infinity) return { lower: 1, upper: 0 };
   const front = Math.exp(a * Math.log(x) - x - lgamma(a));
   if (x < a + 1) {
     let term = 1 / a;
@@ -33,7 +34,7 @@ export function pgamma(x, a) {
       term *= x / (a + n);
       sum += term;
     }
-    return front * sum;
+    return { lower: front * sum, upper: 1 - front * sum };
   }
   let b = x + 1 - a;
   let c = 1e300;
@@ -48,8 +49,10 @@ export function pgamma(x, a) {
     h *= delta;
     if (Math.abs(delta - 1) < 1e-16) break;
   }
-  return 1 - front * h;
+  return { lower: 1 - front * h, upper: front * h };
 }
+
+export const pgamma = (x, a) => gammaTails(x, a).lower;
 
 // Quantile of a distribution on (0, Infinity), by bisection
 function positiveQuantile(cdf, p) {
@@ -78,6 +81,8 @@ export const distributions = {
       );
     },
     cdf: (x, { shape, rate }) => pgamma(rate * x, shape),
+    survival: (x, { shape, rate }) => gammaTails(rate * x, shape).upper,
+    hazardLimit: ({ rate }) => rate, // as x increases
     quantile: (p, { shape, rate }) =>
       positiveQuantile((x) => pgamma(x, shape), p) / rate,
     mean: ({ shape, rate }) => shape / rate,

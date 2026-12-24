@@ -9,6 +9,7 @@ const results = cases.map(({ name, parameters, x, p }) => {
   return {
     pdf: x.map((v) => d.pdf(v, parameters)),
     cdf: x.map((v) => d.cdf(v, parameters)),
+    survival: x.map((v) => d.survival(v, parameters)),
     quantile: p.map((v) => d.quantile(v, parameters)),
     mean: d.mean(parameters),
     sd: d.sd(parameters),

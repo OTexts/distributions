@@ -24,6 +24,7 @@ parameters:
 figure: # fixed axes of the interactive figures
   x: [0, 15]
   'y': [0, 0.8] # quoted, as YAML reads a bare y as true
+  hazard: [0, 2.5]
 support:
   tex: 'x \in (0, \infty)'
   lower: 0

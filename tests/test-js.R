@@ -32,6 +32,12 @@ test_that("JavaScript functions agree with distributional", {
       expect_equal(js$pdf, dens1(dist, x), tolerance = 1e-8, label = paste(label, "pdf"))
       expect_equal(js$cdf, cdf1(dist, x), tolerance = 1e-8, label = paste(label, "cdf"))
       expect_equal(
+        js$survival,
+        1 - cdf1(dist, x),
+        tolerance = 1e-8,
+        label = paste(label, "survival")
+      )
+      expect_equal(
         js$quantile,
         unname(x),
         tolerance = 1e-8,
@@ -41,4 +47,25 @@ test_that("JavaScript functions agree with distributional", {
       expect_equal(js$sd, sqrt(variance(dist)), label = paste(label, "sd"))
     }
   }
+})
+
+test_that("JavaScript survival functions are accurate in the far tail", {
+  skip_if(Sys.which("node") == "", "node is not installed")
+  # 1 - cdf rounds to 0 here
+  x <- c(10, 15)
+  input <- list(list(
+    name = "gamma",
+    parameters = list(shape = 3, rate = 5),
+    x = x,
+    p = c(0.1, 0.9)
+  ))
+  output <- system2(
+    "node",
+    here::here("tests/evaluate.mjs"),
+    input = jsonlite::toJSON(input, auto_unbox = TRUE, digits = NA),
+    stdout = TRUE
+  ) |>
+    jsonlite::fromJSON(simplifyDataFrame = FALSE)
+  ratio <- output[[1]]$survival / pgamma(x, 3, 5, lower.tail = FALSE)
+  expect_equal(ratio, c(1, 1), tolerance = 1e-10)
 })

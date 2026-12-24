@@ -154,6 +154,66 @@ export function explorer({ Plot, Inputs }, spec) {
   return connect(root, [...inputs, rescale], draw);
 }
 
+// ---- Hazard function, with sliders for the parameters ----
+
+export function hazard({ Plot, Inputs }, spec) {
+  const dist = distributions[spec.name];
+  const { inputs, values } = parameterInputs(Inputs, spec);
+  const rescale = Inputs.toggle({ label: "Rescale axes", value: false });
+  const plots = element("div", "");
+  const call = element("code", "widget-code");
+  const summary = element("p", "widget-summary");
+  summary.setAttribute("aria-live", "polite");
+
+  function draw() {
+    const par = values();
+    const h = (x) => dist.pdf(x, par) / dist.survival(x, par);
+    const limit = dist.hazardLimit(par);
+    let { x: xlim, hazard: ylim } = spec.figure;
+    if (rescale.value) {
+      xlim = [0, dist.quantile(0.999, par)];
+      ylim = [0, 2 * limit];
+    }
+    const { width, height } = plotSize(plots);
+    plots.replaceChildren(
+      Plot.plot({
+        ...plotOptions,
+        width,
+        height,
+        ariaLabel: "Hazard function",
+        ariaDescription: `Hazard of ${code(spec, par)}, with limit ${format(limit)}`,
+        x: { domain: xlim, label: "x" },
+        y: { domain: ylim, label: "Hazard h(x)", grid: true },
+        marks: [
+          Plot.ruleY([limit], { stroke: colours.reference, clip: true }),
+          Plot.line(curve(h, xlim), {
+            x: "x",
+            y: "y",
+            stroke: colours.curve,
+            strokeWidth: 2.5,
+            clip: true,
+          }),
+          Plot.ruleY([0]),
+        ],
+      })
+    );
+    call.textContent = code(spec, par);
+    const key = element("span", "widget-key");
+    key.style.borderTop = `2px solid ${colours.reference}`;
+    summary.replaceChildren(element("span", "", key, `Limit ${format(limit)}`));
+  }
+
+  const root = element(
+    "div",
+    "widget",
+    element("div", "widget-controls", ...inputs, rescale),
+    call,
+    plots,
+    summary
+  );
+  return connect(root, [...inputs, rescale], draw);
+}
+
 // ---- Probability of an interval, shown as a shaded area ----
 
 export function probability({ Plot, Inputs }, spec, { lower = 1, upper = 4 } = {}) {

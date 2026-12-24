@@ -7,4 +7,5 @@ export const colours = {
   median: "#009E73",
   mode: "#CC79A7",
   event: "#E69F00", // single observations or events
+  reference: "#000000", // limits and other fixed values
 };
