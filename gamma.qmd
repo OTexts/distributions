@@ -13,7 +13,7 @@ The gamma distribution describes positive quantities whose values are skewed to 
 It is a natural choice when a quantity is the sum of several [exponential](exponential.qmd) waiting times, but its flexible shape makes it useful much more widely.
 When the shape parameter is an integer, it is also called the **Erlang distribution**.
 
-## Explore
+## Density
 
 The density is shown for any shape $\alpha$ and rate $\beta$.
 The axes are fixed so that distributions can be compared, unless "Rescale axes" is selected.
@@ -205,7 +205,7 @@ The probability that $X$ lies in an interval is the area under the density.
 probability({Plot, Inputs}, spec)
 ```
 
-### Try it yourself {.unnumbered}
+### Live R code {.unnumbered}
 
 You can edit and run this code here, without installing anything.
 The first run takes several seconds, while R is downloaded.
