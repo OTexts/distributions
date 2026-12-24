@@ -6,7 +6,7 @@ project:
     - /js/*.js
 
 book:
-  title: "Probability Distributions" # working title
+  title: "The Interactive Encyclopedia of Probability Distributions"
   author:
     name: "Rob J Hyndman"
     affiliation: "Monash University, Australia"

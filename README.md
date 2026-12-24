@@ -1,6 +1,6 @@
-# Probability distributions
+# The Interactive Encyclopedia of Probability Distributions
 
-An interactive online reference book on probability distributions, using the [distributional](https://pkg.mitchelloharawild.com/distributional/) package for R.
+An online reference book, using the [distributional](https://pkg.mitchelloharawild.com/distributional/) package for R.
 
 ## Building
 
