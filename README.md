@@ -4,7 +4,26 @@ An online reference book, using the [distributional](https://pkg.mitchelloharawi
 
 ## Building
 
-You need R with the packages actuar, distributional, dplyr, expint, ggplot2, here, jsonlite, knitr, lubridate, [otexts](https://github.com/OTexts/otexts), patchwork, purrr, readr, stringr, testthat, tibble, tidyr and yaml; and Quarto, Node (for the tests) and pngquant.
+You need Quarto, Node (for the tests), pngquant, and R with these packages:
+
+- actuar
+- distributional
+- dplyr
+- expint
+- ggplot2
+- here
+- jsonlite
+- knitr
+- lubridate
+- [otexts](https://github.com/OTexts/otexts) (from GitHub)
+- patchwork
+- purrr
+- readr
+- stringr
+- testthat
+- tibble
+- tidyr
+- yaml
 
 ```bash
 make          # test, then render into _book/
@@ -24,7 +43,7 @@ The interactive figures use JavaScript modules, so view the book with `make prev
 
 Give R code for every figure, in a folded chunk (`code-fold: true`) just before it.
 For an interactive figure, the code draws it with the default settings, and `output: false` hides the result but still checks that the code runs.
-Readers will copy this code, so load the packages it needs (never the whole tidyverse) and write the colours as hex codes, not with helpers from `R/book.R`.
+Readers will copy this code, so load the packages it needs and write the colours as hex codes, not with helpers from `R/book.R`.
 
 Link to every distribution you mention, with `[Poisson](poisson.qmd)`, even if its chapter isn't written.
 Until it is, `links.lua` shows the name without a link.
