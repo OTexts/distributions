@@ -1,0 +1,706 @@
+/*-- scss:defaults --*/
+$theme-main: #65775c !default;
+$theme-gray: #ebebeb !default;
+$theme-yellow: #f4ba02 !default;
+$theme-orange: #f49b02 !default;
+// Background of the stand-in front cover
+$title-block-bg: #dddddd !default;
+
+$body-bg: white !default;
+$body-color: darken($theme-gray, 70%) !default;
+$link-color: $theme-main !default;
+$link-hover-color: saturate($theme-main, 40%) !default;
+$toc-color: $theme-main !default;
+$link-decoration: none !default;
+// Links take the weight of their context, so bold text stays bold
+$link-weight: inherit !default;
+$primary: $theme-main !default;
+$sidebar-bg: $theme-main !default;
+$sidebar-fg: white !default;
+$sidebar-hover-color: $theme-orange !default;
+$sidebar-active-color: $theme-yellow !default;
+
+$font-family-sans-serif: "Fira Sans", sans-serif !default;
+$font-family-monospace: "Hack", monospace !default;
+$headings-font-family: $font-family-sans-serif !default;
+$headings-font-weight: 600 !default;
+$headings-color: $theme-main !default;
+// Inline code takes the weight of its context, so **`pkg`** renders bold
+$font-weight-monospace-inline: inherit !default;
+
+$h2-font-size: 1.4rem !default;
+$h3-font-size: 1.2rem !default;
+$h4-font-size: 1rem !default;
+$h5-font-size: 0.9rem !default;
+
+$code-block-bg: #f2f2f2 !default;
+$code-block-border-left: #aaaaaa !default;
+$code-color: $body-color !default;
+$code-block-color: $body-color !default;
+// Pale theme tint shared by blockquotes and the current-section TOC pill
+$theme-tint: lighten($theme-main, 50%) !default;
+// Table header row and stub column
+$theme-header-bg: lighten($theme-main, 40%) !default;
+
+$callout-color-tip: $theme-orange !default;
+
+/*-- scss:rules --*/
+
+// Hyphenate ragged-right body text (by the page's lang), but not the
+// sidebar or TOC, and avoid short last lines; headings are balanced over
+// their lines instead, unhyphenated. Only words of 8+ letters are split,
+// leaving at least 4 on each side (the default 5 2 2 hyphenates too often)
+main :is(p, li, dd, blockquote) {
+  hyphens: auto;
+  hyphenate-limit-chars: 8 4 4;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  hyphens: manual;
+  text-wrap: balance;
+}
+
+h1,
+h2 {
+  border-bottom: 1px solid rgba($headings-color, 0.6);
+  margin-top: 60px !important;
+  margin-bottom: 30px !important;
+}
+
+h4,
+h5 {
+  color: $body-color;
+}
+
+.header-section-number {
+  color: $headings-color;
+}
+
+dt {
+  color: $theme-main;
+}
+
+dd {
+  margin-bottom: 12px;
+  margin-left: 20px;
+  padding-left: 20px;
+}
+
+.quarto-title-meta,
+.quarto-title-meta-author {
+  font-family: $font-family-sans-serif;
+  color: $headings-color;
+}
+
+// Front page cover (otexts.lua): the book beside a short introduction. The
+// cover carries the title and authors, so the title block and the page's own
+// heading are hidden, but the title block stays in the page for screen readers
+.otexts-cover {
+  display: grid;
+  grid-template-columns: minmax(10rem, 18rem) minmax(0, 1fr);
+  gap: 2rem 3.5rem;
+  align-items: center;
+  margin: 1.5rem 0 2.5rem;
+}
+
+// The cover as a physical book: a spine highlight at the left edge and a
+// layered shadow underneath
+.otexts-cover-book {
+  position: relative;
+  border-radius: 2px 4px 4px 2px;
+  overflow: hidden;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 6px 12px -4px rgba(30, 10, 10, 0.3),
+    0 22px 40px -18px rgba(30, 10, 10, 0.55);
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0, rgba(255, 255, 255, 0.22) 1.4%,
+        rgba(0, 0, 0, 0.1) 3%, transparent 5.5%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 30%);
+  }
+}
+
+// Stand-in cover for a book without a cover image, laid out like the
+// printed covers: authors, the title on a grey band, the publisher. Its text
+// is sized in container units, so it scales with the cover on small screens
+// (the sizes match 1.1rem, 1.6rem and 0.8rem on the full-width 18rem cover)
+.otexts-cover-standin {
+  container-type: inline-size;
+  aspect-ratio: 400 / 583;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  background: linear-gradient(165deg, lighten($theme-main, 6%), darken($theme-main, 8%));
+  color: white;
+  font-family: $font-family-sans-serif;
+  .otexts-cover-authors {
+    padding: 12% 9% 8%;
+    font-weight: 400;
+    font-size: 6.1cqi;
+    line-height: 1.3;
+    // An author name that is a link keeps the cover's text colour
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+  }
+  .otexts-cover-title {
+    background: $title-block-bg;
+    color: $body-color;
+    padding: 6% 9%;
+    font-family: Libron, Georgia, serif;
+    font-variant: small-caps;
+    font-size: 8.9cqi;
+    line-height: 1.1;
+  }
+  .otexts-cover-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6% 0;
+    img {
+      width: 48%;
+      height: auto;
+    }
+  }
+  .otexts-cover-publisher {
+    grid-row: 4;
+    align-self: end;
+    padding: 0 9% 9%;
+    text-align: end;
+    font-size: 4.4cqi;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+}
+
+.otexts-cover-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 32rem;
+  p {
+    margin: 0;
+  }
+  // The edition, and that the book is free to read
+  .eyebrow {
+    font-family: $font-family-sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $theme-main;
+  }
+  p:has(> .btn) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+  }
+  .btn {
+    font-family: $font-family-sans-serif;
+    border-radius: 5px;
+    padding: 0.45rem 1.1rem;
+  }
+}
+
+.otexts-cover-updated {
+  font-family: $font-family-sans-serif;
+  font-size: 0.8rem;
+  color: lighten($body-color, 30%);
+}
+
+body:has(.otexts-cover) #title-block-header {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+section:has(> .otexts-cover) > h1 {
+  display: none;
+}
+
+// On phones the cover sits above the text, small enough that the buttons
+// are still on the first screen
+@include media-breakpoint-down(sm) {
+  .otexts-cover {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    margin-top: 0.5rem;
+  }
+  .otexts-cover-book {
+    max-width: 11rem;
+  }
+}
+
+.table-caption,
+figcaption.quarto-float-caption,
+caption {
+  font-family: $font-family-sans-serif;
+  color: $body-color;
+  background-color: $theme-gray;
+  padding-left: 20px;
+  text-align: left;
+}
+
+.figure {
+  display: block;
+}
+
+// Wide captioned tables scroll within their own box on narrow screens,
+// rather than widening the page
+figure.quarto-float-tbl > div {
+  overflow-x: auto;
+}
+
+table {
+  background: white;
+  margin: 2em 0;
+  border: 1px solid $theme-tint;
+}
+
+table td,
+table th {
+  border: 1px;
+  // --table-scale is set by fit-tables.html to shrink a table that is wider
+  // than the text column
+  font-size: calc(0.9rem * var(--table-scale, 1));
+  height: 12px;
+  text-shadow: none;
+  padding: calc(8px * var(--table-scale, 1)) calc(12px * var(--table-scale, 1)) !important;
+  line-height: 1.4 !important;
+}
+
+th {
+  color: $body-color;
+  background-color: $theme-header-bg !important;
+  font-weight: bold;
+}
+
+td {
+  background-color: white !important;
+}
+
+.stub-column td:first-child {
+  background-color: $theme-header-bg !important;
+  font-weight: bold;
+}
+
+blockquote {
+  quotes: none;
+  text-shadow: none;
+  color: darken($theme-gray, 80%) !important;
+  background: $theme-tint !important;
+  padding: 7px 20px;
+  margin: 1.5em 0;
+  border-radius: 5px;
+  border-left: 4px solid $theme-main !important;
+}
+
+pre code {
+  color: $body-color !important;
+  background-color: $code-block-bg;
+  border-radius: 5px;
+}
+
+// Quarto outdents code blocks and callouts on wide screens so their text
+// lines up with the body; keep the boxes flush with the text column instead
+@include media-breakpoint-up(lg) {
+  div.sourceCode,
+  .callout,
+  .callout:not(.no-icon) {
+    margin-left: 0;
+  }
+}
+
+// Printed chunk output: the code-block grey, without the left border, so it
+// is set apart from the text but still distinct from the code above it
+:is(.cell-output-stdout, .cell-output-stderr, .cell-output-display) pre {
+  background-color: $code-block-bg;
+  border-radius: 5px;
+  padding: 0.4em 0.6em;
+}
+
+// Chunk output tagged `#| class-output: wrap` (e.g. long printed strings):
+// wrap long lines as the R console does, instead of scrolling sideways
+pre.wrap,
+pre.wrap code {
+  white-space: pre-wrap;
+}
+
+// Package names (**`pkg`**): bold monospace without the inline-code box.
+// Must outrank Quarto's `p code:not(.sourceCode)` (and li, td) rule.
+:is(p, li, td) strong > code:not(.sourceCode) {
+  background: none;
+  padding: 0;
+}
+
+.quarto-page-breadcrumbs .breadcrumb-item {
+  font-family: $font-family-sans-serif;
+}
+
+div.sidebar.sidebar-navigation.rollup.quarto-sidebar-toggle-contents,
+nav.sidebar.sidebar-navigation:not(.rollup) {
+  color: $sidebar-fg;
+  font-family: $font-family-sans-serif;
+  line-height: 1.2;
+}
+
+.sidebar-navigation .sidebar-item {
+  font-size: 0.8rem;
+  line-height: 1.2;
+  margin-top: 0.3em;
+  margin-bottom: 0em;
+}
+
+.sidebar {
+  font-family: $font-family-sans-serif;
+  background-color: white;
+  color: $theme-main;
+}
+
+.sidebar-title {
+  padding-left: 0 !important;
+  text-indent: 0 !important;
+  font-weight: bold;
+  font-size: 1.2rem;
+  line-height: 1.5rem;
+}
+
+.sidebar-title > a:hover {
+  color: $sidebar-hover-color;
+}
+
+// R and Python icons (languages.js), above the language selector: the book
+// being read in full colour, the other faint
+.otexts-software {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  margin-top: 0.5rem;
+}
+
+.otexts-software > * {
+  display: inline-flex;
+  color: $sidebar-fg;
+  line-height: 1;
+}
+
+.otexts-software svg {
+  height: 1.3rem;
+  width: auto;
+  fill: currentColor;
+}
+
+.otexts-software a {
+  opacity: 0.35;
+  transition: opacity 0.15s ease;
+}
+
+.otexts-software a:hover,
+.otexts-software a:focus-visible {
+  opacity: 0.8;
+}
+
+// Language selector (languages.js), between the title and the search box
+.otexts-languages {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.otexts-languages select {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  background-color: transparent;
+  border: 1px solid rgba($sidebar-fg, 0.5);
+  border-radius: 5px;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.otexts-languages select:hover,
+.otexts-languages select:focus {
+  border-color: $sidebar-hover-color;
+}
+
+.otexts-languages option {
+  color: $body-color;
+  background-color: $body-bg;
+}
+
+// Section TOC: rounded boxes, lightly tinted on hover; the current section
+// uses $theme-tint with darker text (a solid box looked too heavy).
+// No bold when active: the wider text would rewrap and shift the list on scroll
+nav[role="doc-toc"] .nav-link {
+  display: block;
+  border-radius: 5px;
+  padding: 2px 10px;
+  margin-bottom: 3px;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+// Numbered sections: a hanging indent, so a wrapped title lines up with the
+// title text rather than the number. The number column is sized by
+// toc-numbers.html; 0.265em is the space after the number in Fira Sans
+nav[role="doc-toc"] .nav-link:has(> .header-section-number) {
+  padding-left: calc(10px + var(--toc-number-width, 1.7em) + 0.265em);
+  text-indent: calc(-1 * (var(--toc-number-width, 1.7em) + 0.265em));
+}
+
+nav[role="doc-toc"] .nav-link > .header-section-number {
+  display: inline-block;
+  min-width: var(--toc-number-width, 1.7em);
+  text-indent: 0;
+}
+
+// Unnumbered subsections under a numbered section start where its title
+// text does (Quarto's 1.2em indent would leave them left of that title)
+nav[role="doc-toc"]
+  li:has(> .nav-link > .header-section-number)
+  > ul
+  .nav-link:not(:has(> .header-section-number)) {
+  padding-left: calc(10px + var(--toc-number-width, 1.7em) + 0.265em);
+}
+
+nav[role="doc-toc"] .nav-link:hover {
+  background-color: rgba($theme-main, 0.06);
+}
+
+nav[role="doc-toc"] .nav-link.active,
+.sidebar nav[role="doc-toc"] ul > li > a.active,
+.sidebar nav[role="doc-toc"] ul > li > ul > li > a.active {
+  background-color: $theme-tint;
+  color: mix($theme-main, black, 75%) !important;
+  border-left: none !important;
+}
+
+// Quarto already drops the box from plain inline code in the TOC, but not from
+// language-tagged code (`DataFrame`{.python} renders as code.sourceCode), which
+// would otherwise show a lighter box inside the pill
+nav[role="doc-toc"] li code.sourceCode,
+nav[role="doc-toc"] li code.sourceCode span {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+// Code in headings (e.g. `quantile()`): monospace only, no box
+:is(h1, h2, h3, h4, h5, h6) code,
+:is(h1, h2, h3, h4, h5, h6) code span {
+  background: none;
+  padding: 0;
+}
+
+#quarto-sidebar .menu-text {
+  display: flex;
+}
+
+#quarto-sidebar .chapter-number {
+  color: inherit;
+  display: block;
+  width: 1.5em;
+  text-align: right;
+}
+
+#quarto-sidebar .chapter-title {
+  display: block;
+  padding-left: 8px;
+  text-indent: -2px;
+  width: 100%;
+}
+
+#toc-title {
+  font-weight: bold;
+}
+
+// Previous/next chapter links: shaded boxes with rounded corners, in the
+// $theme-tint of the blockquotes and the current-section TOC pill
+.page-navigation {
+  gap: 1em;
+}
+
+.nav-page a {
+  background-color: $theme-tint;
+  color: mix($theme-main, black, 75%);
+  border-radius: 5px;
+  padding: 0.4em 0.8em;
+  transition: background-color 0.15s ease;
+}
+
+.nav-page a:hover {
+  background-color: mix($theme-main, $theme-tint, 15%);
+}
+
+.nav-page .bi {
+  font-size: 1.4rem;
+}
+
+.page-navigation a:hover {
+  color: $link-hover-color !important;
+}
+
+.csl-entry {
+  padding-left: 22px;
+  text-indent: -22px;
+}
+
+.nav-footer,
+.nav-page-text {
+  font-family: $font-family-sans-serif;
+  min-height: 1em;
+}
+
+.nav-footer a:hover {
+  color: $link-hover-color;
+}
+
+// On narrow screens the sidebar is a popup. While open it is a flex column that
+// runs from below the header to the bottom of the screen, so the footer at its
+// end stays in view (Quarto's min-height and 100vh overrun the screen)
+@media (max-width: 991.98px) {
+  #quarto-sidebar.show {
+    display: flex;
+    flex-direction: column;
+    bottom: 0;
+    height: auto;
+    min-height: 0;
+    max-height: none !important;
+  }
+}
+
+// Footer text pinned to the bottom of the sidebar; wraps if the sidebar is narrow
+.quarto-sidebar-footer {
+  margin-top: auto;
+  padding: 1em 0;
+}
+
+.sidebar-footer-item {
+  font-size: 0.7rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-footer-item p {
+  margin-bottom: 0;
+}
+
+.sidebar-footer-item a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sidebar-footer-item a:hover {
+  color: $sidebar-hover-color;
+}
+
+button {
+  background-color: $theme-gray;
+  border-radius: 8px;
+  padding: 5px;
+  margin-top: 10px;
+  font-family: $font-family-sans-serif;
+}
+
+// Long display equations scroll within their own box on narrow screens,
+// rather than widening the page. Superscripts and fractions reach a few pixels
+// beyond KaTeX's box, so half of KaTeX's 1em margin becomes padding to keep them
+// clear of the overflow clip (.math.display outranks katex.min.css, loaded later)
+.math.display .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 0.5em 0;
+  padding: 0.5em 0;
+}
+
+// Equation numbers sit flush right, but KaTeX's 2px Safari strut in each
+// vlist pokes out past them (its -2px margin moves the layout, not the box),
+// so numbered equations scrolled by 2px
+.math.display .katex-tag .vlist-t2 {
+  margin-right: 0;
+}
+
+// Wide inline equations marked [$...$]{.wide-math} (e.g. one per item of a
+// lettered list, so the letter stays on the same line) scroll within their own
+// box in the same way. Opt-in, since a boxed equation can't wrap across lines
+.wide-math {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+  padding: 0.25em 0;
+}
+
+.katex {
+  font-size: 1.15em !important;
+}
+
+.callout.callout-style-default .callout-body {
+  font-size: 1rem;
+  font-weight: 400;
+  background-color: lighten($theme-gray, 5%);
+}
+
+.chapter-number::before {
+  content: "Chapter ";
+}
+
+.sidebar .chapter-number::before {
+  content: none !important;
+}
+
+div.csl-entry a:has(i.bi) {
+  text-indent: 0;
+}
+
+// Author photo beside its bio (::: author-bio, with the photo first and the
+// text in a nested ::: bio-text): two columns, so the text stays in one block
+// instead of wrapping under the photo. The photo is on the start side
+.author-bio {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25em;
+  margin-bottom: 1em;
+}
+
+.author-bio > p:first-child {
+  flex: none;
+  margin: 0;
+}
+
+.author-bio > .bio-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.author-bio > .bio-text > p:last-child {
+  margin-bottom: 0;
+}

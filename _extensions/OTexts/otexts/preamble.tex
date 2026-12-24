@@ -1,0 +1,79 @@
+\usepackage{fpp}
+
+% Allow per-figure width control: e.g., \setlength{\pandocfigwidth}{0.7\linewidth}
+% before a code cell to display it at 70% text width.
+% Automatically resets at end of figure environment (LaTeX grouping).
+\newlength{\pandocfigwidth}
+% Set when the document starts: in the preamble \linewidth is still the class's
+% default, not the text width set by geometry in fpp.sty
+\AtBeginDocument{\setlength{\pandocfigwidth}{\linewidth}}
+% Figures fill the width, unless that would leave no room on the page for the caption
+\newcommand*{\otextsfigbox}[1]{\adjustbox{width=\pandocfigwidth,max totalheight=0.88\textheight}{#1}}
+\ifPDFTeX
+\renewcommand*\pandocbounded[1]{\otextsfigbox{#1}}
+\else
+% Direction switches: TeX--XeT under XeLaTeX, \textdir under LuaLaTeX
+\ifXeTeX
+  \def\otextsbeginL{\beginL}\def\otextsendL{\endL}
+  \def\otextsbeginR{\beginR}\def\otextsendR{\endR}
+\else
+  \def\otextsbeginL{\textdir TLT\relax}\def\otextsendL{}
+  \def\otextsbeginR{\textdir TRT\relax}\def\otextsendR{}
+\fi
+% A box scaled in right-to-left mode is placed to the left of its origin,
+% so build it left to right (TeX--XeT, enabled by babel)
+\renewcommand*\pandocbounded[1]{\hbox{\otextsbeginL\otextsfigbox{#1}\otextsendL}}
+% The same for every image: in right-to-left mode it is placed to the left of
+% its origin (off the page, for the logo and figures)
+\AtBeginDocument{%
+  \let\otextsincludegraphics\includegraphics
+  \DeclareRobustCommand{\includegraphics}[2][]{\hbox{\otextsbeginL\otextsincludegraphics[#1]{#2}\otextsendL}}}
+% TikZ diagrams are drawn left to right
+\RequirePackage{etoolbox}
+\AtBeginEnvironment{tikzpicture}{\otextsbeginL}
+\AtEndEnvironment{tikzpicture}{\otextsendL}
+% Under XeLaTeX, lists indent on the left and hang their labels out into the right margin.
+% Move the indent to the start (right) side and put the label flush with it.
+% Lists that set a right margin themselves (quote, bibliography) are left alone.
+\ifXeTeX
+\makeatletter
+\let\otextsoldlist\list
+\def\list#1#2{\otextsoldlist{#1}{#2%
+  \ifdim\rightmargin=\z@
+    \setlength\rightmargin{\leftmargin}\setlength\leftmargin{\z@}%
+    \ifx\makelabel\@mklab\def\makelabel##1{##1\hfil}\fi
+  \fi}}
+\makeatother
+\fi
+\fi
+
+% R output as left-to-right, left-aligned, like the code, and in the same size
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{fontsize=\fontsize{8.9}{10}\selectfont}
+% ... and shaded like the code above it and the HTML output
+\BeforeBeginEnvironment{verbatim}{\begin{snugshade}}
+\AfterEndEnvironment{verbatim}{\end{snugshade}}
+
+% Tables in a smaller font (captions stay outside the tabular, at full size)
+\AtBeginEnvironment{tabular}{\small}
+\AtBeginEnvironment{longtable}{\small}
+% No gap after every fifth row (knitr::kable's linesep with booktabs = TRUE)
+\AtBeginDocument{\setlength{\defaultaddspace}{0pt}}
+
+% A display that follows a blank line starts in vertical mode, where LaTeX adds
+% an empty line before it (on top of \parskip): start the paragraph with
+% \noindent so there is no empty line
+\let\otextsorigdisplay\[
+\renewcommand\[{\ifvmode\noindent\fi\otextsorigdisplay}
+\BeforeBeginEnvironment{equation}{\ifvmode\noindent\fi}
+\BeforeBeginEnvironment{equation*}{\ifvmode\noindent\fi}
+\BeforeBeginEnvironment{align}{\ifvmode\noindent\fi}
+\BeforeBeginEnvironment{align*}{\ifvmode\noindent\fi}
+\BeforeBeginEnvironment{gather*}{\ifvmode\noindent\fi}
+
+% For scaling wide tables to the text width
+\usepackage{adjustbox}
+
+\ifPDFTeX\DeclareUnicodeCharacter{2B24}{\textbullet}\fi
+
+% So pdflatex also works run by hand in the LaTeX/ folder after a render
+\graphicspath{{../_book}}
