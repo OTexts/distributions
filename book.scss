@@ -3,6 +3,12 @@ $theme-main: #2f4b6e;
 
 /*-- scss:rules --*/
 
+// The theme uses flex here to align chapter numbers, which this book doesn't
+// have, and it removes the spaces around italics (Student's *t* distribution)
+nav#quarto-sidebar .menu-text {
+  display: inline;
+}
+
 // Warning shown when JavaScript is off (js/no-javascript.html)
 .no-javascript {
   position: sticky;
