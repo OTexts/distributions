@@ -1,3 +1,0 @@
-# Multivariate Poisson distribution {#sec-multivariate-poisson .unnumbered}
-
-To be completed.

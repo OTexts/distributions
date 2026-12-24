@@ -1,3 +1,0 @@
-# Negative multinomial distribution {#sec-negative-multinomial .unnumbered}
-
-To be completed.

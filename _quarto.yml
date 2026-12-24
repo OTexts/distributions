@@ -33,7 +33,6 @@ book:
         - gumbel.qmd
         - generalised-extreme-value.qmd
         - g-and-k.qmd
-        - horseshoe.qmd
         - skew-normal.qmd
         - generalised-normal.qmd
         - stable.qmd
@@ -49,7 +48,6 @@ book:
         - generalised-pareto.qmd
         - inverse-gamma.qmd
         - inverse-gaussian.qmd
-        - inverse-exponential.qmd
         - burr.qmd
         - tweedie.qmd
         - studentised-range.qmd
@@ -95,8 +93,6 @@ book:
         - multinomial.qmd
         - multivariate-hypergeometric.qmd
         - dirichlet-multinomial.qmd
-        - negative-multinomial.qmd
-        - multivariate-poisson.qmd
     - part: "Building distributions"
       chapters:
         - transformed.qmd
