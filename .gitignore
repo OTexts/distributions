@@ -1,0 +1,9 @@
+/_book/
+/.quarto/
+/site_libs/
+*_files/
+*_cache/
+**/*.quarto_ipynb
+.Rhistory
+.RData
+.claude/settings.local.json

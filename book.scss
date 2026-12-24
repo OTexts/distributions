@@ -1,0 +1,82 @@
+/*-- scss:defaults --*/
+$theme-main: #2f4b6e;
+
+/*-- scss:rules --*/
+
+// Interactive figures (js/widgets.js)
+.widget {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-family: "Fira Sans", sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.4;
+
+  form {
+    --label-width: 7.5rem;
+    font-family: inherit;
+    font-size: inherit;
+    max-width: 100%;
+    margin: 0;
+  }
+}
+
+.widget button {
+  padding: 0.25rem 0.7rem;
+  border: 1px solid $theme-main;
+  border-radius: 4px;
+  background: #fff;
+  color: $theme-main;
+  font: inherit;
+
+  &:hover {
+    background: $theme-main;
+    color: #fff;
+  }
+}
+
+.widget-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 0.6rem 1.5rem;
+  margin-bottom: 0.8rem;
+}
+
+.widget-code {
+  display: block;
+  margin-bottom: 0.8rem;
+  white-space: pre-wrap;
+}
+
+.widget-plots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.widget-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.4rem;
+  margin: 0.6rem 0 0;
+}
+
+.widget-key {
+  display: inline-block;
+  width: 1.6rem;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+}
+
+// Key facts: a table of properties, without a header row
+.key-facts {
+  thead {
+    display: none;
+  }
+
+  td:first-child {
+    font-weight: 600;
+    min-width: 9rem;
+  }
+}

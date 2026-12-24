@@ -1,0 +1,41 @@
+project:
+  type: book
+  post-render: post-render.R
+  resources:
+    - /data/*.csv
+    - /js/*.js
+
+book:
+  title: "Probability Distributions" # working title
+  author:
+    name: "Rob J Hyndman"
+    affiliation: "Monash University, Australia"
+    url: "https://robjhyndman.com"
+  site-url: "https://OTexts.com/distributions"
+  repo-url: "https://github.com/OTexts/distributions"
+  chapters:
+    - index.qmd
+    - references.qmd
+  sidebar:
+    id: book
+    style: "docked"
+    footer: |
+      &copy; []{#current-year} [OTexts](https://OTexts.com)&trade;\
+      [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) \
+      Built with [Quarto](https://quarto.org)
+
+bibliography: references.bib
+
+format:
+  otexts-html:
+    toc-depth: 2
+    number-sections: false # chapters will be added over time
+    theme:
+      light: [book.scss]
+    include-in-header:
+      - file: js/live-on-request.html
+    filters:
+      - live
+
+webr:
+  packages: [distributional]

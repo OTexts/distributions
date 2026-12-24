@@ -1,0 +1,29 @@
+# Probability distributions
+
+An interactive online reference book on probability distributions, using the [distributional](https://pkg.mitchelloharawild.com/distributional/) package for R.
+The plan is in [tasks/todo.md](tasks/todo.md).
+
+## Building
+
+You need R with the packages loaded in `before-each-chapter.R` (including [otexts](https://github.com/OTexts/otexts)), plus actuar, expint, jsonlite, testthat and yaml; and Quarto, Node (for the tests) and pngquant.
+
+```bash
+make          # test, then render into _book/
+make test     # check the formulas and the JavaScript
+make preview  # live preview
+```
+
+The interactive figures use JavaScript modules, so view the book with `make preview` rather than opening the files directly.
+
+## Adding a distribution
+
+1. Add an entry to `data/distributions.yml`. It supplies the key facts, the related distributions, the settings of the interactive figures, and the tests.
+2. Add its functions to `js/distributions.js`.
+3. Run `make test`, which compares every formula with **distributional** and with numerical integration, and the JavaScript with **distributional**. The tests use the R version of each formula (`r`), so also check by eye that the displayed version (`tex`) matches it.
+4. Write the chapter, using `gamma.qmd` as the model, and list it in `_quarto.yml`.
+
+So far the tests handle continuous distributions on the positive real line only.
+
+## Licence
+
+[CC BY-NC 4.0](LICENSE.txt)
