@@ -4,12 +4,12 @@ date-modified: today
 
 # Home {.unnumbered .unlisted}
 
-:::: {.otexts-cover}
+::: {.otexts-cover}
 [In development · Free to read online]{.eyebrow}
 
-A reference on probability distributions, and a guide to the [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package for R.
+A reference for commonly-used probability distributions, using the [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package for R.
 
-The encyclopedia will grow over time. There is one entry so far, a prototype for the rest.
+The encyclopedia will grow over time, starting with the distributions implemented in the [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package for R.
 
 [The gamma distribution](gamma.qmd){.btn .btn-primary}
-::::
+:::
