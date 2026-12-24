@@ -11,7 +11,7 @@ ojs_define(spec = widget_data("gamma"))
 {{< include _extensions/r-wasm/live/_knitr.qmd >}}
 
 The gamma distribution describes positive quantities whose values are skewed to the right, such as waiting times, rainfall totals and insurance claims.
-It is a natural choice when a quantity is the sum of several [exponential](exponential.qmd) waiting times, but its flexible shape makes it useful much more widely.
+It is a natural choice when a quantity is the sum of several independent [exponential](exponential.qmd) waiting times with the same rate, but its flexible shape makes it useful much more widely.
 When the shape parameter is an integer, it is also called the Erlang distribution.
 
 ## Density
@@ -98,12 +98,13 @@ In R, `generate()` uses a method that is faster for large $\alpha$, and allows a
 ## Derivation of the density
 
 Let $X$ be the time of the $\alpha$th event, and let $N$ be the number of events up to time $x$, which has a [Poisson distribution](poisson.qmd) with mean $\beta x$.
-The $\alpha$th event happens after time $x$ only if there have been fewer than $\alpha$ events by then:
+The $\alpha$th event happens after time $x$ if and only if there have been fewer than $\alpha$ events by then:
 $$
   \text{P}(X > x) = \text{P}(N < \alpha)
                   = \sum_{k=0}^{\alpha-1} \frac{(\beta x)^k e^{-\beta x}}{k!}.
 $$
-Differentiating with respect to $x$, all but one of the terms cancel, and the density is
+The density is $f(x) = -\frac{d}{dx}\text{P}(X > x)$.
+When the sum is differentiated, all but one of the terms cancel, giving
 $$
   f(x) = \frac{\beta^\alpha x^{\alpha-1}e^{-\beta x}}{(\alpha - 1)!}.
 $$
@@ -117,7 +118,7 @@ Replacing the factorial with the gamma function gives a distribution for any $\a
 So for a fixed shape, the standard deviation is proportional to the mean.
 
 **Mean, median and mode.** They always occur in the order mode, median, mean.
-There is no formula for the median, but it is within $1/(3\beta)$ of the mean [@ChenRubin1986].
+The median has no closed form in general, but it is within $1/(3\beta)$ of the mean [@ChenRubin1986].
 The cube root of $X$ is approximately normal [@WilsonHilferty1931], which gives the approximation
 $$
   \text{median} \approx \frac{\alpha}{\beta}\left( 1 - \frac{1}{9\alpha} \right)^3.
@@ -243,7 +244,7 @@ $$
   \hat\alpha = \bar{x}^2/s^2 \qquad\text{and}\qquad \hat\beta = \bar{x}/s^2.
 $$
 
-They are simple, but less accurate than the other estimators, especially when $\alpha$ is small.
+They are simple, but less accurate than the maximum likelihood estimators, especially when $\alpha$ is small.
 
 ### Maximum likelihood estimators {#maximum-likelihood}
 
@@ -287,9 +288,9 @@ $$
 Replacing the parameters by their estimates and taking square roots gives standard errors.
 The two estimates are positively correlated, strongly so when $\alpha$ is large.
 
-### Closed-form approximations
+### Other closed-form estimators
 
-Two approximations avoid the numerical solution.
+Two other pairs of estimators also avoid a numerical solution.
 
 @Thom1958 approximated the equation for the maximum likelihood estimate of the shape, giving
 $$
