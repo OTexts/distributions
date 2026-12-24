@@ -37,6 +37,26 @@ test_that("moments agree with distributional and with integration", {
       skewness = skewness(dist),
       kurtosis = kurtosis(dist)
     )
+    # The first four cumulants, from the central moments
+    cumulants <- c(m, v, integrated$skewness * v^1.5, integrated$kurtosis * v^2)
+    for (r in 1:4) {
+      value <- \(fact) {
+        do.call(evaluate, c(entry$facts[[fact]]$r, parameters, list(r = r)))
+      }
+      moment <- expectation(dist, \(x) x^r)
+      expect_equal(
+        value("moment"),
+        moment,
+        tolerance = 1e-5,
+        label = paste(label, "moment", r)
+      )
+      expect_equal(
+        value("cumulant"),
+        cumulants[r],
+        tolerance = 1e-5,
+        label = paste(label, "cumulant", r)
+      )
+    }
     for (fact in names(integrated)) {
       value <- do.call(evaluate, c(entry$facts[[fact]]$r, parameters))
       expect_equal(

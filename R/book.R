@@ -40,6 +40,8 @@ fact_labels <- c(
   skewness = "Skewness",
   kurtosis = "Excess kurtosis",
   entropy = "Entropy",
+  moment = "$r$th moment about zero",
+  cumulant = "$r$th cumulant",
   mgf = "Moment generating function",
   cf = "Characteristic function",
   survival = "Survival function",

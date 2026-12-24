@@ -97,6 +97,14 @@ The histogram collects the total waiting times, and the line is the gamma densit
 waitingTimes({Plot, Inputs})
 ```
 
+The same idea gives a way to generate random values when $\alpha$ is an integer.
+If $U_1,\dots,U_\alpha$ are independent and [uniform](uniform.qmd) on $(0, 1)$, then each $-\log(U_i)/\beta$ is an exponential waiting time, so
+$$
+  -\frac{1}{\beta}\log\prod_{i=1}^{\alpha} U_i \sim \text{Gamma}(\alpha, \beta).
+$$
+This is how the figure works.
+In R, `generate()` uses a method that is faster for large $\alpha$, and allows any $\alpha > 0$.
+
 ::: {.callout-note collapse="true"}
 ## Why is the waiting time a gamma variable?
 
@@ -123,6 +131,14 @@ There is no formula for the median, but it is within $1/(3\beta)$ of the mean [@
 
 **Sums.** Adding independent gamma variables with the *same rate* gives another gamma variable, and the shapes add.
 This fails if the rates differ.
+
+**Integer shape.** The cdf has a closed form when $\alpha$ is an integer (the Erlang distribution):
+$$
+  F(x) = 1 - e^{-\beta x}\sum_{k=0}^{\alpha-1}\frac{(\beta x)^k}{k!}.
+$$
+
+**Exponential family.** The gamma distribution belongs to the [exponential family](families.qmd), with natural parameters $\alpha - 1$ and $-\beta$ for the statistics $\log x$ and $x$.
+So $\sum\log x_i$ and $\sum x_i$ contain all the information in a sample about the parameters, and the estimates [below](#estimation) depend on nothing else.
 
 **Logarithms.** $\text{E}[\log X] = \psi(\alpha) - \log\beta$, where $\psi$ is the digamma function.
 
@@ -215,7 +231,7 @@ related_distributions("gamma")
 Take care with the [inverse gamma distribution](inverse-gamma.qmd).
 The gamma *rate* becomes its *scale*, so if $X$ is `dist_gamma(a, rate = b)`, then $1/X$ is `dist_inverse_gamma(a, scale = b)`.
 
-## Estimation
+## Estimation {#estimation}
 
 For independent observations $x_1,\dots,x_n$ with mean $\bar{x}$ and variance $s^2$, matching the mean and variance gives the **moment estimators**
 $$

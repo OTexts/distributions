@@ -63,6 +63,14 @@ facts:
     tex: '\alpha - \log\beta + \log\Gamma(\alpha) + (1 - \alpha)\psi(\alpha)'
     note: 'where $\psi$ is the digamma function'
     r: shape - log(rate) + lgamma(shape) + (1 - shape) * digamma(shape)
+  moment:
+    tex: '\dfrac{\Gamma(\alpha + r)}{\beta^r\,\Gamma(\alpha)}'
+    when: 'r > -\alpha'
+    r: gamma(shape + r) / (rate^r * gamma(shape))
+  cumulant:
+    tex: '(r - 1)!\,\alpha/\beta^r'
+    note: 'for $r = 1, 2, \dots$'
+    r: factorial(r - 1) * shape / rate^r
   mgf:
     tex: 'M(t) = \left(1 - t/\beta\right)^{-\alpha}'
     when: 't < \beta'
@@ -105,6 +113,17 @@ related:
     text: 'If $Y \sim \text{Gamma}(\alpha_2, \beta)$ is independent of $X$, then $X/(X + Y) \sim \text{Beta}(\alpha, \alpha_2)$.'
     lhs: sapply(p, \(u) quad(\(y) cdf1(X, y * u / (1 - u)) * dens1(dist_gamma(1.5, rate), y), 0, Inf))
     rhs: cdf1(dist_beta(shape, 1.5), p)
+  - to: beta-prime
+    name: Beta prime
+    type: Ratio
+    text: 'If $Y \sim \text{Gamma}(\alpha_2, \beta)$ is independent of $X$, then $X/Y \sim \text{Beta prime}(\alpha, \alpha_2)$.'
+    lhs: sapply(x, \(z) quad(\(y) cdf1(X, y * z) * dens1(dist_gamma(1.5, rate), y), 0, Inf))
+    rhs: cdf1(dist_beta(shape, 1.5), x / (1 + x))
+  - to: dirichlet
+    type: Ratio
+    text: 'If $Y_i \sim \text{Gamma}(\alpha_i, \beta)$ are independent for $i = 1,\dots,k$, then $(Y_1,\dots,Y_k)/\sum_i Y_i \sim \text{Dirichlet}(\alpha_1,\dots,\alpha_k)$.'
+    lhs: quad(\(s) dens1(X, 0.2 * s) * dens1(dist_gamma(1.5, rate), 0.3 * s) * dens1(dist_gamma(2, rate), 0.5 * s) * s^2, 0, Inf)
+    rhs: dens1(dist_dirichlet(list(c(shape, 1.5, 2))), cbind(0.2, 0.3, 0.5))
   - to: inverse-gamma
     name: Inverse gamma
     type: Transformation
