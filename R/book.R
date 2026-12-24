@@ -1,0 +1,120 @@
+# Helpers which turn data/distributions.yml into the tables and figures of the
+# chapters. Sourced by before-each-chapter.R and the tests.
+
+distribution_data <- function(name = NULL) {
+  # YAML such as [0.2, 10] is read as a list, because the types differ
+  as_numbers <- function(x) if (is.list(x)) unlist(x) else x
+  entries <- yaml::read_yaml(here::here("data/distributions.yml")) |>
+    lapply(\(d) {
+      d$parameters <- lapply(d$parameters, \(p) {
+        p$range <- as_numbers(p$range)
+        p
+      })
+      d$figure <- lapply(d$figure, as_numbers)
+      d
+    })
+  if (is.null(name)) entries else entries[[name]]
+}
+
+math <- function(x) paste0("$", x, "$")
+
+# Link to a chapter if it has been written, or just the name if not
+chapter_link <- function(to, name = NULL) {
+  name <- name %||% stringr::str_to_sentence(to)
+  if (file.exists(here::here(paste0(to, ".qmd")))) {
+    paste0("[", name, "](", to, ".qmd)")
+  } else {
+    name
+  }
+}
+
+# The facts in the order they are always listed. The survival and hazard
+# functions are only given for lifetime distributions
+fact_labels <- c(
+  density = "Density",
+  mass = "Probability mass",
+  cdf = "Cdf",
+  quantile = "Quantile function",
+  mean = "Mean",
+  median = "Median",
+  mode = "Mode",
+  variance = "Variance",
+  skewness = "Skewness",
+  kurtosis = "Excess kurtosis",
+  entropy = "Entropy",
+  mgf = "Moment generating function",
+  cf = "Characteristic function",
+  survival = "Survival function",
+  hazard = "Hazard function"
+)
+optional_facts <- c("density", "mass", "survival", "hazard")
+
+format_fact <- function(fact) {
+  value <- if (is.null(fact$tex)) "No closed form" else math(fact$tex)
+  if (!is.null(fact$when)) {
+    value <- paste0(value, " if ", math(fact$when))
+  }
+  if (!is.null(fact$note)) {
+    # A note starting with a capital is a new sentence
+    joiner <- if (grepl("^[A-Z]", fact$note)) ". " else ", "
+    value <- paste0(value, joiner, fact$note)
+  }
+  value
+}
+
+key_facts <- function(name) {
+  d <- distribution_data(name)
+  missing <- setdiff(names(fact_labels), c(names(d$facts), optional_facts))
+  if (length(missing) > 0) {
+    stop("No entry for ", toString(missing), " in the facts for ", name)
+  }
+  arguments <- purrr::map_chr(d$parameters, "name")
+  parameters <- purrr::map_chr(d$parameters, \(p) {
+    paste0(math(p$domain), " (`", p$name, "`)")
+  })
+  facts <- d$facts[intersect(names(fact_labels), names(d$facts))]
+  tibble::tibble(
+    Property = c(
+      "Notation",
+      "Constructor",
+      "Parameters",
+      "Support",
+      fact_labels[names(facts)]
+    ),
+    Value = c(
+      math(paste0("X \\sim ", d$notation)),
+      paste0("`", d$constructor, "(", toString(arguments), ")`"),
+      toString(parameters),
+      math(d$support$tex),
+      purrr::map_chr(facts, format_fact)
+    )
+  ) |>
+    knitr::kable(format = "pipe", col.names = c("", ""))
+}
+
+related_distributions <- function(name) {
+  related <- distribution_data(name)$related
+  tibble::tibble(
+    Distribution = purrr::map_chr(related, \(r) {
+      if (r$to == name) distribution_data(name)$name else chapter_link(r$to, r$name)
+    }),
+    Type = purrr::map_chr(related, "type"),
+    Relationship = purrr::map_chr(related, "text")
+  ) |>
+    knitr::kable(format = "pipe")
+}
+
+# What the interactive figures need to know, for ojs_define()
+widget_data <- function(name) {
+  d <- distribution_data(name)
+  list(
+    name = name,
+    constructor = d$constructor,
+    parameters = lapply(
+      d$parameters,
+      `[`,
+      c("name", "label", "range", "step", "default")
+    ),
+    figure = d$figure
+  )
+}
