@@ -38,6 +38,7 @@ format:
     include-in-header:
       - file: js/live-on-request.html
     filters:
+      - links.lua
       - live
 
 webr:

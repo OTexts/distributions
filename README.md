@@ -21,6 +21,10 @@ The interactive figures use JavaScript modules, so view the book with `make prev
 3. Run `make test`, which compares every formula with **distributional** and with numerical integration, and the JavaScript with **distributional**. The tests use the R version of each formula (`r`), so also check by eye that the displayed version (`tex`) matches it.
 4. Write the chapter, using `gamma.qmd` as the model, and list it in `_quarto.yml`.
 
+Link to every distribution you mention, with `[Poisson](poisson.qmd)`, even if its chapter isn't written.
+Until it is, `links.lua` shows the name without a link.
+The names of planned chapters are in `data/planned-chapters.txt`.
+
 So far the tests handle continuous distributions on the positive real line only.
 
 ## Licence

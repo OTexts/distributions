@@ -10,7 +10,7 @@ ojs_define(spec = widget_data("gamma"))
 {{< include _extensions/r-wasm/live/_knitr.qmd >}}
 
 The gamma distribution describes positive quantities whose values are skewed to the right, such as waiting times, rainfall totals and insurance claims.
-It is a natural choice when a quantity is the sum of several exponential waiting times, but its flexible shape makes it useful much more widely.
+It is a natural choice when a quantity is the sum of several [exponential](exponential.qmd) waiting times, but its flexible shape makes it useful much more widely.
 When the shape parameter is an integer, it is also called the **Erlang distribution**.
 
 ## Explore
@@ -41,7 +41,7 @@ key_facts("gamma")
 The **shape** $\alpha$ controls the form of the density.
 
 * If $\alpha < 1$, the density is unbounded at zero and always decreasing.
-* If $\alpha = 1$, it is the exponential density, which starts at $\beta$ and decreases.
+* If $\alpha = 1$, it is the [exponential](exponential.qmd) density, which starts at $\beta$ and decreases.
 * If $\alpha > 1$, it starts at zero and rises to a single peak. The larger $\alpha$ is, the more symmetric the density becomes.
 
 The **rate** $\beta$ only changes the scale. Doubling the rate halves every value, but the density keeps its form.
@@ -85,7 +85,7 @@ Software also differs in its choice.
 ## Where it comes from
 
 Suppose events occur at random, at a constant average rate of $\beta$ per unit of time.
-Then the time until the first event has an exponential distribution with rate $\beta$, and so does the time between each event and the next.
+Then the time until the first event has an [exponential distribution](exponential.qmd) with rate $\beta$, and so does the time between each event and the next.
 The total time until the $\alpha$th event is the sum of $\alpha$ of these gaps, and it has a $\text{Gamma}(\alpha, \beta)$ distribution.
 
 Simulate this below with $\beta = 1$.
@@ -100,7 +100,7 @@ waitingTimes({Plot, Inputs})
 ::: {.callout-note collapse="true"}
 ## Why is the waiting time a gamma variable?
 
-Let $X$ be the time of the $\alpha$th event, and let $N$ be the number of events up to time $x$, so $N \sim \text{Poisson}(\beta x)$.
+Let $X$ be the time of the $\alpha$th event, and let $N$ be the number of events up to time $x$, which has a [Poisson distribution](poisson.qmd) with mean $\beta x$.
 The $\alpha$th event happens after time $x$ only if there have been fewer than $\alpha$ events by then:
 $$
   \text{P}(X > x) = \text{P}(N < \alpha) = \sum_{k=0}^{\alpha-1} \frac{(\beta x)^k e^{-\beta x}}{k!}.
@@ -212,7 +212,7 @@ In this table, $X \sim \text{Gamma}(\alpha, \beta)$.
 related_distributions("gamma")
 ```
 
-Take care with the inverse gamma distribution.
+Take care with the [inverse gamma distribution](inverse-gamma.qmd).
 The gamma *rate* becomes its *scale*, so if $X$ is `dist_gamma(a, rate = b)`, then $1/X$ is `dist_inverse_gamma(a, scale = b)`.
 
 ## Estimation
@@ -243,7 +243,7 @@ fit_gamma <- function(x) {
 All the observations must be positive, because of the logarithms.
 Very small values that have been rounded can have a large effect on the estimates.
 
-**Bayesian inference.** The gamma distribution is the conjugate prior for the rate of a Poisson or exponential distribution, and for the precision (the reciprocal of the variance) of a normal distribution with known mean.
+**Bayesian inference.** The gamma distribution is the conjugate prior for the rate of a [Poisson](poisson.qmd) or [exponential](exponential.qmd) distribution, and for the precision (the reciprocal of the variance) of a [normal distribution](normal.qmd) with known mean.
 For example, if the prior for a Poisson mean is $\text{Gamma}(\alpha, \beta)$, then after observing counts $y_1,\dots,y_n$ the posterior is $\text{Gamma}(\alpha + \sum y_i, \beta + n)$.
 
 ## Example: rainfall in Melbourne
@@ -315,7 +315,7 @@ The observed proportions were `{r} sprintf("%.2f", observed[["Feb"]])` and `{r} 
 
 ## Notes
 
-* **Zeros.** The gamma distribution gives no probability to zero. If the data include exact zeros, such as days without rain, model them separately; `dist_inflated()` adds a probability at zero.
-* **Alternatives.** The lognormal and Weibull distributions have similar shapes. The lognormal has a heavier right tail than the gamma. The Weibull tail is heavier when its shape is less than 1, and lighter when it is more than 1.
+* **Zeros.** The gamma distribution gives no probability to zero. If the data include exact zeros, such as days without rain, model them separately; an [inflated distribution](inflated.qmd), from `dist_inflated()`, adds a probability at zero.
+* **Alternatives.** The [lognormal](lognormal.qmd) and [Weibull](weibull.qmd) distributions have similar shapes. The lognormal has a heavier right tail than the gamma. The Weibull tail is heavier when its shape is less than 1, and lighter when it is more than 1.
 * **Numerical care.** For large $\alpha$, both $\Gamma(\alpha)$ and $x^{\alpha-1}$ can overflow, so work with log densities, using `density(dist, x, log = TRUE)`.
 * **Further reading.** @JohnsonKotzBalakrishnan1994 give a comprehensive account.

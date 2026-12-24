@@ -21,14 +21,9 @@ distribution_data <- function(name = NULL) {
 
 math <- function(x) paste0("$", x, "$")
 
-# Link to a chapter if it has been written, or just the name if not
+# Link to a chapter. links.lua removes the link if it hasn't been written
 chapter_link <- function(to, name = NULL) {
-  name <- name %||% stringr::str_to_sentence(to)
-  if (file.exists(here::here(paste0(to, ".qmd")))) {
-    paste0("[", name, "](", to, ".qmd)")
-  } else {
-    name
-  }
+  paste0("[", name %||% stringr::str_to_sentence(to), "](", to, ".qmd)")
 }
 
 # The facts in the order they are always listed. The survival and hazard
