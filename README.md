@@ -27,6 +27,12 @@ The names of planned chapters are in `data/planned-chapters.txt`.
 
 So far the tests handle continuous distributions on the positive real line only.
 
+## Colours
+
+All figures use the Okabe-Ito palette, and each colour means the same thing in every chapter: for example, the mean is always vermilion.
+The roles are defined in `js/colours.js` and in `colours` in `R/book.R`.
+Use colour, not line type, to tell lines apart.
+
 ## Licence
 
 [CC BY-NC 4.0](LICENSE.txt)

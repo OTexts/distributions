@@ -4,11 +4,9 @@
 //   explorer({Plot, Inputs}, spec)
 // where spec comes from widget_data() in R/book.R.
 
+import { colours } from "./colours.js";
 import { distributions } from "./distributions.js";
 
-const BLUE = "#0072B2";
-const ORANGE = "#D55E00";
-const GREEN = "#009E73";
 const POINTS = 400;
 
 // ---- Helpers ----
@@ -104,9 +102,9 @@ export function explorer({ Plot, Inputs }, spec) {
     }
 
     const marks = [
-      { name: "Mean", x: mean, colour: ORANGE, dash: null },
-      { name: "Median", x: median, colour: GREEN, dash: "7,4" },
-      { name: "Mode", x: mode, colour: "#555", dash: "2,3" },
+      { name: "Mean", x: mean, colour: colours.mean },
+      { name: "Median", x: median, colour: colours.median },
+      { name: "Mode", x: mode, colour: colours.mode },
     ];
     const { width, height } = panels(plots, 2);
     const density = Plot.plot({
@@ -122,14 +120,13 @@ export function explorer({ Plot, Inputs }, spec) {
           Plot.ruleX([m.x], {
             stroke: m.colour,
             strokeWidth: 2,
-            strokeDasharray: m.dash,
             clip: true,
           })
         ),
         Plot.line(curve(f, xlim), {
           x: "x",
           y: "y",
-          stroke: BLUE,
+          stroke: colours.curve,
           strokeWidth: 2.5,
           clip: true,
         }),
@@ -152,12 +149,12 @@ export function explorer({ Plot, Inputs }, spec) {
             [median, 0.5],
             [median, 0],
           ],
-          { stroke: GREEN, strokeWidth: 2, strokeDasharray: "7,4", clip: true }
+          { stroke: colours.median, strokeWidth: 2, clip: true }
         ),
         Plot.line(curve(F, xlim), {
           x: "x",
           y: "y",
-          stroke: BLUE,
+          stroke: colours.curve,
           strokeWidth: 2.5,
           clip: true,
         }),
@@ -170,9 +167,7 @@ export function explorer({ Plot, Inputs }, spec) {
     summary.replaceChildren(
       ...marks.map((m) => {
         const key = element("span", "widget-key");
-        key.style.borderTop = `3px ${
-          m.dash === null ? "solid" : m.dash === "7,4" ? "dashed" : "dotted"
-        } ${m.colour}`;
+        key.style.borderTop = `3px solid ${m.colour}`;
         return element("span", "", key, `${m.name} ${format(m.x)}`);
       }),
       element("span", "", `Standard deviation ${format(dist.sd(par))}`)
@@ -223,15 +218,15 @@ export function probability({ Plot, Inputs }, spec, { lower = 1, upper = 4 } = {
             ? Plot.areaY(curve(f, [a, b]), {
                 x: "x",
                 y: "y",
-                fill: ORANGE,
-                fillOpacity: 0.45,
+                fill: colours.area,
+                fillOpacity: 0.6,
                 clip: true,
               })
             : null,
           Plot.line(curve(f, spec.figure.x), {
             x: "x",
             y: "y",
-            stroke: BLUE,
+            stroke: colours.curve,
             strokeWidth: 2.5,
             clip: true,
           }),
@@ -313,8 +308,8 @@ export function waitingTimes({ Plot, Inputs }) {
           x: "to",
           y: 0,
           r: 6,
-          fill: (d, i) => (i === segments.length - 1 ? ORANGE : "#fff"),
-          stroke: ORANGE,
+          fill: (d, i) => (i === segments.length - 1 ? colours.event : "#fff"),
+          stroke: colours.event,
           strokeWidth: 2,
           clip: true,
         }),
@@ -345,12 +340,12 @@ export function waitingTimes({ Plot, Inputs }) {
           x2: "x2",
           y1: 0,
           y2: "y",
-          fill: ORANGE,
-          fillOpacity: 0.45,
+          fill: colours.area,
+          fillOpacity: 0.6,
           inset: 0.5,
           clip: true,
         }),
-        Plot.line(line, { x: "x", y: "y", stroke: BLUE, strokeWidth: 2.5 }),
+        Plot.line(line, { x: "x", y: "y", stroke: colours.curve, strokeWidth: 2.5 }),
         Plot.ruleY([0]),
       ],
     });

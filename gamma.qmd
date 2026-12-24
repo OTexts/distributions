@@ -319,8 +319,8 @@ curves <- rain_fits |>
   reframe(rain = seq(0.5, 250, by = 0.5), .by = c(month, dist)) |>
   mutate(density = map2_dbl(dist, rain, \(d, x) density(d, x)[[1]]))
 ggplot(rain, aes(rain)) +
-  geom_histogram(aes(y = after_stat(density)), binwidth = 10, boundary = 0, fill = "grey75") +
-  geom_line(aes(y = density), data = curves, colour = "#0072B2", linewidth = 0.8) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 10, boundary = 0, fill = colours[["area"]], alpha = 0.6) +
+  geom_line(aes(y = density), data = curves, colour = colours[["curve"]], linewidth = 0.8) +
   facet_wrap(vars(month)) +
   coord_cartesian(xlim = c(0, 200)) +
   labs(x = "Rainfall (mm)", y = "Density")

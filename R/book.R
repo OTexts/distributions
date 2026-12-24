@@ -19,6 +19,17 @@ distribution_data <- function(name = NULL) {
   d
 }
 
+# The role of each colour in every chapter, as in js/colours.js. For groups, such
+# as several shapes, use the default discrete scale, which has the same palette
+colours <- c(
+  curve = "#0072B2", # density, mass function or cdf
+  area = "#56B4E9", # probabilities, and histograms of data or simulations
+  mean = "#D55E00",
+  median = "#009E73",
+  mode = "#CC79A7",
+  event = "#E69F00" # single observations or events
+)
+
 math <- function(x) paste0("$", x, "$")
 
 # Link to a chapter. links.lua removes the link if it hasn't been written
