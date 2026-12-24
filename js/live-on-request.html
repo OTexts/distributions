@@ -1,0 +1,72 @@
+<script>
+// quarto-live downloads R (webR) and its packages as soon as a page opens. This
+// waits until a reader first presses "Run Code", then runs that cell when R is
+// ready. It replaces the runtime's WebR class with one whose construction,
+// which starts the download, is put off until init() is allowed to proceed.
+(() => {
+  let start;
+  const requested = new Promise((resolve) => (start = resolve));
+
+  function onRequest(WebR) {
+    return function (options) {
+      let webR;
+      return new Proxy({}, {
+        get(_, key) {
+          if (key === "init") {
+            return async () => {
+              await requested;
+              webR = new WebR(options);
+              return webR.init();
+            };
+          }
+          const value = webR?.[key];
+          return typeof value === "function" ? value.bind(webR) : value;
+        },
+      });
+    };
+  }
+
+  let runtime;
+  Object.defineProperty(window, "_exercise_ojs_runtime", {
+    configurable: true,
+    get: () => runtime,
+    set: (value) => {
+      // The runtime's WebR is a namespace, which contains the class
+      const WebR = { ...value.WebR, WebR: onRequest(value.WebR.WebR) };
+      runtime = { ...value, WebR };
+    },
+  });
+
+  const runButton = ".exercise-editor-btn-run-code";
+  function request(event) {
+    if (event.type === "keydown" && !["Enter", " "].includes(event.key)) return;
+    const button = event.target.closest?.(runButton);
+    if (!button || document.documentElement.classList.contains("r-requested")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    document.documentElement.classList.add("r-requested");
+    start();
+    // Run the cell once R has started, when the button is enabled
+    const ready = setInterval(() => {
+      if (!button.classList.contains("disabled")) {
+        clearInterval(ready);
+        button.click();
+      }
+    }, 200);
+  }
+  document.addEventListener("click", request, true);
+  document.addEventListener("keydown", request, true);
+})();
+</script>
+<style>
+/* Until R is requested, the button works and nothing appears to be loading */
+html:not(.r-requested) .exercise-editor-btn-run-code.disabled {
+  pointer-events: auto;
+  opacity: 1;
+}
+html:not(.r-requested) .exercise-loading-indicator,
+html:not(.r-requested) .exercise-cell .spinner-grow,
+html:not(.r-requested) .exercise-cell .spinner-border {
+  display: none !important;
+}
+</style>
