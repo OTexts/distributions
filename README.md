@@ -1,7 +1,6 @@
 # Probability distributions
 
 An interactive online reference book on probability distributions, using the [distributional](https://pkg.mitchelloharawild.com/distributional/) package for R.
-The plan is in [tasks/todo.md](tasks/todo.md).
 
 ## Building
 
