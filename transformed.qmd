@@ -1,0 +1,3 @@
+# Transformed distributions {#sec-transformed .unnumbered}
+
+To be completed.

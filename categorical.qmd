@@ -1,0 +1,3 @@
+# Categorical distribution {#sec-categorical .unnumbered}
+
+To be completed.

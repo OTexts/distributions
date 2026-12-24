@@ -1,0 +1,3 @@
+# Logistic distribution {#sec-logistic .unnumbered}
+
+To be completed.

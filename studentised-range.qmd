@@ -1,0 +1,3 @@
+# Studentised range distribution {#sec-studentised-range .unnumbered}
+
+To be completed.

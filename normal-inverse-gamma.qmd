@@ -1,0 +1,3 @@
+# Normal-inverse-gamma distribution {#sec-normal-inverse-gamma .unnumbered}
+
+To be completed.

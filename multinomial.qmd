@@ -1,0 +1,3 @@
+# Multinomial distribution {#sec-multinomial .unnumbered}
+
+To be completed.

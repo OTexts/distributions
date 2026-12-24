@@ -1,0 +1,3 @@
+# Truncated distributions {#sec-truncated .unnumbered}
+
+To be completed.

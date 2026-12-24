@@ -1,0 +1,3 @@
+# Rayleigh distribution {#sec-rayleigh .unnumbered}
+
+To be completed.

@@ -1,0 +1,3 @@
+# Student's *t* distribution {#sec-student-t .unnumbered}
+
+To be completed.

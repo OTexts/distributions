@@ -1,0 +1,3 @@
+# Choosing and checking a distribution {#sec-choosing .unnumbered}
+
+To be completed.

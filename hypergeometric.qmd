@@ -1,0 +1,3 @@
+# Hypergeometric distribution {#sec-hypergeometric .unnumbered}
+
+To be completed.

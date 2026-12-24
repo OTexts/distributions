@@ -1,0 +1,3 @@
+# Special cases and extensions {#sec-special-cases .unnumbered}
+
+To be completed.

@@ -1,0 +1,3 @@
+# Logarithmic distribution {#sec-logarithmic .unnumbered}
+
+To be completed.

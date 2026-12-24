@@ -1,0 +1,3 @@
+# Multivariate hypergeometric distribution {#sec-multivariate-hypergeometric .unnumbered}
+
+To be completed.

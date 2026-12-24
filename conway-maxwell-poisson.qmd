@@ -1,0 +1,3 @@
+# Conway–Maxwell–Poisson distribution {#sec-conway-maxwell-poisson .unnumbered}
+
+To be completed.

@@ -1,0 +1,3 @@
+# The distributional package {#sec-distributional .unnumbered}
+
+To be completed.

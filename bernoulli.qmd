@@ -1,0 +1,3 @@
+# Bernoulli distribution {#sec-bernoulli .unnumbered}
+
+To be completed.

@@ -1,0 +1,3 @@
+# Uniform distribution {#sec-uniform .unnumbered}
+
+To be completed.

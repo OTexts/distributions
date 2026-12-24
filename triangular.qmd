@@ -1,0 +1,3 @@
+# Triangular distribution {#sec-triangular .unnumbered}
+
+To be completed.

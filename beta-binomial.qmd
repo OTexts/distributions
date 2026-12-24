@@ -1,0 +1,3 @@
+# Beta-binomial distribution {#sec-beta-binomial .unnumbered}
+
+To be completed.

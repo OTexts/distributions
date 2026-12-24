@@ -1,0 +1,3 @@
+# Inverse exponential distribution {#sec-inverse-exponential .unnumbered}
+
+To be completed.

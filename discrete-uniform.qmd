@@ -1,0 +1,3 @@
+# Discrete uniform distribution {#sec-discrete-uniform .unnumbered}
+
+To be completed.

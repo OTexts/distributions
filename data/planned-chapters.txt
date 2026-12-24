@@ -16,6 +16,7 @@ dirichlet
 dirichlet-multinomial
 discrete-uniform
 distributional
+estimation
 exponential
 f
 families
@@ -43,6 +44,7 @@ logistic
 lognormal
 mixtures
 multinomial
+multivariate
 multivariate-hypergeometric
 multivariate-normal
 multivariate-poisson

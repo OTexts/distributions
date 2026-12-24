@@ -15,9 +15,107 @@ book:
   site-url: "https://OTexts.com/distributions"
   chapters:
     - index.qmd
-    - part: "Univariate continuous"
+    - part: "Introduction"
       chapters:
+        - using.qmd
+        - describing.qmd
+        - distributional.qmd
+        - families.qmd
+        - estimation.qmd
+        - choosing.qmd
+    - part: "Univariate continuous: real line"
+      chapters:
+        - normal.qmd
+        - student-t.qmd
+        - cauchy.qmd
+        - laplace.qmd
+        - logistic.qmd
+        - gumbel.qmd
+        - generalised-extreme-value.qmd
+        - g-and-k.qmd
+        - horseshoe.qmd
+        - skew-normal.qmd
+        - generalised-normal.qmd
+        - stable.qmd
+    - part: "Univariate continuous: positive values"
+      chapters:
+        - exponential.qmd
         - gamma.qmd
+        - chi-squared.qmd
+        - f.qmd
+        - weibull.qmd
+        - lognormal.qmd
+        - pareto.qmd
+        - generalised-pareto.qmd
+        - inverse-gamma.qmd
+        - inverse-gaussian.qmd
+        - inverse-exponential.qmd
+        - burr.qmd
+        - tweedie.qmd
+        - studentised-range.qmd
+        - rayleigh.qmd
+        - beta-prime.qmd
+        - generalised-gamma.qmd
+        - gompertz.qmd
+    - part: "Univariate continuous: bounded intervals"
+      chapters:
+        - uniform.qmd
+        - beta.qmd
+        - triangular.qmd
+        - kumaraswamy.qmd
+        - von-mises.qmd
+    - part: "Univariate discrete"
+      chapters:
+        - bernoulli.qmd
+        - binomial.qmd
+        - discrete-uniform.qmd
+        - categorical.qmd
+        - hypergeometric.qmd
+        - geometric.qmd
+        - negative-binomial.qmd
+        - poisson.qmd
+        - logarithmic.qmd
+        - poisson-inverse-gaussian.qmd
+        - beta-binomial.qmd
+        - zipf.qmd
+        - skellam.qmd
+        - conway-maxwell-poisson.qmd
+    - part: "Multivariate continuous"
+      chapters:
+        - multivariate.qmd
+        - multivariate-normal.qmd
+        - multivariate-t.qmd
+        - dirichlet.qmd
+        - wishart.qmd
+        - normal-inverse-gamma.qmd
+        - lkj.qmd
+        - copulas.qmd
+    - part: "Multivariate discrete"
+      chapters:
+        - multinomial.qmd
+        - multivariate-hypergeometric.qmd
+        - dirichlet-multinomial.qmd
+        - negative-multinomial.qmd
+        - multivariate-poisson.qmd
+    - part: "Building distributions"
+      chapters:
+        - transformed.qmd
+        - truncated.qmd
+        - inflated.qmd
+        - mixtures.qmd
+        - convolved.qmd
+        - from-data.qmd
+        - special-cases.qmd
+    - part: "Look-up tools"
+      chapters:
+        - finder.qmd
+        - relationship-map.qmd
+        - comparison.qmd
+        - property-tables.qmd
+        - software-names.qmd
+        - function-index.qmd
+        - notation.qmd
+        - special-functions.qmd
     - references.qmd
   sidebar:
     id: book

@@ -1,0 +1,3 @@
+# Dirichlet distribution {#sec-dirichlet .unnumbered}
+
+To be completed.

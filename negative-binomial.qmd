@@ -1,0 +1,3 @@
+# Negative binomial distribution {#sec-negative-binomial .unnumbered}
+
+To be completed.

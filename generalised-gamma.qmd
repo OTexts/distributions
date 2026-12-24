@@ -1,0 +1,3 @@
+# Generalised gamma distribution {#sec-generalised-gamma .unnumbered}
+
+To be completed.

@@ -1,0 +1,3 @@
+# Inflated distributions {#sec-inflated .unnumbered}
+
+To be completed.

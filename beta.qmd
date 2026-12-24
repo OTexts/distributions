@@ -1,0 +1,3 @@
+# Beta distribution {#sec-beta .unnumbered}
+
+To be completed.

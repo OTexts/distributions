@@ -1,0 +1,3 @@
+# Burr distribution {#sec-burr .unnumbered}
+
+To be completed.

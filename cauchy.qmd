@@ -1,0 +1,3 @@
+# Cauchy distribution {#sec-cauchy .unnumbered}
+
+To be completed.

@@ -1,0 +1,3 @@
+# Inverse Gaussian distribution {#sec-inverse-gaussian .unnumbered}
+
+To be completed.

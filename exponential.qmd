@@ -1,0 +1,3 @@
+# Exponential distribution {#sec-exponential .unnumbered}
+
+To be completed.

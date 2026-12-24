@@ -1,0 +1,3 @@
+# Stable distributions {#sec-stable .unnumbered}
+
+To be completed.

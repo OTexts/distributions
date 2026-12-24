@@ -1,0 +1,3 @@
+# Beta prime distribution {#sec-beta-prime .unnumbered}
+
+To be completed.

@@ -1,0 +1,3 @@
+# Inverse gamma distribution {#sec-inverse-gamma .unnumbered}
+
+To be completed.

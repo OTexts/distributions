@@ -1,0 +1,3 @@
+# Multivariate normal distribution {#sec-multivariate-normal .unnumbered}
+
+To be completed.

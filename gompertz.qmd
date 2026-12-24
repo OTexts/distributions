@@ -1,0 +1,3 @@
+# Gompertz distribution {#sec-gompertz .unnumbered}
+
+To be completed.

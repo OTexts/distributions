@@ -1,0 +1,3 @@
+# Distributions from data {#sec-from-data .unnumbered}
+
+To be completed.

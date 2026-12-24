@@ -1,0 +1,3 @@
+# Binomial distribution {#sec-binomial .unnumbered}
+
+To be completed.
