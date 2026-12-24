@@ -15,6 +15,9 @@ book:
   repo-url: "https://github.com/OTexts/distributions"
   chapters:
     - index.qmd
+    - part: "Univariate continuous"
+      chapters:
+        - gamma.qmd
     - references.qmd
   sidebar:
     id: book

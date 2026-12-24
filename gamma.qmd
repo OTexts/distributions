@@ -1,0 +1,321 @@
+# Gamma distribution {#sec-gamma .unnumbered}
+
+```{r}
+#| label: setup
+#| include: false
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("gamma"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The gamma distribution describes positive quantities whose values are skewed to the right, such as waiting times, rainfall totals and insurance claims.
+It is a natural choice when a quantity is the sum of several exponential waiting times, but its flexible shape makes it useful much more widely.
+When the shape parameter is an integer, it is also called the **Erlang distribution**.
+
+## Explore
+
+Which parameter changes the shape of the distribution, and which one only stretches it?
+To check, select "Rescale axes" and move each slider again.
+
+```{ojs}
+//| echo: false
+import {explorer, probability, waitingTimes} from "./js/widgets.js"
+explorer({Plot, Inputs}, spec)
+```
+
+<noscript>The interactive figures need JavaScript. The other figures and all of the text do not.</noscript>
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+key_facts("gamma")
+```
+:::
+
+## Parameters
+
+The **shape** $\alpha$ controls the form of the density.
+
+* If $\alpha < 1$, the density is unbounded at zero and always decreasing.
+* If $\alpha = 1$, it is the exponential density, which starts at $\beta$ and decreases.
+* If $\alpha > 1$, it starts at zero and rises to a single peak. The larger $\alpha$ is, the more symmetric the density becomes.
+
+The **rate** $\beta$ only changes the scale. Doubling the rate halves every value, but the density keeps its form.
+
+```{r}
+#| label: fig-gamma-shapes
+#| echo: false
+#| fig-cap: "Gamma densities with four shapes, all with a mean of 1."
+#| fig-alt: "Four density curves on the same axes. With shape 0.5 the curve falls steeply from a very high value at zero. With shape 1 it decreases from 1. With shape 2 it rises to a peak at 0.5 and has a long right tail. With shape 8 it is a nearly symmetric peak just below 1."
+shapes <- c(0.5, 1, 2, 8)
+expand_grid(shape = shapes, x = seq(0.01, 3.5, by = 0.01)) |>
+  mutate(density = map2_dbl(shape, x, \(a, x) density(dist_gamma(a, a), x)[[1]])) |>
+  ggplot(aes(x, density, colour = factor(shape))) +
+  geom_line(linewidth = 0.9) +
+  coord_cartesian(ylim = c(0, 1.6)) +
+  labs(x = TeX("$x$"), y = "Density", colour = TeX("Shape $\\alpha$"))
+```
+
+### Other parameterisations {.unnumbered}
+
+Three other versions are common, and confusing a rate with a scale is an easy mistake to make.
+
+| Parameters | Conversion to shape $\alpha$ and rate $\beta$ | Mean | Variance |
+|:--|:--|:--|:--|
+| Shape $\alpha$, scale $\theta$ | $\beta = 1/\theta$ | $\alpha\theta$ | $\alpha\theta^2$ |
+| Mean $\mu$, shape $\alpha$ | $\beta = \alpha/\mu$ | $\mu$ | $\mu^2/\alpha$ |
+| Mean $\mu$, standard deviation $\sigma$ | $\alpha = \mu^2/\sigma^2$, $\beta = \mu/\sigma^2$ | $\mu$ | $\sigma^2$ |
+
+The mean and shape are used in generalised linear models, where $1/\alpha$ is the dispersion parameter.
+
+Software also differs in its choice.
+
+| Software | Function | Uses |
+|:--|:--|:--|
+| **distributional** | `dist_gamma(shape, rate)` | Rate, or `scale = ` by name |
+| Base R | `dgamma(x, shape, rate)` | Rate, or `scale = ` by name |
+| Stan | `gamma(alpha, beta)` | Rate |
+| SciPy | `gamma(a, scale=)` | Scale |
+| Excel | `GAMMA.DIST(x, alpha, beta, ...)` | Scale, although it is called `beta` |
+
+## Where it comes from
+
+Suppose events occur at random, at a constant average rate of $\beta$ per unit of time.
+Then the time until the first event has an exponential distribution with rate $\beta$, and so does the time between each event and the next.
+The total time until the $\alpha$th event is the sum of $\alpha$ of these gaps, and it has a $\text{Gamma}(\alpha, \beta)$ distribution.
+
+Simulate this below with $\beta = 1$.
+The top panel shows the events in the latest simulation, with the last one filled in.
+The histogram collects the total waiting times, and the line is the gamma density.
+
+```{ojs}
+//| echo: false
+waitingTimes({Plot, Inputs})
+```
+
+::: {.callout-note collapse="true"}
+## Why is the waiting time a gamma variable?
+
+Let $X$ be the time of the $\alpha$th event, and let $N$ be the number of events up to time $x$, so $N \sim \text{Poisson}(\beta x)$.
+The $\alpha$th event happens after time $x$ only if there have been fewer than $\alpha$ events by then:
+$$
+  \text{P}(X > x) = \text{P}(N < \alpha) = \sum_{k=0}^{\alpha-1} \frac{(\beta x)^k e^{-\beta x}}{k!}.
+$$
+Differentiating with respect to $x$, all but one of the terms cancel, and the density is
+$$
+  f(x) = \frac{\beta^\alpha x^{\alpha-1}e^{-\beta x}}{(\alpha-1)!}.
+$$
+This is the gamma density, because $\Gamma(\alpha) = (\alpha-1)!$ when $\alpha$ is an integer.
+Replacing the factorial with the gamma function gives a distribution for any $\alpha > 0$.
+:::
+
+## Properties
+
+**Relative spread.** The coefficient of variation is $1/\sqrt{\alpha}$, which depends only on the shape.
+So for a fixed shape, the standard deviation is proportional to the mean.
+
+**Mean, median and mode.** They always occur in the order mode, median, mean.
+There is no formula for the median, but it is within $1/(3\beta)$ of the mean [@ChenRubin1986].
+
+**Sums.** Adding independent gamma variables with the *same rate* gives another gamma variable, and the shapes add.
+This fails if the rates differ.
+
+**Logarithms.** $\text{E}[\log X] = \psi(\alpha) - \log\beta$, where $\psi$ is the digamma function.
+
+**Hazard.** If $X$ is a lifetime, the hazard $h(x) = f(x)/S(x)$ is the failure rate at age $x$ among those that have survived so far.
+It decreases with age if $\alpha < 1$, is constant if $\alpha = 1$, and increases if $\alpha > 1$.
+In every case it approaches $\beta$, so very old items fail at a nearly constant rate.
+
+```{r}
+#| label: fig-gamma-hazard
+#| echo: false
+#| fig-cap: "Hazard functions for gamma distributions with rate 1. All of them approach the rate, shown by the dashed line."
+#| fig-alt: "Four hazard curves approaching a dashed horizontal line at 1. The curve for shape 0.5 decreases towards it from above, the curve for shape 1 lies along it, and the curves for shapes 2 and 5 increase towards it from zero, with shape 5 the slowest."
+expand_grid(shape = c(0.5, 1, 2, 5), x = seq(0.01, 12, by = 0.02)) |>
+  mutate(
+    dist = dist_gamma(shape, 1),
+    hazard = map2_dbl(shape, x, \(a, x) {
+      dist <- dist_gamma(a, 1)
+      density(dist, x)[[1]] / (1 - cdf(dist, x)[[1]])
+    })
+  ) |>
+  ggplot(aes(x, hazard, colour = factor(shape))) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  geom_line(linewidth = 0.9) +
+  coord_cartesian(ylim = c(0, 2)) +
+  labs(x = TeX("$x$"), y = TeX("Hazard $h(x)$"), colour = TeX("Shape $\\alpha$"))
+```
+
+## Using distributional
+
+Create a gamma distribution with `dist_gamma()`.
+The second argument is the rate; to use the scale instead, name it.
+
+```{r}
+#| label: create
+library(distributional)
+dist_gamma(shape = 3, rate = 0.5)
+dist_gamma(shape = 3, scale = 2)
+```
+
+Like all distributions in the package, it is a vector, so several can be handled at once.
+Here are three with the same mean but different shapes.
+
+```{r}
+#| label: vector
+dist <- dist_gamma(shape = c(1, 2, 8), rate = c(1, 2, 8))
+mean(dist)
+variance(dist)
+skewness(dist)
+```
+
+Probabilities and quantiles come from `cdf()` and `quantile()`, random values from `generate()`, and intervals from `hilo()` and `hdr()`.
+
+```{r}
+#| label: functions
+cdf(dist, 2)
+quantile(dist, 0.95)
+hilo(dist, 90)
+```
+
+The probability that $X$ lies in an interval is the area under the density.
+
+```{ojs}
+//| echo: false
+probability({Plot, Inputs}, spec)
+```
+
+### Try it yourself {.unnumbered}
+
+You can edit and run this code here, without installing anything.
+The first run takes several seconds, while R is downloaded.
+
+```{webr}
+library(distributional)
+dist <- dist_gamma(shape = 3, rate = 1)
+mean(dist)
+cdf(dist, 5)
+generate(dist, 5)
+```
+
+## Related distributions
+
+In this table, $X \sim \text{Gamma}(\alpha, \beta)$.
+
+```{r}
+#| label: related
+#| echo: false
+related_distributions("gamma")
+```
+
+Take care with the inverse gamma distribution.
+The gamma *rate* becomes its *scale*, so if $X$ is `dist_gamma(a, rate = b)`, then $1/X$ is `dist_inverse_gamma(a, scale = b)`.
+
+## Estimation
+
+For independent observations $x_1,\dots,x_n$ with mean $\bar{x}$ and variance $s^2$, matching the mean and variance gives the **moment estimators**
+$$
+  \hat\alpha = \bar{x}^2/s^2 \qquad\text{and}\qquad \hat\beta = \bar{x}/s^2.
+$$
+
+The **maximum likelihood estimators** are usually more accurate.
+The estimated shape is the solution of
+$$
+  \log\hat\alpha - \psi(\hat\alpha) = \log\bar{x} - \frac{1}{n}\sum_{i=1}^n \log x_i,
+$$
+which has to be found numerically, and then $\hat\beta = \hat\alpha/\bar{x}$.
+So both methods estimate the mean by $\bar{x}$.
+A short function is enough.
+
+```{r}
+#| label: fit-gamma
+fit_gamma <- function(x) {
+  target <- log(mean(x)) - mean(log(x))
+  shape <- uniroot(\(a) log(a) - digamma(a) - target, c(1e-3, 1e4), tol = 1e-8)$root
+  dist_gamma(shape, rate = shape / mean(x))
+}
+```
+
+All the observations must be positive, because of the logarithms.
+Very small values that have been rounded can have a large effect on the estimates.
+
+**Bayesian inference.** The gamma distribution is the conjugate prior for the rate of a Poisson or exponential distribution, and for the precision (the reciprocal of the variance) of a normal distribution with known mean.
+For example, if the prior for a Poisson mean is $\text{Gamma}(\alpha, \beta)$, then after observing counts $y_1,\dots,y_n$ the posterior is $\text{Gamma}(\alpha + \sum y_i, \beta + n)$.
+
+## Example: rainfall in Melbourne
+
+The gamma distribution has long been used for rainfall totals [@Thom1958].
+The file [`melbourne_rain.csv`](data/melbourne_rain.csv) contains the total rainfall in Melbourne, in millimetres, for each month from 1855 to 2014 with complete records [@GHCN2012].
+No rain at all was recorded in April 1923, so that month is omitted.
+
+```{r}
+#| label: rain
+#| message: false
+library(tidyverse)
+rain <- read_csv("data/melbourne_rain.csv") |>
+  filter(rain > 0) |>
+  mutate(month = month(month, label = TRUE))
+```
+
+We can fit a separate distribution to each calendar month, and keep the 12 results in a column of distributions.
+
+```{r}
+#| label: rain-fits
+rain_fits <- rain |>
+  summarise(dist = fit_gamma(rain), .by = month) |>
+  arrange(month) |>
+  mutate(
+    shape = parameters(dist)$shape,
+    mean = mean(dist),
+    p100 = 1 - cdf(dist, 100) # probability of more than 100 mm
+  )
+print(rain_fits, n = 12, width = Inf)
+```
+
+```{r}
+#| label: rain-numbers
+#| include: false
+summer <- rain_fits |> filter(month == "Feb")
+winter <- rain_fits |> filter(month == "Aug")
+observed <- rain |> summarise(p = mean(rain > 100), .by = month) |> deframe()
+stopifnot(
+  which.min(rain_fits$shape) == 2,
+  which.max(rain_fits$shape) == 8
+)
+```
+
+The average rainfall is much the same in late summer and late winter, `{r} round(summer$mean)` mm in February and `{r} round(winter$mean)` mm in August.
+What changes is the shape: `{r} round(summer$shape, 1)` in February and `{r} round(winter$shape, 1)` in August.
+Winter months are reliably damp, while summer months are often dry and occasionally very wet.
+
+```{r}
+#| label: fig-rain
+#| echo: false
+#| fig-asp: 0.75
+#| fig-cap: "Monthly rainfall in Melbourne, 1855–2014, with the fitted gamma densities."
+#| fig-alt: "Twelve histograms of rainfall, one for each month, with a fitted density curve on each. The curves for January to March are strongly skewed, with many small values and long right tails. Those for June to September are narrower and more symmetric, with peaks near 40 millimetres. The curves follow the histograms closely."
+curves <- rain_fits |>
+  reframe(rain = seq(0.5, 250, by = 0.5), .by = c(month, dist)) |>
+  mutate(density = map2_dbl(dist, rain, \(d, x) density(d, x)[[1]]))
+ggplot(rain, aes(rain)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 10, boundary = 0, fill = "grey75") +
+  geom_line(aes(y = density), data = curves, colour = "#0072B2", linewidth = 0.8) +
+  facet_wrap(vars(month)) +
+  coord_cartesian(xlim = c(0, 200)) +
+  labs(x = "Rainfall (mm)", y = "Density")
+```
+
+The difference matters for extremes.
+The fitted probability of more than 100 mm is `{r} sprintf("%.2f", summer$p100)` in February but only `{r} sprintf("%.2f", winter$p100)` in August.
+The observed proportions were `{r} sprintf("%.2f", observed[["Feb"]])` and `{r} sprintf("%.2f", observed[["Aug"]])`.
+
+## Notes
+
+* **Zeros.** The gamma distribution gives no probability to zero. If the data include exact zeros, such as days without rain, model them separately; `dist_inflated()` adds a probability at zero.
+* **Alternatives.** The lognormal and Weibull distributions have similar shapes. The lognormal has a heavier right tail than the gamma. The Weibull tail is heavier when its shape is less than 1, and lighter when it is more than 1.
+* **Numerical care.** For large $\alpha$, both $\Gamma(\alpha)$ and $x^{\alpha-1}$ can overflow, so work with log densities, using `density(dist, x, log = TRUE)`.
+* **Further reading.** @JohnsonKotzBalakrishnan1994 give a comprehensive account.
