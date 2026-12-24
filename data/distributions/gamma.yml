@@ -111,15 +111,21 @@ related:
     rhs: cdf1(dist_gamma(shape + 1.5, rate), x)
   - to: beta
     type: Ratio
-    text: 'If $Y \sim \text{Gamma}(\alpha_2, \beta)$ is independent of $X$, then $X/(X + Y) \sim \text{Beta}(\alpha, \alpha_2)$.'
-    lhs: sapply(p, \(u) quad(\(y) cdf1(X, y * u / (1 - u)) * dens1(dist_gamma(1.5, rate), y), 0, Inf))
-    rhs: cdf1(dist_beta(shape, 1.5), p)
+    text: 'If $Y \sim \text{Gamma}(\alpha_2, \beta)$ is independent of $X$, then $X/(X + Y) \sim \text{Beta}(\alpha, \alpha_2)$, and it is independent of $X + Y$.'
+    # The joint density of the ratio and the sum is the product of their densities
+    lhs: dens1(X, p * x) * dens1(dist_gamma(1.5, rate), (1 - p) * x) * x
+    rhs: dens1(dist_beta(shape, 1.5), p) * dens1(dist_gamma(shape + 1.5, rate), x)
   - to: beta-prime
     name: Beta prime
     type: Ratio
-    text: 'If $Y \sim \text{Gamma}(\alpha_2, \beta)$ is independent of $X$, then $X/Y \sim \text{Beta prime}(\alpha, \alpha_2)$.'
+    text: 'If $Y \sim \text{Gamma}(\alpha_2, \beta)$ is independent of $X$, then $X/Y \sim \text{Beta}''(\alpha, \alpha_2)$.'
     lhs: sapply(x, \(z) quad(\(y) cdf1(X, y * z) * dens1(dist_gamma(1.5, rate), y), 0, Inf))
     rhs: cdf1(dist_beta(shape, 1.5), x / (1 + x))
+  - to: f
+    type: Ratio
+    text: 'If $Y \sim \text{Gamma}(\alpha_2, \beta)$ is independent of $X$, then $\dfrac{X/\alpha}{Y/\alpha_2} \sim \text{F}(2\alpha, 2\alpha_2)$.'
+    lhs: sapply(x, \(z) quad(\(y) cdf1(X, y * z * shape / 1.5) * dens1(dist_gamma(1.5, rate), y), 0, Inf))
+    rhs: cdf1(dist_f(2 * shape, 3), x)
   - to: dirichlet
     type: Ratio
     text: 'If $Y_i \sim \text{Gamma}(\alpha_i, \beta)$ are independent for $i = 1,\dots,k$, then $(Y_1,\dots,Y_k)/\sum_i Y_i \sim \text{Dirichlet}(\alpha_1,\dots,\alpha_k)$.'
@@ -131,6 +137,17 @@ related:
     text: '$1/X$ has an inverse gamma distribution with shape $\alpha$ and *scale* $\beta$.'
     lhs: 1 - cdf1(X, 1 / x)
     rhs: cdf1(dist_inverse_gamma(shape, scale = rate), x)
+  - to: generalised-gamma
+    name: Generalised gamma
+    type: Transformation
+    text: 'If $q > 0$, then $X^q$ has a generalised gamma distribution, with density proportional to $x^{\alpha/q - 1}\exp(-\beta x^{1/q})$ [@Stacy1962].'
+    lhs: cdf1(X, x^2) # q = 1/2
+    rhs: sapply(x, \(z) quad(\(y) y^(2 * shape - 1) * exp(-rate * y^2), 0, z)) * 2 * rate^shape / gamma(shape)
+  - to: tweedie
+    type: Special case
+    text: '$X$ has a Tweedie distribution with mean $\alpha/\beta$, dispersion $1/\alpha$ and power 2 [@Tweedie1984]. The power has to be less than 2 in `dist_tweedie()`.'
+    lhs: variance(X)
+    rhs: mean(X)^2 / shape # dispersion * mean^power
   - to: poisson
     type: Poisson process
     text: 'If $\alpha$ is an integer and $N \sim \text{Poisson}(\beta x)$, then $\text{P}(X > x) = \text{P}(N < \alpha)$.'

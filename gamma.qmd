@@ -118,9 +118,18 @@ So for a fixed shape, the standard deviation is proportional to the mean.
 
 **Mean, median and mode.** They always occur in the order mode, median, mean.
 There is no formula for the median, but it is within $1/(3\beta)$ of the mean [@ChenRubin1986].
+The cube root of $X$ is approximately normal [@WilsonHilferty1931], which gives the approximation
+$$
+  \text{median} \approx \frac{\alpha}{\beta}\left( 1 - \frac{1}{9\alpha} \right)^3.
+$$
+The error is 1.3% when $\alpha = 1$ and less than 0.5% when $\alpha \ge 2$, but the approximation is poor when $\alpha$ is well below 1.
 
 **Sums.** Adding independent gamma variables with the *same rate* gives another gamma variable, and the shapes add.
 This fails if the rates differ.
+Conversely, for any $n$, $X$ is the sum of $n$ independent $\text{Gamma}(\alpha/n, \beta)$ variables, so the distribution is infinitely divisible.
+
+**Proportions.** If $X$ and $Y$ are independent gamma variables with the same rate, then the proportion $X/(X + Y)$ is independent of the total $X + Y$.
+Only gamma variables have this property, among independent positive variables that are not constant [@Lukacs1955].
 
 **Integer shape.** The cdf has a closed form when $\alpha$ is an integer (the Erlang distribution):
 $$
@@ -134,9 +143,13 @@ $$
 The parameters and $x$ only occur together in the first two terms, each of which is a function of the parameters multiplied by a function of $x$.
 This makes the gamma distribution a member of the [exponential family](families.qmd).
 The multipliers $\alpha - 1$ and $-\beta$ are its natural parameters, and $\log x$ and $x$ are its sufficient statistics.
-For a sample, $\sum\log x_i$ and $\sum x_i$ therefore contain all the information about the parameters, and the maximum likelihood estimates [below](#estimation) depend on the data only through them.
+For a sample, $\sum\log x_i$ and $\sum x_i$ therefore contain all the information about the parameters, and the maximum likelihood estimates [below](#maximum-likelihood) depend on the data only through them.
 
-**Logarithms.** $\text{E}[\log X] = \psi(\alpha) - \log\beta$, where $\psi$ is the digamma function.
+**Maximum entropy.** Of all distributions on the positive real line with the same values of $\text{E}[X]$ and $\text{E}[\log X]$, the gamma distribution has the largest entropy.
+This follows from its exponential family form [@Jaynes1957].
+
+**Logarithms.** $\text{E}[\log X] = \psi(\alpha) - \log\beta$ and $\text{Var}(\log X) = \psi'(\alpha)$, where $\psi$ is the digamma function and $\psi'$ is its derivative, the trigamma function.
+The variance does not depend on the rate.
 
 **Hazard.** If $X$ is a lifetime, the hazard $h(x) = f(x)/S(x)$ is the failure rate at age $x$ among those that have survived so far.
 It decreases with age if $\alpha < 1$, is constant if $\alpha = 1$, and increases if $\alpha > 1$.
@@ -220,18 +233,25 @@ The gamma *rate* becomes its *scale*, so if $X$ is `dist_gamma(a, rate = b)`, th
 
 ## Estimation {#estimation}
 
-For independent observations $x_1,\dots,x_n$ with mean $\bar{x}$ and variance $s^2$, matching the mean and variance gives the **moment estimators**
+Let $x_1,\dots,x_n$ be independent observations with mean $\bar{x}$ and variance $s^2$.
+All the estimators below satisfy $\hat\alpha/\hat\beta = \bar{x}$, so they estimate the mean of the distribution by the sample mean.
+
+### Moment estimators
+
+Matching the mean and variance gives
 $$
   \hat\alpha = \bar{x}^2/s^2 \qquad\text{and}\qquad \hat\beta = \bar{x}/s^2.
 $$
 
-The **maximum likelihood estimators** are usually more accurate.
+They are simple, but less accurate than the other estimators, especially when $\alpha$ is small.
+
+### Maximum likelihood estimators {#maximum-likelihood}
+
 The estimated shape is the solution of
 $$
   \log\hat\alpha - \psi(\hat\alpha) = \log\bar{x} - \frac{1}{n}\sum_{i=1}^n \log x_i,
 $$
 which has to be found numerically, and then $\hat\beta = \hat\alpha/\bar{x}$.
-So both methods estimate the mean by $\bar{x}$.
 A short function is enough.
 
 ```{r}
@@ -248,10 +268,52 @@ fit_gamma <- function(x) {
 }
 ```
 
-All the observations must be positive, because of the logarithms.
 Very small values that have been rounded can have a large effect on the estimates.
 
-**Bayesian inference.** The gamma distribution is the conjugate prior for the rate of a [Poisson](poisson.qmd) or [exponential](exponential.qmd) distribution, and for the precision (the reciprocal of the variance) of a [normal distribution](normal.qmd) with known mean.
+The Fisher information matrix for $(\alpha, \beta)$ from one observation is
+$$
+  \begin{pmatrix}
+    \psi'(\alpha) & -1/\beta       \\
+    -1/\beta      & \alpha/\beta^2
+  \end{pmatrix}.
+$$
+Inverting it and dividing by $n$ gives the approximate variances in large samples:
+$$
+  \text{Var}(\hat\alpha) \approx \frac{\alpha}{n\{\alpha\psi'(\alpha) - 1\}}
+  \qquad
+  \text{and}\qquad \text{Var}(\hat\beta)
+  \approx \frac{\beta^2\psi'(\alpha)}{n\{\alpha\psi'(\alpha) - 1\}}.
+$$
+Replacing the parameters by their estimates and taking square roots gives standard errors.
+The two estimates are positively correlated, strongly so when $\alpha$ is large.
+
+### Closed-form approximations
+
+Two approximations avoid the numerical solution.
+
+@Thom1958 approximated the equation for the maximum likelihood estimate of the shape, giving
+$$
+  \hat\alpha \approx \frac{1 + \sqrt{1 + 4d/3}}{4d},
+  \qquad
+  \text{where}\quad d = \log\bar{x} - \frac{1}{n}\sum_{i=1}^n \log x_i,
+$$
+and then $\hat\beta = \hat\alpha/\bar{x}$.
+This is within 1% of the maximum likelihood estimate when $\hat\alpha \ge 1$, but it is 4% too large when $\hat\alpha = 0.5$, and worse for smaller values.
+
+@YeChen2017 derived estimators from the likelihood equations of the [generalised gamma distribution](generalised-gamma.qmd).
+They amount to replacing the covariance in $\text{Cov}(X, \log X) = 1/\beta$ by its sample version:
+$$
+  \frac{1}{\hat\beta} = \frac{1}{n}\sum_{i=1}^n x_i\log x_i
+                        - \bar{x}\,\frac{1}{n}\sum_{i=1}^n \log x_i
+  \qquad
+  \text{and}\qquad \hat\alpha = \hat\beta\bar{x}.
+$$
+These are almost as accurate as the maximum likelihood estimators.
+Using the divisor $n - 1$ in the sample covariance makes the estimator of $1/\beta$ unbiased.
+
+### Bayesian inference
+
+The gamma distribution is the conjugate prior for the rate of a [Poisson](poisson.qmd) or [exponential](exponential.qmd) distribution, and for the precision (the reciprocal of the variance) of a [normal distribution](normal.qmd) with known mean.
 For example, if the prior for a Poisson mean is $\text{Gamma}(\alpha, \beta)$, then after observing counts $y_1,\dots,y_n$ the posterior is $\text{Gamma}(\alpha + \sum y_i, \beta + n)$.
 
 ## Example: rainfall in Melbourne
