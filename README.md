@@ -4,7 +4,7 @@ An online reference book, using the [distributional](https://pkg.mitchelloharawi
 
 ## Building
 
-You need R with the packages loaded in `before-each-chapter.R` (including [otexts](https://github.com/OTexts/otexts)), plus actuar, expint, jsonlite, testthat and yaml; and Quarto, Node (for the tests) and pngquant.
+You need R with the packages actuar, distributional, dplyr, expint, ggplot2, here, jsonlite, knitr, lubridate, [otexts](https://github.com/OTexts/otexts), purrr, readr, stringr, testthat, tibble and yaml; and Quarto, Node (for the tests) and pngquant.
 
 ```bash
 make          # test, then render into _book/

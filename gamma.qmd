@@ -320,7 +320,11 @@ No rain at all was recorded in April 1923, so that month is excluded from the an
 #| label: rain
 #| message: false
 
-library(tidyverse)
+library(distributional)
+library(dplyr)
+library(lubridate)
+library(readr)
+
 rain <- read_csv("data/melbourne_rain.csv") |>
   filter(rain > 0) |>
   mutate(month = month(month, label = TRUE))
@@ -348,7 +352,7 @@ print(rain_fits, n = 12, width = Inf)
 
 summer <- rain_fits |> filter(month == "Feb")
 winter <- rain_fits |> filter(month == "Aug")
-observed <- rain |> summarise(p = mean(rain > 100), .by = month) |> deframe()
+observed <- rain |> summarise(p = mean(rain > 100), .by = month) |> tibble::deframe()
 stopifnot(
   which.min(rain_fits$shape) == 2,
   which.max(rain_fits$shape) == 8
@@ -370,9 +374,14 @@ Winter months are reliably damp, while summer months are often dry and occasiona
 #|   Those for June to September are narrower and more symmetric, with peaks near 40 millimetres.
 #|   The curves follow the histograms closely.
 
+library(ggplot2)
+
 curves <- rain_fits |>
-  reframe(rain = seq(0.5, 250, by = 0.5), .by = c(month, dist)) |>
-  mutate(density = map2_dbl(dist, rain, \(d, x) density(d, x)[[1]]))
+  reframe(
+    rain = seq(0.5, 250, by = 0.5),
+    density = density(dist, rain)[[1]],
+    .by = month
+  )
 ggplot(rain, aes(rain)) +
   geom_histogram(
     aes(y = after_stat(density)),

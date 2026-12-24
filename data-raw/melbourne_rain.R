@@ -3,7 +3,9 @@
 # ASN00086071).
 # Only months with a rainfall observation on every day are kept. Later years are
 # dropped, as most of their months have missing days.
-library(tidyverse)
+library(dplyr)
+library(lubridate)
+library(readr)
 
 url <- "https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_station/ASN00086071.csv.gz"
 read_csv(
