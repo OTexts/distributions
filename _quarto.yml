@@ -140,6 +140,7 @@ format:
       - file: js/no-javascript.html
     filters:
       - links.lua
+      - sidebar.lua
       - live
 
 webr:
