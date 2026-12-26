@@ -1125,6 +1125,22 @@ groups = ["main"]
 metadata = { RemoteHash = "0bc5d10e5a34285d4f9e9c572c058c386b9e1515d8faebc1496b2680138280a8" }
 
 [[targets.packages]]
+package = "vecvec"
+version = "2.1.0"
+binary = true
+platform = "aarch64-apple-darwin"
+dependencies = [
+    "S7",
+    "cli",
+    "rlang",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-12-23/bin/macosx/sonoma-arm64/contrib/4.6/vecvec_2.1.0.tgz"]
+target = "bin/macosx/sonoma-arm64/4.6/vecvec_2.1.0-c77cf1db.tgz"
+groups = ["main"]
+metadata = { RemoteHash = "0a8289d751d4da705c80b3b23e1f7e0c3257bfa7a3a9364e7ae1552c924ebe6b" }
+
+[[targets.packages]]
 package = "cpp11"
 version = "0.5.5"
 binary = true
@@ -1267,21 +1283,24 @@ metadata = { RemoteHash = "00c1667797822f7ec46d10675a09facf8c1aea3c582e0f7223fa6
 
 [[targets.packages]]
 package = "distributional"
-version = "0.9.0"
-binary = true
-platform = "aarch64-apple-darwin"
+version = "0.9.0.9000"
+binary = false
+platform = "source"
 dependencies = [
+    "vecvec",
+    "S7",
     "lifecycle",
     "numDeriv",
+    "cli",
     "pillar",
     "rlang",
     "vctrs",
     "generics",
 ]
-sources = ["https://p3m.dev/cran/2026-09-09/bin/macosx/sonoma-arm64/contrib/4.6/distributional_0.9.0.tgz"]
-target = "bin/macosx/sonoma-arm64/4.6/distributional_0.9.0-c1814c91.tgz"
+sources = ["git+https://github.com/mitchelloharawild/distributional.git#commit=3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"]
+target = "git/github/mitchelloharawild/distributional/3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"
 groups = ["main"]
-metadata = { RemoteHash = "1ed9f98e6366665db372b6a048c1b598c66a03e104e572472c96417642bf7226" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "mitchelloharawild/distributional", RemoteSha = "3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6", RemoteType = "github", RemoteUrl = "https://github.com/mitchelloharawild/distributional.git", RemoteUsername = "mitchelloharawild" }
 
 [[targets.packages]]
 package = "rlang"
@@ -2631,6 +2650,22 @@ system_requirements = "A system with zoneinfo data (e.g. /usr/share/zoneinfo). O
 metadata = { RemoteHash = "0bc5d10e5a34285d4f9e9c572c058c386b9e1515d8faebc1496b2680138280a8" }
 
 [[targets.packages]]
+package = "vecvec"
+version = "2.1.0"
+binary = false
+platform = "source"
+dependencies = [
+    "S7",
+    "cli",
+    "rlang",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-12-23/src/contrib/vecvec_2.1.0.tar.gz"]
+target = "src/vecvec_2.1.0-c77cf1db.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "0a8289d751d4da705c80b3b23e1f7e0c3257bfa7a3a9364e7ae1552c924ebe6b" }
+
+[[targets.packages]]
 package = "vctrs"
 version = "0.7.4"
 binary = false
@@ -2773,21 +2808,24 @@ metadata = { RemoteHash = "00c1667797822f7ec46d10675a09facf8c1aea3c582e0f7223fa6
 
 [[targets.packages]]
 package = "distributional"
-version = "0.9.0"
+version = "0.9.0.9000"
 binary = false
 platform = "source"
 dependencies = [
+    "vecvec",
+    "S7",
     "lifecycle",
     "numDeriv",
+    "cli",
     "pillar",
     "rlang",
     "vctrs",
     "generics",
 ]
-sources = ["https://p3m.dev/cran/2026-09-09/src/contrib/distributional_0.9.0.tar.gz"]
-target = "src/distributional_0.9.0-c1814c91.tar.gz"
+sources = ["git+https://github.com/mitchelloharawild/distributional.git#commit=3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"]
+target = "git/github/mitchelloharawild/distributional/3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"
 groups = ["main"]
-metadata = { RemoteHash = "1ed9f98e6366665db372b6a048c1b598c66a03e104e572472c96417642bf7226" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "mitchelloharawild/distributional", RemoteSha = "3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6", RemoteType = "github", RemoteUrl = "https://github.com/mitchelloharawild/distributional.git", RemoteUsername = "mitchelloharawild" }
 
 [[targets.packages]]
 package = "rlang"
@@ -4135,6 +4173,22 @@ groups = ["main"]
 metadata = { RemoteHash = "0bc5d10e5a34285d4f9e9c572c058c386b9e1515d8faebc1496b2680138280a8" }
 
 [[targets.packages]]
+package = "vecvec"
+version = "2.1.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "S7",
+    "cli",
+    "rlang",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-12-23/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/vecvec_2.1.0.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/vecvec_2.1.0-c77cf1db.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "0a8289d751d4da705c80b3b23e1f7e0c3257bfa7a3a9364e7ae1552c924ebe6b" }
+
+[[targets.packages]]
 package = "cpp11"
 version = "0.5.5"
 binary = true
@@ -4277,21 +4331,24 @@ metadata = { RemoteHash = "00c1667797822f7ec46d10675a09facf8c1aea3c582e0f7223fa6
 
 [[targets.packages]]
 package = "distributional"
-version = "0.9.0"
-binary = true
-platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+version = "0.9.0.9000"
+binary = false
+platform = "source"
 dependencies = [
+    "vecvec",
+    "S7",
     "lifecycle",
     "numDeriv",
+    "cli",
     "pillar",
     "rlang",
     "vctrs",
     "generics",
 ]
-sources = ["https://p3m.dev/cran/2026-09-09/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/distributional_0.9.0.tar.gz"]
-target = "bin/linux/manylinux_2_28-x86_64/4.6/distributional_0.9.0-c1814c91.tar.gz"
+sources = ["git+https://github.com/mitchelloharawild/distributional.git#commit=3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"]
+target = "git/github/mitchelloharawild/distributional/3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"
 groups = ["main"]
-metadata = { RemoteHash = "1ed9f98e6366665db372b6a048c1b598c66a03e104e572472c96417642bf7226" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "mitchelloharawild/distributional", RemoteSha = "3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6", RemoteType = "github", RemoteUrl = "https://github.com/mitchelloharawild/distributional.git", RemoteUsername = "mitchelloharawild" }
 
 [[targets.packages]]
 package = "rlang"
@@ -5641,6 +5698,22 @@ system_requirements = "A system with zoneinfo data (e.g. /usr/share/zoneinfo). O
 metadata = { RemoteHash = "0bc5d10e5a34285d4f9e9c572c058c386b9e1515d8faebc1496b2680138280a8" }
 
 [[targets.packages]]
+package = "vecvec"
+version = "2.1.0"
+binary = true
+platform = "x86_64-unknown-linux-gnu-ubuntu-26.04"
+dependencies = [
+    "S7",
+    "cli",
+    "rlang",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-12-23/bin/linux/resolute-x86_64/4.6/src/contrib/vecvec_2.1.0.tar.gz"]
+target = "bin/linux/resolute-x86_64/4.6/vecvec_2.1.0-c77cf1db.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "0a8289d751d4da705c80b3b23e1f7e0c3257bfa7a3a9364e7ae1552c924ebe6b" }
+
+[[targets.packages]]
 package = "cpp11"
 version = "0.5.5"
 binary = true
@@ -5783,21 +5856,24 @@ metadata = { RemoteHash = "00c1667797822f7ec46d10675a09facf8c1aea3c582e0f7223fa6
 
 [[targets.packages]]
 package = "distributional"
-version = "0.9.0"
-binary = true
-platform = "x86_64-unknown-linux-gnu-ubuntu-26.04"
+version = "0.9.0.9000"
+binary = false
+platform = "source"
 dependencies = [
+    "vecvec",
+    "S7",
     "lifecycle",
     "numDeriv",
+    "cli",
     "pillar",
     "rlang",
     "vctrs",
     "generics",
 ]
-sources = ["https://p3m.dev/cran/2026-09-09/bin/linux/resolute-x86_64/4.6/src/contrib/distributional_0.9.0.tar.gz"]
-target = "bin/linux/resolute-x86_64/4.6/distributional_0.9.0-c1814c91.tar.gz"
+sources = ["git+https://github.com/mitchelloharawild/distributional.git#commit=3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"]
+target = "git/github/mitchelloharawild/distributional/3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"
 groups = ["main"]
-metadata = { RemoteHash = "1ed9f98e6366665db372b6a048c1b598c66a03e104e572472c96417642bf7226" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "mitchelloharawild/distributional", RemoteSha = "3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6", RemoteType = "github", RemoteUrl = "https://github.com/mitchelloharawild/distributional.git", RemoteUsername = "mitchelloharawild" }
 
 [[targets.packages]]
 package = "rlang"
@@ -7145,6 +7221,22 @@ groups = ["main"]
 metadata = { RemoteHash = "0bc5d10e5a34285d4f9e9c572c058c386b9e1515d8faebc1496b2680138280a8" }
 
 [[targets.packages]]
+package = "vecvec"
+version = "2.1.0"
+binary = true
+platform = "x86_64-w64-mingw32"
+dependencies = [
+    "S7",
+    "cli",
+    "rlang",
+    "vctrs",
+]
+sources = ["https://p3m.dev/cran/2026-12-23/bin/windows/contrib/4.6/vecvec_2.1.0.zip"]
+target = "bin/windows/4.6/vecvec_2.1.0-c77cf1db.zip"
+groups = ["main"]
+metadata = { RemoteHash = "0a8289d751d4da705c80b3b23e1f7e0c3257bfa7a3a9364e7ae1552c924ebe6b" }
+
+[[targets.packages]]
 package = "cpp11"
 version = "0.5.5"
 binary = true
@@ -7287,21 +7379,24 @@ metadata = { RemoteHash = "00c1667797822f7ec46d10675a09facf8c1aea3c582e0f7223fa6
 
 [[targets.packages]]
 package = "distributional"
-version = "0.9.0"
-binary = true
-platform = "x86_64-w64-mingw32"
+version = "0.9.0.9000"
+binary = false
+platform = "source"
 dependencies = [
+    "vecvec",
+    "S7",
     "lifecycle",
     "numDeriv",
+    "cli",
     "pillar",
     "rlang",
     "vctrs",
     "generics",
 ]
-sources = ["https://p3m.dev/cran/2026-09-09/bin/windows/contrib/4.6/distributional_0.9.0.zip"]
-target = "bin/windows/4.6/distributional_0.9.0-c1814c91.zip"
+sources = ["git+https://github.com/mitchelloharawild/distributional.git#commit=3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"]
+target = "git/github/mitchelloharawild/distributional/3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"
 groups = ["main"]
-metadata = { RemoteHash = "1ed9f98e6366665db372b6a048c1b598c66a03e104e572472c96417642bf7226" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "mitchelloharawild/distributional", RemoteSha = "3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6", RemoteType = "github", RemoteUrl = "https://github.com/mitchelloharawild/distributional.git", RemoteUsername = "mitchelloharawild" }
 
 [[targets.packages]]
 package = "rlang"

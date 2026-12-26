@@ -5,7 +5,7 @@ type = "project"
 
 [dependencies]
 R = ">= 4.6"
-distributional = "*"
+distributional = { git = "https://github.com/mitchelloharawild/distributional.git" }
 dplyr = "*"
 ggplot2 = "*"
 here = "*"

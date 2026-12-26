@@ -123,3 +123,6 @@ format:
 
 webr:
   packages: [distributional]
+  repos:
+    - https://mitchelloharawild.r-universe.dev # the development version
+    - https://rconsortium.r-universe.dev # S7, which is too old in the webR repository

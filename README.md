@@ -15,7 +15,7 @@ This installs the versions given in `rproj.lock` into a library for this project
 
 - To add a package from CRAN, use `rig proj add <package>`.
 - To update all the packages, use `make update`, then `make` to check that the book still works.
-- [otexts](https://github.com/OTexts/otexts) comes from GitHub.
+- [distributional](https://github.com/mitchelloharawild/distributional) and [otexts](https://github.com/OTexts/otexts) come from GitHub. The book uses the development version of distributional, fixed at the commit in `rproj.lock`. The live R code in the browser uses the latest development version, from [r-universe](https://mitchelloharawild.r-universe.dev), so run `make update` often enough to keep the two together.
 
 ```bash
 make          # test, then render into _book/

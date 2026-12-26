@@ -9,6 +9,8 @@ test_that("each distributional function links to its help page", {
   expect_in(pages, topics)
 
   exports <- getNamespaceExports("distributional")
+  # Replacement functions, such as `variates<-`, share the page of the function
+  exports <- unique(sub("<-$", "", exports))
   unlisted <- setdiff(exports, names(pages))
   # Constructors which aren't listed need a page of the same name
   expect_match(unlisted, "^dist_")

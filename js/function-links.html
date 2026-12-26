@@ -3,12 +3,14 @@
 // in chunks, in the interactive figures, and in the output of live R code. The live editor has no links,
 // because clicking there places the cursor.
 (() => {
-  const site = "https://pkg.mitchelloharawild.com/distributional/reference/";
+  // The book uses the development version of the package
+  const site = "https://pkg.mitchelloharawild.com/distributional/dev/reference/";
   // Constructors have pages of the same name, unless they are listed here.
   // tests/test-function-links.R checks these against the package
   const pages = {
     "dist_percentile": "dist_quantile",
     "cdf": "cdf",
+    "class_distribution": "class_distribution",
     "covariance": "covariance.distribution",
     "density": "density.distribution",
     "generate": "generate.distribution",
@@ -31,6 +33,7 @@
     "skewness": "skewness",
     "support": "support",
     "variance": "variance.distribution",
+    "variates": "variates",
   };
   // Base R functions, linked only when their first argument is a distribution:
   // a variable whose name starts with "dist", or a call to a constructor
