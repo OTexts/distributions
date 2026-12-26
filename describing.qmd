@@ -1,3 +1,612 @@
 # Describing a distribution {#sec-describing .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+This chapter defines the key properties of each distribution, along with the terms used to describe distributions throughout the book.
+It covers distributions of a single variable; joint distributions, covariance and correlation are in [Multivariate distributions](multivariate.qmd).
+
+## Random variables and support {#support}
+
+A random variable is written as a capital letter, such as $X$, and a value it can take as the matching small letter, $x$.
+The symbol $\sim$ means "has the distribution", and is followed by the name of a distribution and its parameters.
+For example, $X \sim \text{Gamma}(\alpha, \beta)$ means that $X$ has a Gamma distribution with parameters $\alpha$ and $\beta$.
+
+The **support** is the set of values that $X$ can take.
+For a continuous variable, it is the set where the density is positive.
+The support of a positive continuous variable can be written as either $(0, \infty)$ or $[0, \infty)$, because $\text{P}(X = 0) = 0$.
+
+- A **discrete** distribution puts all its probability on separate values, such as the integers $0, 1, 2, \dots$
+- A **continuous** distribution has a density, and gives zero probability to any single value.
+- A **mixed** distribution combines the two.
+  Daily rainfall is an example, with a positive probability of being exactly zero, and a density for the positive values.
+
+## Distribution function {#cdf}
+
+The cumulative distribution function, or cdf, is
+$$
+  F(x) = \text{P}(X \le x).
+$$
+Every random variable has a cdf, which rises from 0 to 1 and never decreases.
+The probability of an interval is
+$$
+  \text{P}(a < X \le b) = F(b) - F(a).
+$$
+A jump in the cdf at $x$ has height $\text{P}(X = x)$.
+So the cdf is a step function for a discrete distribution, has no jumps for a continuous distribution, and has both jumps and smooth sections for a mixed distribution, as shown in @fig-cdf-types.
+
+```{r}
+#| label: fig-cdf-types
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.45
+#| fig-cap: >-
+#|   The cdf of a discrete distribution (Poisson with mean 3), a continuous distribution (Gamma with shape 3 and rate 1), and a mixed distribution, which is 0 with probability 0.3 and otherwise has the same Gamma distribution.
+#|   Filled circles show the value of the cdf at each jump.
+#| fig-alt: >-
+#|   Three cdfs side by side.
+#|   The discrete one is a staircase with a step at each integer from 0.
+#|   The continuous one is a smooth curve rising from 0 to 1.
+#|   The mixed one is 0 below zero, jumps to 0.3 at zero, then rises smoothly to 1.
+
+library(ggplot2)
+
+gamma <- dist_gamma(shape = 3, rate = 1)
+types <- c("Discrete", "Continuous", "Mixed")
+dists <- c(dist_poisson(3), gamma, dist_inflated(gamma, prob = 0.3))
+# The start of each unbroken section, which includes its left end but not its right
+starts <- list(c(-1, 0:10), -1, c(-1, 0))
+sections <- purrr::pmap(list(types, dists, starts), \(type, dist, start) {
+  purrr::map2(start, c(start[-1], 10), \(from, to) {
+    x <- seq(from, to, length.out = 101)
+    # Just below `to`, so that a jump isn't included in the section before it
+    x[101] <- to - 1e-6
+    data.frame(type, from, x, y = cdf(dist, x)[[1]])
+  }) |>
+    purrr::list_rbind()
+}) |>
+  purrr::list_rbind()
+sections$type <- factor(sections$type, levels = types)
+jumps <- subset(sections, x == from & x >= 0 & x < 10)
+ggplot(sections, aes(x, y)) +
+  geom_line(aes(group = from), colour = "#0072B2", linewidth = 0.8) +
+  geom_point(data = jumps, colour = "#0072B2", size = 1.5) +
+  facet_wrap(vars(type)) +
+  labs(x = "x", y = "Cdf F(x)")
+```
+
+## Density and mass functions {#density}
+
+The **probability density function** of a continuous distribution is the derivative of the cdf, $f(x) = F'(x)$.
+The density is never negative, and the total area under the curve is 1.
+The probability of an interval is the corresponding area:
+$$
+  \text{P}(a \le X \le b) = \int_a^b f(x)\,dx.
+$$
+In @fig-density-cdf, the area to the left of $x$ is equal to the height of the cdf at $x$.
+
+```{r}
+#| label: density-cdf-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+library(patchwork)
+
+dist <- dist_gamma(shape = 3, rate = 1)
+x <- 3
+# The area to the left of x
+density_plot <- ggplot() +
+  stat_function(
+    fun = \(x) density(dist, x)[[1]],
+    geom = "area",
+    xlim = c(0, x),
+    fill = "#56B4E9"
+  ) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(0, 12),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  labs(x = "x", y = "Density f(x)")
+# The height of the cdf at x
+cdf_plot <- ggplot() +
+  geom_function(
+    fun = \(x) cdf(dist, x)[[1]],
+    xlim = c(0, 12),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  annotate(
+    "segment",
+    x = x,
+    y = 0,
+    yend = cdf(dist, x),
+    colour = "#56B4E9",
+    linewidth = 1.5
+  ) +
+  labs(x = "x", y = "Cdf F(x)")
+density_plot / cdf_plot
+```
+
+```{ojs}
+//| echo: false
+
+import {densityCdf, locationScale} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-density-cdf
+//| echo: false
+//| fig-cap: >-
+//|   Density (top) and cdf (bottom) of a Gamma distribution with shape 3 and rate 1.
+//|   The shaded area is equal to the height of the cdf.
+
+densityCdf({Plot, Inputs})
+```
+
+A density is not a probability, and can be greater than 1, or even infinite at some points.
+The units of a density are the reciprocal of the units of $x$.
+For a small width $\delta$, the probability that $X$ is within $\delta/2$ of $x$ is approximately $f(x)\,\delta$.
+
+The **probability mass function** of a discrete distribution is $f(x) = \text{P}(X = x)$.
+These probabilities add to 1 over the support, so unlike a density, a mass function cannot be greater than 1.
+
+A mixed distribution needs both a mass function for its jumps and a density for the rest.
+Many of the definitions below are integrals involving $f(x)$.
+For a discrete distribution, the integral is replaced with a sum over the support.
+
+## Quantile function {#quantiles}
+
+The $p$ quantile of a distribution is the smallest value with a cdf of at least $p$:
+$$
+  Q(p) = \min\{x : F(x) \ge p\}, \qquad 0 < p < 1.
+$$
+For a continuous distribution with a cdf that is strictly increasing on its support, the quantile function is the inverse of the cdf, $Q(p) = F^{-1}(p)$.
+For a discrete distribution, the cdf skips most values of $p$, so $F(Q(p))$ is often greater than $p$.
+
+Some quantiles have their own names.
+
+| Name                      | Values of $p$             |
+| :------------------------ | :------------------------ |
+| Median                    | 0.5                       |
+| Lower and upper quartiles | 0.25 and 0.75             |
+| Deciles                   | $0.1, 0.2, \dots, 0.9$    |
+| Percentiles               | $0.01, 0.02, \dots, 0.99$ |
+
+The **interquartile range** is $Q(0.75) - Q(0.25)$.
+This measure of spread exists even when the variance does not.
+The interquartile range of a Normal distribution is 1.349 times the standard deviation.
+
+**Probability integral transform.** If $X$ is continuous, then $F(X)$ has a [Uniform distribution](uniform.qmd) on $(0, 1)$.
+Conversely, if $U$ is Uniform on $(0, 1)$, then $Q(U)$ has cdf $F$, whether that distribution is continuous, discrete or mixed.
+Values from any distribution can therefore be simulated by applying its quantile function to Uniform random numbers.
+
+## Highest density regions {#hdr}
+
+The interval from $Q(\alpha/2)$ to $Q(1 - \alpha/2)$ contains $X$ with probability $1 - \alpha$ if $X$ is continuous.
+Many other regions have the same probability.
+The **highest density region**, or HDR, is the one where the density is highest [@Hyndman1996]:
+$$
+  R_\alpha = \{x : f(x) \ge f_\alpha\},
+$$
+where $f_\alpha$ is chosen so that $\text{P}(X \in R_\alpha) = 1 - \alpha$.
+No region with the same probability is smaller.
+
+For a symmetric distribution with a single peak, the two regions are the same.
+The HDR of a skewed distribution is shifted towards the mode, and a distribution with several modes can have an HDR made up of separate intervals.
+Both cases are shown in @fig-hdr.
+
+```{r}
+#| label: fig-hdr
+#| code-fold: true
+#| fig-asp: 0.5
+#| fig-cap: >-
+#|   Regions containing 90% of the probability of a Gamma distribution with shape 3 and rate 1, and of a mixture of two Normal distributions.
+#|   The highest density region of the mixture is in two parts.
+#| fig-alt: >-
+#|   Two densities, each with horizontal bars below for two types of 90% region.
+#|   For the skewed Gamma density, the highest density region is further to the left, and shorter, than the interval between quantiles.
+#|   For the mixture, which has two peaks, the interval between quantiles is unbroken, but the highest density region has a gap around the low point between the peaks.
+
+library(ggplot2)
+
+dists <- c(
+  Gamma = dist_gamma(shape = 3, rate = 1),
+  Mixture = dist_mixture(
+    dist_normal(-2, 1),
+    dist_normal(2, 1),
+    weights = c(1 / 3, 2 / 3)
+  )
+)
+limits <- list(c(0, 10), c(-6, 6))
+curves <- purrr::pmap(list(names(dists), dists, limits), \(name, dist, limit) {
+  x <- seq(limit[1], limit[2], length.out = 401)
+  data.frame(name, x, y = density(dist, x)[[1]])
+}) |>
+  purrr::list_rbind()
+regions <- purrr::map2(names(dists), dists, \(name, dist) {
+  q <- quantile(dist, c(0.05, 0.95))[[1]]
+  h <- unlist(hdr(dist, 90))
+  rbind(
+    data.frame(name, type = "Quantiles", y = -0.012, from = q[1], to = q[2]),
+    data.frame(
+      name,
+      type = "Highest density",
+      y = -0.028,
+      from = h[startsWith(names(h), "lower")],
+      to = h[startsWith(names(h), "upper")]
+    )
+  )
+}) |>
+  purrr::list_rbind()
+ggplot() +
+  geom_line(aes(x, y), data = curves, colour = "#0072B2", linewidth = 0.8) +
+  geom_segment(
+    aes(x = from, xend = to, y = y, colour = type),
+    data = regions,
+    linewidth = 2
+  ) +
+  scale_colour_manual(
+    values = c(Quantiles = "#E69F00", "Highest density" = "#D55E00")
+  ) +
+  facet_wrap(vars(name), scales = "free_x") +
+  labs(x = "x", y = "Density f(x)", colour = "90% region")
+```
+
+## Mean, median and mode {#averages}
+
+The **mean**, or expected value, is the average of the possible values, weighted by their probabilities:
+$$
+  \mu = \text{E}[X] = \int_{-\infty}^\infty x f(x)\,dx.
+$$
+Similarly, the mean of any function of $X$ is $\text{E}[g(X)] = \int_{-\infty}^\infty g(x)f(x)\,dx$.
+The mean can be infinite, as for a [Pareto distribution](pareto.qmd) with shape 1 or less.
+The mean is undefined if the positive and negative parts of the integral are both infinite, as for the [Cauchy distribution](cauchy.qmd).
+
+The **median**, $Q(0.5)$, always exists.
+If the cdf is equal to 0.5 over an interval, any value in that interval divides the probability in half, and $Q(0.5)$ is the smallest such value.
+The mean and median are never more than one standard deviation apart [@HotellingSolomons1932].
+
+A **mode** is a value where the density or mass function has its maximum.
+There can be more than one mode: every point in the support of a [Uniform distribution](uniform.qmd) is a mode, and a [Poisson distribution](poisson.qmd) has two modes (one integer apart) if its mean is an integer.
+A distribution with several separate peaks is called multimodal, even if the peaks have different heights.
+
+The median of a symmetric distribution is at the centre of symmetry.
+So is the mean, provided the distribution has one, and the mode if there is a single peak.
+
+## Variance and other moments {#moments}
+
+The **variance** is the mean squared distance from the mean, and the **standard deviation** $\sigma$ is its square root:
+$$
+  \sigma^2 = \text{Var}(X) = \text{E}[(X - \mu)^2] = \text{E}[X^2] - \mu^2.
+$$
+The standard deviation has the same units as $X$.
+For positive variables, spread is often described relative to the mean by the **coefficient of variation**, $\sigma/\mu$, which has no units.
+
+The mean and variance are examples of moments.
+
+- The $r$th **moment about zero** is $\text{E}[X^r]$.
+- The $r$th **central moment** is $\mu_r = \text{E}[(X - \mu)^r]$.
+
+A moment exists if $\text{E}[|X|^r]$ is finite, in which case all lower moments exist as well.
+The number of moments that exist depends on the [tails](#tails).
+
+## Skewness and excess kurtosis {#skewness-kurtosis}
+
+**Skewness** measures asymmetry, using the third central moment:
+$$
+  \gamma_1 = \text{E}\left[ \left( \frac{X - \mu}{\sigma} \right)^3 \right]
+           = \frac{\mu_3}{\sigma^3}.
+$$
+Skewness is usually positive when the right tail is longer, and negative when the left tail is longer.
+A symmetric distribution has zero skewness, provided the third moment exists, but zero skewness does not imply symmetry.
+For example, the skewness is zero if $X$ takes the values $-4$, $1$ and $5$ with probabilities $1/3$, $1/2$ and $1/6$.
+
+**Excess kurtosis** uses the fourth central moment:
+$$
+  \gamma_2 = \text{E}\left[ \left( \frac{X - \mu}{\sigma} \right)^4 \right] - 3
+           = \frac{\mu_4}{\sigma^4} - 3.
+$$
+With 3 subtracted, the value for a Normal distribution is zero.
+Some authors and software use "kurtosis" for the value before 3 is subtracted.
+This book and the `kurtosis()` function in **distributional** always use the excess.
+The smallest possible value is $-2$, for a variable that takes two values with equal probability.
+
+Kurtosis is often wrongly described as a measure of how peaked a distribution is.
+Values within one standard deviation of the mean contribute very little to the kurtosis, which mostly reflects the tails [@Westfall2014].
+
+@fig-skewness-kurtosis compares distributions which differ in skewness and kurtosis, but not in mean or variance.
+
+```{r}
+#| label: fig-skewness-kurtosis
+#| code-fold: true
+#| fig-asp: 0.8
+#| fig-cap: "Densities with mean 0 and variance 1, labelled with their skewness (top) and excess kurtosis (bottom)."
+#| fig-alt: >-
+#|   Two sets of densities.
+#|   In the top set, a density with skewness -1.15 has a long left tail, one with skewness 0 is symmetric, and one with skewness 1.15 has a long right tail.
+#|   In the bottom set, all three densities are symmetric.
+#|   The Uniform, with excess kurtosis -1.2, has no tails.
+#|   The Laplace, with excess kurtosis 3, has a sharp peak and more probability far from zero than the Normal, which has excess kurtosis 0.
+
+library(ggplot2)
+library(patchwork)
+
+gamma <- (dist_gamma(shape = 3, rate = 1) - 3) / sqrt(3)
+normal <- dist_normal(0, 1)
+compare <- function(dists, values, title) {
+  x <- seq(-4, 4, length.out = 801)
+  curves <- purrr::map2(dists, values, \(dist, value) {
+    data.frame(x, y = density(dist, x)[[1]], value)
+  }) |>
+    purrr::list_rbind()
+  ggplot(curves, aes(x, y, colour = factor(value, levels = values))) +
+    geom_line(linewidth = 0.8) +
+    labs(x = "x", y = "Density f(x)", colour = title)
+}
+skewness_plot <- compare(
+  c(-gamma, normal, gamma),
+  c("-1.15 (reflected Gamma)", "0 (Normal)", "1.15 (Gamma)"),
+  "Skewness"
+)
+kurtosis_plot <- compare(
+  c(dist_uniform(-sqrt(3), sqrt(3)), normal, dist_laplace(0, 1 / sqrt(2))),
+  c("-1.2 (Uniform)", "0 (Normal)", "3 (Laplace)"),
+  "Excess kurtosis"
+)
+skewness_plot / kurtosis_plot
+```
+
+## Generating functions {#generating-functions}
+
+Generating functions are used to find the moments of a distribution, and the distribution of a sum of independent variables.
+
+The **moment generating function**, or mgf, is
+$$
+  M(t) = \text{E}[e^{tX}].
+$$
+If $M(t)$ is finite for all $t$ in an open interval around zero, then all the moments exist and are equal to the derivatives of the mgf at zero, $\text{E}[X^r] = M^{(r)}(0)$.
+Under the same condition, no other distribution has the same mgf.
+Without that condition, even the full set of moments may not identify a distribution: other distributions have the same moments as the [Lognormal](lognormal.qmd) [@Heyde1963].
+
+The **cumulants** $\kappa_1, \kappa_2, \dots$ are the derivatives of $\log M(t)$ at zero.
+The first four are
+$$
+  \begin{aligned}
+    \kappa_1 & = \mu,   & \kappa_2 & = \sigma^2,          \\
+    \kappa_3 & = \mu_3, & \kappa_4 & = \mu_4 - 3\sigma^4,
+  \end{aligned}
+$$
+so the skewness is $\kappa_3/\sigma^3$ and the excess kurtosis is $\kappa_4/\sigma^4$.
+All the cumulants of a Normal distribution after the second are zero.
+
+The **characteristic function** is
+$$
+  \varphi(t) = \text{E}[e^{itX}], \qquad\text{where } i = \sqrt{-1}.
+$$
+Every distribution has a characteristic function, defined for all real $t$, and no two distributions have the same one.
+When the mgf is finite around zero, $\varphi(t) = M(it)$.
+
+The **probability generating function** is used for distributions on the integers $0, 1, 2, \dots$:
+$$
+  G(s) = \text{E}[s^X] = \sum_{x=0}^\infty f(x)s^x.
+$$
+The probabilities are given by the derivatives at zero, $f(x) = G^{(x)}(0)/x!$, and the mgf by $M(t) = G(e^t)$.
+
+**Sums.** If $X$ and $Y$ are independent, the mgf of $X + Y$ is $M_X(t)M_Y(t)$.
+Characteristic functions and probability generating functions multiply in the same way, and cumulants add.
+
+## Entropy {#entropy}
+
+**Entropy** measures how unpredictable a variable is [@Shannon1948]:
+$$
+  H(X) = -\text{E}[\log f(X)].
+$$
+This book uses natural logarithms.
+Logarithms to base 2 give the entropy in bits, which is $H(X)/\log 2$.
+
+For a discrete distribution, $f$ is the mass function, and the entropy is never negative.
+The entropy is zero only when one value has probability 1.
+Changing the values of $X$, while keeping their probabilities the same, has no effect on the entropy.
+
+For a continuous distribution, $f$ is the density, and $H(X)$ is called the differential entropy.
+Differential entropy can be negative, and changes with the units of measurement: $H(cX) = H(X) + \log|c|$.
+For example, a Uniform distribution on $(0, c)$ has entropy $\log c$, which is negative if $c < 1$.
+Differential entropies can therefore be compared only for variables measured in the same units.
+
+## Survival and hazard functions {#hazard}
+
+These functions are mainly used when $X$ is a lifetime, or the time until some event.
+
+The **survival function** is the probability of lasting beyond $x$:
+$$
+  S(x) = \text{P}(X > x) = 1 - F(x).
+$$
+If $X$ cannot be negative, its mean is the area under the survival function, $\text{E}[X] = \int_0^\infty S(x)\,dx$.
+
+The **hazard function** of a continuous distribution is the failure rate at age $x$ among those that have survived so far:
+$$
+  h(x) = \frac{f(x)}{S(x)}.
+$$
+Because the hazard is a rate, its value can be greater than 1.
+For a small width $\delta$, the probability of failing between $x$ and $x + \delta$, given survival to $x$, is approximately $h(x)\,\delta$.
+
+The hazard function determines the distribution.
+The survival function of a positive variable is related to the **cumulative hazard**, $\int_0^x h(u)\,du$, by
+$$
+  S(x) = \exp\left( -\int_0^x h(u)\,du \right).
+$$
+
+For a discrete lifetime, the hazard is the probability $\text{P}(X = x \mid X \ge x)$, so $h(x) = f(x)/(S(x) + f(x))$.
+
+@fig-hazard-shapes shows some common shapes.
+Only the [Exponential distribution](exponential.qmd) has a constant hazard, where age has no effect on the risk of failure.
+Decreasing hazards are used for items with early faults, and increasing hazards for items that wear out.
+Human mortality has a bathtub-shaped hazard, which combines the two.
+
+```{r}
+#| label: fig-hazard-shapes
+#| code-fold: true
+#| fig-asp: 0.6
+#| fig-cap: >-
+#|   Five shapes of hazard function.
+#|   Those that decrease, stay constant and increase are from Weibull distributions with shapes 0.5, 1 and 2.
+#|   The one that rises then falls is Lognormal.
+#|   The bathtub is from the smaller of two independent Weibull variables.
+#| fig-alt: >-
+#|   Five hazard functions.
+#|   One falls steeply then levels off, one is a horizontal line, one is a straight line rising from zero, one rises to a peak then slowly falls, and one falls, is almost flat, then rises steeply.
+
+library(ggplot2)
+
+hazard <- function(dist, x) density(dist, x)[[1]] / (1 - cdf(dist, x)[[1]])
+x <- seq(0.01, 2.5, length.out = 401)
+hazards <- list(
+  Decreasing = hazard(dist_weibull(shape = 0.5, scale = 1), x),
+  Constant = hazard(dist_weibull(shape = 1, scale = 1), x),
+  Increasing = hazard(dist_weibull(shape = 2, scale = 1.5), x),
+  "Rises then falls" = hazard(dist_lognormal(0, 0.8), x),
+  # The hazard of the smaller of two independent variables is the sum of theirs
+  Bathtub = hazard(dist_weibull(shape = 0.5, scale = 3), x) +
+    hazard(dist_weibull(shape = 6, scale = 2.5), x)
+)
+purrr::imap(hazards, \(h, shape) data.frame(shape, x, h)) |>
+  purrr::list_rbind() |>
+  ggplot(aes(x, h, colour = factor(shape, levels = names(hazards)))) +
+  geom_line(linewidth = 0.8) +
+  coord_cartesian(ylim = c(0, 2.5)) +
+  labs(x = "x", y = "Hazard h(x)", colour = NULL)
+```
+
+## Tails {#tails}
+
+The right tail of a distribution is described by how quickly $S(x)$ approaches zero as $x$ increases, and the left tail by how quickly $F(x)$ approaches zero as $x$ decreases.
+The descriptions below are for the right tail.
+
+- A **light tail** decreases at least as fast as some exponential function, so that $M(t)$ is finite for some $t > 0$.
+  The Normal, Gamma and Exponential distributions are examples, as is any distribution with a finite upper limit.
+- A **heavy tail** decreases more slowly than every exponential function, so that $M(t)$ is infinite for all $t > 0$.
+  The Lognormal is an example, although all its moments are finite.
+- A **power-law tail** is a heavy tail where $S(x) \approx cx^{-a}$ for large $x$, for some positive $c$ and $a$.
+  For a positive variable, $\text{E}[X^r]$ is finite only if $r < a$, so high moments do not exist.
+  Examples are the Pareto, Student's *t* and Cauchy distributions.
+
+"Heavy-tailed" is also used more loosely, for any distribution with heavier tails than the Normal.
+
+On a logarithmic vertical axis, as in @fig-tails, the survival function of an Exponential distribution is a straight line.
+Lighter tails curve downwards, and heavier tails flatten out.
+
+```{r}
+#| label: fig-tails
+#| code-fold: true
+#| fig-asp: 0.6
+#| fig-cap: >-
+#|   Survival functions on a logarithmic scale.
+#|   The Normal and Exponential distributions have light tails, the Lognormal has a heavy tail, and Student's *t* has a power-law tail.
+#| fig-alt: >-
+#|   Four survival functions with a logarithmic vertical axis.
+#|   The Normal curves downwards and falls below one in a million before x = 5.
+#|   The Exponential is a straight line that reaches that level near x = 14.
+#|   The Lognormal and Student's t flatten out, and are still above one in ten thousand at x = 30, where the Student's t is the higher of the two.
+
+library(ggplot2)
+
+dists <- c(
+  "Normal(0, 1)" = dist_normal(0, 1),
+  "Exponential(1)" = dist_exponential(1),
+  "Lognormal(0, 1)" = dist_lognormal(0, 1),
+  "Student's t, 2 df" = dist_student_t(2)
+)
+x <- seq(0, 30, length.out = 601)
+purrr::map2(names(dists), dists, \(name, dist) {
+  data.frame(name, x, y = 1 - cdf(dist, x)[[1]])
+}) |>
+  purrr::list_rbind() |>
+  subset(y > 1e-6) |>
+  ggplot(aes(x, y, colour = factor(name, levels = names(dists)))) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(x = "x", y = "Survival function S(x)", colour = NULL)
+```
+
+The tail also determines which [extreme value distribution](generalised-extreme-value.qmd) describes the largest of many independent values.
+
+## Parameters {#parameters}
+
+Most parameters are one of four types.
+
+- A **location** parameter $\mu$ shifts the distribution without changing its shape or spread.
+- A **scale** parameter $\sigma > 0$ stretches the distribution.
+- A **rate** parameter $\beta > 0$ is the reciprocal of a scale, so larger values give a narrower distribution.
+- A **shape** parameter changes the form of the distribution in a way that shifting and stretching cannot.
+
+If $Z$ has location 0 and scale 1, then $X = \mu + \sigma Z$ has location $\mu$ and scale $\sigma$.
+These need not be the mean and standard deviation.
+The [Cauchy distribution](cauchy.qmd) has a location and a scale, but no mean or standard deviation.
+The location in @fig-location-scale is the lower limit of the distribution.
+
+```{r}
+#| label: location-scale-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+location <- 2
+scale <- 1.5
+shape <- 3
+standard <- dist_gamma(shape, rate = 1)
+dist <- location + scale * standard
+ggplot() +
+  geom_function(
+    fun = \(x) density(standard, x)[[1]],
+    xlim = c(0, 16),
+    n = 401,
+    colour = "#000000"
+  ) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(location, 16),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  coord_cartesian(xlim = c(-4, 16), ylim = c(0, 0.75)) +
+  labs(x = "x", y = "Density f(x)")
+```
+
+```{ojs}
+//| label: fig-location-scale
+//| echo: false
+//| fig-cap: "Density of a Gamma distribution with a location parameter added (blue), and the density with the same shape, location 0 and scale 1 (black)."
+
+locationScale({Plot, Inputs})
+```
+
+This table shows how each property changes when a continuous variable $Z$ is shifted by $\mu$ and multiplied by $\sigma > 0$.
+
+| Property                   | $Z$                    | $X = \mu + \sigma Z$                                         |
+| :--                        | :--                    | :--                                                          |
+| Density                    | $f(z)$                 | $\dfrac{1}{\sigma}\,f\left( \dfrac{x - \mu}{\sigma} \right)$ |
+| Cdf                        | $F(z)$                 | $F\left( \dfrac{x - \mu}{\sigma} \right)$                    |
+| Quantile function          | $Q(p)$                 | $\mu + \sigma Q(p)$                                          |
+| Mean                       | $\text{E}[Z]$          | $\mu + \sigma\text{E}[Z]$                                    |
+| Variance                   | $\text{Var}(Z)$        | $\sigma^2\text{Var}(Z)$                                      |
+| Skewness, excess kurtosis  | $\gamma_1$, $\gamma_2$ | $\gamma_1$, $\gamma_2$                                       |
+| Entropy                    | $H(Z)$                 | $H(Z) + \log\sigma$                                          |
+| $r$th cumulant             | $\kappa_r$             | $\sigma^r\kappa_r$ if $r \ge 2$                              |
+| Moment generating function | $M(t)$                 | $e^{\mu t}M(\sigma t)$                                       |
+| Characteristic function    | $\varphi(t)$           | $e^{i\mu t}\varphi(\sigma t)$                                |
+| Hazard function            | $h(z)$                 | $\dfrac{1}{\sigma}\,h\left( \dfrac{x - \mu}{\sigma} \right)$ |
+
+The median and mode change in the same way as the mean.
+Skewness and excess kurtosis depend only on the shape parameters.
+
+Many distributions can be written with different sets of parameters, so each chapter includes a table of alternatives and conversions.
+Families of distributions built from a location and a scale are discussed further in [Families and relationships](families.qmd).

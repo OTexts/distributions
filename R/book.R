@@ -59,7 +59,31 @@ fact_labels <- c(
   survival = "Survival function",
   hazard = "Hazard function"
 )
+# The section of describing.qmd which defines each one
+fact_sections <- c(
+  density = "density",
+  mass = "density",
+  cdf = "cdf",
+  quantile = "quantiles",
+  mean = "averages",
+  median = "averages",
+  mode = "averages",
+  variance = "moments",
+  skewness = "skewness-kurtosis",
+  kurtosis = "skewness-kurtosis",
+  entropy = "entropy",
+  moment = "moments",
+  cumulant = "generating-functions",
+  mgf = "generating-functions",
+  cf = "generating-functions",
+  survival = "hazard",
+  hazard = "hazard"
+)
 optional_facts <- c("density", "mass", "survival", "hazard")
+
+define <- function(label, section) {
+  paste0("[", label, "](describing.qmd#", section, ")")
+}
 
 format_fact <- function(fact) {
   value <- if (is.null(fact$tex)) "No closed form" else math(fact$tex)
@@ -89,9 +113,9 @@ key_facts <- function(name) {
     Property = c(
       "Notation",
       "Constructor",
-      "Parameters",
-      "Support",
-      fact_labels[names(facts)]
+      define("Parameters", "parameters"),
+      define("Support", "support"),
+      define(fact_labels[names(facts)], fact_sections[names(facts)])
     ),
     Value = c(
       math(paste0("X \\sim ", d$notation)),

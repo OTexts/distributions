@@ -280,8 +280,7 @@ This follows from its exponential family form [@Jaynes1957].
 **Logarithms.** $\text{E}[\log X] = \psi(\alpha) - \log\beta$ and $\text{Var}(\log X) = \psi'(\alpha)$, where $\psi$ is the digamma function and $\psi'$ is its derivative, the trigamma function.
 The variance does not depend on the rate.
 
-**Hazard.** If $X$ is a lifetime, the hazard $h(x) = f(x)/S(x)$ is the failure rate at age $x$ among those that have survived so far.
-It decreases with age if $\alpha < 1$, is constant if $\alpha = 1$, and increases if $\alpha > 1$.
+**Hazard.** If $X$ is a lifetime, its [hazard](describing.qmd#hazard) decreases with age if $\alpha < 1$, is constant if $\alpha = 1$, and increases if $\alpha > 1$.
 In every case it approaches $\beta$, so very old items fail at a nearly constant rate, as shown in @fig-gamma-hazard.
 
 ```{r}

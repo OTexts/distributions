@@ -19,3 +19,10 @@ test_that("linked chapters are written or planned", {
     expect_equal(setdiff(related, known), character(), label = paste(name, "data"))
   }
 })
+
+test_that("each key fact links to the section which defines it", {
+  expect_setequal(names(fact_sections), names(fact_labels))
+  sections <- readLines(here::here("describing.qmd")) |>
+    stringr::str_match("^## .*\\{#([\\w-]+)\\}")
+  expect_in(c(fact_sections, "parameters", "support"), sections[, 2])
+})

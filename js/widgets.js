@@ -325,3 +325,126 @@ export function waitingTimes({ Plot, Inputs }) {
   );
   return connect(root, [events, buttons], draw);
 }
+
+// ---- The area under a density as the height of the cdf ----
+
+export function densityCdf({ Plot, Inputs }) {
+  const { pdf, cdf } = distributions.gamma;
+  const par = { shape: 3, rate: 1 };
+  const xlim = [0, 12];
+  const value = Inputs.range(xlim, { value: 3, step: 0.1, label: "Value x" });
+  const plots = element("div", "");
+  const summary = element("p", "widget-summary");
+  summary.setAttribute("aria-live", "polite");
+
+  function draw() {
+    const x = value.value;
+    const probability = cdf(x, par);
+    const { width, height } = plotSize(plots);
+    const panel = (f, ylim, label, ariaLabel, mark) =>
+      themedPlot(Plot, {
+        width,
+        height: 0.8 * height,
+        ariaLabel,
+        x: { domain: xlim, label: "x" },
+        y: { domain: ylim, label },
+        marks: [
+          mark,
+          Plot.line(curve(f, xlim), {
+            x: "x",
+            y: "y",
+            stroke: colours.curve,
+            strokeWidth: 2.5,
+          }),
+        ],
+      });
+    const density = (z) => pdf(z, par);
+    plots.replaceChildren(
+      panel(
+        density,
+        [0, 0.3],
+        "Density f(x)",
+        "Density, with the area to the left of x shaded",
+        Plot.areaY(x > 0 ? curve(density, [0, x]) : [], {
+          x: "x",
+          y: "y",
+          fill: colours.area,
+        })
+      ),
+      panel(
+        (z) => cdf(z, par),
+        [0, 1],
+        "Cdf F(x)",
+        "Cdf, with its height at x",
+        Plot.ruleX([x], {
+          y1: 0,
+          y2: probability,
+          stroke: colours.area,
+          strokeWidth: 4,
+        })
+      )
+    );
+    summary.replaceChildren(
+      element("span", "", `Density f(x) = ${pdf(x, par).toFixed(3)}`),
+      element("span", "", `Area = F(x) = ${probability.toFixed(3)}`)
+    );
+  }
+
+  const root = element(
+    "div",
+    "widget",
+    element("div", "widget-controls", value),
+    plots,
+    summary
+  );
+  return connect(root, [value], draw);
+}
+
+// ---- Location, scale and shape, using a shifted gamma distribution ----
+
+export function locationScale({ Plot, Inputs }) {
+  const { pdf } = distributions.gamma;
+  const location = Inputs.range([-4, 4], { value: 2, step: 0.1, label: "Location μ" });
+  const scale = Inputs.range([0.5, 2], { value: 1.5, step: 0.1, label: "Scale σ" });
+  const shape = Inputs.range([2, 6], { value: 3, step: 0.1, label: "Shape α" });
+  const plots = element("div", "");
+  const summary = element("p", "widget-summary");
+  summary.setAttribute("aria-live", "polite");
+  const xlim = [-4, 16];
+
+  function draw() {
+    const [mu, sigma, alpha] = [location, scale, shape].map((input) => input.value);
+    const { width, height } = plotSize(plots);
+    const line = (m, s, stroke, strokeWidth) =>
+      Plot.line(
+        curve((x) => pdf(x - m, { shape: alpha, rate: 1 / s }), xlim),
+        { x: "x", y: "y", stroke, strokeWidth, clip: true }
+      );
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Density with a location, scale and shape parameter",
+        ariaDescription: `Location ${mu}, scale ${sigma} and shape ${alpha}`,
+        x: { domain: xlim, label: "x" },
+        y: { domain: [0, 0.75], label: "Density f(x)" },
+        marks: [line(0, 1, colours.reference, 1.5), line(mu, sigma, colours.curve, 2.5)],
+      })
+    );
+    summary.replaceChildren(
+      element("span", "", `Mean ${format(mu + sigma * alpha)}`),
+      element("span", "", `Standard deviation ${format(sigma * Math.sqrt(alpha))}`),
+      element("span", "", `Skewness ${format(2 / Math.sqrt(alpha))}`)
+    );
+  }
+
+  const inputs = [location, scale, shape];
+  const root = element(
+    "div",
+    "widget",
+    element("div", "widget-controls", ...inputs),
+    plots,
+    summary
+  );
+  return connect(root, inputs, draw);
+}
