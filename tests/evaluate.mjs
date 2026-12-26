@@ -13,6 +13,7 @@ const results = cases.map(({ name, parameters, x, p }) => {
     quantile: p.map((v) => d.quantile(v, parameters)),
     mean: d.mean(parameters),
     sd: d.sd(parameters),
+    modes: [d.mode(parameters)].flat(),
   };
 });
 console.log(JSON.stringify(results));

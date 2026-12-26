@@ -5,7 +5,7 @@
 // where spec comes from widget_data() in R/book.R.
 
 import { colours } from "./colours.js";
-import { binomialPmf, distributions } from "./distributions.js";
+import { binomialPmf, distributions, dnorm, multinomialPmf, uniformSumPdf } from "./distributions.js";
 import { themedPlot } from "./theme.js";
 
 const POINTS = 400;
@@ -29,9 +29,18 @@ const code = (spec, parameters) =>
     .map((p) => `${p.name} = ${parameters[p.name]}`)
     .join(", ")})`;
 
-// The slider has a limited range, but any positive value can be typed in the box
+// The values which each type of parameter can take. Most must be positive
+const allowed = {
+  positive: (value) => value > 0,
+  real: (value) => Number.isFinite(value),
+  probability: (value) => value > 0 && value <= 1,
+  count: (value) => value > 0 && Number.isInteger(value),
+};
+
+// The slider has a limited range, but any allowed value can be typed in the box
 function parameterInputs(Inputs, spec) {
-  const valid = (box, p) => box.valueAsNumber > 0 || box.valueAsNumber === p.range[0];
+  const valid = ({ valueAsNumber: value }, p) =>
+    allowed[p.type ?? "positive"](value) || value === p.range[0];
   const inputs = spec.parameters.map((p) => {
     const title = p.title ?? p.name;
     const input = Inputs.range(p.range, {
@@ -42,8 +51,10 @@ function parameterInputs(Inputs, spec) {
     });
     input.noValidate = true; // or Enter would reject values between the steps
     const box = input.querySelector("input[type=number]");
-    box.min = 0;
-    box.removeAttribute("max");
+    if (p.type === "real") box.removeAttribute("min");
+    else box.min = 0;
+    if (p.type === "probability") box.max = 1;
+    else box.removeAttribute("max");
     return input;
   });
   // The value of an input is limited to the range of its slider, so read the box.
@@ -60,10 +71,11 @@ function parameterInputs(Inputs, spec) {
   return { inputs, values };
 }
 
-// Axes which are rescaled to suit the parameters, unless they have been fixed
-function fixableAxes(Inputs) {
-  const fix = Inputs.toggle({ label: "Fix axes", value: false });
-  let current;
+// Axes which are rescaled to suit the parameters, unless they have been fixed. If
+// they start fixed, `current` gives their limits. This is for distributions which
+// would otherwise look the same whatever the parameters
+function fixableAxes(Inputs, current) {
+  const fix = Inputs.toggle({ label: "Fix axes", value: current !== undefined });
   const axes = (rescaled) => {
     if (!fix.value || !current) current = rescaled();
     return current;
@@ -130,7 +142,10 @@ function dotKey(colour) {
 export function explorer({ Plot, Inputs }, spec) {
   const dist = distributions[spec.name];
   const { inputs, values } = parameterInputs(Inputs, spec);
-  const { fix, axes } = fixableAxes(Inputs);
+  const { fix, axes } = fixableAxes(
+    Inputs,
+    spec.axes && { xlim: spec.axes.xlim, top: spec.axes.ylim[1] }
+  );
   const plots = element("div", "");
   const call = element("code", "widget-code");
   const summary = element("p", "widget-summary");
@@ -138,24 +153,34 @@ export function explorer({ Plot, Inputs }, spec) {
 
   function draw() {
     const par = values();
+    if (dist.valid && !dist.valid(par)) {
+      call.textContent = code(spec, par);
+      plots.replaceChildren();
+      summary.textContent = "There is no distribution with these parameters.";
+      return;
+    }
     const f = (x) => dist.pdf(x, par);
     const mean = dist.mean(par);
     const median = dist.quantile(0.5, par);
-    const mode = dist.mode(par);
+    const modes = [dist.mode(par)].flat();
 
     const { xlim, top } = axes(() => {
       // Start at 0 until the mean is 8 standard deviations away, then move
       // gradually to the lower tail. (With no variation, the weight is NaN)
       const weight = Math.min(1, Math.max(0, mean / (8 * dist.sd(par)) - 1)) || 0;
-      const lower = weight * dist.quantile(0.005, par);
-      let upper = dist.quantile(0.995, par);
+      let [lower, upper] = dist.axis?.(par) ?? [
+        weight * dist.quantile(0.005, par),
+        dist.quantile(0.995, par),
+      ];
       if (spec.discrete && upper === 0) upper = 1; // all the probability is at 0
-      // A density which is infinite at the mode has to be cut off somewhere
-      const peak = f(mode);
-      return {
-        xlim: [lower, upper],
-        top: 1.08 * (Number.isFinite(peak) ? peak : f(0.02 * upper)),
+      // A density which is infinite at a mode has to be cut off somewhere
+      const height = (mode) => {
+        const inside = mode === upper ? 0.98 : 0.02;
+        const peak = f(mode);
+        return Number.isFinite(peak) ? peak : f(lower + inside * (upper - lower));
       };
+      const peaks = modes.length > 0 ? modes : [median];
+      return { xlim: [lower, upper], top: 1.08 * Math.max(...peaks.map(height)) };
     });
     // The averages of a count often coincide, so they are marked by points in
     // separate rows below the axis, not by lines
@@ -164,8 +189,9 @@ export function explorer({ Plot, Inputs }, spec) {
     const marks = [
       { name: "Mean", x: mean, colour: colours.mean },
       { name: "Median", x: median, colour: colours.median },
-      { name: "Mode", x: mode, colour: colours.mode },
+      ...modes.map((x) => ({ name: "Mode", x, colour: colours.mode })),
     ].sort((a, b) => a.x - b.x); // so the legend matches the order of the lines
+    const rows = { Mean: 1, Median: 2, Mode: 3 }; // for a discrete distribution
     const { width, height } = plotSize(plots);
     const density = themedPlot(Plot, {
       width,
@@ -177,10 +203,10 @@ export function explorer({ Plot, Inputs }, spec) {
       marks: spec.discrete
         ? [
             ...spikes(Plot, mass(f, xlim), colours.curve),
-            ...marks.map((m, i) =>
+            ...marks.map((m) =>
               Plot.dot([m.x], {
                 x: (d) => d,
-                y: () => -0.05 * (i + 1) * top,
+                y: () => -0.05 * rows[m.name] * top,
                 fill: m.colour,
                 r: 4.5,
                 clip: true,
@@ -687,4 +713,521 @@ export function binomialLimit({ Plot, Inputs }) {
     summary
   );
   return connect(root, [mean, size], draw);
+}
+
+// ---- Parts of the figures below ----
+
+// A figure with inputs at the top, plots, and a line of text. draw(plots, summary)
+// is called when an input changes
+function figure(inputs, draw) {
+  const plots = element("div", "");
+  const summary = element("p", "widget-summary");
+  summary.setAttribute("aria-live", "polite");
+  const controls = element("div", "widget-controls", ...inputs);
+  const root = element("div", "widget", controls, plots, summary);
+  return connect(root, inputs, () => draw(plots, summary));
+}
+
+const item = (...children) => element("span", "", ...children);
+const line = (Plot, data, stroke, strokeWidth = 2.5) =>
+  Plot.line(data, { x: "x", y: "y", stroke, strokeWidth, clip: true });
+
+// ---- Sums of independent variables approaching a Normal ----
+
+export function centralLimit({ Plot, Inputs }) {
+  // The density at z of the sum of n variables, after subtracting its mean and
+  // dividing by its standard deviation
+  const sums = {
+    Exponential(z, n) {
+      const sd = Math.sqrt(n);
+      return sd * distributions.gamma.pdf(n + z * sd, { shape: n, rate: 1 });
+    },
+    Uniform(z, n) {
+      const sd = Math.sqrt(n / 12);
+      return sd * uniformSumPdf(n / 2 + z * sd, n);
+    },
+  };
+  const type = Inputs.select(Object.keys(sums), { label: "Variables" });
+  const terms = Inputs.range([1, 20], { value: 3, step: 1, label: "Number n" });
+  const xlim = [-4, 4];
+
+  return figure([type, terms], (plots, summary) => {
+    const n = terms.value;
+    const { width, height } = plotSize(plots);
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Density of a standardised sum",
+        ariaDescription: `Sum of ${n} ${type.value} variables, and the standard Normal density`,
+        x: { domain: xlim, label: "Standardised sum z" },
+        y: { domain: [0, 1], label: "Density" },
+        marks: [
+          line(Plot, curve(dnorm, xlim), colours.reference, 1.5),
+          line(Plot, curve((z) => sums[type.value](z, n), xlim), colours.curve),
+        ],
+      })
+    );
+    summary.replaceChildren(
+      item(lineKey(colours.curve), `Sum of ${n} ${type.value} variable${n === 1 ? "" : "s"}`),
+      item(lineKey(colours.reference), "Normal")
+    );
+  });
+}
+
+// ---- The lack of memory of an Exponential distribution ----
+
+export function remainingLife({ Plot, Inputs }) {
+  const age = Inputs.range([0, 4], { value: 1.5, step: 0.1, label: "Age s" });
+  const xlim = [0, 6];
+
+  return figure([age], (plots, summary) => {
+    const s = age.value;
+    const survival = Math.exp(-s);
+    const { width, height } = plotSize(plots);
+    const conditional = curve((x) => Math.exp(-(x - s)), [s, xlim[1]]);
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Density of a lifetime, and its density given survival to age s",
+        ariaDescription: `Exponential density with rate 1, and the same density starting at ${s}`,
+        x: { domain: xlim, label: "Lifetime x" },
+        y: { domain: [0, 1], label: "Density" },
+        marks: [
+          Plot.areaY(curve((x) => Math.exp(-x), [s, xlim[1]]), {
+            x: "x",
+            y: "y",
+            fill: colours.area,
+            fillOpacity: 0.6,
+          }),
+          line(Plot, curve((x) => Math.exp(-x), xlim), colours.reference, 1.5),
+          line(Plot, [{ x: s, y: 0 }, ...conditional], colours.curve),
+        ],
+      })
+    );
+    summary.replaceChildren(
+      item(lineKey(colours.reference), "All items"),
+      item(lineKey(colours.curve), `Items which survive to age ${s}`),
+      item(`Proportion surviving ${survival.toFixed(3)}`),
+      item(`Mean remaining life 1`)
+    );
+  });
+}
+
+// ---- Applying a quantile function to Uniform values ----
+
+export function inverseTransform({ Plot, Inputs }) {
+  const { pdf, cdf, quantile } = distributions.gamma;
+  const par = { shape: 3, rate: 1 };
+  const xlim = [0, 10];
+  let values = [];
+  const add = (n) => {
+    for (let i = 0; i < n; i++) {
+      const u = Math.random();
+      values.push({ u, x: quantile(u, par) });
+    }
+  };
+  const buttons = Inputs.button(
+    [
+      ["Simulate once", (n) => (add(1), n + 1)],
+      ["Simulate 100 times", (n) => (add(100), n + 1)],
+      ["Start again", (n) => ((values = []), n + 1)],
+    ],
+    { value: 0 }
+  );
+
+  return figure([buttons], (plots, summary) => {
+    const { width, height } = plotSize(plots);
+    const latest = values.at(-1);
+    const top = themedPlot(Plot, {
+      width,
+      height: 0.9 * height,
+      ariaLabel: "Cdf, with the simulated values",
+      ariaDescription: "Uniform values on the vertical axis become Gamma values on the horizontal axis",
+      x: { domain: xlim, label: "x" },
+      y: { domain: [0, 1], label: "Cdf F(x)" },
+      marks: [
+        line(Plot, curve((x) => cdf(x, par), xlim), colours.curve),
+        // On the axes themselves
+        Plot.dot(values, { x: () => xlim[0], y: "u", r: 3, fill: colours.area }),
+        Plot.dot(values, { x: "x", y: () => 0, r: 3, fill: colours.area, clip: true }),
+        latest &&
+          Plot.line([{ x: xlim[0], y: latest.u }, { x: latest.x, y: latest.u }, { x: latest.x, y: 0 }], {
+            x: "x",
+            y: "y",
+            stroke: colours.event,
+            strokeWidth: 2,
+            clip: true,
+            markerEnd: "arrow",
+          }),
+      ],
+    });
+    const binWidth = 0.5;
+    const counts = Array(xlim[1] / binWidth).fill(0);
+    values.forEach(({ x }) => x < xlim[1] && counts[Math.floor(x / binWidth)]++);
+    const bins = counts.map((count, i) => ({
+      x1: i * binWidth,
+      x2: (i + 1) * binWidth,
+      y: count / (Math.max(values.length, 1) * binWidth),
+    }));
+    const bottom = themedPlot(Plot, {
+      width,
+      height: 0.7 * height,
+      ariaLabel: "Histogram of the transformed values, with the Gamma density",
+      x: { domain: xlim, label: "x" },
+      y: { domain: [0, 0.4], label: "Density f(x)" },
+      marks: [
+        Plot.rect(bins, {
+          x1: "x1",
+          x2: "x2",
+          y1: 0,
+          y2: "y",
+          fill: colours.area,
+          fillOpacity: 0.6,
+          shapeRendering: "crispEdges",
+          clip: true,
+        }),
+        line(Plot, curve((x) => pdf(x, par), xlim), colours.curve),
+      ],
+    });
+    plots.replaceChildren(top, bottom);
+    if (!latest) {
+      summary.textContent = "Press a button to simulate.";
+      return;
+    }
+    const n = values.length;
+    summary.textContent =
+      `${n} simulation${n === 1 ? "" : "s"}. ` +
+      `The latest is u = ${latest.u.toFixed(3)}, giving x = ${latest.x.toFixed(2)}.`;
+  });
+}
+
+// ---- Beta distributions as the order statistics of Uniform variables ----
+
+export function orderStatistics({ Plot, Inputs }) {
+  const { pdf, mean } = distributions.beta;
+  const size = Inputs.range([1, 20], { value: 5, step: 1, label: "Sample size n" });
+  const rank = Inputs.range([1, 20], { value: 2, step: 1, label: "Rank k" });
+  const xlim = [0, 1];
+
+  return figure([size, rank], (plots, summary) => {
+    const n = size.value;
+    const k = Math.min(rank.value, n);
+    const density = (j) => curve((x) => pdf(x, { shape1: j, shape2: n - j + 1 }), xlim);
+    const { width, height } = plotSize(plots);
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Densities of the order statistics",
+        ariaDescription: `The value of rank ${k} among ${n} is highlighted`,
+        x: { domain: xlim, label: "x" },
+        y: { domain: [0, Math.max(n, 2)], label: "Density f(x)" },
+        marks: [
+          ...Array.from({ length: n }, (_, i) => i + 1)
+            .filter((j) => j !== k)
+            .map((j) => line(Plot, density(j), "#999", 1)),
+          line(Plot, density(k), colours.curve),
+        ],
+      })
+    );
+    summary.replaceChildren(
+      item(lineKey(colours.curve), `Rank ${k} of ${n}: Beta(${k}, ${n - k + 1})`),
+      item(`Mean ${format(mean({ shape1: k, shape2: n - k + 1 }))}`),
+      ...(rank.value > n ? [item("The rank can't be more than the sample size.")] : [])
+    );
+  });
+}
+
+// ---- Counts from independent trials ----
+
+// `simulate` returns the trials (true for a success), and `count` finds the
+// variable of interest from them
+function trials({ Plot, Inputs }, { name, sizeLabel, sizes, simulate, count, label, mean }) {
+  const dist = distributions[name];
+  const size = Inputs.range(sizes.range, { value: sizes.value, step: 1, label: sizeLabel });
+  const prob = Inputs.range([0.1, 0.9], { value: 0.4, step: 0.05, label: "Probability p" });
+  let counts = [];
+  let latest = [];
+  const add = (n) => {
+    for (let i = 0; i < n; i++) {
+      latest = simulate(size.value, prob.value);
+      counts.push(count(latest));
+    }
+  };
+  const restart = () => {
+    counts = [];
+    latest = [];
+  };
+  const buttons = Inputs.button(
+    [
+      ["Simulate once", (n) => (add(1), n + 1)],
+      ["Simulate 500 times", (n) => (add(500), n + 1)],
+      ["Start again", (n) => (restart(), n + 1)],
+    ],
+    { value: 0 }
+  );
+  // Earlier simulations were for different parameters
+  size.addEventListener("input", restart);
+  prob.addEventListener("input", restart);
+
+  return figure([size, prob, buttons], (plots, summary) => {
+    const par = { size: size.value, prob: prob.value };
+    const xlim = dist.axis?.(par) ?? [0, Math.max(5, dist.quantile(0.999, par))];
+    const { width, height } = plotSize(plots);
+    const row = themedPlot(Plot, {
+      width,
+      height: 100,
+      ariaLabel: "Trials in the latest simulation, with successes filled in",
+      x: { domain: [0, Math.max(10, latest.length)], label: "Trial" },
+      marks: [
+        Plot.dot(latest, {
+          x: (d, i) => i + 1,
+          y: () => 0,
+          r: Math.min(6, (0.35 * width) / Math.max(10, latest.length)),
+          fill: (d) => (d ? colours.event : "#fff"),
+          stroke: colours.event,
+          strokeWidth: 1.5,
+        }),
+      ],
+    });
+    const n = counts.length;
+    const tally = Array(xlim[1] + 1).fill(0);
+    counts.forEach((x) => x <= xlim[1] && tally[x]++);
+    const bars = tally.map((total, x) => ({
+      x1: x - 0.4,
+      x2: x + 0.4,
+      y: total / Math.max(n, 1),
+    }));
+    const values = mass((x) => dist.pdf(x, par), xlim);
+    const histogram = themedPlot(Plot, {
+      width,
+      height,
+      ariaLabel: "Proportions of the simulated counts",
+      ariaDescription: `${n} simulations, with the probabilities of the distribution`,
+      x: { domain: xlim, label },
+      y: { domain: [0, 1.3 * Math.max(...values.map((d) => d.y))], label: "Proportion" },
+      marks: [
+        Plot.rect(bars, {
+          x1: "x1",
+          x2: "x2",
+          y1: 0,
+          y2: "y",
+          fill: colours.area,
+          fillOpacity: 0.6,
+          clip: true,
+        }),
+        Plot.dot(values, { x: "x", y: "y", fill: colours.curve, r: 4 }),
+      ],
+    });
+    plots.replaceChildren(row, histogram);
+    summary.textContent =
+      n === 0
+        ? "Press a button to simulate."
+        : `${n} simulation${n === 1 ? "" : "s"}, with a count of ${counts.at(-1)} in the latest. ` +
+          `Average count ${format(counts.reduce((a, b) => a + b) / n)}; ` +
+          `the mean of the distribution is ${mean} = ${format(dist.mean(par))}.`;
+  });
+}
+
+const successes = (values) => values.filter(Boolean).length;
+
+export const binomialTrials = (libraries) =>
+  trials(libraries, {
+    name: "binomial",
+    sizeLabel: "Trials n",
+    sizes: { range: [1, 30], value: 10 },
+    simulate: (n, p) => Array.from({ length: n }, () => Math.random() < p),
+    count: successes,
+    label: "Number of successes",
+    mean: "np",
+  });
+
+export const negativeBinomialTrials = (libraries) =>
+  trials(libraries, {
+    name: "negative-binomial",
+    sizeLabel: "Successes n",
+    sizes: { range: [1, 10], value: 3 },
+    simulate(n, p) {
+      const values = [];
+      for (let left = n; left > 0; ) {
+        const success = Math.random() < p;
+        values.push(success);
+        if (success) left--;
+      }
+      return values;
+    },
+    count: (values) => values.length - successes(values),
+    label: "Number of failures",
+    mean: "n(1 − p)/p",
+  });
+
+// ---- Bivariate Normal distributions ----
+
+const LEVELS = [0.5, 0.9, 0.99];
+
+// The contour of a standardised bivariate Normal density containing a given probability
+function ellipse(probability, rho) {
+  const radius = Math.sqrt(-2 * Math.log(1 - probability));
+  return Array.from({ length: 201 }, (_, i) => {
+    const angle = (2 * Math.PI * i) / 200;
+    const u = radius * Math.cos(angle);
+    const v = radius * Math.sin(angle);
+    return { x: u, y: rho * u + Math.sqrt(1 - rho * rho) * v };
+  });
+}
+
+// The conditional distribution of Y given X = x, compared with its marginal
+export function conditionalSlice({ Plot, Inputs }) {
+  const correlation = Inputs.range([-0.95, 0.95], {
+    value: 0.7,
+    step: 0.05,
+    label: "Correlation ρ",
+  });
+  const value = Inputs.range([-3, 3], { value: 1.5, step: 0.1, label: "Value of X" });
+  const xlim = [-4, 4];
+
+  return figure([correlation, value], (plots, summary) => {
+    const rho = correlation.value;
+    const x = value.value;
+    const mean = rho * x;
+    const sd = Math.sqrt(1 - rho * rho);
+    const { width, height } = plotSize(plots);
+    const joint = themedPlot(Plot, {
+      width,
+      height: 1.1 * height,
+      ariaLabel: "Contours of the joint density, with a line at the given value of X",
+      ariaDescription: `Correlation ${rho}, and X = ${x}`,
+      x: { domain: xlim, label: "x" },
+      y: { domain: xlim, label: "y" },
+      marks: [
+        ...LEVELS.map((level) => line(Plot, ellipse(level, rho), colours.curve, 1.5)),
+        Plot.ruleX([x], { stroke: colours.event, strokeWidth: 2.5 }),
+      ],
+    });
+    const densities = themedPlot(Plot, {
+      width,
+      height: 0.8 * height,
+      ariaLabel: "Marginal density of Y, and its conditional density given X",
+      ariaDescription: `The conditional density has mean ${format(mean)} and standard deviation ${format(sd)}`,
+      x: { domain: xlim, label: "y" },
+      y: { domain: [0, 1.3], label: "Density" },
+      marks: [
+        line(Plot, curve(dnorm, xlim), colours.reference, 1.5),
+        line(Plot, curve((y) => dnorm((y - mean) / sd) / sd, xlim), colours.event),
+      ],
+    });
+    plots.replaceChildren(joint, densities);
+    summary.replaceChildren(
+      item(lineKey(colours.reference), "Marginal density of Y"),
+      item(lineKey(colours.event), `Conditional density given X = ${format(x)}`),
+      item(`Conditional mean ${format(mean) === "-0" ? "0" : format(mean)}`),
+      item(`Conditional standard deviation ${format(sd)}`)
+    );
+  });
+}
+
+// Contours for any standard deviations and correlation
+export function normalContours({ Plot, Inputs }) {
+  const sd1 = Inputs.range([0.5, 3], { value: 2, step: 0.1, label: "St. dev. σ₁" });
+  const sd2 = Inputs.range([0.5, 3], { value: 1.5, step: 0.1, label: "St. dev. σ₂" });
+  const correlation = Inputs.range([-0.95, 0.95], {
+    value: 0.6,
+    step: 0.05,
+    label: "Correlation ρ",
+  });
+  const xlim = [-8, 8];
+
+  return figure([sd1, sd2, correlation], (plots, summary) => {
+    const [s1, s2, rho] = [sd1.value, sd2.value, correlation.value];
+    const { width } = plotSize(plots);
+    // The same scale on both axes, except on narrow screens
+    const height = Math.min(500, 0.9 * width);
+    const half = Math.min(8, (8 * (height - 54)) / (width - 78));
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Contours of a bivariate Normal density",
+        ariaDescription: `Standard deviations ${s1} and ${s2}, and correlation ${rho}`,
+        x: { domain: xlim, label: "x₁" },
+        y: { domain: [-half, half], label: "x₂" },
+        marks: LEVELS.map((level) =>
+          line(
+            Plot,
+            ellipse(level, rho).map(({ x, y }) => ({ x: s1 * x, y: s2 * y })),
+            colours.curve,
+            2
+          )
+        ),
+      })
+    );
+    summary.replaceChildren(
+      item(`Variances ${format(s1 * s1)} and ${format(s2 * s2)}`),
+      item(`Covariance ${format(rho * s1 * s2)}`)
+    );
+  });
+}
+
+// ---- A Multinomial distribution with three categories ----
+
+export function multinomialMass({ Plot, Inputs }) {
+  const size = Inputs.range([1, 20], { value: 6, step: 1, label: "Trials n" });
+  const first = Inputs.range([0, 1], { value: 0.5, step: 0.05, label: "Probability p₁" });
+  const second = Inputs.range([0, 1], { value: 0.3, step: 0.05, label: "Probability p₂" });
+
+  return figure([size, first, second], (plots, summary) => {
+    const n = size.value;
+    const [p1, p2] = [first.value, second.value];
+    const p3 = 1 - p1 - p2;
+    if (p3 < -1e-9) {
+      plots.replaceChildren();
+      summary.textContent = "The probabilities add to more than 1.";
+      return;
+    }
+    const prob = [p1, p2, Math.max(0, p3)];
+    const points = [];
+    for (let x1 = 0; x1 <= n; x1++) {
+      for (let x2 = 0; x2 <= n - x1; x2++) {
+        points.push({ x1, x2, f: multinomialPmf([x1, x2, n - x1 - x2], prob) });
+      }
+    }
+    const top = Math.max(...points.map((d) => d.f));
+    const { width } = plotSize(plots);
+    const height = Math.min(450, 0.9 * width);
+    const largest = Math.min(26, (0.4 * height) / (n + 1));
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Probabilities of a Multinomial distribution",
+        ariaDescription: `${n} trials with probabilities ${prob.map(format).join(", ")}`,
+        x: { domain: [0, n], label: "x₁" },
+        y: { domain: [0, n], label: "x₂" },
+        marks: [
+          Plot.dot(points, { x: "x1", y: "x2", r: 1.5, fill: "#999" }),
+          Plot.dot(points, {
+            x: "x1",
+            y: "x2",
+            // A constant scale, so that the area is proportional to the probability
+            r: { transform: () => points.map((d) => largest * Math.sqrt(d.f / top)) },
+            fill: colours.curve,
+          }),
+          Plot.dot([{ x: n * p1, y: n * p2 }], {
+            x: "x",
+            y: "y",
+            r: 4.5,
+            fill: colours.mean,
+          }),
+        ],
+        r: { type: "identity" },
+      })
+    );
+    summary.replaceChildren(
+      item(dotKey(colours.mean), `Mean (${prob.map((p) => format(n * p)).join(", ")})`),
+      item(dotKey(colours.curve), `Largest probability ${format(top)}`),
+      item(`p₃ = ${format(prob[2])}`)
+    );
+  });
 }

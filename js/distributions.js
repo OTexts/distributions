@@ -56,6 +56,49 @@ function gammaTails(x, a) {
 
 export const pgamma = (x, a) => gammaTails(x, a).lower;
 
+// Regularised incomplete beta function, from a continued fraction (Lentz's method).
+// As above, each tail is found directly where it is small
+function betaTails(x, a, b) {
+  if (x <= 0) return { lower: 0, upper: 1 };
+  if (x >= 1) return { lower: 1, upper: 0 };
+  const front = Math.exp(
+    lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log1p(-x)
+  );
+  const fraction = (x, a, b) => {
+    const nonzero = (z) => (Math.abs(z) < 1e-300 ? 1e-300 : z);
+    let c = 1;
+    let d = 1 / nonzero(1 - ((a + b) * x) / (a + 1));
+    let h = d;
+    for (let m = 1; m < 1e5; m++) {
+      const even = (m * (b - m) * x) / ((a + 2 * m - 1) * (a + 2 * m));
+      const odd = (-(a + m) * (a + b + m) * x) / ((a + 2 * m) * (a + 2 * m + 1));
+      let delta;
+      for (const term of [even, odd]) {
+        d = 1 / nonzero(1 + term * d);
+        c = nonzero(1 + term / c);
+        delta = c * d;
+        h *= delta;
+      }
+      if (Math.abs(delta - 1) < 1e-15) break;
+    }
+    return h;
+  };
+  if (x < (a + 1) / (a + b + 2)) {
+    const lower = (front * fraction(x, a, b)) / a;
+    return { lower, upper: 1 - lower };
+  }
+  const upper = (front * fraction(1 - x, b, a)) / b;
+  return { lower: 1 - upper, upper };
+}
+
+// P(Z > z) for a standard Normal variable
+const normalUpper = (z) => {
+  const tail = gammaTails((z * z) / 2, 0.5).upper / 2;
+  return z < 0 ? 1 - tail : tail;
+};
+
+export const dnorm = (z) => Math.exp((-z * z) / 2) / Math.sqrt(2 * Math.PI);
+
 // Quantile of a distribution on (0, Infinity), by bisection
 function positiveQuantile(cdf, p) {
   if (p <= 0) return 0;
@@ -89,15 +132,173 @@ function countQuantile(cdf, p) {
 
 export function binomialPmf(x, n, p) {
   if (x < 0 || x > n || !Number.isInteger(x)) return 0;
+  if (p === 0) return x === 0 ? 1 : 0;
   if (p === 1) return x === n ? 1 : 0;
   return Math.exp(
     lgamma(n + 1) - lgamma(x + 1) - lgamma(n - x + 1) + x * Math.log(p) + (n - x) * Math.log1p(-p)
   );
 }
 
+export function multinomialPmf(x, prob) {
+  if (x.some((count, i) => count > 0 && prob[i] === 0)) return 0;
+  const size = x.reduce((a, b) => a + b);
+  return Math.exp(
+    x.reduce(
+      (sum, count, i) => sum - lgamma(count + 1) + (count > 0 ? count * Math.log(prob[i]) : 0),
+      lgamma(size + 1)
+    )
+  );
+}
+
+// Density of the sum of n Uniform(0, 1) variables (the Irwin-Hall distribution).
+// The sum loses accuracy for large x, so use the symmetry about n / 2
+export function uniformSumPdf(x, n) {
+  if (x < 0 || x > n) return 0;
+  const y = Math.min(x, n - x);
+  let sum = 0;
+  let term = Math.exp(-lgamma(n)); // (-1)^k * choose(n, k) / (n - 1)!
+  for (let k = 0; k <= y; k++) {
+    sum += term * (y - k) ** (n - 1);
+    term *= -(n - k) / (k + 1);
+  }
+  return sum;
+}
+
+// The largest integer up to m > 0, and the one below if m is an integer, apart from
+// rounding error
+const countModes = (m) => {
+  const nearest = Math.round(m);
+  return nearest > 0 && Math.abs(m - nearest) < 1e-9 * nearest
+    ? [nearest - 1, nearest]
+    : Math.floor(m);
+};
+
 // For each distribution, functions of its parameters, which are given as an
-// object named by the arguments of the distributional constructor
+// object named by the arguments of the distributional constructor. Those with
+// a restriction on their parameters jointly have valid(), and those which don't
+// suit the usual limits of the horizontal axis have axis(). The mode is a list if
+// there can be more or fewer than one
 export const distributions = {
+  normal: {
+    pdf: (x, { mu, sigma }) => dnorm((x - mu) / sigma) / sigma,
+    cdf: (x, { mu, sigma }) => normalUpper((mu - x) / sigma),
+    survival: (x, { mu, sigma }) => normalUpper((x - mu) / sigma),
+    quantile(p, { mu, sigma }) {
+      if (p <= 0) return -Infinity;
+      if (p === 0.5) return mu;
+      // The distance from the mean, where 1 - 2 * tail is P(|Z| < z)
+      const tail = Math.min(p, 1 - p);
+      const z = positiveQuantile((z) => 1 - 2 * normalUpper(z), 1 - 2 * tail);
+      return mu + (p < 0.5 ? -z : z) * sigma;
+    },
+    mean: ({ mu }) => mu,
+    mode: ({ mu }) => mu,
+    sd: ({ sigma }) => sigma,
+    axis: ({ mu, sigma }) => [mu - 3.5 * sigma, mu + 3.5 * sigma],
+  },
+  exponential: {
+    pdf: (x, { rate }) => (x < 0 ? 0 : rate * Math.exp(-rate * x)),
+    cdf: (x, { rate }) => (x < 0 ? 0 : -Math.expm1(-rate * x)),
+    survival: (x, { rate }) => (x < 0 ? 1 : Math.exp(-rate * x)),
+    quantile: (p, { rate }) => -Math.log1p(-p) / rate,
+    mean: ({ rate }) => 1 / rate,
+    mode: () => 0,
+    sd: ({ rate }) => 1 / rate,
+  },
+  uniform: {
+    pdf: (x, { min, max }) => (x < min || x > max ? 0 : 1 / (max - min)),
+    cdf: (x, { min, max }) => Math.min(1, Math.max(0, (x - min) / (max - min))),
+    survival: (x, { min, max }) => Math.min(1, Math.max(0, (max - x) / (max - min))),
+    quantile: (p, { min, max }) => min + p * (max - min),
+    mean: ({ min, max }) => (min + max) / 2,
+    mode: () => [], // every point
+    sd: ({ min, max }) => (max - min) / Math.sqrt(12),
+    axis: ({ min, max }) => [min - 0.1 * (max - min), max + 0.1 * (max - min)],
+    valid: ({ min, max }) => min < max,
+  },
+  beta: {
+    pdf(x, { shape1: a, shape2: b }) {
+      if (x < 0 || x > 1) return 0;
+      const end = (shape, other) => (shape < 1 ? Infinity : shape === 1 ? other : 0);
+      if (x === 0) return end(a, b);
+      if (x === 1) return end(b, a);
+      return Math.exp(
+        lgamma(a + b) - lgamma(a) - lgamma(b) + (a - 1) * Math.log(x) + (b - 1) * Math.log1p(-x)
+      );
+    },
+    cdf: (x, { shape1, shape2 }) => betaTails(x, shape1, shape2).lower,
+    survival: (x, { shape1, shape2 }) => betaTails(x, shape1, shape2).upper,
+    quantile(p, { shape1, shape2 }) {
+      if (p >= 1) return 1;
+      return positiveQuantile((x) => betaTails(x, shape1, shape2).lower, p);
+    },
+    mean: ({ shape1: a, shape2: b }) => a / (a + b),
+    mode({ shape1: a, shape2: b }) {
+      if (a === 1 && b === 1) return []; // every point
+      if (a < 1 && b < 1) return [0, 1];
+      if (a <= 1 && b >= 1) return 0;
+      if (a >= 1 && b <= 1) return 1;
+      return (a - 1) / (a + b - 2);
+    },
+    sd: ({ shape1: a, shape2: b }) => Math.sqrt((a * b) / (a + b + 1)) / (a + b),
+    axis: () => [0, 1],
+  },
+  bernoulli: {
+    pdf: (x, { prob }) => binomialPmf(x, 1, prob),
+    cdf: (x, { prob }) => (x < 0 ? 0 : x < 1 ? 1 - prob : 1),
+    survival: (x, { prob }) => (x < 0 ? 1 : x < 1 ? prob : 0),
+    quantile: (p, { prob }) => (p <= 1 - prob ? 0 : 1),
+    mean: ({ prob }) => prob,
+    mode: ({ prob }) => (prob === 0.5 ? [0, 1] : prob < 0.5 ? 0 : 1),
+    sd: ({ prob }) => Math.sqrt(prob * (1 - prob)),
+    axis: () => [0, 1],
+  },
+  binomial: {
+    pdf: (x, { size, prob }) => binomialPmf(x, size, prob),
+    cdf(x, { size, prob }) {
+      const k = Math.floor(x);
+      if (k < 0) return 0;
+      return k >= size ? 1 : betaTails(prob, k + 1, size - k).upper;
+    },
+    survival(x, { size, prob }) {
+      const k = Math.floor(x);
+      if (k < 0) return 1;
+      return k >= size ? 0 : betaTails(prob, k + 1, size - k).lower;
+    },
+    quantile: (p, par) =>
+      p >= 1 ? par.size : countQuantile((x) => distributions.binomial.cdf(x, par), p),
+    mean: ({ size, prob }) => size * prob,
+    mode({ size, prob }) {
+      const m = (size + 1) * prob;
+      if (prob === 1) return size;
+      return m > 0 ? countModes(m) : 0;
+    },
+    sd: ({ size, prob }) => Math.sqrt(size * prob * (1 - prob)),
+    // All possible values, unless there are too many
+    axis: ({ size }) => (size <= 30 ? [0, size] : undefined),
+  },
+  "negative-binomial": {
+    pdf(x, { size, prob }) {
+      if (x < 0 || !Number.isInteger(x)) return 0;
+      if (prob === 1) return x === 0 ? 1 : 0;
+      return Math.exp(
+        lgamma(x + size) - lgamma(size) - lgamma(x + 1) +
+          size * Math.log(prob) + x * Math.log1p(-prob)
+      );
+    },
+    cdf: (x, { size, prob }) => (x < 0 ? 0 : betaTails(prob, size, Math.floor(x) + 1).lower),
+    survival: (x, { size, prob }) =>
+      x < 0 ? 1 : betaTails(prob, size, Math.floor(x) + 1).upper,
+    quantile: (p, par) =>
+      countQuantile((x) => distributions["negative-binomial"].cdf(x, par), p),
+    mean: ({ size, prob }) => (size * (1 - prob)) / prob,
+    mode({ size, prob }) {
+      const m = ((size - 1) * (1 - prob)) / prob;
+      if (m <= 0) return 0;
+      return countModes(m);
+    },
+    sd: ({ size, prob }) => Math.sqrt(size * (1 - prob)) / prob,
+  },
   gamma: {
     pdf(x, { shape, rate }) {
       if (x < 0) return 0;

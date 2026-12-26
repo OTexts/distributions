@@ -15,8 +15,20 @@ distribution_data <- function(name = NULL) {
     p$range <- as_numbers(p$range)
     p
   })
+  if (!is.null(d$axes)) {
+    d$axes <- lapply(d$axes, as_numbers)
+  }
+  # The sets of parameters used in the tests can have vectors, and lists of rows
+  d$tests <- lapply(d$tests, \(test) {
+    lapply(test, \(p) {
+      is_matrix <- is.list(p) && all(lengths(p) > 1)
+      if (is_matrix) do.call(rbind, lapply(p, as_numbers)) else as_numbers(p)
+    })
+  })
   d
 }
+
+is_multivariate <- function(d) isTRUE(d$multivariate)
 
 # The role of each colour in every chapter, as in js/colours.js. For groups, such
 # as several shapes, use the default discrete scale, which has the same palette
@@ -49,6 +61,8 @@ fact_labels <- c(
   median = "Median",
   mode = "Mode",
   variance = "Variance",
+  covariance = "Covariances",
+  correlation = "Correlations",
   skewness = "Skewness",
   kurtosis = "Excess kurtosis",
   entropy = "Entropy",
@@ -58,9 +72,11 @@ fact_labels <- c(
   cf = "Characteristic function",
   pgf = "Probability generating function",
   survival = "Survival function",
-  hazard = "Hazard function"
+  hazard = "Hazard function",
+  marginal = "Marginal distributions",
+  conditional = "Conditional distributions"
 )
-# The section of describing.qmd which defines each one
+# The section which defines each one, in describing.qmd unless a chapter is given
 fact_sections <- c(
   density = "density",
   mass = "density",
@@ -79,16 +95,34 @@ fact_sections <- c(
   cf = "generating-functions",
   pgf = "generating-functions",
   survival = "hazard",
-  hazard = "hazard"
+  hazard = "hazard",
+  covariance = "multivariate.qmd#covariance",
+  correlation = "multivariate.qmd#covariance",
+  marginal = "multivariate.qmd#marginal",
+  conditional = "multivariate.qmd#conditional"
 )
 optional_facts <- c("density", "mass", "pgf", "survival", "hazard")
+multivariate_facts <- c("covariance", "correlation", "marginal", "conditional")
+# These are rarely used, or not defined, for multivariate distributions
+univariate_facts <- c(
+  "cdf",
+  "quantile",
+  "median",
+  "variance",
+  "skewness",
+  "kurtosis",
+  "moment",
+  "cumulant"
+)
 
 define <- function(label, section) {
-  paste0("[", label, "](describing.qmd#", section, ")")
+  chapter <- ifelse(grepl("#", section), "", "describing.qmd#")
+  paste0("[", label, "](", chapter, section, ")")
 }
 
 format_fact <- function(fact) {
-  value <- if (is.null(fact$tex)) "No closed form" else math(fact$tex)
+  # `text` is for facts given in words
+  value <- fact$text %||% if (is.null(fact$tex)) "No closed form" else math(fact$tex)
   if (!is.null(fact$when)) {
     value <- paste0(value, " if ", math(fact$when))
   }
@@ -102,7 +136,11 @@ format_fact <- function(fact) {
 
 key_facts <- function(name) {
   d <- distribution_data(name)
-  missing <- setdiff(names(fact_labels), c(names(d$facts), optional_facts))
+  not_needed <- if (is_multivariate(d)) univariate_facts else multivariate_facts
+  missing <- setdiff(
+    names(fact_labels),
+    c(names(d$facts), optional_facts, not_needed)
+  )
   if (length(missing) > 0) {
     stop("No entry for ", toString(missing), " in the facts for ", name)
   }
@@ -120,7 +158,11 @@ key_facts <- function(name) {
       define(fact_labels[names(facts)], fact_sections[names(facts)])
     ),
     Value = c(
-      math(paste0("X \\sim ", d$notation)),
+      math(paste0(
+        if (is_multivariate(d)) "\\boldsymbol{X}" else "X",
+        " \\sim ",
+        d$notation
+      )),
       paste0("`", d$constructor, "(", toString(arguments), ")`"),
       toString(parameters),
       math(d$support$tex),
@@ -149,8 +191,11 @@ widget_data <- function(name) {
     name = name,
     constructor = d$constructor,
     discrete = "mass" %in% names(d$facts),
+    axes = d$axes,
     parameters = lapply(d$parameters, \(p) {
-      p[intersect(names(p), c("name", "title", "label", "range", "step", "default"))]
+      fields <- c("name", "title", "label", "type", "range", "step", "default")
+      p[intersect(names(p), fields)]
     })
-  )
+  ) |>
+    purrr::compact()
 }

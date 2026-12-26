@@ -5,7 +5,7 @@ probs <- c(0.01, 0.25, 0.5, 0.9, 0.999)
 test_that("functions of x agree with distributional", {
   for_each_case(\(entry, name, parameters, label) {
     dist <- make_dist(entry, parameters)
-    x <- unlist(quantile(dist, probs))
+    x <- quantiles(dist, probs)
     expected <- list(
       density = dens1(dist, x),
       mass = dens1(dist, x),
@@ -24,6 +24,14 @@ test_that("functions of x agree with distributional", {
         cdf1(dist, x + 0.5),
         label = paste(label, "cdf between integers")
       )
+    }
+    if (!is.null(entry$facts$quantile$r)) {
+      value <- do.call(evaluate, c(entry$facts$quantile$r, parameters, list(p = probs)))
+      expect_equal(value, x, label = paste(label, "quantile"))
+    }
+    if (!is.null(entry$facts$median$r)) {
+      value <- do.call(evaluate, c(entry$facts$median$r, parameters))
+      expect_equal(value, quantiles(dist, 0.5), label = paste(label, "median"))
     }
     total <- expectation(dist, \(x) rep(1, length(x)))
     expect_equal(total, 1, label = paste(label, "total probability"))
@@ -50,22 +58,20 @@ test_that("moments agree with distributional and with integration", {
     # The first four cumulants, from the central moments
     cumulants <- c(m, v, integrated$skewness * v^1.5, integrated$kurtosis * v^2)
     for (r in 1:4) {
-      value <- \(fact) {
-        do.call(evaluate, c(entry$facts[[fact]]$r, parameters, list(r = r)))
+      expected <- list(moment = expectation(dist, \(x) x^r), cumulant = cumulants[r])
+      for (fact in names(expected)) {
+        formula <- entry$facts[[fact]]$r
+        # Some cumulants have no closed form
+        if (is.null(formula) && is.null(entry$facts[[fact]]$tex)) {
+          next
+        }
+        expect_equal(
+          do.call(evaluate, c(formula, parameters, list(r = r))),
+          expected[[fact]],
+          tolerance = 1e-5,
+          label = paste(label, fact, r)
+        )
       }
-      moment <- expectation(dist, \(x) x^r)
-      expect_equal(
-        value("moment"),
-        moment,
-        tolerance = 1e-5,
-        label = paste(label, "moment", r)
-      )
-      expect_equal(
-        value("cumulant"),
-        cumulants[r],
-        tolerance = 1e-5,
-        label = paste(label, "cumulant", r)
-      )
     }
     for (fact in names(integrated)) {
       value <- do.call(evaluate, c(entry$facts[[fact]]$r, parameters))
@@ -91,26 +97,32 @@ test_that("mode, entropy and generating functions agree with integration", {
     value <- \(fact, ...) do.call(evaluate, c(facts[[fact]]$r, parameters, list(...)))
 
     when <- facts$mode$r_when
-    if (is_discrete(dist)) {
+    if (is.null(facts$mode$r)) {
+      # Every value is a mode
+      expect_length(unique(dens1(dist, quantiles(dist, probs))), 1)
+    } else if (is_discrete(dist)) {
       # There can be two modes, where the probabilities are equal
-      mass <- dens1(dist, 0:quantile(dist, 0.999))
+      mass <- dens1(dist, 0:quantiles(dist, 0.999))
       expect_equal(dens1(dist, value("mode")), max(mass), label = paste(label, "mode"))
     } else if (is.null(when) || do.call(evaluate, c(when, parameters))) {
       mode <- optimize(
         \(x) density(dist, x, log = TRUE)[[1]],
-        c(0, unlist(quantile(dist, 0.99))),
+        quantiles(dist, c(1e-6, 0.99)),
         maximum = TRUE,
         tol = 1e-8
       )$maximum
       expect_equal(value("mode"), mode, tolerance = 1e-4, label = paste(label, "mode"))
     }
-    entropy <- expectation(dist, \(x) -density(dist, x, log = TRUE)[[1]])
-    expect_equal(
-      value("entropy"),
-      entropy,
-      tolerance = 1e-5,
-      label = paste(label, "entropy")
-    )
+    if (!is.null(facts$entropy$tex)) {
+      # Where the density or probability is 0, so is its contribution
+      entropy <- expectation(dist, \(x) -pmax(density(dist, x, log = TRUE)[[1]], -1e4))
+      expect_equal(
+        value("entropy"),
+        entropy,
+        tolerance = 1e-5,
+        label = paste(label, "entropy")
+      )
+    }
 
     t <- do.call(evaluate, c(facts$mgf$r_t, parameters))
     mgf <- expectation(dist, \(x) exp(t * x))
@@ -137,11 +149,24 @@ test_that("mode, entropy and generating functions agree with integration", {
 })
 
 test_that("slider ranges are pairs of numbers", {
-  for (name in names(entries)) {
+  for (name in names(univariate)) {
     spec <- jsonlite::fromJSON(jsonlite::toJSON(widget_data(name), auto_unbox = TRUE))
     ranges <- asplit(do.call(rbind, spec$parameters$range), 1)
     for (range in ranges) {
       expect_true(is.numeric(range) && length(range) == 2 && range[1] < range[2])
     }
+  }
+})
+
+test_that("text is not changed by YAML or by the tables", {
+  for (name in names(entries)) {
+    # YAML reads some letters, such as n, as FALSE
+    labels <- purrr::map(entries[[name]]$parameters, "label")
+    expect_true(
+      all(purrr::map_lgl(labels, \(x) is.null(x) || is.character(x))),
+      label = name
+    )
+    # A vertical bar is changed to an HTML code, which breaks an equation
+    expect_no_match(key_facts(name), "&#124;", fixed = TRUE)
   }
 })

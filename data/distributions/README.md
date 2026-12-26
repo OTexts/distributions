@@ -5,9 +5,16 @@ Each supplies the key facts table, the interactive figures, the table of related
 
 - `facts`: each has `tex` (displayed), and optionally `when` (a condition), `note`, and `r`.
   `r` is an R expression in the parameters (and `x`, `t` or `r`) that is tested against **distributional** and numerical integration.
-  `tex: null` means there is no closed form.
+  `tex: null` means there is no closed form, and `text` gives a fact in words instead.
   A discrete distribution has `mass` in place of `density`, and can have `pgf`, tested at `r_s`.
 - `related`: `text` is displayed. `lhs` and `rhs` are R expressions which the tests check are equal.
   They can use `X` (the distribution), the parameters, `x` and `p`.
-- `parameters`: `title` is an optional name for the slider, in place of `name`. `range` limits the slider only: any positive value can be typed in the box beside it.
+- `parameters`: `title` is an optional name for the slider, in place of `name`. `range` limits the slider only: any allowed value can be typed in the box beside it.
+  `type` gives the allowed values: `positive` (the default), `real`, `probability` or `count`.
+- `valid`: an optional R expression for a restriction on the parameters jointly, such as `min < max`.
+- `axes`: optional limits, `xlim` and `ylim`, for a figure that starts with fixed axes. Use these if the distribution would otherwise look the same whatever the parameters.
+- `multivariate: true` for a multivariate distribution. The values of its parameters in `tests` can be vectors and matrices.
 - `tests`: parameter values at which everything is checked.
+
+Quote a value that YAML would read as true or false, such as `label: 'n'`. The letters `n` and `y` are not safe without quotes, even as names.
+Use `\lvert` and `\rvert` in place of `|` in equations, because `|` breaks the tables.

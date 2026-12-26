@@ -22,7 +22,14 @@ test_that("linked chapters are written or planned", {
 
 test_that("each key fact links to the section which defines it", {
   expect_setequal(names(fact_sections), names(fact_labels))
-  sections <- readLines(here::here("describing.qmd")) |>
-    stringr::str_match("^## .*\\{#([\\w-]+)\\}")
-  expect_in(c(fact_sections, "parameters", "support"), sections[, 2])
+  sections <- \(chapter) {
+    headings <- readLines(here::here(chapter)) |>
+      stringr::str_match("^## .*\\{#([\\w-]+)\\}")
+    headings[, 2]
+  }
+  in_chapter <- c(
+    sections("describing.qmd"),
+    paste0("multivariate.qmd#", sections("multivariate.qmd"))
+  )
+  expect_in(c(fact_sections, "parameters", "support"), in_chapter)
 })

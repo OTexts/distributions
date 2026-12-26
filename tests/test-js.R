@@ -8,15 +8,19 @@ test_that("JavaScript functions agree with distributional", {
     names(ranges) <- purrr::map_chr(entry$parameters, "name")
     asplit(expand.grid(ranges), 1)
   }
-  for (name in names(entries)) {
-    entry <- entries[[name]]
+  for (name in names(univariate)) {
+    entry <- univariate[[name]]
     # The extremes of the sliders and values typed beyond them, as well as the
     # usual test values
-    large <- lapply(entry$parameters, \(p) 1e4)
+    large <- lapply(entry$parameters, \(p) {
+      if (identical(p$type, "probability")) 1 - 1e-4 else 1e4
+    })
     names(large) <- purrr::map_chr(entry$parameters, "name")
     cases <- c(entry$tests, lapply(corners(entry), as.list), list(large))
+    # Leave out combinations which aren't allowed
+    cases <- Filter(\(p) do.call(evaluate, c(entry$valid %||% "TRUE", p)), cases)
     input <- lapply(cases, \(parameters) {
-      x <- unlist(quantile(make_dist(entry, parameters), probs))
+      x <- quantiles(make_dist(entry, parameters), probs)
       list(name = name, parameters = parameters, x = x, p = probs)
     })
     output <- system2(
@@ -48,6 +52,12 @@ test_that("JavaScript functions agree with distributional", {
       )
       expect_equal(js$mean, mean(dist), label = paste(label, "mean"))
       expect_equal(js$sd, sqrt(variance(dist)), label = paste(label, "sd"))
+      if (name %in% c("bernoulli", "binomial", "negative-binomial")) {
+        counts <- seq(0, max(js$modes) + 2)
+        f <- dens1(dist, counts)
+        modes <- counts[f > max(f) * (1 - 1e-8)]
+        expect_equal(js$modes, modes, label = paste(label, "modes"))
+      }
     }
   }
 })
@@ -71,4 +81,14 @@ test_that("JavaScript survival functions are accurate in the far tail", {
     jsonlite::fromJSON(simplifyDataFrame = FALSE)
   ratio <- output[[1]]$survival / pgamma(x, 3, 5, lower.tail = FALSE)
   expect_equal(ratio, c(1, 1), tolerance = 1e-10)
+})
+
+test_that("fixed axes have limits that the figures can use", {
+  fixed <- Filter(\(entry) !is.null(entry$axes), univariate)
+  for (name in names(fixed)) {
+    # YAML reads some names, such as y, as TRUE
+    axes <- widget_data(name)$axes
+    expect_named(axes, c("xlim", "ylim"), label = name)
+    expect_true(diff(axes$xlim) > 0 && diff(axes$ylim) > 0, label = name)
+  }
 })
