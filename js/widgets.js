@@ -28,13 +28,14 @@ const code = (spec, parameters) =>
     .join(", ")})`;
 
 function parameterInputs(Inputs, spec) {
-  const inputs = spec.parameters.map((p) =>
-    Inputs.range(p.range, {
+  const inputs = spec.parameters.map((p) => {
+    const title = p.title ?? p.name;
+    return Inputs.range(p.range, {
       value: p.default,
       step: p.step,
-      label: `${p.name[0].toUpperCase()}${p.name.slice(1)} ${p.label}`,
-    })
-  );
+      label: `${title[0].toUpperCase()}${title.slice(1)} ${p.label}`,
+    });
+  });
   return {
     inputs,
     values: () =>
@@ -68,7 +69,33 @@ function curve(f, [lower, upper]) {
   });
 }
 
-// ---- Density, with sliders for the parameters ----
+// The values of a mass function at the integers on an axis
+function mass(f, [lower, upper]) {
+  const first = Math.ceil(lower);
+  return Array.from({ length: Math.floor(upper) - first + 1 }, (_, i) => ({
+    x: first + i,
+    y: f(first + i),
+  }));
+}
+
+const spikes = (Plot, values, stroke) => [
+  Plot.ruleX(values, { x: "x", y1: 0, y2: "y", stroke, strokeWidth: 2.5, clip: true }),
+  Plot.dot(values, { x: "x", y: "y", fill: stroke, r: 3.5, clip: true }),
+];
+
+function lineKey(colour) {
+  const key = element("span", "widget-key");
+  key.style.borderTop = `3px solid ${colour}`;
+  return key;
+}
+
+function dotKey(colour) {
+  const key = element("span", "widget-dot");
+  key.style.background = colour;
+  return key;
+}
+
+// ---- Density or mass function, with sliders for the parameters ----
 
 export function explorer({ Plot, Inputs }, spec) {
   const dist = distributions[spec.name];
@@ -94,6 +121,10 @@ export function explorer({ Plot, Inputs }, spec) {
       const top = Number.isFinite(peak) ? peak : f(0.02 * xlim[1]);
       ylim = [0, 1.08 * top];
     }
+    // The averages of a count often coincide, so they are marked by points in
+    // separate rows below the axis, not by lines
+    const top = ylim[1];
+    if (spec.discrete) ylim = [-0.15 * top, top];
 
     const marks = [
       { name: "Mean", x: mean, colour: colours.mean },
@@ -104,36 +135,52 @@ export function explorer({ Plot, Inputs }, spec) {
     const density = themedPlot(Plot, {
       width,
       height,
-      ariaLabel: "Probability density function",
-      ariaDescription: `Density of ${code(spec, par)}`,
+      ariaLabel: `Probability ${spec.discrete ? "mass" : "density"} function`,
+      ariaDescription: `${spec.discrete ? "Probabilities" : "Density"} of ${code(spec, par)}`,
       x: { domain: xlim, label: "x" },
-      y: { domain: ylim, label: "Density f(x)" },
-      marks: [
-        ...marks.map((m) =>
-          Plot.ruleX([m.x], {
-            stroke: m.colour,
-            strokeWidth: 2,
-            clip: true,
-          })
-        ),
-        Plot.line(curve(f, xlim), {
-          x: "x",
-          y: "y",
-          stroke: colours.curve,
-          strokeWidth: 2.5,
-          clip: true,
-        }),
-      ],
+      y: { domain: ylim, label: spec.discrete ? "Probability f(x)" : "Density f(x)" },
+      marks: spec.discrete
+        ? [
+            ...spikes(Plot, mass(f, xlim), colours.curve),
+            ...marks.map((m, i) =>
+              Plot.dot([m.x], {
+                x: (d) => d,
+                y: () => -0.05 * (i + 1) * top,
+                fill: m.colour,
+                r: 4.5,
+                clip: true,
+              })
+            ),
+          ]
+        : [
+            ...marks.map((m) =>
+              Plot.ruleX([m.x], {
+                stroke: m.colour,
+                strokeWidth: 2,
+                clip: true,
+              })
+            ),
+            Plot.line(curve(f, xlim), {
+              x: "x",
+              y: "y",
+              stroke: colours.curve,
+              strokeWidth: 2.5,
+              clip: true,
+            }),
+          ],
     });
     plots.replaceChildren(density);
 
     call.textContent = code(spec, par);
     summary.replaceChildren(
-      ...marks.map((m) => {
-        const key = element("span", "widget-key");
-        key.style.borderTop = `3px solid ${m.colour}`;
-        return element("span", "", key, `${m.name} ${format(m.x)}`);
-      }),
+      ...marks.map((m) =>
+        element(
+          "span",
+          "",
+          spec.discrete ? dotKey(m.colour) : lineKey(m.colour),
+          `${m.name} ${format(m.x)}`
+        )
+      ),
       element("span", "", `Standard deviation ${format(dist.sd(par))}`)
     );
   }

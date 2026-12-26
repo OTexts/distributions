@@ -18,8 +18,15 @@ evaluate <- function(expr, ...) {
   eval(parse(text = expr), list(...), parent.env(environment()))
 }
 
-# E[g(X)] by integration, split at quantiles to cope with peaks and long tails
+is_discrete <- function(dist) dens1(dist, 0) > 0 && is.integer(generate(dist, 1)[[1]])
+
+# E[g(X)] by summation for counts, or by integration, split at quantiles to cope
+# with peaks and long tails
 expectation <- function(dist, g) {
+  if (is_discrete(dist)) {
+    x <- seq(0, 2 * quantile(dist, 1 - 1e-12) + 20)
+    return(sum(g(x) * dens1(dist, x)))
+  }
   integrand <- function(x) {
     f <- dens1(dist, x)
     ifelse(f == 0, 0, g(x) * f) # g can overflow where the density underflows

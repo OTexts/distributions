@@ -87,6 +87,14 @@ nav#quarto-sidebar .menu-text {
   vertical-align: middle;
 }
 
+.widget-dot {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+}
+
 // Key facts: a table of properties, without a header row
 .key-facts {
   thead {

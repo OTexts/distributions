@@ -69,6 +69,14 @@ function positiveQuantile(cdf, p) {
   return (lower + upper) / 2;
 }
 
+// Quantile of a distribution on 0, 1, 2, ...
+function countQuantile(cdf, p) {
+  if (p >= 1) return Infinity;
+  let x = 0;
+  while (cdf(x) < p * (1 - 1e-12)) x++;
+  return x;
+}
+
 // For each distribution, functions of its parameters, which are given as an
 // object named by the arguments of the distributional constructor
 export const distributions = {

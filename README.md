@@ -38,7 +38,7 @@ The interactive figures use JavaScript modules, so view the book with `make prev
 
 1. Add a file to `data/distributions/`, described in the [README](data/distributions/README.md) there. It supplies the key facts, the related distributions, the settings of the interactive figures, and the tests.
 2. Add its functions to `js/distributions.js`.
-3. Run `make test`, which compares every formula with **distributional** and with numerical integration, and the JavaScript with **distributional**. The tests use the R version of each formula (`r`), so also check by eye that the displayed version (`tex`) matches it.
+3. Run `make test`, which compares every formula with **distributional** and with numerical integration or summation, and the JavaScript with **distributional**. The tests use the R version of each formula (`r`), so also check by eye that the displayed version (`tex`) matches it.
 4. Write the chapter, using `gamma.qmd` as the model. Chapters planned for the first two waves already have a file, and are listed in `_quarto.yml`; for a later one, add both. Delete the line "To be completed.", which makes `sidebar.lua` fade the chapter in the sidebar.
 
 Give R code for every figure, in a folded chunk (`code-fold: true`) just before it.
@@ -49,7 +49,7 @@ Link to every distribution you mention, with `[Poisson](poisson.qmd)`, even if i
 Until it is, `links.lua` shows the name without a link.
 The names of planned chapters are in `data/planned-chapters.txt`.
 
-So far the tests handle continuous distributions on the positive real line only.
+So far the tests handle continuous distributions on the positive real line, and counts on 0, 1, 2, ...
 
 ## Colours
 

@@ -1,4 +1,4 @@
-# Each formula must agree with distributional, and with direct integration
+# Each formula must agree with distributional, and with direct integration or summation
 
 probs <- c(0.01, 0.25, 0.5, 0.9, 0.999)
 
@@ -8,6 +8,7 @@ test_that("functions of x agree with distributional", {
     x <- unlist(quantile(dist, probs))
     expected <- list(
       density = dens1(dist, x),
+      mass = dens1(dist, x),
       cdf = cdf1(dist, x),
       survival = 1 - cdf1(dist, x),
       hazard = dens1(dist, x) / (1 - cdf1(dist, x))
@@ -16,7 +17,16 @@ test_that("functions of x agree with distributional", {
       value <- do.call(evaluate, c(entry$facts[[fact]]$r, parameters, list(x = x)))
       expect_equal(value, expected[[fact]], label = paste(label, fact))
     }
-    expect_equal(expectation(dist, \(x) 1), 1, label = paste(label, "total probability"))
+    if (is_discrete(dist)) {
+      value <- do.call(evaluate, c(entry$facts$cdf$r, parameters, list(x = x + 0.5)))
+      expect_equal(
+        value,
+        cdf1(dist, x + 0.5),
+        label = paste(label, "cdf between integers")
+      )
+    }
+    total <- expectation(dist, \(x) rep(1, length(x)))
+    expect_equal(total, 1, label = paste(label, "total probability"))
   })
 })
 
@@ -81,7 +91,11 @@ test_that("mode, entropy and generating functions agree with integration", {
     value <- \(fact, ...) do.call(evaluate, c(facts[[fact]]$r, parameters, list(...)))
 
     when <- facts$mode$r_when
-    if (is.null(when) || do.call(evaluate, c(when, parameters))) {
+    if (is_discrete(dist)) {
+      # There can be two modes, where the probabilities are equal
+      mass <- dens1(dist, 0:quantile(dist, 0.999))
+      expect_equal(dens1(dist, value("mode")), max(mass), label = paste(label, "mode"))
+    } else if (is.null(when) || do.call(evaluate, c(when, parameters))) {
       mode <- optimize(
         \(x) density(dist, x, log = TRUE)[[1]],
         c(0, unlist(quantile(dist, 0.99))),
@@ -108,6 +122,17 @@ test_that("mode, entropy and generating functions agree with integration", {
       imaginary = expectation(dist, \(x) sin(t * x))
     )
     expect_equal(value("cf", t = t), cf, tolerance = 1e-5, label = paste(label, "cf"))
+
+    if ("pgf" %in% names(facts)) {
+      s <- facts$pgf$r_s
+      pgf <- expectation(dist, \(x) s^x)
+      expect_equal(
+        value("pgf", s = s),
+        pgf,
+        tolerance = 1e-5,
+        label = paste(label, "pgf")
+      )
+    }
   })
 })
 

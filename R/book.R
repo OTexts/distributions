@@ -39,7 +39,8 @@ chapter_link <- function(to, name = NULL) {
 }
 
 # The facts in the order they are always listed. The survival and hazard
-# functions are only given for lifetime distributions
+# functions are only given for lifetime distributions, and the probability
+# generating function for counts
 fact_labels <- c(
   density = "Density",
   mass = "Probability mass",
@@ -56,6 +57,7 @@ fact_labels <- c(
   cumulant = "$r$th cumulant",
   mgf = "Moment generating function",
   cf = "Characteristic function",
+  pgf = "Probability generating function",
   survival = "Survival function",
   hazard = "Hazard function"
 )
@@ -76,10 +78,11 @@ fact_sections <- c(
   cumulant = "generating-functions",
   mgf = "generating-functions",
   cf = "generating-functions",
+  pgf = "generating-functions",
   survival = "hazard",
   hazard = "hazard"
 )
-optional_facts <- c("density", "mass", "survival", "hazard")
+optional_facts <- c("density", "mass", "pgf", "survival", "hazard")
 
 define <- function(label, section) {
   paste0("[", label, "](describing.qmd#", section, ")")
@@ -146,11 +149,10 @@ widget_data <- function(name) {
   list(
     name = name,
     constructor = d$constructor,
-    parameters = lapply(
-      d$parameters,
-      `[`,
-      c("name", "label", "range", "step", "default")
-    ),
+    discrete = "mass" %in% names(d$facts),
+    parameters = lapply(d$parameters, \(p) {
+      p[intersect(names(p), c("name", "title", "label", "range", "step", "default"))]
+    }),
     figure = d$figure
   )
 }
