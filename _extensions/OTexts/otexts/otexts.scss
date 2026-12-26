@@ -40,7 +40,7 @@ $code-block-color: $body-color !default;
 // Pale theme tint shared by blockquotes and the current-section TOC pill
 $theme-tint: lighten($theme-main, 50%) !default;
 // Table header row and stub column
-$theme-header-bg: lighten($theme-main, 40%) !default;
+$theme-header-bg: $theme-tint !default;
 
 $callout-color-tip: $theme-orange !default;
 
@@ -335,11 +335,79 @@ pre code {
 }
 
 // Printed chunk output: the code-block grey, without the left border, so it
-// is set apart from the text but still distinct from the code above it
-:is(.cell-output-stdout, .cell-output-stderr, .cell-output-display) pre {
+// is set apart from the text but still distinct from the code above it.
+// Square corners, like the code. The last class is for quarto-live
+:is(
+    .cell-output-stdout,
+    .cell-output-stderr,
+    .cell-output-display,
+    .exercise-cell-output
+  )
+  pre {
   background-color: $code-block-bg;
-  border-radius: 5px;
   padding: 0.4em 0.6em;
+}
+
+// Keep code close to its printed output
+div.sourceCode:has(+ :is(.cell-output-stdout, .cell-output-stderr)),
+div.sourceCode:has(+ .cell-output-display > pre),
+.code-copy-outer-scaffold:has(+ :is(.cell-output-stdout, .cell-output-stderr))
+  > div.sourceCode,
+.code-copy-outer-scaffold:has(+ .cell-output-display > pre) > div.sourceCode {
+  margin-bottom: 0.25rem;
+}
+
+// The same for quarto-live, which sets this margin with !important
+.cell-output-container > div.sourceCode:has(+ .exercise-cell-output) {
+  margin-bottom: 0.25rem !important;
+}
+
+// Editable code (quarto-live): a slim header in the pale theme tint, with one
+// solid button for the main action and plain text for the others. Both header
+// classes are needed to outrank quarto-live, whose styles load later
+.card.exercise-editor {
+  $edge: mix($theme-main, $theme-tint, 15%);
+  border-color: $edge;
+  border-radius: 0;
+
+  // The font of other code blocks. The variable is used for the editor's height
+  .exercise-editor-body {
+    --exercise-font-size: 1em;
+    font-size: $code-font-size;
+
+    .cm-scroller {
+      font-family: $font-family-monospace;
+    }
+  }
+
+  .card-header.exercise-editor-header {
+    align-items: center;
+    padding: 0.3rem 0.5rem 0.3rem 0.8rem;
+    background-color: $theme-tint;
+    border-bottom-color: $edge;
+    border-radius: 0;
+    color: darken($theme-main, 10%);
+    font-family: $font-family-sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .card-header.exercise-editor-header a.btn {
+    --bs-btn-font-size: 0.8rem;
+    --bs-btn-font-family: #{$font-family-sans-serif};
+    border-radius: 3px;
+  }
+
+  .card-header.exercise-editor-header a.btn-outline-dark {
+    --bs-btn-color: #{darken($theme-main, 10%)};
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-color: #{darken($theme-main, 10%)};
+    --bs-btn-hover-bg: #{$edge};
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-color: #{darken($theme-main, 10%)};
+    --bs-btn-active-bg: #{$edge};
+    --bs-btn-active-border-color: transparent;
+  }
 }
 
 // Chunk output tagged `#| class-output: wrap` (e.g. long printed strings):
