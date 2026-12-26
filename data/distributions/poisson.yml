@@ -112,6 +112,11 @@ related:
     text: 'If $n$ is a positive integer and $T \sim \text{Gamma}(n, 1)$, then $\text{P}(X < n) = \text{P}(T > \lambda)$.'
     lhs: cdf1(X, 0:5)
     rhs: sapply(1:6, \(n) 1 - cdf1(dist_gamma(n, 1), lambda))
+  - to: chi-squared
+    type: Poisson process
+    text: 'If $x$ is a non-negative integer and $Y \sim \chi^2_{2(x + 1)}$, then $\text{P}(X \le x) = \text{P}(Y > 2\lambda)$.'
+    lhs: cdf1(X, 0:5)
+    rhs: sapply(0:5, \(x) 1 - cdf1(dist_chisq(2 * (x + 1)), 2 * lambda))
   - to: negative-binomial
     name: Negative Binomial
     type: Mixture

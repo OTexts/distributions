@@ -134,6 +134,9 @@ This is called a Poisson process.
 The times between events have an [Exponential distribution](exponential.qmd) with rate $\lambda$, and the number of events in one unit of time has a $\text{Poisson}(\lambda)$ distribution.
 Over $t$ units of time, the mean is $\lambda t$.
 
+Events in space are similar: with an average of $\lambda$ events per unit of area or volume, the number in a region of size $a$ has a $\text{Poisson}(\lambda a)$ distribution.
+If the rate varies over time or space in a known way, the number of events still has a Poisson distribution, with mean equal to the integral of the rate [@Kingman1993].
+
 @fig-poisson-process simulates this process.
 The top panel shows the events in the latest simulation.
 The bars show the proportion of simulations with each number of events, and the points are the Poisson probabilities.
@@ -199,6 +202,7 @@ eventCounts({Plot, Inputs})
 A count of successes in $n$ independent trials, each with probability $p$, has a [Binomial distribution](binomial.qmd).
 If $n$ is large and $p$ is small, the distribution is close to $\text{Poisson}(np)$, so the individual values of $n$ and $p$ hardly matter.
 This is why rare events are often modelled with a Poisson distribution when the number of trials is unknown.
+The result is called the law of rare events, or the law of small numbers.
 
 In @fig-poisson-limit, the mean stays the same as the number of trials increases.
 The Binomial variance is $\lambda(1 - p)$, which is always less than the Poisson variance.
@@ -257,7 +261,8 @@ The limit is therefore $\lambda^x e^{-\lambda}/x!$, the Poisson probability.
 ## Properties
 
 **Equal mean and variance.** Both are $\lambda$, so the ratio of variance to mean is 1.
-Counts with a ratio larger than 1 are called overdispersed, and those with a smaller ratio underdispersed.
+The coefficient of variation is $1/\sqrt\lambda$, so larger counts vary less relative to their mean.
+Counts with a variance-to-mean ratio larger than 1 are called overdispersed, and those with a smaller ratio underdispersed.
 
 **Successive probabilities.** Each probability is a multiple of the one before:
 $$
@@ -269,6 +274,7 @@ The probabilities therefore increase while $x < \lambda$, and decrease once $x >
 
 **Sums.** The sum of independent Poisson variables is another Poisson variable, with mean equal to the sum of their means.
 For any $n$, $X$ is the sum of $n$ independent $\text{Poisson}(\lambda/n)$ variables, so the distribution is infinitely divisible.
+Conversely, if the sum of two independent variables has a Poisson distribution, both variables must have Poisson distributions, apart from a constant added to one and subtracted from the other [@Raikov1937].
 
 **Thinning.** Suppose each event is recorded with probability $p$, independently of the others.
 The numbers of recorded and unrecorded events have Poisson distributions with means $p\lambda$ and $(1 - p)\lambda$, and are independent of each other.
@@ -342,6 +348,7 @@ If no events are observed, the one-sided 95% upper limit is $-\log(0.05)/n$, or 
 
 The [Gamma distribution](gamma.qmd) is the conjugate prior.
 If the prior for $\lambda$ is $\text{Gamma}(\alpha, \beta)$, the posterior is $\text{Gamma}(\alpha + \sum x_i, \beta + n)$.
+The predictive distribution of a new observation is then [Negative Binomial](negative-binomial.qmd), with size $\alpha + \sum x_i$ and probability $(\beta + n)/(\beta + n + 1)$.
 
 ### Checking the variance {#dispersion}
 
