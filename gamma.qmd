@@ -12,6 +12,7 @@ ojs_define(spec = widget_data("gamma"))
 
 The Gamma distribution describes positive quantities whose values are skewed to the right, such as waiting times, rainfall totals and insurance claims.
 It arises when a quantity is the sum of several independent [Exponential](exponential.qmd) waiting times with the same rate, but its flexible shape makes it useful much more widely.
+We refer to a Gamma distribution with shape $\alpha > 0$ and rate $\beta > 0$ as $\text{Gamma}(\alpha, \beta)$.
 When the shape parameter is an integer, it is also called the Erlang distribution.
 
 ## Density
@@ -115,7 +116,8 @@ generate(dist, 5)
 ## Parameterisations
 
 This book uses the shape $\alpha$ and rate $\beta$ parameters to describe a Gamma distribution.
-Three other parameterisations are common, and it is easy to confuse a rate with a scale, so always check which parameterisation is being used.
+Three other parameterisations are common.
+It is easy to confuse a rate with a scale, so always check which parameterisation is being used.
 
 | Parameters                              | Conversion to shape $\alpha$ and rate $\beta$     | Mean           | Variance         |
 | :--                                     | :--                                               | :--            | :--              |
@@ -139,7 +141,7 @@ Software also varies in how the distribution is parameterised.
 
 Suppose events occur independently at random, at a constant average rate of $\beta$ per unit of time.
 Then the time until the first event has an [Exponential distribution](exponential.qmd) with rate $\beta$, and so does the time between each event and the next.
-The total time until the $\alpha$th event is the sum of $\alpha$ of these gaps, and it has a $\text{Gamma}(\alpha, \beta)$ distribution.
+The total time until the $\alpha$th event, which is the sum of $\alpha$ of these gaps, has a $\text{Gamma}(\alpha, \beta)$ distribution.
 
 @fig-gamma-waiting simulates this process with $\beta = 1$.
 The top panel shows the events in the latest simulation, with the last one filled in.
@@ -245,7 +247,7 @@ Replacing the factorial with the gamma function gives a distribution for any $\a
 **Relative spread.** The coefficient of variation is $1/\sqrt{\alpha}$, which depends only on the shape.
 So for a fixed shape, the standard deviation is proportional to the mean.
 
-**Mean, median and mode.** They always occur in the order mode, median, mean.
+**Mean, median and mode.** The order is always mode, median, mean.
 The median has no closed form in general, but it is within $1/(3\beta)$ of the mean [@ChenRubin1986].
 The cube root of $X$ is approximately Normal [@WilsonHilferty1931], which gives the approximation
 $$
@@ -253,8 +255,8 @@ $$
 $$
 The error is 1.3% when $\alpha = 1$ and less than 0.5% when $\alpha \ge 2$, but the approximation is poor when $\alpha$ is well below 1.
 
-**Sums.** Adding independent Gamma variables with the *same rate* gives another Gamma variable, and the shapes add.
-This fails if the rates differ.
+**Sums.** The sum of independent Gamma variables with the *same rate* is another Gamma variable, with shape equal to the sum of their shapes.
+If the rates differ, the sum does not have a Gamma distribution.
 Conversely, for any $n$, $X$ is the sum of $n$ independent $\text{Gamma}(\alpha/n, \beta)$ variables, so the distribution is infinitely divisible.
 
 **Proportions.** If $X$ and $Y$ are independent Gamma variables with the same rate, then the proportion $X/(X + Y)$ is independent of the total $X + Y$.
@@ -281,7 +283,7 @@ This follows from its exponential family form [@Jaynes1957].
 The variance does not depend on the rate.
 
 **Hazard.** If $X$ is a lifetime, its [hazard](describing.qmd#hazard) decreases with age if $\alpha < 1$, is constant if $\alpha = 1$, and increases if $\alpha > 1$.
-In every case it approaches $\beta$, so very old items fail at a nearly constant rate, as shown in @fig-gamma-hazard.
+The hazard approaches $\beta$ for any $\alpha$, so very old items fail at a nearly constant rate, as shown in @fig-gamma-hazard.
 
 ```{r}
 #| label: hazard-code
@@ -343,7 +345,7 @@ $$
   \hat\alpha = \bar{x}^2/s^2 \qquad\text{and}\qquad \hat\beta = \bar{x}/s^2.
 $$
 
-They are simple, but less accurate than the maximum likelihood estimators, especially when $\alpha$ is small.
+The moment estimators are simple, but less accurate than the maximum likelihood estimators, especially when $\alpha$ is small.
 
 ### Maximum likelihood estimators {#maximum-likelihood}
 
@@ -351,8 +353,8 @@ The estimated shape is the solution of
 $$
   \log\hat\alpha - \psi(\hat\alpha) = \log\bar{x} - \frac{1}{n}\sum_{i=1}^n \log x_i,
 $$
-which has to be found numerically, and then $\hat\beta = \hat\alpha/\bar{x}$.
-A short function is enough.
+and the estimated rate is $\hat\beta = \hat\alpha/\bar{x}$.
+The equation for $\hat\alpha$ has to be solved numerically, as in this function.
 
 ```{r}
 #| label: fit-gamma
@@ -398,7 +400,7 @@ $$
   \text{where}\quad d = \log\bar{x} - \frac{1}{n}\sum_{i=1}^n \log x_i,
 $$
 and then $\hat\beta = \hat\alpha/\bar{x}$.
-This is within 1% of the maximum likelihood estimate when $\hat\alpha \ge 1$, but it is 4% too large when $\hat\alpha = 0.5$, and worse for smaller values.
+This is within 1% of the maximum likelihood estimate when $\hat\alpha \ge 1$, but 4% too large when $\hat\alpha = 0.5$, and worse for smaller values.
 
 @YeChen2017 derived estimators from the likelihood equations of the [Generalised Gamma distribution](generalised-gamma.qmd).
 They amount to replacing the covariance in $\text{Cov}(X, \log X) = 1/\beta$ by its sample version:
@@ -468,7 +470,7 @@ stopifnot(
 ```
 
 The average rainfall is much the same in late summer and late winter, `{r} round(summer$mean)` mm in February and `{r} round(winter$mean)` mm in August.
-What changes is the shape: `{r} round(summer$shape, 1)` in February and `{r} round(winter$shape, 1)` in August.
+The fitted shapes differ: `{r} round(summer$shape, 1)` in February and `{r} round(winter$shape, 1)` in August.
 Winter months are reliably damp, while summer months are often dry and occasionally very wet.
 
 ```{r}
@@ -509,14 +511,14 @@ ggplot(rain, aes(rain)) +
   labs(x = "Rainfall (mm)", y = "Density")
 ```
 
-The difference matters for extremes.
 The fitted probability of more than 100 mm is `{r} sprintf("%.2f", summer$p100)` in February but only `{r} sprintf("%.2f", winter$p100)` in August.
 The observed proportions were `{r} sprintf("%.2f", observed[["Feb"]])` and `{r} sprintf("%.2f", observed[["Aug"]])`.
 
 ## Notes
 
 - **Zeros.** The Gamma distribution gives no probability to zero.
-  If the data include exact zeros, such as days without rain, model them separately; an [inflated distribution](inflated.qmd), from `dist_inflated()`, adds a probability at zero.
+  If the data include exact zeros, such as days without rain, model them separately.
+  An [inflated distribution](inflated.qmd), from `dist_inflated()`, adds a probability at zero.
 - **Alternatives.** The [Lognormal](lognormal.qmd) and [Weibull](weibull.qmd) distributions have similar shapes.
   The Lognormal has a heavier right tail than the Gamma.
   The Weibull tail is heavier when its shape is less than 1, and lighter when it is more than 1.
