@@ -83,3 +83,16 @@ test_that("unwritten chapters are recognised", {
   writeLines(c("# B", "", "This is not To be completed."), file.path(dir, "b.qmd"))
   expect_equal(unwritten_chapters(dir), "a")
 })
+
+test_that("the front page links to the first written chapter", {
+  dir <- withr::local_tempdir()
+  chapters <- list("index.qmd", list(part = "P", chapters = c("a.qmd", "b.qmd")), "c.qmd")
+  yaml::write_yaml(list(book = list(chapters = chapters)), file.path(dir, "_quarto.yml"))
+  for (chapter in c("index", "b", "c")) {
+    writeLines("Text", file.path(dir, paste0(chapter, ".qmd")))
+  }
+  writeLines("To be completed.", file.path(dir, "a.qmd"))
+  expect_equal(first_chapter(dir), "b.qmd")
+  writeLines("Text", file.path(dir, "a.qmd"))
+  expect_equal(first_chapter(dir), "a.qmd")
+})

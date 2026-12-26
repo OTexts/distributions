@@ -4,6 +4,13 @@ date-modified: today
 
 # Home {.unnumbered .unlisted}
 
+```{r}
+#| label: setup
+#| include: false
+
+source("R/navigation.R")
+```
+
 ::: {.otexts-cover}
 [In development · Free to read online]{.eyebrow}
 
@@ -11,5 +18,5 @@ A reference for commonly-used probability distributions, using the [**distributi
 
 The encyclopedia will grow over time, starting with the distributions implemented in the [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package for R.
 
-[The Gamma distribution](gamma.qmd){.btn .btn-primary}
+[Start reading](`{r} first_chapter()`){.btn .btn-primary}
 :::

@@ -1,6 +1,6 @@
 # Quarto links the buttons at the bottom of each page to the chapters on either side,
 # whether or not they have been written. Link to the nearest written chapters instead.
-# Run by post-render.R.
+# Run by post-render.R, and used by the front page.
 
 # As in sidebar.lua, a chapter is unwritten while it has the line "To be completed."
 unwritten_chapters <- function(dir = here::here()) {
@@ -9,6 +9,14 @@ unwritten_chapters <- function(dir = here::here()) {
     any(startsWith(readLines(f), "To be completed."))
   })
   tools::file_path_sans_ext(basename(files[unwritten]))
+}
+
+# The file of the first written chapter after the front page, which links to it
+first_chapter <- function(dir = here::here()) {
+  book <- yaml::read_yaml(file.path(dir, "_quarto.yml"))$book
+  # This also has the titles of the parts
+  files <- stringr::str_subset(unlist(book$chapters), "\\.qmd$")
+  setdiff(files, c("index.qmd", paste0(unwritten_chapters(dir), ".qmd")))[1]
 }
 
 # The html of a page, where `page` is its name without .html. The order and titles of
