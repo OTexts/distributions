@@ -1,0 +1,94 @@
+# See README.md in this folder for the fields
+
+name: Multivariate Normal
+title: Multivariate Normal distribution
+aliases: [Multivariate Gaussian distribution]
+part: Multivariate continuous
+multivariate: true
+constructor: dist_multivariate_normal
+notation: '\text{N}_k(\boldsymbol{\mu}, \boldsymbol{\Sigma})'
+parameters:
+  - name: mu
+    domain: '\boldsymbol{\mu} \in \mathbb{R}^k'
+  - name: sigma
+    domain: '\boldsymbol{\Sigma} \text{, a } k \times k \text{ symmetric positive definite matrix}'
+support:
+  tex: '\boldsymbol{x} \in \mathbb{R}^k'
+facts:
+  density:
+    tex: 'f(\boldsymbol{x}) = (2\pi)^{-k/2}\lvert\boldsymbol{\Sigma}\rvert^{-1/2} \exp\left\{ -\tfrac12(\boldsymbol{x} - \boldsymbol{\mu})^\top \boldsymbol{\Sigma}^{-1} (\boldsymbol{x} - \boldsymbol{\mu}) \right\}'
+    r: exp(-colSums((t(x) - mu) * solve(sigma, t(x) - mu)) / 2) / sqrt(det(2 * pi * sigma))
+  mean:
+    tex: '\boldsymbol{\mu}'
+    r: mu
+  mode:
+    tex: '\boldsymbol{\mu}'
+    r: mu
+  covariance:
+    tex: '\text{Cov}(\boldsymbol{X}) = \boldsymbol{\Sigma}'
+    r: sigma
+  correlation:
+    tex: '\text{Cor}(X_i, X_j) = \Sigma_{ij}/\sqrt{\Sigma_{ii}\Sigma_{jj}}'
+    r: sigma / sqrt(outer(diag(sigma), diag(sigma)))
+  marginal:
+    text: '$X_i \sim \text{N}(\mu_i, \Sigma_{ii})$, and any subset of the variables is [Multivariate Normal](#marginals)'
+  conditional:
+    text: '[Multivariate Normal](#conditionals)'
+  entropy:
+    tex: '\tfrac12\log\,\lvert 2\pi e\boldsymbol{\Sigma}\rvert'
+    r: log(det(2 * pi * exp(1) * sigma)) / 2
+  mgf:
+    tex: 'M(\boldsymbol{t}) = \exp\left( \boldsymbol{\mu}^\top\boldsymbol{t} + \tfrac12\boldsymbol{t}^\top\boldsymbol{\Sigma}\boldsymbol{t} \right)'
+    r: exp(sum(mu * t) + sum(t * sigma %*% t) / 2)
+  cf:
+    tex: '\varphi(\boldsymbol{t}) = \exp\left( i\boldsymbol{\mu}^\top\boldsymbol{t} - \tfrac12\boldsymbol{t}^\top\boldsymbol{\Sigma}\boldsymbol{t} \right)'
+    r: exp(1i * sum(mu * t) - sum(t * sigma %*% t) / 2)
+related:
+  - to: normal
+    type: Special case
+    text: 'If $k = 1$, then $X \sim \text{N}(\mu, \sigma^2)$.'
+    lhs: dens1(dist_multivariate_normal(1, list(matrix(4))), cbind(0:3))
+    rhs: dens1(dist_normal(1, 2), 0:3)
+  - to: normal
+    type: Linear combination
+    text: 'If $\boldsymbol{a} \ne \boldsymbol{0}$, then $\boldsymbol{a}^\top\boldsymbol{X} \sim \text{N}(\boldsymbol{a}^\top\boldsymbol{\mu}, \boldsymbol{a}^\top\boldsymbol{\Sigma}\boldsymbol{a})$.'
+    # X1 + 2 X2
+    lhs: sapply(0:3, \(z) quad(\(v) dens1(X, cbind(z - 2 * v, v)), -Inf, Inf))
+    rhs: dens1(dist_normal(mu[1] + 2 * mu[2], sqrt(sigma[1, 1] + 4 * sigma[1, 2] + 4 * sigma[2, 2])), 0:3)
+  - to: multivariate-normal
+    name: Multivariate Normal
+    type: Linear transformation
+    text: 'If $\boldsymbol{A}$ is an $m \times k$ matrix of rank $m$, then $\boldsymbol{A}\boldsymbol{X} + \boldsymbol{b} \sim \text{N}_m(\boldsymbol{A}\boldsymbol{\mu} + \boldsymbol{b}, \boldsymbol{A}\boldsymbol{\Sigma}\boldsymbol{A}^\top)$.'
+    # A = (2 1; 0 3), with determinant 6, and b = 0
+    lhs: dens1(X, x) / 6
+    rhs: with(list(A = rbind(c(2, 1), c(0, 3))), dens1(dist_multivariate_normal(list(c(A %*% mu)), list(A %*% sigma %*% t(A))), x %*% t(A)))
+  - to: multivariate-normal
+    name: Multivariate Normal
+    type: Sum
+    text: 'If $\boldsymbol{Y} \sim \text{N}_k(\boldsymbol{\mu}_2, \boldsymbol{\Sigma}_2)$ is independent of $\boldsymbol{X}$, then $\boldsymbol{X} + \boldsymbol{Y} \sim \text{N}_k(\boldsymbol{\mu} + \boldsymbol{\mu}_2, \boldsymbol{\Sigma} + \boldsymbol{\Sigma}_2)$.'
+    # The moment generating functions multiply
+    lhs: exp(sum(mu * p[1:2]) + sum(p[1:2] * sigma %*% p[1:2]) / 2) * exp(sum(p[1:2]^2) / 2)
+    rhs: with(list(s = sigma + diag(2)), exp(sum(mu * p[1:2]) + sum(p[1:2] * s %*% p[1:2]) / 2))
+  - to: chi-squared
+    type: Quadratic form
+    text: '$(\boldsymbol{X} - \boldsymbol{\mu})^\top\boldsymbol{\Sigma}^{-1}(\boldsymbol{X} - \boldsymbol{\mu}) \sim \chi^2_k$.'
+    # The probability outside the contour through x, when k = 2, from its density
+    lhs: dens1(X, x) * 2 * pi * sqrt(det(sigma))
+    rhs: 1 - cdf1(dist_chisq(2), stats::mahalanobis(x, mu, sigma))
+  - to: multivariate-t
+    name: Multivariate *t*
+    type: Ratio
+    text: 'If $V \sim \chi^2_\nu$ is independent of $\boldsymbol{X}$, then $\boldsymbol{\mu} + (\boldsymbol{X} - \boldsymbol{\mu})/\sqrt{V/\nu}$ has a Multivariate *t* distribution with $\nu$ degrees of freedom.'
+    lhs: apply(x, 1, \(z) quad(\(v) sapply(v, \(w) dens1(X, rbind(mu + (z - mu) * sqrt(w / 5))) * w / 5) * dens1(dist_chisq(5), v), 0, Inf))
+    rhs: dens1(dist_multivariate_t(5, list(mu), list(sigma)), x)
+  - to: multinomial
+    type: Limit
+    text: 'If $\boldsymbol{Y}_n \sim \text{Multinomial}(n, \boldsymbol{p})$, then $(\boldsymbol{Y}_n - n\boldsymbol{p})/\sqrt{n}$ converges to a Multivariate Normal distribution with mean $\boldsymbol{0}$ and covariance matrix $\text{diag}(\boldsymbol{p}) - \boldsymbol{p}\boldsymbol{p}^\top$ as $n \to \infty$. This matrix is singular.'
+    # The first two of three counts, just after rounding to integers
+    lhs: 1e8 * dens1(dist_multinomial(1e8, list(c(0.2, 0.3, 0.5))), cbind(2e7 + 1e3, 3e7 - 2e3, 5e7 + 1e3))
+    rhs: dens1(dist_multivariate_normal(list(c(0, 0)), list(diag(c(0.2, 0.3)) - c(0.2, 0.3) %o% c(0.2, 0.3))), cbind(0.1, -0.2))
+    tolerance: 1.0e-3
+tests:
+  - {mu: [0, 0], sigma: [[1, 0], [0, 1]]}
+  - {mu: [1, 2], sigma: [[4, 2], [2, 3]]}
+  - {mu: [-1, 0.5], sigma: [[1, -0.9], [-0.9, 2]]}

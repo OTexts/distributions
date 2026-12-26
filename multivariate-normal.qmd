@@ -1,3 +1,395 @@
+---
+webr:
+  packages: [distributional, mvtnorm]
+  repos:
+    - https://mitchelloharawild.r-universe.dev
+    - https://rconsortium.r-universe.dev
+---
+
 # Multivariate Normal distribution {#sec-multivariate-normal .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Multivariate Normal distribution describes several variables that are each [Normal](normal.qmd) and are related to each other linearly.
+It is the most widely used [multivariate distribution](multivariate.qmd), because all its marginal and conditional distributions are also Normal, and because sums of many independent vectors are approximately Multivariate Normal.
+We refer to a Multivariate Normal distribution of $k$ variables, with mean vector $\boldsymbol{\mu}$ and covariance matrix $\boldsymbol{\Sigma}$, as $\text{N}_k(\boldsymbol{\mu}, \boldsymbol{\Sigma})$.
+It is called the bivariate Normal distribution when $k = 2$.
+
+## Density
+
+@fig-mvn-density shows the contours of the density of two variables with mean 0, for any standard deviations $\sigma_1$ and $\sigma_2$ and correlation $\rho$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+sd <- c(2, 1.5)
+rho <- 0.6
+sigma <- diag(sd) %*% rbind(c(1, rho), c(rho, 1)) %*% diag(sd)
+dist <- dist_multivariate_normal(mu = list(c(0, 0)), sigma = list(sigma))
+grid <- expand.grid(x1 = seq(-8, 8, by = 0.1), x2 = seq(-8, 8, by = 0.1))
+grid$density <- density(dist, as.matrix(grid))[[1]]
+# The density on the contours which enclose 50%, 90% and 99% of the probability
+levels <- max(grid$density) * (1 - c(0.5, 0.9, 0.99))
+ggplot(grid, aes(x1, x2)) +
+  geom_contour(
+    aes(z = density),
+    breaks = levels,
+    colour = "#0072B2",
+    linewidth = 0.8
+  ) +
+  coord_equal()
+```
+
+```{ojs}
+//| echo: false
+
+import {normalContours} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-mvn-density
+//| echo: false
+//| fig-cap: "Contours of the bivariate Normal density, enclosing 50%, 90% and 99% of the probability."
+
+normalContours({Plot, Inputs})
+```
+
+- The **mean** $\boldsymbol{\mu}$ is the centre of the contours, where the density is highest.
+- The **covariance matrix** $\boldsymbol{\Sigma}$ controls the spread and the direction of the contours, which are ellipses.
+  The matrix is
+  $$
+    \boldsymbol{\Sigma} = \begin{pmatrix}
+      \sigma_1^2              & \rho\,\sigma_1\sigma_2 \\
+      \rho\,\sigma_1\sigma_2  & \sigma_2^2
+    \end{pmatrix}
+  $$
+  for two variables.
+- If the correlation is zero, the axes of the ellipses are parallel to the axes of the plot.
+  As the correlation approaches $\pm 1$, the ellipses become narrower.
+
+For two variables, the density can be written as
+$$
+  f(x_1, x_2) = \frac{1}{2\pi\sigma_1\sigma_2\sqrt{1 - \rho^2}}
+  \exp\left\{ -\frac{z_1^2 - 2\rho z_1z_2 + z_2^2}{2(1 - \rho^2)} \right\},
+  \qquad
+  \text{where}\quad z_i = \frac{x_i - \mu_i}{\sigma_i}.
+$$
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("multivariate-normal")
+```
+:::
+
+## Using distributional
+
+Create a Multivariate Normal distribution with `dist_multivariate_normal()`.
+The arguments are lists, containing a mean vector (`mu`) and a *covariance* matrix (`sigma`) for each distribution.
+
+```{r}
+#| label: create
+
+dist <- dist_multivariate_normal(
+  mu = list(c(1, 2)),
+  sigma = list(rbind(c(4, 2), c(2, 3)))
+)
+density(dist, cbind(1, 2))
+cdf(dist, cbind(1, 2))
+```
+
+There are two types of quantile.
+By default, `quantile()` returns the quantiles of each marginal distribution.
+With `kind = "equicoordinate"`, it finds the single value $q$ for which all the variables are less than $q$ with the given probability.
+
+```{r}
+#| label: quantiles
+
+quantile(dist, 0.9)
+quantile(dist, 0.9, kind = "equicoordinate")
+```
+
+The functions that apply to every multivariate distribution are described in [Multivariate distributions](multivariate.qmd#using).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_multivariate_normal(
+  mu = list(c(1, 2)),
+  sigma = list(rbind(c(4, 2), c(2, 3)))
+)
+covariance(dist)
+density(dist, cbind(1, 2))
+generate(dist, 5)
+```
+
+## Parameterisations
+
+| Parameters                                                                  | Conversion to covariance matrix $\boldsymbol{\Sigma}$ |
+| :--                                                                         | :--                                                   |
+| Standard deviations $\boldsymbol{\sigma}$, correlation matrix $\boldsymbol{R}$ | $\boldsymbol{D}\boldsymbol{R}\boldsymbol{D}$, where $\boldsymbol{D} = \text{diag}(\boldsymbol{\sigma})$ |
+| Precision matrix $\boldsymbol{\Omega}$                                      | $\boldsymbol{\Omega}^{-1}$                            |
+| Cholesky factor $\boldsymbol{L}$, which is lower triangular                 | $\boldsymbol{L}\boldsymbol{L}^\top$                   |
+
+With $k$ variables there are $k$ means, $k$ variances and $k(k - 1)/2$ correlations.
+
+| Software           | Function                              | Uses              |
+| :--                | :--                                   | :--               |
+| **distributional** | `dist_multivariate_normal(mu, sigma)` | Covariance matrix |
+| **mvtnorm**        | `dmvnorm(x, mean, sigma)`             | Covariance matrix |
+| Stan               | `multi_normal(mu, Sigma)`             | Covariance matrix |
+| Stan               | `multi_normal_prec(mu, Omega)`        | Precision matrix  |
+| Stan               | `multi_normal_cholesky(mu, L)`        | Cholesky factor   |
+| SciPy              | `multivariate_normal(mean, cov)`      | Covariance matrix |
+
+: {tbl-colwidths="[20,52,28]"}
+
+Univariate functions usually take a standard deviation, while multivariate functions usually take variances and covariances.
+
+## Where it comes from
+
+### Linear combinations of independent variables
+
+If $\boldsymbol{Z} = (Z_1,\dots,Z_k)^\top$ contains independent $\text{N}(0, 1)$ variables, and $\boldsymbol{A}$ is a $k \times k$ matrix with an inverse, then
+$$
+  \boldsymbol{\mu} + \boldsymbol{A}\boldsymbol{Z} \sim \text{N}_k(\boldsymbol{\mu}, \boldsymbol{A}\boldsymbol{A}^\top).
+$$
+This gives a way to simulate from any Multivariate Normal distribution, by choosing $\boldsymbol{A}$ to satisfy $\boldsymbol{A}\boldsymbol{A}^\top = \boldsymbol{\Sigma}$.
+The Cholesky factor of $\boldsymbol{\Sigma}$ is one choice.
+For two variables, it gives
+$$
+  X_1 = \mu_1 + \sigma_1Z_1
+  \qquad\text{and}\qquad
+  X_2 = \mu_2 + \sigma_2\left( \rho Z_1 + \sqrt{1 - \rho^2}\,Z_2 \right).
+$$
+
+### Sums of independent vectors
+
+The central limit theorem extends to vectors.
+If $\boldsymbol{Y}_1,\dots,\boldsymbol{Y}_n$ are independent with the same distribution, mean $\boldsymbol{\mu}$ and covariance matrix $\boldsymbol{\Sigma}$, then the distribution of $\sqrt{n}(\bar{\boldsymbol{Y}} - \boldsymbol{\mu})$ converges to $\text{N}_k(\boldsymbol{0}, \boldsymbol{\Sigma})$.
+For the same reason, estimates of several parameters are often approximately Multivariate Normal in [large samples](estimation.qmd#fisher-information).
+
+## Properties
+
+Divide the variables into two groups, $\boldsymbol{X}_1$ and $\boldsymbol{X}_2$, and divide the parameters in the same way:
+$$
+  \boldsymbol{X} = \begin{pmatrix} \boldsymbol{X}_1 \\ \boldsymbol{X}_2 \end{pmatrix},
+  \qquad
+  \boldsymbol{\mu} = \begin{pmatrix} \boldsymbol{\mu}_1 \\ \boldsymbol{\mu}_2 \end{pmatrix},
+  \qquad
+  \boldsymbol{\Sigma} = \begin{pmatrix}
+    \boldsymbol{\Sigma}_{11} & \boldsymbol{\Sigma}_{12} \\
+    \boldsymbol{\Sigma}_{21} & \boldsymbol{\Sigma}_{22}
+  \end{pmatrix}.
+$$
+
+### Marginal distributions {#marginals}
+
+The marginal distribution of $\boldsymbol{X}_1$ is Multivariate Normal, with mean $\boldsymbol{\mu}_1$ and covariance matrix $\boldsymbol{\Sigma}_{11}$.
+So the marginal distribution of any subset is found by deleting the rows and columns of the other variables.
+
+### Conditional distributions {#conditionals}
+
+The conditional distribution of $\boldsymbol{X}_1$ given $\boldsymbol{X}_2 = \boldsymbol{x}_2$ is also Multivariate Normal, with
+$$
+  \begin{aligned}
+    \text{mean}              & \quad \boldsymbol{\mu}_1 + \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}(\boldsymbol{x}_2 - \boldsymbol{\mu}_2), \\
+    \text{covariance matrix} & \quad \boldsymbol{\Sigma}_{11} - \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}\boldsymbol{\Sigma}_{21}.
+  \end{aligned}
+$$
+The mean is a linear function of $\boldsymbol{x}_2$, and the covariance matrix does not depend on $\boldsymbol{x}_2$.
+These are the assumptions of linear regression with constant variance.
+
+For two variables,
+$$
+  X_1 \mid X_2 = x_2 \sim \text{N}\left( \mu_1 + \rho\frac{\sigma_1}{\sigma_2}(x_2 - \mu_2),\; \sigma_1^2(1 - \rho^2) \right).
+$$
+The conditional mean is fewer standard deviations from $\mu_1$ than $x_2$ is from $\mu_2$, which is known as regression to the mean.
+@fig-conditional of the previous chapter shows the conditional distribution for any correlation.
+
+This function returns the conditional distribution of the variables numbered in `keep`, given that the others are equal to `values`.
+
+```{r}
+#| label: conditional
+
+condition_normal <- function(mu, sigma, keep, values) {
+  weights <- sigma[keep, -keep, drop = FALSE] %*%
+    solve(sigma[-keep, -keep, drop = FALSE])
+  dist_multivariate_normal(
+    mu = list(c(mu[keep] + weights %*% (values - mu[-keep]))),
+    sigma = list(
+      sigma[keep, keep, drop = FALSE] -
+        weights %*% sigma[-keep, keep, drop = FALSE]
+    )
+  )
+}
+```
+
+### Other properties
+
+**Independence.** Two groups of variables are independent if and only if all the covariances between them are zero, $\boldsymbol{\Sigma}_{12} = \boldsymbol{0}$.
+Zeros in the *precision* matrix $\boldsymbol{\Omega} = \boldsymbol{\Sigma}^{-1}$ describe conditional independence: $\Omega_{ij} = 0$ if and only if $X_i$ and $X_j$ are independent given all the other variables.
+The correlation between $X_i$ and $X_j$ given the other variables is $-\Omega_{ij}/\sqrt{\Omega_{ii}\Omega_{jj}}$, called the partial correlation.
+
+**Linear combinations.** Every linear combination of the variables is Normal.
+Conversely, if every linear combination $\boldsymbol{a}^\top\boldsymbol{X}$ is Normal, then $\boldsymbol{X}$ is Multivariate Normal [@CramerWold1936].
+
+**Contours.** The density depends on $\boldsymbol{x}$ only through the squared **Mahalanobis distance**,
+$$
+  d^2(\boldsymbol{x}) = (\boldsymbol{x} - \boldsymbol{\mu})^\top\boldsymbol{\Sigma}^{-1}(\boldsymbol{x} - \boldsymbol{\mu}),
+$$
+which has a [Chi-squared distribution](chi-squared.qmd) with $k$ degrees of freedom.
+The contour that encloses probability $1 - \alpha$ is the ellipsoid where $d^2(\boldsymbol{x})$ is equal to the $1 - \alpha$ quantile of $\chi^2_k$.
+Its axes are in the directions of the eigenvectors of $\boldsymbol{\Sigma}$, with lengths proportional to the square roots of the eigenvalues.
+For two variables, the $1 - \alpha$ quantile is $-2\log\alpha$, so the contour one standard deviation from the mean ($d = 1$) encloses only 39% of the probability.
+
+**High dimensions.** The mean of $d^2(\boldsymbol{X})$ is $k$ and its standard deviation is $\sqrt{2k}$.
+When $k$ is large, nearly all observations are therefore at a distance of about $\sqrt{k}$ from the mean, even though the density is highest at the mean.
+
+**Maximum entropy.** Of all distributions on $\mathbb{R}^k$ with a given covariance matrix, the Multivariate Normal has the largest entropy.
+
+**Exponential family.** The Multivariate Normal distribution is a member of the [exponential family](families.qmd), with natural parameters $\boldsymbol{\Sigma}^{-1}\boldsymbol{\mu}$ and $-\frac12\boldsymbol{\Sigma}^{-1}$, and sufficient statistics $\boldsymbol{x}$ and $\boldsymbol{x}\boldsymbol{x}^\top$.
+
+## Related distributions
+
+In this table, $\boldsymbol{X} \sim \text{N}_k(\boldsymbol{\mu}, \boldsymbol{\Sigma})$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("multivariate-normal")
+```
+
+**Matrix Normal.** An $m \times k$ matrix $\boldsymbol{X}$ has a matrix Normal distribution if its elements are jointly Normal and $\text{Cov}(X_{ij}, X_{rs}) = U_{ir}V_{js}$, where $\boldsymbol{U}$ describes the covariances between rows and $\boldsymbol{V}$ those between columns.
+When the columns are stacked in a single vector, the covariance matrix is the Kronecker product $\boldsymbol{V} \otimes \boldsymbol{U}$.
+
+## Estimation {#estimation}
+
+Let $\boldsymbol{x}_1,\dots,\boldsymbol{x}_n$ be independent observations.
+General methods are described in [Estimation](estimation.qmd).
+The maximum likelihood estimators are
+$$
+  \hat{\boldsymbol{\mu}} = \bar{\boldsymbol{x}}
+  \qquad\text{and}\qquad
+  \hat{\boldsymbol{\Sigma}} = \frac{1}{n}\sum_{i=1}^n (\boldsymbol{x}_i - \bar{\boldsymbol{x}})(\boldsymbol{x}_i - \bar{\boldsymbol{x}})^\top.
+$$
+The sample covariance matrix $\boldsymbol{S}$ has divisor $n - 1$ in place of $n$, and is unbiased.
+The two estimators are independent, with $\bar{\boldsymbol{X}} \sim \text{N}_k(\boldsymbol{\mu}, \boldsymbol{\Sigma}/n)$, and $(n - 1)\boldsymbol{S}$ has a [Wishart distribution](wishart.qmd) [@Wishart1928].
+
+**Confidence region for the mean.** The statistic $T^2 = n(\bar{\boldsymbol{x}} - \boldsymbol{\mu})^\top\boldsymbol{S}^{-1}(\bar{\boldsymbol{x}} - \boldsymbol{\mu})$ was introduced by @Hotelling1931, and
+$$
+  \frac{n - k}{k(n - 1)}\,T^2 \sim \text{F}(k, n - k).
+$$
+The values of $\boldsymbol{\mu}$ where this statistic is less than the $1 - \alpha$ quantile of the [F distribution](f.qmd) form an elliptical confidence region.
+
+**Many variables.** If $n \le k$, the sample covariance matrix has no inverse, so it can't be used in the density.
+Even when $n$ is several times larger than $k$, the smallest eigenvalues are underestimated and the largest are overestimated.
+Shrinkage estimators, which move $\boldsymbol{S}$ towards a simpler matrix, are then more accurate.
+
+**Bayesian inference.** If $\boldsymbol{\Sigma}$ is known, the conjugate prior for $\boldsymbol{\mu}$ is Multivariate Normal.
+If both are unknown, the conjugate prior combines a Normal distribution for the mean and an inverse Wishart distribution for the covariance matrix.
+
+## Example: penguins
+
+The `penguins` data in R contain measurements of three species of penguin from islands near Palmer Station, Antarctica [@Gorman2014].
+Here we use the flipper length (in millimetres) and body mass (in kilograms) of female Gentoo penguins.
+
+```{r}
+#| label: penguins
+#| message: false
+
+library(dplyr)
+
+gentoo <- penguins |>
+  filter(species == "Gentoo", sex == "female") |>
+  transmute(flipper = flipper_len, mass = body_mass / 1000)
+mu <- colMeans(gentoo)
+sigma <- cov(gentoo)
+gentoo_fit <- dist_multivariate_normal(mu = list(mu), sigma = list(sigma))
+mu
+sigma
+```
+
+```{r}
+#| label: penguin-numbers
+#| include: false
+
+n <- nrow(gentoo)
+rho <- cor(gentoo)[1, 2]
+distances <- mahalanobis(gentoo, mu, sigma)
+inside <- sapply(c(0.5, 0.9), \(p) sum(distances < qchisq(p, 2)))
+long <- condition_normal(mu, sigma, keep = 2, values = 220)
+```
+
+@fig-penguins shows the `{r} n` penguins, with contours of the fitted density.
+The contours should enclose about 50% and 90% of the points, which is `{r} round(0.5 * n)` and `{r} round(0.9 * n)` penguins.
+The actual numbers are `{r} inside[1]` and `{r} inside[2]`.
+
+```{r}
+#| label: fig-penguins
+#| code-fold: true
+#| fig-asp: 0.65
+#| fig-cap: "Flipper length and body mass of female Gentoo penguins, with contours of the fitted bivariate Normal density enclosing 50% and 90% of the probability."
+#| fig-alt: >-
+#|   Scatterplot of body mass against flipper length, with two nested ellipses which slope upwards.
+#|   The points are spread fairly evenly around the centre of the ellipses, and only a few are outside the larger one.
+
+library(ggplot2)
+
+grid <- expand.grid(
+  flipper = seq(200, 226, by = 0.2),
+  mass = seq(3.7, 5.7, by = 0.01)
+)
+grid$density <- density(gentoo_fit, as.matrix(grid))[[1]]
+peak <- density(gentoo_fit, rbind(mu))
+ggplot(gentoo, aes(x = flipper, y = mass)) +
+  geom_point(colour = "#56B4E9", size = 2) +
+  geom_contour(
+    aes(z = density),
+    data = grid,
+    breaks = peak * c(0.5, 0.1),
+    colour = "#0072B2",
+    linewidth = 0.8
+  ) +
+  labs(x = "Flipper length (mm)", y = "Body mass (kg)")
+```
+
+The correlation is `{r} sprintf("%.2f", rho)`.
+The mass of a penguin with a flipper length of 220 mm has this conditional distribution.
+
+```{r}
+#| label: penguin-conditional
+
+heavy <- condition_normal(mu, sigma, keep = 2, values = 220)
+mean(heavy)
+sqrt(variance(heavy))
+```
+
+The mean is `{r} sprintf("%.2f", c(mean(long)) - mu[["mass"]])` kg more than the average for all female Gentoo penguins, while the standard deviation decreases from `{r} sprintf("%.2f", sqrt(sigma[2, 2]))` to `{r} sprintf("%.2f", sqrt(c(variance(long))))` kg.
+
+## Notes
+
+- **Normal marginals are not enough.** Variables that are each Normal need not be Multivariate Normal, as shown in @fig-uncorrelated of the previous chapter.
+  Checking each variable separately is therefore not sufficient, although a plot of the squared Mahalanobis distances against the quantiles of $\chi^2_k$ can show some other problems.
+- **Singular covariance matrices.** If one variable is a linear function of the others, $\boldsymbol{\Sigma}$ has no inverse, and the distribution has no density on $\mathbb{R}^k$.
+  The marginal distributions and linear combinations are still Normal or constant.
+- **Heavier tails.** The [Multivariate *t* distribution](multivariate-t.qmd) also has elliptical contours, but allows more extreme values.
+- **Numerical care.** Avoid inverting $\boldsymbol{\Sigma}$ directly.
+  Using a Cholesky factor to solve linear equations is faster and more accurate.
+- **Further reading.** @KotzBalakrishnanJohnson2000 give a comprehensive account.
