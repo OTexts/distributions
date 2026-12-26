@@ -24,7 +24,6 @@ The axes are fixed so that distributions can be compared, unless "Rescale axes" 
 #| code-fold: true
 #| output: false
 
-library(distributional)
 library(ggplot2)
 
 shape <- 3
@@ -86,7 +85,6 @@ The second argument is the rate; to use the scale instead, name it.
 ```{r}
 #| label: create
 
-library(distributional)
 dist_gamma(shape = 3, rate = 0.5)
 dist_gamma(shape = 3, scale = 2)
 ```
@@ -119,7 +117,6 @@ You can edit and run this code here, without installing anything.
 The first run takes several seconds, while R is downloaded.
 
 ```{webr}
-library(distributional)
 dist <- dist_gamma(shape = 3, rate = 1)
 mean(dist)
 cdf(dist, 5)
@@ -165,7 +162,6 @@ The histogram collects the total waiting times, and the line is the gamma densit
 #| message: false
 #| output: false
 
-library(distributional)
 library(dplyr)
 library(ggplot2)
 library(patchwork)
@@ -439,7 +435,6 @@ No rain at all was recorded in April 1923, so that month is excluded from the an
 #| label: rain
 #| message: false
 
-library(distributional)
 library(dplyr)
 library(lubridate)
 library(readr)
