@@ -15,7 +15,6 @@ distribution_data <- function(name = NULL) {
     p$range <- as_numbers(p$range)
     p
   })
-  d$figure <- lapply(d$figure, as_numbers)
   d
 }
 
@@ -152,7 +151,6 @@ widget_data <- function(name) {
     discrete = "mass" %in% names(d$facts),
     parameters = lapply(d$parameters, \(p) {
       p[intersect(names(p), c("name", "title", "label", "range", "step", "default"))]
-    }),
-    figure = d$figure
+    })
   )
 }

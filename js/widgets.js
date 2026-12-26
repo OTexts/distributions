@@ -20,27 +20,55 @@ function element(tag, className, ...children) {
 }
 
 const format = (x) =>
-  Number.isFinite(x) ? String(+x.toPrecision(3)) : x > 0 ? "∞" : "–";
+  Number.isFinite(x)
+    ? String(Math.abs(x) >= 1000 ? Math.round(x) : +x.toPrecision(3))
+    : x > 0 ? "∞" : "–";
 
 const code = (spec, parameters) =>
   `${spec.constructor}(${spec.parameters
-    .map((p) => `${p.name} = ${+parameters[p.name].toFixed(2)}`)
+    .map((p) => `${p.name} = ${parameters[p.name]}`)
     .join(", ")})`;
 
+// The slider has a limited range, but any positive value can be typed in the box
 function parameterInputs(Inputs, spec) {
+  const valid = (box, p) => box.valueAsNumber > 0 || box.valueAsNumber === p.range[0];
   const inputs = spec.parameters.map((p) => {
     const title = p.title ?? p.name;
-    return Inputs.range(p.range, {
+    const input = Inputs.range(p.range, {
       value: p.default,
       step: p.step,
       label: `${title[0].toUpperCase()}${title.slice(1)} ${p.label}`,
+      validate: (box) => valid(box, p),
     });
+    input.noValidate = true; // or Enter would reject values between the steps
+    const box = input.querySelector("input[type=number]");
+    box.min = 0;
+    box.removeAttribute("max");
+    return input;
   });
-  return {
-    inputs,
-    values: () =>
-      Object.fromEntries(spec.parameters.map((p, i) => [p.name, inputs[i].value])),
+  // The value of an input is limited to the range of its slider, so read the box.
+  // Keep the last valid value while the box is empty or being edited
+  const current = {};
+  const values = () => {
+    spec.parameters.forEach((p, i) => {
+      const box = inputs[i].querySelector("input[type=number]");
+      if (valid(box, p)) current[p.name] = box.valueAsNumber;
+    });
+    return { ...current };
   };
+  values();
+  return { inputs, values };
+}
+
+// Axes which are rescaled to suit the parameters, unless they have been fixed
+function fixableAxes(Inputs) {
+  const fix = Inputs.toggle({ label: "Fix axes", value: false });
+  let current;
+  const axes = (rescaled) => {
+    if (!fix.value || !current) current = rescaled();
+    return current;
+  };
+  return { fix, axes };
 }
 
 // Redraw when an input changes, or when the width of the figure does
@@ -72,9 +100,11 @@ function curve(f, [lower, upper]) {
 // The values of a mass function at the integers on an axis
 function mass(f, [lower, upper]) {
   const first = Math.ceil(lower);
-  return Array.from({ length: Math.floor(upper) - first + 1 }, (_, i) => ({
-    x: first + i,
-    y: f(first + i),
+  const count = Math.floor(upper) - first + 1;
+  const step = Math.ceil(count / POINTS); // more spikes than this would overlap
+  return Array.from({ length: Math.ceil(count / step) }, (_, i) => ({
+    x: first + i * step,
+    y: f(first + i * step),
   }));
 }
 
@@ -100,7 +130,7 @@ function dotKey(colour) {
 export function explorer({ Plot, Inputs }, spec) {
   const dist = distributions[spec.name];
   const { inputs, values } = parameterInputs(Inputs, spec);
-  const rescale = Inputs.toggle({ label: "Rescale axes", value: false });
+  const { fix, axes } = fixableAxes(Inputs);
   const plots = element("div", "");
   const call = element("code", "widget-code");
   const summary = element("p", "widget-summary");
@@ -113,18 +143,23 @@ export function explorer({ Plot, Inputs }, spec) {
     const median = dist.quantile(0.5, par);
     const mode = dist.mode(par);
 
-    let { x: xlim, y: ylim } = spec.figure;
-    if (rescale.value) {
-      xlim = [0, dist.quantile(0.995, par)];
+    const { xlim, top } = axes(() => {
+      // Start at 0 until the mean is 8 standard deviations away, then move
+      // gradually to the lower tail. (With no variation, the weight is NaN)
+      const weight = Math.min(1, Math.max(0, mean / (8 * dist.sd(par)) - 1)) || 0;
+      const lower = weight * dist.quantile(0.005, par);
+      let upper = dist.quantile(0.995, par);
+      if (spec.discrete && upper === 0) upper = 1; // all the probability is at 0
       // A density which is infinite at the mode has to be cut off somewhere
       const peak = f(mode);
-      const top = Number.isFinite(peak) ? peak : f(0.02 * xlim[1]);
-      ylim = [0, 1.08 * top];
-    }
+      return {
+        xlim: [lower, upper],
+        top: 1.08 * (Number.isFinite(peak) ? peak : f(0.02 * upper)),
+      };
+    });
     // The averages of a count often coincide, so they are marked by points in
     // separate rows below the axis, not by lines
-    const top = ylim[1];
-    if (spec.discrete) ylim = [-0.15 * top, top];
+    const ylim = [spec.discrete ? -0.15 * top : 0, top];
 
     const marks = [
       { name: "Mean", x: mean, colour: colours.mean },
@@ -188,12 +223,12 @@ export function explorer({ Plot, Inputs }, spec) {
   const root = element(
     "div",
     "widget",
-    element("div", "widget-controls", ...inputs, rescale),
+    element("div", "widget-controls", ...inputs, fix),
     call,
     plots,
     summary
   );
-  return connect(root, [...inputs, rescale], draw);
+  return connect(root, [...inputs, fix], draw);
 }
 
 // ---- Hazard function, with sliders for the parameters ----
@@ -201,7 +236,7 @@ export function explorer({ Plot, Inputs }, spec) {
 export function hazard({ Plot, Inputs }, spec) {
   const dist = distributions[spec.name];
   const { inputs, values } = parameterInputs(Inputs, spec);
-  const rescale = Inputs.toggle({ label: "Rescale axes", value: false });
+  const { fix, axes } = fixableAxes(Inputs);
   const plots = element("div", "");
   const call = element("code", "widget-code");
   const summary = element("p", "widget-summary");
@@ -211,11 +246,10 @@ export function hazard({ Plot, Inputs }, spec) {
     const par = values();
     const h = (x) => dist.pdf(x, par) / dist.survival(x, par);
     const limit = dist.hazardLimit(par);
-    let { x: xlim, hazard: ylim } = spec.figure;
-    if (rescale.value) {
-      xlim = [0, dist.quantile(0.999, par)];
-      ylim = [0, 2 * limit];
-    }
+    const { xlim, ylim } = axes(() => ({
+      xlim: [0, dist.quantile(0.999, par)],
+      ylim: [0, 2 * limit],
+    }));
     const { width, height } = plotSize(plots);
     plots.replaceChildren(
       themedPlot(Plot, {
@@ -246,12 +280,12 @@ export function hazard({ Plot, Inputs }, spec) {
   const root = element(
     "div",
     "widget",
-    element("div", "widget-controls", ...inputs, rescale),
+    element("div", "widget-controls", ...inputs, fix),
     call,
     plots,
     summary
   );
-  return connect(root, [...inputs, rescale], draw);
+  return connect(root, [...inputs, fix], draw);
 }
 
 // ---- Gamma variables as the waiting time for several events ----

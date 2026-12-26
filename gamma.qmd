@@ -18,7 +18,6 @@ When the shape parameter is an integer, it is also called the Erlang distributio
 ## Density
 
 @fig-gamma-density shows the density for any shape $\alpha$ and rate $\beta$.
-The axes are fixed so that distributions can be compared, unless "Rescale axes" is selected.
 
 ```{r}
 #| label: density-code
@@ -42,7 +41,7 @@ ggplot() +
   ) +
   geom_function(
     fun = \(x) density(dist, x)[[1]],
-    xlim = c(0, 15),
+    xlim = c(0, quantile(dist, 0.995)),
     n = 401,
     colour = "#0072B2",
     linewidth = 1
@@ -50,7 +49,6 @@ ggplot() +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
-  coord_cartesian(xlim = c(0, 15), ylim = c(0, 0.8)) +
   labs(x = "x", y = "Density f(x)", colour = NULL)
 ```
 
@@ -302,12 +300,12 @@ ggplot() +
   geom_hline(yintercept = rate, colour = "#000000") +
   geom_function(
     fun = hazard,
-    xlim = c(0, 15),
+    xlim = c(0, qgamma(0.999, shape, rate)),
     n = 401,
     colour = "#0072B2",
     linewidth = 1
   ) +
-  coord_cartesian(xlim = c(0, 15), ylim = c(0, 2.5)) +
+  coord_cartesian(ylim = c(0, 2 * rate)) +
   labs(x = "x", y = "Hazard h(x)")
 ```
 

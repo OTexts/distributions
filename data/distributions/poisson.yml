@@ -11,12 +11,9 @@ parameters:
     label: λ
     title: Mean
     domain: '\lambda > 0'
-    range: [0.5, 15]
+    range: [0, 15]
     step: 0.1
     default: 4
-figure: # fixed axes of the interactive figures
-  x: [0, 25]
-  'y': [0, 0.6] # quoted, as YAML reads a bare y as true
 support:
   tex: 'x \in \{0, 1, 2, \dots\}'
   lower: 0

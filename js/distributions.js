@@ -24,13 +24,15 @@ export function lgamma(z) {
 // fraction (Lentz's method) for large x. Each tail is found directly where it is
 // small, as 1 minus the other would lose accuracy
 function gammaTails(x, a) {
+  // About this many terms are needed when x and a are large and similar
+  const terms = Math.min(1e5, 1000 + 10 * Math.sqrt(a));
   if (x <= 0) return { lower: 0, upper: 1 };
   if (x === Infinity) return { lower: 1, upper: 0 };
   const front = Math.exp(a * Math.log(x) - x - lgamma(a));
   if (x < a + 1) {
     let term = 1 / a;
     let sum = term;
-    for (let n = 1; n < 1000 && term > sum * 1e-16; n++) {
+    for (let n = 1; n < terms && term > sum * 1e-16; n++) {
       term *= x / (a + n);
       sum += term;
     }
@@ -40,7 +42,7 @@ function gammaTails(x, a) {
   let c = 1e300;
   let d = 1 / b;
   let h = d;
-  for (let i = 1; i < 1000; i++) {
+  for (let i = 1; i < terms; i++) {
     const an = -i * (i - a);
     b += 2;
     d = 1 / (an * d + b);
@@ -72,9 +74,17 @@ function positiveQuantile(cdf, p) {
 // Quantile of a distribution on 0, 1, 2, ...
 function countQuantile(cdf, p) {
   if (p >= 1) return Infinity;
-  let x = 0;
-  while (cdf(x) < p * (1 - 1e-12)) x++;
-  return x;
+  const reached = (x) => cdf(x) >= p * (1 - 1e-12);
+  if (reached(0)) return 0;
+  let upper = 1;
+  while (!reached(upper)) upper *= 2;
+  let lower = Math.floor(upper / 2);
+  for (let i = 0; i < 200 && upper - lower > 1; i++) {
+    const mid = Math.floor((lower + upper) / 2);
+    if (reached(mid)) upper = mid;
+    else lower = mid;
+  }
+  return upper;
 }
 
 export function binomialPmf(x, n, p) {
@@ -107,10 +117,11 @@ export const distributions = {
   },
   poisson: {
     // The probability mass function
-    pdf: (x, { lambda }) =>
-      x < 0 || !Number.isInteger(x)
-        ? 0
-        : Math.exp(x * Math.log(lambda) - lambda - lgamma(x + 1)),
+    pdf(x, { lambda }) {
+      if (x < 0 || !Number.isInteger(x)) return 0;
+      if (lambda === 0) return x === 0 ? 1 : 0;
+      return Math.exp(x * Math.log(lambda) - lambda - lgamma(x + 1));
+    },
     cdf: (x, { lambda }) => (x < 0 ? 0 : gammaTails(lambda, Math.floor(x) + 1).upper),
     survival: (x, { lambda }) => (x < 0 ? 1 : gammaTails(lambda, Math.floor(x) + 1).lower),
     quantile: (p, par) => countQuantile((x) => distributions.poisson.cdf(x, par), p),

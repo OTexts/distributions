@@ -10,8 +10,11 @@ test_that("JavaScript functions agree with distributional", {
   }
   for (name in names(entries)) {
     entry <- entries[[name]]
-    # The extremes of the sliders, as well as the usual test values
-    cases <- c(entry$tests, lapply(corners(entry), as.list))
+    # The extremes of the sliders and values typed beyond them, as well as the
+    # usual test values
+    large <- lapply(entry$parameters, \(p) 1e4)
+    names(large) <- purrr::map_chr(entry$parameters, "name")
+    cases <- c(entry$tests, lapply(corners(entry), as.list), list(large))
     input <- lapply(cases, \(parameters) {
       x <- unlist(quantile(make_dist(entry, parameters), probs))
       list(name = name, parameters = parameters, x = x, p = probs)

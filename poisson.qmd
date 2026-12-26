@@ -17,7 +17,6 @@ We refer to a Poisson distribution with mean $\lambda > 0$ as $\text{Poisson}(\l
 ## Probability mass function
 
 @fig-poisson-mass shows the probability of each count for any mean $\lambda$.
-The axes are fixed so that distributions can be compared, unless "Rescale axes" is selected.
 
 ```{r}
 #| label: mass-code
@@ -28,12 +27,12 @@ library(ggplot2)
 
 lambda <- 4
 dist <- dist_poisson(lambda)
-mass <- data.frame(x = 0:25)
+mass <- data.frame(x = 0:quantile(dist, 0.995))
 mass$probability <- density(dist, mass$x)[[1]]
 averages <- data.frame(
   name = c("Mean", "Median", "Mode"),
   x = c(mean(dist), median(dist), floor(lambda)),
-  y = c(-0.03, -0.06, -0.09)
+  y = -c(0.05, 0.1, 0.15) * max(mass$probability)
 )
 ggplot(mass, aes(x)) +
   geom_segment(
@@ -46,7 +45,6 @@ ggplot(mass, aes(x)) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
-  coord_cartesian(ylim = c(-0.09, 0.6)) +
   labs(x = "x", y = "Probability f(x)", colour = NULL)
 ```
 

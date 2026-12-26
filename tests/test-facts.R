@@ -136,15 +136,10 @@ test_that("mode, entropy and generating functions agree with integration", {
   })
 })
 
-test_that("settings of the interactive figures are pairs of numbers", {
+test_that("slider ranges are pairs of numbers", {
   for (name in names(entries)) {
     spec <- jsonlite::fromJSON(jsonlite::toJSON(widget_data(name), auto_unbox = TRUE))
-    expect_in(c("x", "y"), names(spec$figure))
-    expect_equal(
-      "hazard" %in% names(spec$figure),
-      "hazard" %in% names(entries[[name]]$facts)
-    )
-    ranges <- c(asplit(do.call(rbind, spec$parameters$range), 1), spec$figure)
+    ranges <- asplit(do.call(rbind, spec$parameters$range), 1)
     for (range in ranges) {
       expect_true(is.numeric(range) && length(range) == 2 && range[1] < range[2])
     }
