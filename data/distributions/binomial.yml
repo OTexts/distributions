@@ -1,0 +1,151 @@
+# See README.md in this folder for the fields
+
+name: Binomial
+title: Binomial distribution
+part: Univariate discrete
+constructor: dist_binomial
+notation: '\text{Binomial}(n, p)'
+parameters:
+  - name: size
+    symbol: 'n'
+    label: 'n'
+    domain: 'n \in \{1, 2, \dots\}'
+    type: count
+    range: [1, 50]
+    step: 1
+    default: 10
+  - name: prob
+    symbol: 'p'
+    label: p
+    title: Probability
+    domain: '0 \le p \le 1'
+    type: probability
+    range: [0, 1]
+    step: 0.01
+    default: 0.3
+support:
+  tex: 'x \in \{0, 1, \dots, n\}'
+facts:
+  mass:
+    tex: 'f(x) = \dbinom{n}{x}p^x(1 - p)^{n-x}'
+    r: choose(size, x) * prob^x * (1 - prob)^(size - x)
+  cdf:
+    tex: 'F(x) = \displaystyle\sum_{k=0}^{\lfloor x \rfloor}\dbinom{n}{k}p^k(1 - p)^{n-k} = I_{1-p}(n - \lfloor x \rfloor, \lfloor x \rfloor + 1)'
+    when: '0 \le x < n'
+    note: 'where $I_z(a, b)$ is the regularised incomplete beta function'
+    r: ifelse(x >= size, 1, pbeta(1 - prob, pmax(size - floor(x), 1e-10), floor(x) + 1))
+  quantile:
+    tex: null
+  mean:
+    tex: 'np'
+    r: size * prob
+  median:
+    tex: null
+    note: 'but it is $\lfloor np \rfloor$ or $\lceil np \rceil$ [@KaasBuhrman1980]'
+  mode:
+    tex: '\lfloor (n + 1)p \rfloor'
+    when: 'p < 1'
+    note: 'If $(n + 1)p$ is a positive integer, $(n + 1)p - 1$ is also a mode.'
+    r: floor((size + 1) * prob)
+  variance:
+    tex: 'np(1 - p)'
+    r: size * prob * (1 - prob)
+  skewness:
+    tex: '\dfrac{1 - 2p}{\sqrt{np(1 - p)}}'
+    r: (1 - 2 * prob) / sqrt(size * prob * (1 - prob))
+  kurtosis:
+    tex: '\dfrac{1 - 6p(1 - p)}{np(1 - p)}'
+    r: (1 - 6 * prob * (1 - prob)) / (size * prob * (1 - prob))
+  entropy:
+    tex: null
+    note: 'but approximately $\tfrac12\log\{2\pi e\,np(1 - p)\}$ for large $n$'
+  moment:
+    tex: '\displaystyle\sum_{k=0}^r S(r, k)\,\dfrac{n!}{(n - k)!}\,p^k'
+    note: 'for $r = 1, 2, \dots$, where $S(r, k)$ is a Stirling number of the second kind, and terms with $k > n$ are zero'
+    r: sum(sapply(0:r, \(k) sum((-1)^(k - 0:k) * choose(k, 0:k) * (0:k)^r) / factorial(k) * choose(size, k) * factorial(k) * prob^k))
+  cumulant:
+    tex: '\kappa_1 = np \text{ and } \kappa_{r+1} = p(1 - p)\dfrac{d\kappa_r}{dp}'
+    r: size * c(prob, prob * (1 - prob), prob * (1 - prob) * (1 - 2 * prob), prob * (1 - prob) * (1 - 6 * prob * (1 - prob)))[r]
+  mgf:
+    tex: 'M(t) = (1 - p + pe^t)^n'
+    r: (1 - prob + prob * exp(t))^size
+    r_t: 0.3
+  cf:
+    tex: '\varphi(t) = (1 - p + pe^{it})^n'
+    r: (1 - prob + prob * exp(1i * t))^size
+    r_t: 0.7
+  pgf:
+    tex: 'G(s) = (1 - p + ps)^n'
+    r: (1 - prob + prob * s)^size
+    r_s: 0.6
+related:
+  - to: bernoulli
+    type: Special case
+    text: '$\text{Binomial}(1, p)$ is $\text{Bernoulli}(p)$.'
+    lhs: dens1(dist_binomial(1, prob), 0:1)
+    rhs: dens1(dist_bernoulli(prob), 0:1)
+  - to: binomial
+    type: Reflection
+    text: '$n - X \sim \text{Binomial}(n, 1 - p)$.'
+    lhs: dens1(X, size:0)
+    rhs: dens1(dist_binomial(size, 1 - prob), 0:size)
+  - to: binomial
+    type: Sum
+    text: 'If $Y \sim \text{Binomial}(m, p)$ is independent of $X$, then $X + Y \sim \text{Binomial}(n + m, p)$.'
+    lhs: sapply(x, \(z) sum(dens1(X, 0:z) * dens1(dist_binomial(4, prob), z - 0:z)))
+    rhs: dens1(dist_binomial(size + 4, prob), x)
+  - to: binomial
+    type: Thinning
+    text: 'If $Y \mid X \sim \text{Binomial}(X, q)$, then $Y \sim \text{Binomial}(n, pq)$.'
+    lhs: sapply(x, \(k) sum(dens1(X, 0:size) * stats::dbinom(k, 0:size, 0.3)))
+    rhs: dens1(dist_binomial(size, 0.3 * prob), x)
+  - to: multinomial
+    type: Special case
+    text: '$(X, n - X)$ has a Multinomial distribution with size $n$ and probabilities $p$ and $1 - p$.'
+    lhs: dens1(X, x)
+    rhs: dens1(dist_multinomial(size, list(c(prob, 1 - prob))), cbind(x, size - x))
+  - to: hypergeometric
+    type: Conditional
+    text: 'If $Y \sim \text{Binomial}(m, p)$ is independent of $X$, then $X \mid X + Y = k$ has a Hypergeometric distribution, which does not depend on $p$.'
+    # With m = 4 and k = 2
+    lhs: dens1(X, 0:2) * dens1(dist_binomial(4, prob), 2:0) / dens1(dist_binomial(size + 4, prob), 2)
+    rhs: dens1(dist_hypergeometric(size, 4, 2), 0:2)
+  - to: negative-binomial
+    name: Negative Binomial
+    type: Repeated trials
+    text: 'If $Y \sim \text{Negative Binomial}(k, p)$ counts the failures before the $k$th success, then $\text{P}(X \ge k) = \text{P}(Y \le n - k)$ for $k = 1,\dots,n$.'
+    lhs: 1 - cdf1(X, 0:(size - 1))
+    rhs: sapply(1:size, \(k) cdf1(dist_negative_binomial(k, prob), size - k))
+  - to: beta
+    type: Tail probability
+    text: 'If $W \sim \text{Beta}(k, n - k + 1)$, then $\text{P}(X \ge k) = \text{P}(W \le p)$ for $k = 1,\dots,n$.'
+    lhs: 1 - cdf1(X, 0:(size - 1))
+    rhs: sapply(1:size, \(k) cdf1(dist_beta(k, size - k + 1), prob))
+  - to: beta-binomial
+    name: Beta-Binomial
+    type: Mixture
+    text: 'If $P \sim \text{Beta}(\alpha, \beta)$ and $Y \mid P \sim \text{Binomial}(n, P)$, then $Y$ has a Beta-Binomial distribution.'
+    lhs: sapply(0:size, \(y) quad(\(u) stats::dbinom(y, size, u) * dens1(dist_beta(2, 3), u), 0, 1))
+    rhs: choose(size, 0:size) * beta(2 + 0:size, 3 + size:0) / beta(2, 3)
+  - to: poisson
+    type: Conditional
+    text: 'If $Y_1 \sim \text{Poisson}(\lambda_1)$ and $Y_2 \sim \text{Poisson}(\lambda_2)$ are independent, then $Y_1 \mid Y_1 + Y_2 = n \sim \text{Binomial}(n, \lambda_1/(\lambda_1 + \lambda_2))$.'
+    lhs: dens1(dist_poisson(3 * prob), 0:size) * dens1(dist_poisson(3 * (1 - prob)), size:0) / dens1(dist_poisson(3), size)
+    rhs: dens1(X, 0:size)
+  - to: poisson
+    type: Limit
+    text: 'As $n \to \infty$ with $np = \lambda$ fixed, the distribution of $X$ converges to $\text{Poisson}(\lambda)$.'
+    lhs: cdf1(dist_binomial(1e8, prob / 1e8), 0:5)
+    rhs: cdf1(dist_poisson(prob), 0:5)
+  - to: normal
+    type: Limit
+    text: 'As $n \to \infty$ with $p$ fixed, $(X - np)/\sqrt{np(1 - p)}$ converges to $\text{N}(0, 1)$.'
+    lhs: cdf1(dist_binomial(1e8, prob), 1e8 * prob + qnorm(p) * sqrt(1e8 * prob * (1 - prob)))
+    rhs: p
+    tolerance: 1.0e-3
+tests:
+  - {size: 1, prob: 0.4}
+  - {size: 6, prob: 0.3}
+  - {size: 7, prob: 0.5}
+  - {size: 10, prob: 0.3}
+  - {size: 25, prob: 0.92}

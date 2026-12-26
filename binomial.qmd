@@ -1,3 +1,456 @@
 # Binomial distribution {#sec-binomial .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("binomial"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Binomial distribution describes the number of successes in a fixed number of independent trials that have the same probability of success, such as the number of heads in 10 tosses of a coin, or the number of defective items in a batch.
+We refer to a Binomial distribution with $n$ trials and probability of success $p$ as $\text{Binomial}(n, p)$.
+
+## Probability mass function
+
+@fig-binomial-mass shows the probability of each number of successes for any size $n$ and probability $p$.
+
+```{r}
+#| label: mass-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+size <- 10
+prob <- 0.3
+dist <- dist_binomial(size, prob)
+mass <- data.frame(x = 0:size)
+mass$probability <- density(dist, mass$x)[[1]]
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean(dist), median(dist), floor((size + 1) * prob)),
+  y = -c(0.05, 0.1, 0.15) * max(mass$probability)
+)
+ggplot(mass, aes(x)) +
+  geom_segment(
+    aes(xend = x, y = 0, yend = probability),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_point(aes(y = probability), colour = "#0072B2", size = 2) +
+  geom_point(aes(y = y, colour = name), data = averages, size = 2.5) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  labs(x = "x", y = "Probability f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, binomialTrials} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-binomial-mass
+//| echo: false
+//| fig-cap: "Probability mass function of the Binomial distribution, with its mean, median and mode marked below the axis."
+
+explorer({Plot, Inputs}, spec)
+```
+
+- The **size** $n$ is the number of trials, and so the largest possible count.
+- The **probability** $p$ controls the location and the shape.
+  The distribution is symmetric if $p = 0.5$, skewed to the right if $p < 0.5$, and skewed to the left if $p > 0.5$.
+- As $n$ increases, the skewness decreases and the distribution approaches a [Normal](normal.qmd) shape.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("binomial")
+```
+:::
+
+## Using distributional
+
+Create a Binomial distribution with `dist_binomial()`.
+
+```{r}
+#| label: create
+
+dist_binomial(size = 10, prob = 0.3)
+density(dist_binomial(size = 10, prob = 0.3), 0:3)
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_binomial(size = 10, prob = 0.3)
+variance(dist)
+cdf(dist, 4)
+quantile(dist, p = c(0.25, 0.5, 0.75))
+generate(dist, 10)
+```
+
+## Parameterisations
+
+The size is always one of the parameters.
+As for the [Bernoulli distribution](bernoulli.qmd), the probability can be replaced by the log odds, or by the mean.
+
+| Parameters                     | Conversion to probability $p$ | Mean                  | Variance                  |
+| :--                            | :--                           | :--                   | :--                       |
+| Size $n$, log odds $\eta$      | $p = 1/(1 + e^{-\eta})$       | $n/(1 + e^{-\eta})$   | $ne^\eta/(1 + e^\eta)^2$  |
+| Size $n$, mean $\mu$           | $p = \mu/n$                   | $\mu$                 | $\mu(1 - \mu/n)$          |
+
+| Software           | Function                                                | Uses        |
+| :--                | :--                                                     | :--         |
+| **distributional** | `dist_binomial(size, prob)`                             | Probability |
+| Base R             | `dbinom(x, size, prob)`                                 | Probability |
+| Stan               | `binomial(N, theta)`                                    | Probability |
+| Stan               | `binomial_logit(N, alpha)`                              | Log odds    |
+| SciPy              | `binom(n, p)`                                           | Probability |
+| Excel              | `BINOM.DIST(number_s, trials, probability_s, cumulative)` | Probability |
+
+## Where it comes from
+
+Suppose there are $n$ trials, each ending in success with probability $p$, independently of the others.
+The total number of successes has a $\text{Binomial}(n, p)$ distribution.
+
+@fig-binomial-trials simulates this process.
+The top panel shows the trials in the latest simulation, with the successes filled in.
+The bars show the proportion of simulations with each number of successes, and the points are the Binomial probabilities.
+
+```{r}
+#| label: trials-code
+#| code-fold: true
+#| message: false
+#| output: false
+
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+library(tidyr)
+
+n <- 10
+p <- 0.4
+simulations <- expand_grid(simulation = 1:500, trial = 1:n) |>
+  mutate(success = generate(dist_bernoulli(p), n())[[1]])
+
+trials <- simulations |>
+  filter(simulation == 500) |>
+  ggplot(aes(x = trial, y = 0, fill = success)) +
+  geom_point(shape = 21, size = 3, stroke = 1, colour = "#E69F00") +
+  scale_fill_manual(
+    values = c(`FALSE` = "white", `TRUE` = "#E69F00"),
+    guide = "none"
+  ) +
+  scale_y_continuous(breaks = NULL) +
+  labs(x = "Trial", y = NULL)
+
+counts <- simulations |>
+  summarise(count = sum(success), .by = simulation) |>
+  count(count) |>
+  mutate(proportion = n / sum(n))
+probabilities <- tibble(
+  count = 0:n,
+  probability = density(dist_binomial(n, p), count)[[1]]
+)
+histogram <- ggplot(counts, aes(x = count)) +
+  geom_col(aes(y = proportion), width = 0.8, fill = "#56B4E9", alpha = 0.6) +
+  geom_point(
+    aes(y = probability),
+    data = probabilities,
+    colour = "#0072B2",
+    size = 2
+  ) +
+  labs(x = "Number of successes", y = "Proportion")
+
+trials / histogram + plot_layout(heights = c(1, 4))
+```
+
+```{ojs}
+//| label: fig-binomial-trials
+//| echo: false
+//| fig-cap: "Simulated numbers of successes in $n$ trials, with the Binomial probabilities."
+
+binomialTrials({Plot, Inputs})
+```
+
+The trials are independent when items are sampled at random *with replacement*.
+Without replacement, the number of successes has a [Hypergeometric distribution](hypergeometric.qmd), which has a smaller variance.
+The Binomial is a good approximation if the sample is a small fraction of the population.
+
+::: {.callout-note collapse="true"}
+## Derivation of the probabilities
+
+Any particular sequence of results with $x$ successes and $n - x$ failures has probability $p^x(1 - p)^{n-x}$, because the trials are independent.
+The number of sequences with $x$ successes is the number of ways to choose which $x$ of the $n$ trials are the successes, $\binom{n}{x}$.
+Multiplying the two gives $f(x) = \binom{n}{x}p^x(1 - p)^{n-x}$.
+The probabilities add to 1 by the binomial theorem, which gives the distribution its name.
+:::
+
+## Properties
+
+**Successive probabilities.** For $0 < p < 1$, each probability is a multiple of the one before:
+$$
+  f(x) = \frac{(n - x + 1)\,p}{x\,(1 - p)}\,f(x - 1), \qquad x = 1,\dots,n.
+$$
+
+**Variance less than the mean.** The ratio of variance to mean is $1 - p$.
+Counts with a larger ratio are described under [overdispersion](#overdispersion).
+
+**Proportions.** The proportion of successes, $X/n$, has mean $p$ and variance $p(1 - p)/n$.
+The largest possible standard deviation is $1/(2\sqrt{n})$, when $p = 0.5$.
+
+**Sums.** The sum of independent Binomial variables with the *same probability* is another Binomial variable, with size equal to the sum of their sizes.
+
+**Exponential family.** When $n$ is known, the Binomial distribution is a member of the [exponential family](families.qmd), with natural parameter $\log\{p/(1 - p)\}$ and sufficient statistic $x$.
+
+**Normal approximation.** If $np(1 - p)$ is large,
+$$
+  F(x) \approx \Phi\left( \frac{x + \frac12 - np}{\sqrt{np(1 - p)}} \right),
+  \qquad
+  x = 0, 1,\dots, n,
+$$
+where $\Phi$ is the standard [Normal](normal.qmd) cdf.
+For $p$ between 0.05 and 0.95, the largest error is 0.02 when $np(1 - p) = 10$, and 0.011 when $np(1 - p) = 30$.
+The approximation is much better when $p = 0.5$.
+
+**Poisson approximation.** If $n$ is large and $p$ is small, the distribution is close to [Poisson](poisson.qmd#binomial-limit) with mean $np$.
+
+## Related distributions
+
+In this table, $X \sim \text{Binomial}(n, p)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("binomial")
+```
+
+### Trials with different probabilities {#poisson-binomial}
+
+If the trials are independent but trial $i$ has probability of success $p_i$, the number of successes has a **Poisson binomial** distribution.
+The mean is $\sum p_i = n\bar{p}$, where $\bar{p}$ is the average probability, and the variance is
+$$
+  \sum_{i=1}^n p_i(1 - p_i) = n\bar{p}(1 - \bar{p}) - \sum_{i=1}^n (p_i - \bar{p})^2.
+$$
+Unequal probabilities therefore make the variance *smaller* than that of $\text{Binomial}(n, \bar{p})$, not larger.
+@Hoeffding1956 compares the tail probabilities of the two distributions.
+The probabilities can be found by adding one trial at a time.
+
+```{r}
+#| label: poisson-binomial
+
+poisson_binomial <- function(probs) {
+  Reduce(\(f, p) c(f, 0) * (1 - p) + c(0, f) * p, probs, 1)
+}
+poisson_binomial(c(0.1, 0.5, 0.9))
+```
+
+## Estimation {#estimation}
+
+Suppose $x$ successes are observed in $n$ trials, where $n$ is known.
+Several independent counts with the same $p$ can be combined by adding the successes and the trials.
+General methods are described in [Estimation](estimation.qmd).
+
+### Maximum likelihood
+
+The maximum likelihood estimator is the observed proportion, $\hat{p} = x/n$, which is also the moment estimator.
+It is unbiased with variance $p(1 - p)/n$, the smallest possible for an unbiased estimator.
+The estimated standard error is $\sqrt{\hat{p}(1 - \hat{p})/n}$.
+
+### Confidence intervals {#confidence-intervals}
+
+Let $z$ be the $1 - \alpha/2$ quantile of $\text{N}(0, 1)$.
+Three intervals are common.
+
+- **Wald**: $\hat{p} \pm z\sqrt{\hat{p}(1 - \hat{p})/n}$.
+  The coverage is often well below $1 - \alpha$, even for large $n$, and @Brown2001 recommend that this interval should not be used.
+- **Wilson** [@Wilson1927]:
+  $$
+    \frac{1}{1 + z^2/n}\left( \hat{p} + \frac{z^2}{2n}
+      \pm z\sqrt{\frac{\hat{p}(1 - \hat{p})}{n} + \frac{z^2}{4n^2}} \right).
+  $$
+  The coverage averages close to $1 - \alpha$, but is lower for some values of $p$.
+- **Clopper–Pearson** [@ClopperPearson1934]: the limits are the $\alpha/2$ quantile of $\text{Beta}(x, n - x + 1)$, or 0 if $x = 0$, and the $1 - \alpha/2$ quantile of $\text{Beta}(x + 1, n - x)$, or 1 if $x = n$.
+  The coverage is at least $1 - \alpha$ for every $p$, and usually higher.
+
+@fig-binomial-coverage shows the coverage of the three intervals.
+
+```{r}
+#| label: fig-binomial-coverage
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.45
+#| fig-cap: "Probability that each 95% confidence interval contains $p$, when there are 50 trials. The black line is at 0.95."
+#| fig-alt: >-
+#|   Three jagged curves of coverage against the probability p, one for each interval.
+#|   The Wald coverage is mostly below 0.95, and falls steeply near 0 and 1.
+#|   The Wilson coverage moves up and down around 0.95.
+#|   The Clopper-Pearson coverage is always above 0.95, and mostly near 0.97.
+
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+
+n <- 50
+z <- qnorm(0.975)
+intervals <- tibble(
+  x = 0:n,
+  p_hat = x / n,
+  se = sqrt(p_hat * (1 - p_hat) / n),
+  wilson_centre = (p_hat + z^2 / (2 * n)) / (1 + z^2 / n),
+  wilson_width = z * sqrt(se^2 + z^2 / (4 * n^2)) / (1 + z^2 / n)
+) |>
+  reframe(
+    interval = rep(c("Wald", "Wilson", "Clopper–Pearson"), each = n + 1),
+    lower = c(
+      p_hat - z * se,
+      wilson_centre - wilson_width,
+      0,
+      qbeta(0.025, x[-1], n - x[-1] + 1)
+    ),
+    upper = c(
+      p_hat + z * se,
+      wilson_centre + wilson_width,
+      qbeta(0.975, x[-(n + 1)] + 1, n - x[-(n + 1)]),
+      1
+    ),
+    x = rep(x, 3)
+  )
+coverage <- intervals |>
+  expand_grid(p = seq(0.01, 0.99, by = 0.002)) |>
+  summarise(
+    coverage = sum(dbinom(x, n, p) * (lower <= p & p <= upper)),
+    .by = c(interval, p)
+  ) |>
+  mutate(interval = factor(interval, c("Wald", "Wilson", "Clopper–Pearson")))
+ggplot(coverage, aes(x = p, y = coverage)) +
+  geom_hline(yintercept = 0.95) +
+  geom_line(colour = "#0072B2") +
+  facet_wrap(vars(interval)) +
+  scale_x_continuous(breaks = c(0, 0.5, 1)) +
+  coord_cartesian(ylim = c(0.8, 1)) +
+  labs(x = "p", y = "Coverage")
+```
+
+If there are no successes, the one-sided 95% upper limit is $1 - 0.05^{1/n}$, or approximately $3/n$.
+
+### Bayesian inference
+
+The [Beta distribution](beta.qmd#updating) is the [conjugate prior](estimation.qmd#bayesian).
+If the prior for $p$ is $\text{Beta}(a, b)$, the posterior is $\text{Beta}(a + x, b + n - x)$.
+The number of successes in $m$ future trials then has a [Beta-Binomial distribution](beta-binomial.qmd).
+
+### Unknown size
+
+If $n$ is also unknown, several counts are needed.
+The moment estimates are $\hat{p} = 1 - s^2/\bar{x}$ and $\hat{n} = \bar{x}/\hat{p}$, which are negative when the sample variance is larger than the sample mean.
+Estimates of $n$ are [highly unstable](estimation.qmd#flat) when $p$ is small.
+
+## Example: Weldon's dice {#dice}
+
+In 1894, W. F. R. Weldon wrote to Francis Galton with the results of throwing 12 dice 26,306 times, counting the number of dice that showed a 5 or a 6 [@Labby2009].
+@Pearson1900 used these data in the paper that introduced the Chi-squared test.
+
+```{r}
+#| label: dice
+#| message: false
+
+library(dplyr)
+
+dice <- tibble(
+  successes = 0:12,
+  throws = c(185, 1149, 3265, 5475, 6114, 5194, 3067, 1331, 403, 105, 14, 4, 0)
+)
+dice_fit <- dice |>
+  summarise(
+    trials = 12 * sum(throws),
+    p_hat = sum(successes * throws) / trials,
+    se = sqrt(p_hat * (1 - p_hat) / trials)
+  )
+dice_fit
+```
+
+```{r}
+#| label: dice-numbers
+#| include: false
+
+z_fair <- (dice_fit$p_hat - 1 / 3) / sqrt(2 / 9 / dice_fit$trials)
+differences <- \(p) {
+  dice$throws - sum(dice$throws) * density(dist_binomial(12, p), 0:12)[[1]]
+}
+# Combine the last three groups, which have small expected counts
+chi_squared <- \(p) {
+  group <- pmin(0:12, 10)
+  observed <- tapply(dice$throws, group, sum)
+  expected <- observed - tapply(differences(p), group, sum)
+  sum((observed - expected)^2 / expected)
+}
+p_value <- pchisq(chi_squared(dice_fit$p_hat), 9, lower.tail = FALSE)
+stopifnot(sum(dice$throws) == 26306, z_fair > 5, p_value > 0.05)
+```
+
+If the dice were fair, the probability of success would be $1/3$.
+The estimated probability is `{r} sprintf("%.4f", dice_fit$p_hat)`, which is `{r} round(z_fair, 1)` standard errors above $1/3$, so the dice were slightly biased.
+@fig-dice shows the differences between the observed numbers of throws and the numbers expected from two Binomial distributions.
+The differences are too small to be seen in a plot of the counts themselves.
+
+```{r}
+#| label: fig-dice
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.55
+#| fig-cap: "Observed minus expected number of throws with each number of successes, for fair dice and for the estimated probability."
+#| fig-alt: >-
+#|   Two lines plotted against the number of successes from 0 to 12.
+#|   For fair dice, the differences are negative up to 4 successes, falling to nearly -160 at 4, and positive for 5 or more, with the largest at 5, about 175.
+#|   For the estimated probability, the differences have no clear pattern, and are smaller except at 4 successes.
+
+library(ggplot2)
+library(tidyr)
+
+dice |>
+  expand_grid(
+    tibble(
+      Probability = c("Fair (0.3333)", "Estimated (0.3377)"),
+      p = c(1 / 3, dice_fit$p_hat)
+    )
+  ) |>
+  mutate(
+    difference = throws -
+      sum(throws) * density(dist_binomial(12, p[1]), successes)[[1]],
+    .by = Probability
+  ) |>
+  ggplot(aes(x = successes, y = difference, colour = Probability)) +
+  geom_hline(yintercept = 0) +
+  geom_line() +
+  geom_point(size = 2) +
+  scale_colour_manual(
+    values = c("Fair (0.3333)" = "#E69F00", "Estimated (0.3377)" = "#0072B2")
+  ) +
+  scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  labs(x = "Successes", y = "Observed minus expected throws")
+```
+
+With the estimated probability, the [Chi-squared](chi-squared.qmd) statistic is `{r} round(chi_squared(dice_fit$p_hat), 1)` on 9 degrees of freedom, after combining the groups with 10 or more successes.
+The p-value is `{r} sprintf("%.2f", p_value)`, so a Binomial distribution is consistent with the data once the bias is allowed for.
+@Labby2009 repeated the experiment with a machine that threw the dice and counted the results.
+
+## Notes
+
+- [**Overdispersion.**]{#overdispersion} Counts often vary more than a Binomial distribution allows, because the probability changes from one group of trials to another, or because trials in the same group are positively correlated.
+  The [Beta-Binomial distribution](beta-binomial.qmd) allows the probability to vary between groups.
+- **Numerical care.** For large $n$, the binomial coefficients can overflow, so work with log probabilities, using `density(dist, x, log = TRUE)`.
+- **Further reading.** @JohnsonKempKotz2005 give a comprehensive account.
