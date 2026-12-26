@@ -1,0 +1,127 @@
+# See README.md in this folder for the fields
+
+name: Uniform
+title: Uniform distribution
+aliases: [Rectangular distribution]
+part: Univariate continuous
+constructor: dist_uniform
+notation: '\text{Uniform}(a, b)'
+parameters:
+  - name: min
+    symbol: 'a'
+    label: a
+    title: Minimum
+    domain: '-\infty < a < \infty'
+    type: real
+    range: [-5, 5]
+    step: 0.1
+    default: 0
+  - name: max
+    symbol: 'b'
+    label: b
+    title: Maximum
+    domain: 'b > a'
+    type: real
+    range: [-5, 5]
+    step: 0.1
+    default: 2
+valid: min < max
+axes: {xlim: [-5, 5], ylim: [0, 1]}
+support:
+  tex: 'x \in [a, b]'
+facts:
+  density:
+    tex: 'f(x) = \dfrac{1}{b - a}'
+    r: rep(1 / (max - min), length(x))
+  cdf:
+    tex: 'F(x) = \dfrac{x - a}{b - a}'
+    r: (x - min) / (max - min)
+  quantile:
+    tex: 'Q(p) = a + p(b - a)'
+    r: min + p * (max - min)
+  mean:
+    tex: '(a + b)/2'
+    r: (min + max) / 2
+  median:
+    tex: '(a + b)/2'
+    r: (min + max) / 2
+  mode:
+    text: 'Any value in $[a, b]$'
+  variance:
+    tex: '(b - a)^2/12'
+    r: (max - min)^2 / 12
+  skewness:
+    tex: '0'
+    r: 0
+  kurtosis:
+    tex: '-6/5'
+    r: -6 / 5
+  entropy:
+    tex: '\log(b - a)'
+    r: log(max - min)
+  moment:
+    tex: '\dfrac{b^{r+1} - a^{r+1}}{(r + 1)(b - a)}'
+    note: 'for $r = 1, 2, \dots$'
+    r: (max^(r + 1) - min^(r + 1)) / ((r + 1) * (max - min))
+  cumulant:
+    tex: '\dfrac{B_r}{r}(b - a)^r'
+    when: 'r \ge 2'
+    note: 'where $B_r$ is a Bernoulli number ($B_2 = \frac16$, $B_4 = -\frac{1}{30}$, and $B_r = 0$ for odd $r \ge 3$)'
+    r: if (r == 1) (min + max) / 2 else c(NA, 1 / 6, 0, -1 / 30)[r] / r * (max - min)^r
+  mgf:
+    tex: 'M(t) = \dfrac{e^{tb} - e^{ta}}{t(b - a)}'
+    when: 't \ne 0'
+    r: (exp(t * max) - exp(t * min)) / (t * (max - min))
+    r_t: 0.6
+  cf:
+    tex: '\varphi(t) = \dfrac{e^{itb} - e^{ita}}{it(b - a)}'
+    when: 't \ne 0'
+    r: (exp(1i * t * max) - exp(1i * t * min)) / (1i * t * (max - min))
+    r_t: 0.7
+related:
+  - to: uniform
+    type: Location and scale
+    text: 'If $c > 0$, then $d + cX \sim \text{Uniform}(d + ca, d + cb)$. In particular, $U = (X - a)/(b - a) \sim \text{Uniform}(0, 1)$.'
+    lhs: cdf1(X, x)
+    rhs: cdf1(dist_uniform(3 + 2 * min, 3 + 2 * max), 3 + 2 * x)
+  - to: beta
+    type: Special case
+    text: '$\text{Uniform}(0, 1)$ is $\text{Beta}(1, 1)$.'
+    lhs: cdf1(X, min + p * (max - min))
+    rhs: cdf1(dist_beta(1, 1), p)
+  - to: beta
+    type: Order statistic
+    text: 'The $k$th smallest of $n$ independent $\text{Uniform}(0, 1)$ variables has a $\text{Beta}(k, n - k + 1)$ distribution.'
+    # At least k = 2 of n = 5 are below the value
+    lhs: 1 - cdf1(dist_binomial(5, cdf1(X, x[1])), 1)
+    rhs: cdf1(dist_beta(2, 4), (x[1] - min) / (max - min))
+  - to: exponential
+    type: Transformation
+    text: 'If $U \sim \text{Uniform}(0, 1)$, then $-\log(U)/\beta \sim \text{Exponential}(\beta)$.'
+    lhs: 1 - cdf1(X, min + (max - min) * exp(-1.5 * 1:4))
+    rhs: cdf1(dist_exponential(1.5), 1:4)
+  - to: logistic
+    type: Transformation
+    text: 'If $U \sim \text{Uniform}(0, 1)$, then $\log\{U/(1 - U)\} \sim \text{Logistic}(0, 1)$.'
+    lhs: cdf1(X, min + (max - min) * p)
+    rhs: cdf1(dist_logistic(0, 1), log(p / (1 - p)))
+  - to: cauchy
+    type: Transformation
+    text: 'If $U \sim \text{Uniform}(0, 1)$, then $\tan\{\pi(U - \tfrac12)\} \sim \text{Cauchy}(0, 1)$.'
+    lhs: cdf1(X, min + (max - min) * p)
+    rhs: cdf1(dist_cauchy(0, 1), tan(pi * (p - 1 / 2)))
+  - to: triangular
+    type: Sum
+    text: 'If $U_1$ and $U_2$ are independent $\text{Uniform}(0, 1)$ variables, then $U_1 + U_2$ has a Triangular distribution on $(0, 2)$ with mode 1.'
+    lhs: sapply(p, \(z) quad(\(u) cdf1(X, min + (max - min) * (z - u)), 0, 1))
+    rhs: p^2 / 2
+  - to: discrete-uniform
+    name: Discrete Uniform
+    type: Rounding
+    text: 'If $U \sim \text{Uniform}(0, 1)$ and $n$ is a positive integer, then $\lceil nU \rceil$ is equally likely to be any of $1,\dots,n$.'
+    lhs: diff(cdf1(X, min + (max - min) * 0:5 / 5))
+    rhs: rep(1 / 5, 5)
+tests:
+  - {min: 0, max: 1}
+  - {min: -2, max: 3.5}
+  - {min: 1.2, max: 1.9}
