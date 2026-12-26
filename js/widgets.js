@@ -99,7 +99,7 @@ export function explorer({ Plot, Inputs }, spec) {
       { name: "Mean", x: mean, colour: colours.mean },
       { name: "Median", x: median, colour: colours.median },
       { name: "Mode", x: mode, colour: colours.mode },
-    ];
+    ].sort((a, b) => a.x - b.x); // so the legend matches the order of the lines
     const { width, height } = plotSize(plots);
     const density = themedPlot(Plot, {
       width,
