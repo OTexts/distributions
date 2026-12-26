@@ -1,3 +1,418 @@
 # Normal distribution {#sec-normal .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("normal"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Normal distribution describes quantities that vary symmetrically about an average, with large differences from the average being rare.
+Sums and averages of many independent variables are approximately Normal, which makes the distribution central to statistical inference.
+We refer to a Normal distribution with mean $\mu$ and variance $\sigma^2 > 0$ as $\text{N}(\mu, \sigma^2)$.
+Another common name is the Gaussian distribution.
+The **standard Normal** distribution is $\text{N}(0, 1)$, with density $\phi$ and cdf $\Phi$.
+
+## Density
+
+@fig-normal-density shows the density for any mean $\mu$ and standard deviation $\sigma$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+dist <- dist_normal(mu = 0, sigma = 1)
+ggplot() +
+  # The mean, median and mode are all equal
+  geom_vline(xintercept = mean(dist), colour = "#D55E00", linewidth = 0.8) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(-10, 10),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  labs(x = "x", y = "Density f(x)")
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, centralLimit} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-normal-density
+//| echo: false
+//| fig-cap: "Density of the Normal distribution. The mean, median and mode are equal."
+
+explorer({Plot, Inputs}, spec)
+```
+
+- The **mean** $\mu$ is the centre of symmetry, and changing $\mu$ shifts the density without altering its shape.
+- The **standard deviation** $\sigma$ controls the spread.
+  The height of the peak is $0.399/\sigma$, and the density changes from curving downwards to curving upwards at $\mu \pm \sigma$.
+
+All Normal distributions have the same shape, so probabilities depend only on the number of standard deviations from the mean, $z = (x - \mu)/\sigma$.
+
+| Interval             | Probability |   | Interval                 | Probability |
+| :--                  | --:         | - | :--                      | --:         |
+| $\mu \pm \sigma$     | 0.6827      |   | $\mu \pm 1.645\,\sigma$  | 0.90        |
+| $\mu \pm 2\sigma$    | 0.9545      |   | $\mu \pm 1.960\,\sigma$  | 0.95        |
+| $\mu \pm 3\sigma$    | 0.9973      |   | $\mu \pm 2.576\,\sigma$  | 0.99        |
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("normal")
+```
+:::
+
+## Using distributional
+
+Create a Normal distribution with `dist_normal()`.
+The second argument is the *standard deviation*, but the distribution is printed with its *variance*, to match the notation $\text{N}(\mu, \sigma^2)$.
+
+```{r}
+#| label: create
+
+dist_normal(mu = 10, sigma = 2)
+```
+
+The arguments can also be named `mean` and `sd`.
+Adding constants to a Normal distribution, multiplying by constants, and adding independent Normal distributions all give another Normal distribution.
+
+```{r}
+#| label: arithmetic
+
+3 + 2 * dist_normal(10, 2)
+dist_normal(10, 2) + dist_normal(5, 1)
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_normal(mu = 10, sigma = 2)
+variance(dist)
+cdf(dist, 13)
+quantile(dist, p = c(0.025, 0.5, 0.975))
+hilo(dist, 95)
+generate(dist, 5)
+```
+
+## Parameterisations
+
+The mean is always one of the parameters, but the second parameter can be the standard deviation, the variance or the precision.
+
+| Parameters                                    | Conversion to standard deviation $\sigma$ | Mean             | Variance    |
+| :--                                           | :--                                       | :--              | :--         |
+| Mean $\mu$, variance $v$                      | $\sigma = \sqrt{v}$                       | $\mu$            | $v$         |
+| Mean $\mu$, precision $\tau$                  | $\sigma = 1/\sqrt{\tau}$                  | $\mu$            | $1/\tau$    |
+| Natural parameters $\eta_1$ and $\eta_2 < 0$ | $\sigma = 1/\sqrt{-2\eta_2}$              | $-\eta_1/(2\eta_2)$ | $-1/(2\eta_2)$ |
+
+Written formulas usually give the variance, while software usually takes the standard deviation.
+
+| Software           | Function                                      | Second parameter   |
+| :--                | :--                                           | :--                |
+| **distributional** | `dist_normal(mu, sigma)`                      | Standard deviation |
+| Base R             | `dnorm(x, mean, sd)`                          | Standard deviation |
+| Stan               | `normal(mu, sigma)`                           | Standard deviation |
+| JAGS               | `dnorm(mu, tau)`                              | Precision          |
+| SciPy              | `norm(loc, scale)`                            | Standard deviation |
+| Excel              | `NORM.DIST(x, mean, standard_dev, cumulative)` | Standard deviation |
+
+## Where it comes from
+
+Let $Y_1,\dots,Y_n$ be independent variables from any distribution with mean $\mu$ and finite variance $\sigma^2$.
+The **central limit theorem** states that as $n \to \infty$,
+$$
+  Z_n = \frac{\sum_{i=1}^n Y_i - n\mu}{\sigma\sqrt{n}}
+$$
+converges to $\text{N}(0, 1)$.
+So the sum is approximately $\text{N}(n\mu, n\sigma^2)$, and the average is approximately $\text{N}(\mu, \sigma^2/n)$.
+Versions of the theorem also hold for variables with different distributions, provided that no single variable dominates the sum.
+A quantity that is the total of many small independent effects, such as an error of measurement, is therefore often close to Normal.
+
+@fig-normal-limit shows the exact density of $Z_n$ for two types of variable.
+Sums of [Uniform](uniform.qmd) variables are already close to Normal when $n = 3$.
+[Exponential](exponential.qmd) variables are skewed, and need larger values of $n$.
+
+```{r}
+#| label: limit-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+n <- 3
+# The sum of n Exponential(1) variables is Gamma(n, 1), with mean and variance n
+standardised <- (dist_gamma(n, 1) - n) / sqrt(n)
+ggplot() +
+  geom_function(fun = dnorm, xlim = c(-4, 4), n = 401) +
+  geom_function(
+    fun = \(z) density(standardised, z)[[1]],
+    xlim = c(-4, 4),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  labs(x = "Standardised sum z", y = "Density")
+```
+
+```{ojs}
+//| label: fig-normal-limit
+//| echo: false
+//| fig-cap: "Density of the standardised sum of $n$ independent variables (blue), and the standard Normal density (black)."
+
+centralLimit({Plot, Inputs})
+```
+
+The largest difference between the cdf of $Z_n$ and $\Phi$ is at most a constant multiple of $\text{E}|Y - \mu|^3/(\sigma^3\sqrt{n})$, where the constant is the same for all distributions [@Berry1941].
+For sums of Exponential variables, the largest difference is 0.042 when $n = 10$, and 0.030 when $n = 20$.
+For 12 Uniform variables, the largest difference is 0.002.
+
+The theorem does not apply if the variance is infinite.
+For example, the average of independent [Cauchy](cauchy.qmd) variables has the same Cauchy distribution for every $n$.
+
+::: {.callout-note collapse="true"}
+## Derivation of the limit
+
+Assume that each $Y_i$ has a moment generating function that is finite around zero, and let $\kappa_3, \kappa_4, \dots$ be the later [cumulants](describing.qmd#generating-functions) of $Y_i$.
+Cumulants of independent variables add, and dividing a variable by $\sigma\sqrt{n}$ divides its $r$th cumulant by $(\sigma\sqrt{n})^r$.
+The first two cumulants of $Z_n$ are therefore 0 and 1, and for $r \ge 3$ the $r$th cumulant is
+$$
+  \frac{n\kappa_r}{(\sigma\sqrt{n})^r} = \frac{\kappa_r}{\sigma^r}\,n^{1 - r/2} \to 0.
+$$
+The limiting cumulants 0, 1, 0, 0, … are those of $\text{N}(0, 1)$.
+The third cumulant decreases most slowly, so skewed variables need the largest samples.
+The general proof uses characteristic functions, and needs only a finite variance.
+:::
+
+## Properties
+
+**Linear combinations.** If $X_1,\dots,X_n$ are independent and $X_i \sim \text{N}(\mu_i, \sigma_i^2)$, then
+$$
+  \sum_{i=1}^n a_iX_i \sim \text{N}\left( \sum_{i=1}^n a_i\mu_i,\; \sum_{i=1}^n a_i^2\sigma_i^2 \right).
+$$
+If the variables are dependent, a linear combination is still Normal when they have a [Multivariate Normal distribution](multivariate-normal.qmd), but not in general.
+Conversely, if the sum of two independent variables is Normal, both variables must be Normal or constant [@Cramer1936].
+
+**Central moments.** The odd central moments are zero.
+The even ones are
+$$
+  \text{E}[(X - \mu)^r] = (r - 1)(r - 3)\cdots 3 \cdot 1 \cdot \sigma^r,
+  \qquad r = 2, 4, 6, \dots,
+$$
+so $\text{E}[(X - \mu)^4] = 3\sigma^4$.
+The mean absolute deviation is $\text{E}|X - \mu| = \sigma\sqrt{2/\pi} \approx 0.798\,\sigma$.
+
+**Sample mean and variance.** For independent observations $X_1,\dots,X_n$ from $\text{N}(\mu, \sigma^2)$, the sample mean $\bar{X}$ and the sample variance $S^2$ are independent, with
+$$
+  \bar{X} \sim \text{N}(\mu, \sigma^2/n)
+  \qquad\text{and}\qquad
+  \frac{(n - 1)S^2}{\sigma^2} \sim \chi^2_{n-1}.
+$$
+These results lead to the [Student's *t*](student-t.qmd) and [F](f.qmd) distributions.
+The Normal distribution is the only one for which the sample mean and variance are independent [@Lukacs1942].
+
+**Maximum entropy.** Of all distributions on the real line with a given variance, the Normal has the largest entropy [@Shannon1948].
+
+**Exponential family.** The log density is
+$$
+  \log f(x) = \frac{\mu}{\sigma^2}\,x - \frac{1}{2\sigma^2}\,x^2
+              - \frac{\mu^2}{2\sigma^2} - \log(\sigma\sqrt{2\pi}),
+$$
+so the Normal distribution is a member of the [exponential family](families.qmd).
+The natural parameters are $\mu/\sigma^2$ and $-1/(2\sigma^2)$, and the sufficient statistics are $x$ and $x^2$.
+
+**Tails.** The tails are very light.
+For $z > 0$,
+$$
+  \left( \frac{1}{z} - \frac{1}{z^3} \right)\phi(z) < 1 - \Phi(z) < \frac{\phi(z)}{z},
+$$
+so $\phi(z)/z$ is a good approximation to the tail probability when $z$ is large, with an error of 9% when $z = 3$ and 4% when $z = 5$.
+
+**Stein's identity.** If $g$ is differentiable and $\text{E}|g'(X)|$ is finite, then
+$$
+  \text{E}[(X - \mu)g(X)] = \sigma^2\,\text{E}[g'(X)].
+$$
+@Stein1981 uses this identity to estimate the accuracy of estimators of a Normal mean.
+
+## Folded, truncated and skewed versions {#variations}
+
+Several distributions for positive or skewed quantities are built from a Normal variable $X \sim \text{N}(\mu, \sigma^2)$.
+
+**Half-Normal.** If $\mu = 0$, then $|X|$ has a half-Normal distribution, with density $2\phi(x/\sigma)/\sigma$ for $x \ge 0$, mean $\sigma\sqrt{2/\pi}$ and variance $\sigma^2(1 - 2/\pi)$.
+The half-Normal is often used as a prior distribution for a standard deviation.
+Create one by truncating a Normal distribution at zero.
+
+```{r}
+#| label: half-normal
+
+half_normal <- dist_truncated(dist_normal(0, 2), lower = 0)
+mean(half_normal)
+```
+
+**Folded Normal.** For any $\mu$, $|X|$ has a folded Normal distribution, which arises when differences are recorded without their signs.
+The density is the sum of the $\text{N}(\mu, \sigma^2)$ and $\text{N}(-\mu, \sigma^2)$ densities for $x \ge 0$, and the mean is
+$$
+  \sigma\sqrt{2/\pi}\,e^{-\mu^2/(2\sigma^2)} + \mu\{1 - 2\Phi(-\mu/\sigma)\}.
+$$
+
+**Truncated Normal.** If only values between $a$ and $b$ are possible, the density is divided by the probability of that interval.
+With $z_a = (a - \mu)/\sigma$ and $z_b = (b - \mu)/\sigma$, the mean is
+$$
+  \mu + \sigma\,\frac{\phi(z_a) - \phi(z_b)}{\Phi(z_b) - \Phi(z_a)}.
+$$
+See [Truncated distributions](truncated.qmd).
+
+**Exponentially modified Gaussian.** The sum of $X$ and an independent $\text{Exponential}(\beta)$ variable is skewed to the right, with mean $\mu + 1/\beta$, variance $\sigma^2 + 1/\beta^2$ and density
+$$
+  \beta\exp\left\{ -\beta(x - \mu) + \tfrac12\beta^2\sigma^2 \right\}
+  \Phi\left( \frac{x - \mu}{\sigma} - \beta\sigma \right).
+$$
+It is used for reaction times and for the shapes of peaks in chromatography.
+
+The [Skew-Normal distribution](skew-normal.qmd) and the [Generalised Normal distribution](generalised-normal.qmd) add a shape parameter in other ways.
+
+## Related distributions
+
+In this table, $X \sim \text{N}(\mu, \sigma^2)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("normal")
+```
+
+## Estimation {#estimation}
+
+Let $x_1,\dots,x_n$ be independent observations with mean $\bar{x}$ and variance $s^2 = \frac{1}{n-1}\sum(x_i - \bar{x})^2$.
+General methods are described in [Estimation](estimation.qmd).
+
+### Point estimates
+
+The maximum likelihood estimators, which are also the moment estimators, are
+$$
+  \hat\mu = \bar{x} \qquad\text{and}\qquad \hat\sigma^2 = \frac{1}{n}\sum_{i=1}^n (x_i - \bar{x})^2.
+$$
+The estimator $\hat\sigma^2$ has mean $(n - 1)\sigma^2/n$, so $s^2$ is usually preferred because it is unbiased.
+The [Fisher information](estimation.qmd#fisher-information) matrix for $(\mu, \sigma)$ from one observation is diagonal, with elements $1/\sigma^2$ and $2/\sigma^2$, so the standard errors in large samples are approximately $\sigma/\sqrt{n}$ for $\hat\mu$ and $\sigma/\sqrt{2n}$ for $\hat\sigma$.
+
+### Confidence intervals
+
+These intervals have an exact coverage of $1 - \alpha$, where $t_{\nu,p}$ and $\chi^2_{\nu,p}$ are the $p$ quantiles of the [Student's *t*](student-t.qmd) and [Chi-squared](chi-squared.qmd) distributions with $\nu$ degrees of freedom.
+$$
+  \begin{aligned}
+    \mu:      & \quad \bar{x} \pm t_{n-1,1-\alpha/2}\,\frac{s}{\sqrt{n}}                                               \\
+    \sigma^2: & \quad \left( \frac{(n - 1)s^2}{\chi^2_{n-1,1-\alpha/2}},\; \frac{(n - 1)s^2}{\chi^2_{n-1,\alpha/2}} \right)
+  \end{aligned}
+$$
+The interval for $\mu$ remains approximately correct in large samples from other distributions, but the interval for $\sigma^2$ does not.
+
+### Bayesian inference
+
+If $\sigma^2$ is known and the prior for $\mu$ is $\text{N}(a, b)$, the posterior is Normal, with
+$$
+  \mu \mid x_1,\dots,x_n \sim \text{N}\left( v\left\{ \frac{a}{b} + \frac{n\bar{x}}{\sigma^2} \right\},\; v \right),
+  \qquad
+  \text{where}\quad \frac{1}{v} = \frac{1}{b} + \frac{n}{\sigma^2}.
+$$
+The posterior mean is an average of the prior mean and the sample mean, weighted by their precisions.
+When both parameters are unknown, the conjugate prior is the [Normal-Inverse-Gamma distribution](normal-inverse-gamma.qmd).
+
+## Example: chest measurements of soldiers
+
+In 1846, Adolphe Quetelet used the chest measurements of Scottish militiamen, published in a medical journal in 1817, to show that human measurements follow the same curve as errors of observation [@Stigler1986].
+Quetelet made some mistakes when combining the original tables.
+These are the corrected counts from @Stigler1986, as given in the **HistData** package [@HistData].
+
+```{r}
+#| label: chests
+#| message: false
+
+library(dplyr)
+
+chests <- tibble(
+  inches = 33:48,
+  men = c(3, 19, 81, 189, 409, 753, 1062, 1082, 935, 646, 313, 168, 50, 18, 3, 1)
+)
+chest_fit <- chests |>
+  summarise(
+    n = sum(men),
+    mean = sum(men * inches) / n,
+    sd = sqrt(sum(men * (inches - mean)^2) / (n - 1))
+  )
+chest_fit
+```
+
+```{r}
+#| label: chest-numbers
+#| include: false
+
+stopifnot(chest_fit$n == 5732)
+probability <- \(from, to) {
+  diff(cdf(dist_normal(chest_fit$mean, chest_fit$sd), c(from, to))[[1]])
+}
+within <- \(k) {
+  chests |>
+    filter(abs(inches - chest_fit$mean) < k * chest_fit$sd) |>
+    summarise(p = sum(men) / chest_fit$n) |>
+    pull(p)
+}
+```
+
+@fig-chests compares the counts with those expected from the fitted distribution, $\text{N}(`{r} I(sprintf("%.2f", chest_fit$mean))`, `{r} I(sprintf("%.2f", chest_fit$sd))`^2)$.
+The expected number of men with a measurement of $x$ inches is $n\{F(x + 0.5) - F(x - 0.5)\}$, which assumes that the measurements were [rounded](estimation.qmd#censoring) to the nearest inch.
+
+```{r}
+#| label: fig-chests
+#| code-fold: true
+#| fig-asp: 0.55
+#| fig-cap: "Chest measurements of 5732 Scottish militiamen (bars), and the expected numbers from the fitted Normal distribution (points)."
+#| fig-alt: >-
+#|   Bar chart of the number of men with each chest measurement from 33 to 48 inches.
+#|   The bars rise to a peak of just under 1100 men at 39 and 40 inches, and fall symmetrically on both sides.
+#|   The points for the fitted Normal distribution are close to the tops of all the bars.
+
+library(ggplot2)
+
+chests |>
+  mutate(
+    expected = chest_fit$n *
+      (cdf(dist_normal(chest_fit$mean, chest_fit$sd), inches + 0.5)[[1]] -
+        cdf(dist_normal(chest_fit$mean, chest_fit$sd), inches - 0.5)[[1]])
+  ) |>
+  ggplot(aes(x = inches)) +
+  geom_col(aes(y = men), width = 0.8, fill = "#56B4E9", alpha = 0.6) +
+  geom_point(aes(y = expected), colour = "#0072B2", size = 2) +
+  labs(x = "Chest (inches)", y = "Men")
+```
+
+The fit is close, but other body measurements can be noticeably skewed, especially weights.
+
+## Notes
+
+- **Standard deviation or variance.** The most common mistake is to give software a variance in place of a standard deviation.
+  $\text{N}(10, 4)$ is `dist_normal(10, 2)`.
+- [**Numerical care.**]{#numerical-care} For $x$ more than about 8 standard deviations above the mean, `1 - cdf(dist, x)` is rounded to zero.
+  By symmetry, the probability of a value above $x$ is the same as `cdf(dist, 2 * mu - x)`, which is accurate much further into the tail.
+- **Outliers.** The sample mean and standard deviation are strongly affected by outliers.
+  For data with occasional extreme values, a [Student's *t* distribution](student-t.qmd) often fits better.
+- **Checking.** Methods for assessing whether data are Normal are described in [Choosing and checking](choosing.qmd).
+- **History.** De Moivre found the Normal curve in 1733 as an approximation to the [Binomial distribution](binomial.qmd), and Gauss used it for errors of observation in 1809.
+  @Stigler1986 gives a detailed history.
+- **Further reading.** @JohnsonKotzBalakrishnan1994 give a comprehensive account.

@@ -1,0 +1,148 @@
+# See README.md in this folder for the fields
+
+name: Normal
+title: Normal distribution
+aliases: [Gaussian distribution]
+part: Univariate continuous
+constructor: dist_normal
+notation: '\text{N}(\mu, \sigma^2)'
+parameters:
+  - name: mu
+    symbol: '\mu'
+    label: μ
+    title: Mean
+    domain: '-\infty < \mu < \infty'
+    type: real
+    range: [-5, 5]
+    step: 0.1
+    default: 0
+  - name: sigma
+    symbol: '\sigma'
+    label: σ
+    title: St. dev.
+    domain: '\sigma > 0'
+    range: [0.5, 5]
+    step: 0.1
+    default: 1
+axes: {xlim: [-10, 10], ylim: [0, 0.8]}
+support:
+  tex: 'x \in (-\infty, \infty)'
+  lower: -.inf
+  upper: .inf
+facts:
+  density:
+    tex: 'f(x) = \dfrac{1}{\sigma\sqrt{2\pi}} \exp\left\{ -\dfrac{(x - \mu)^2}{2\sigma^2} \right\}'
+    r: exp(-(x - mu)^2 / (2 * sigma^2)) / (sigma * sqrt(2 * pi))
+  cdf:
+    tex: 'F(x) = \Phi\left( \dfrac{x - \mu}{\sigma} \right)'
+    note: 'where $\Phi(z) = \int_{-\infty}^z \frac{1}{\sqrt{2\pi}}e^{-t^2/2}\,dt$ is the cdf of $\text{N}(0, 1)$'
+    r: sapply((x - mu) / sigma, \(z) quad(\(t) exp(-t^2 / 2) / sqrt(2 * pi), -Inf, z))
+  quantile:
+    tex: 'Q(p) = \mu + \sigma\Phi^{-1}(p)'
+    r: mu + sigma * qnorm(p)
+  mean:
+    tex: '\mu'
+    r: mu
+  median:
+    tex: '\mu'
+    r: mu
+  mode:
+    tex: '\mu'
+    r: mu
+  variance:
+    tex: '\sigma^2'
+    r: sigma^2
+  skewness:
+    tex: '0'
+    r: 0
+  kurtosis:
+    tex: '0'
+    r: 0
+  entropy:
+    tex: '\tfrac12\log(2\pi e\sigma^2)'
+    r: log(2 * pi * exp(1) * sigma^2) / 2
+  moment:
+    tex: '\displaystyle\sum_{k=0}^{\lfloor r/2 \rfloor} \dfrac{r!}{2^k\, k!\,(r - 2k)!}\,\mu^{r-2k}\sigma^{2k}'
+    note: 'for $r = 1, 2, \dots$'
+    r: sum(sapply(0:floor(r / 2), \(k) factorial(r) / (2^k * factorial(k) * factorial(r - 2 * k)) * mu^(r - 2 * k) * sigma^(2 * k)))
+  cumulant:
+    tex: '\mu \text{ if } r = 1,\quad \sigma^2 \text{ if } r = 2,\quad 0 \text{ if } r \ge 3'
+    r: c(mu, sigma^2, 0, 0)[r]
+  mgf:
+    tex: 'M(t) = \exp\left( \mu t + \tfrac12\sigma^2t^2 \right)'
+    r: exp(mu * t + sigma^2 * t^2 / 2)
+    r_t: 0.3
+  cf:
+    tex: '\varphi(t) = \exp\left( i\mu t - \tfrac12\sigma^2t^2 \right)'
+    r: exp(1i * mu * t - sigma^2 * t^2 / 2)
+    r_t: 0.7
+related:
+  - to: normal
+    type: Location and scale
+    text: 'If $c \ne 0$, then $a + cX \sim \text{N}(a + c\mu, c^2\sigma^2)$. In particular, $Z = (X - \mu)/\sigma \sim \text{N}(0, 1)$.'
+    lhs: 1 - cdf1(X, (x - 3) / -2) # a = 3 and c = -2
+    rhs: cdf1(dist_normal(3 - 2 * mu, 2 * sigma), x)
+  - to: normal
+    type: Sum
+    text: 'If $Y \sim \text{N}(\mu_2, \sigma_2^2)$ is independent of $X$, then $X + Y \sim \text{N}(\mu + \mu_2, \sigma^2 + \sigma_2^2)$.'
+    lhs: sapply(x, \(z) quad(\(y) cdf1(X, z - y) * dens1(dist_normal(1, 1.5), y), -Inf, Inf))
+    rhs: cdf1(dist_normal(mu + 1, sqrt(sigma^2 + 1.5^2)), x)
+  - to: chi-squared
+    type: Sum of squares
+    text: 'If $Z_1,\dots,Z_\nu$ are independent $\text{N}(0, 1)$ variables, then $\sum_i Z_i^2 \sim \chi^2_\nu$. In particular, $(X - \mu)^2/\sigma^2 \sim \chi^2_1$.'
+    lhs: cdf1(X, mu + sigma * sqrt(1:4)) - cdf1(X, mu - sigma * sqrt(1:4))
+    rhs: cdf1(dist_chisq(1), 1:4)
+  - to: student-t
+    name: Student's *t*
+    type: Ratio
+    text: 'If $Z \sim \text{N}(0, 1)$ and $V \sim \chi^2_\nu$ are independent, then $Z/\sqrt{V/\nu} \sim t_\nu$.'
+    lhs: sapply(-1:3, \(t) quad(\(v) cdf1(X, mu + sigma * t * sqrt(v / 5)) * dens1(dist_chisq(5), v), 0, Inf))
+    rhs: cdf1(dist_student_t(5), -1:3)
+  - to: cauchy
+    type: Ratio
+    text: 'If $Z_1$ and $Z_2$ are independent $\text{N}(0, 1)$ variables, then $Z_1/Z_2 \sim \text{Cauchy}(0, 1)$.'
+    lhs: sapply(-1:3, \(t) 2 * quad(\(z) cdf1(X, mu + sigma * t * z) * stats::dnorm(z), 0, Inf))
+    rhs: cdf1(dist_cauchy(0, 1), -1:3)
+  - to: lognormal
+    type: Transformation
+    text: '$e^X \sim \text{Lognormal}(\mu, \sigma^2)$.'
+    lhs: cdf1(X, x)
+    rhs: cdf1(dist_lognormal(mu, sigma), exp(x))
+  - to: uniform
+    type: Transformation
+    text: '$\Phi\{(X - \mu)/\sigma\} \sim \text{Uniform}(0, 1)$.'
+    lhs: cdf1(X, mu + sigma * qnorm(p))
+    rhs: cdf1(dist_uniform(0, 1), p)
+  - to: laplace
+    type: Mixture
+    text: 'If $V \sim \text{Exponential}(1)$ and $Y \mid V \sim \text{N}(\mu, 2\sigma^2V)$, then $Y \sim \text{Laplace}(\mu, \sigma)$.'
+    lhs: sapply(x, \(z) quad(\(v) stats::pnorm(z, mu, sigma * sqrt(2 * v)) * exp(-v), 0, Inf))
+    rhs: cdf1(dist_laplace(mu, sigma), x)
+  - to: multivariate-normal
+    name: Multivariate Normal
+    type: Marginal
+    text: 'If $\boldsymbol{X}$ has a Multivariate Normal distribution, then each of its elements has a Normal distribution.'
+    lhs: sapply(x, \(z) quad(\(y) dens1(dist_multivariate_normal(list(c(mu, 0)), list(matrix(c(sigma^2, sigma / 2, sigma / 2, 1), 2))), cbind(z, y)), -Inf, Inf))
+    rhs: dens1(X, x)
+  - to: binomial
+    type: Limit
+    text: 'If $Y_n \sim \text{Binomial}(n, p)$, then $(Y_n - np)/\sqrt{np(1 - p)}$ converges to $\text{N}(0, 1)$ as $n \to \infty$.'
+    lhs: cdf1(dist_binomial(1e8, 0.5), 5e7 + 5e3 * qnorm(p))
+    rhs: cdf1(X, mu + sigma * qnorm(p))
+    tolerance: 1.0e-3
+  - to: poisson
+    type: Limit
+    text: 'If $Y_\lambda \sim \text{Poisson}(\lambda)$, then $(Y_\lambda - \lambda)/\sqrt{\lambda}$ converges to $\text{N}(0, 1)$ as $\lambda \to \infty$.'
+    lhs: cdf1(dist_poisson(1e10), 1e10 + 1e5 * qnorm(p))
+    rhs: cdf1(X, mu + sigma * qnorm(p))
+    tolerance: 1.0e-4
+  - to: gamma
+    type: Limit
+    text: 'If $Y_\alpha \sim \text{Gamma}(\alpha, \beta)$, then $\sqrt{\alpha}\,(\beta Y_\alpha/\alpha - 1)$ converges to $\text{N}(0, 1)$ as $\alpha \to \infty$.'
+    lhs: cdf1(dist_gamma(1e8, 1), 1e8 * (1 + qnorm(p) / 1e4))
+    rhs: cdf1(X, mu + sigma * qnorm(p))
+    tolerance: 1.0e-4
+tests:
+  - {mu: 0, sigma: 1}
+  - {mu: 1.5, sigma: 0.6}
+  - {mu: -2, sigma: 1.7}
