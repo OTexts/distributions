@@ -97,6 +97,7 @@ The functions that apply to every distribution are described in [The distributio
 Some are used in this editable example.
 
 ```{webr}
+#| echo: true
 dist <- dist_gamma(shape = 3, rate = 1)
 mean(dist)
 cdf(dist, 5)
