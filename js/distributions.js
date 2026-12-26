@@ -77,6 +77,14 @@ function countQuantile(cdf, p) {
   return x;
 }
 
+export function binomialPmf(x, n, p) {
+  if (x < 0 || x > n || !Number.isInteger(x)) return 0;
+  if (p === 1) return x === n ? 1 : 0;
+  return Math.exp(
+    lgamma(n + 1) - lgamma(x + 1) - lgamma(n - x + 1) + x * Math.log(p) + (n - x) * Math.log1p(-p)
+  );
+}
+
 // For each distribution, functions of its parameters, which are given as an
 // object named by the arguments of the distributional constructor
 export const distributions = {
@@ -96,5 +104,18 @@ export const distributions = {
     mean: ({ shape, rate }) => shape / rate,
     mode: ({ shape, rate }) => Math.max(0, (shape - 1) / rate),
     sd: ({ shape, rate }) => Math.sqrt(shape) / rate,
+  },
+  poisson: {
+    // The probability mass function
+    pdf: (x, { lambda }) =>
+      x < 0 || !Number.isInteger(x)
+        ? 0
+        : Math.exp(x * Math.log(lambda) - lambda - lgamma(x + 1)),
+    cdf: (x, { lambda }) => (x < 0 ? 0 : gammaTails(lambda, Math.floor(x) + 1).upper),
+    survival: (x, { lambda }) => (x < 0 ? 1 : gammaTails(lambda, Math.floor(x) + 1).lower),
+    quantile: (p, par) => countQuantile((x) => distributions.poisson.cdf(x, par), p),
+    mean: ({ lambda }) => lambda,
+    mode: ({ lambda }) => Math.floor(lambda),
+    sd: ({ lambda }) => Math.sqrt(lambda),
   },
 };

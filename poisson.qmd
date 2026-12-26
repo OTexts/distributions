@@ -1,3 +1,443 @@
 # Poisson distribution {#sec-poisson .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("poisson"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Poisson distribution describes the number of events in a fixed period of time or region of space, such as the insurance claims received in a day, the typing errors on a page, or the radioactive decays detected in a second.
+It applies when events occur independently at a constant average rate, and is also an approximation to the [Binomial distribution](binomial.qmd) when there are many trials and success is rare.
+We refer to a Poisson distribution with mean $\lambda > 0$ as $\text{Poisson}(\lambda)$.
+
+## Probability mass function
+
+@fig-poisson-mass shows the probability of each count for any mean $\lambda$.
+The axes are fixed so that distributions can be compared, unless "Rescale axes" is selected.
+
+```{r}
+#| label: mass-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+lambda <- 4
+dist <- dist_poisson(lambda)
+mass <- data.frame(x = 0:25)
+mass$probability <- density(dist, mass$x)[[1]]
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean(dist), median(dist), floor(lambda)),
+  y = c(-0.03, -0.06, -0.09)
+)
+ggplot(mass, aes(x)) +
+  geom_segment(
+    aes(xend = x, y = 0, yend = probability),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_point(aes(y = probability), colour = "#0072B2", size = 2) +
+  geom_point(aes(y = y, colour = name), data = averages, size = 2.5) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  coord_cartesian(ylim = c(-0.09, 0.6)) +
+  labs(x = "x", y = "Probability f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, eventCounts, binomialLimit} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-poisson-mass
+//| echo: false
+//| fig-cap: "Probability mass function of the Poisson distribution, with its mean, median and mode marked below the axis."
+
+explorer({Plot, Inputs}, spec)
+```
+
+The **mean** $\lambda$ is the only parameter, and controls the location, spread and shape together.
+
+- If $\lambda < 1$, zero is the most likely count and the probabilities always decrease.
+- If $\lambda > 1$, the probabilities rise to a peak near $\lambda$, then decrease.
+- As $\lambda$ increases, the distribution becomes wider and more symmetric.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("poisson")
+```
+:::
+
+## Using distributional
+
+Create a Poisson distribution with `dist_poisson()`, which has one argument, `lambda`.
+The probability of each count is given by `density()`.
+
+```{r}
+#| label: create
+
+dist_poisson(lambda = 4)
+density(dist_poisson(lambda = 4), 0:3)
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_poisson(lambda = 4)
+variance(dist)
+cdf(dist, 5)
+quantile(dist, p = c(0.25, 0.5, 0.75))
+generate(dist, 10)
+```
+
+## Parameterisations
+
+Almost all books and software use the mean $\lambda$, although the symbol and argument name vary.
+Occasionally, the following two alternative parameterisations are used.
+
+| Parameters                             | Conversion to mean $\lambda$ | Mean       | Variance   |
+| :--                                    | :--                          | :--        | :--        |
+| Rate $\theta$ per unit, over $t$ units | $\lambda = \theta t$         | $\theta t$ | $\theta t$ |
+| Log mean $\eta$                        | $\lambda = e^\eta$           | $e^\eta$   | $e^\eta$   |
+
+The rate is used when counts come from periods or regions of different sizes, and $t$ is called the exposure.
+Log means are used in Poisson regression, where $\eta$ is a linear function of the predictors, and $\log t$ is included as an offset if the exposures differ.
+
+| Software           | Function                            | Uses       |
+| :--                | :--                                 | :--        |
+| **distributional** | `dist_poisson(lambda)`              | Mean       |
+| Base R             | `dpois(x, lambda)`                  | Mean       |
+| Stan               | `poisson(lambda)`                   | Mean       |
+| Stan               | `poisson_log(alpha)`                | Log mean   |
+| SciPy              | `poisson(mu)`                       | Mean       |
+| Excel              | `POISSON.DIST(x, mean, cumulative)` | Mean       |
+
+## Where it comes from
+
+### Events at random times {#poisson-process}
+
+Suppose events occur one at a time, independently, at a constant average rate of $\lambda$ per unit of time.
+This is called a Poisson process.
+The times between events have an [Exponential distribution](exponential.qmd) with rate $\lambda$, and the number of events in one unit of time has a $\text{Poisson}(\lambda)$ distribution.
+Over $t$ units of time, the mean is $\lambda t$.
+
+@fig-poisson-process simulates this process.
+The top panel shows the events in the latest simulation.
+The bars show the proportion of simulations with each number of events, and the points are the Poisson probabilities.
+
+```{r}
+#| label: process-code
+#| code-fold: true
+#| message: false
+#| output: false
+
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+library(tidyr)
+
+lambda <- 4
+# 50 gaps are more than enough to fill one unit of time
+simulations <- expand_grid(simulation = 1:500, event = 1:50) |>
+  mutate(
+    time = cumsum(generate(dist_exponential(lambda), n())[[1]]),
+    .by = simulation
+  )
+
+timeline <- simulations |>
+  filter(simulation == 500, time < 1) |>
+  ggplot(aes(x = time, y = 0)) +
+  geom_point(size = 3, colour = "#E69F00") +
+  scale_y_continuous(breaks = NULL) +
+  coord_cartesian(xlim = c(0, 1)) +
+  labs(x = "Time", y = NULL)
+
+counts <- simulations |>
+  summarise(count = sum(time < 1), .by = simulation) |>
+  count(count) |>
+  mutate(proportion = n / sum(n))
+probabilities <- tibble(
+  count = 0:30,
+  probability = density(dist_poisson(lambda), count)[[1]]
+)
+histogram <- ggplot(counts, aes(x = count)) +
+  geom_col(aes(y = proportion), width = 0.8, fill = "#56B4E9", alpha = 0.6) +
+  geom_point(
+    aes(y = probability),
+    data = probabilities,
+    colour = "#0072B2",
+    size = 2
+  ) +
+  labs(x = "Number of events", y = "Proportion")
+
+timeline / histogram + plot_layout(heights = c(1, 4))
+```
+
+```{ojs}
+//| label: fig-poisson-process
+//| echo: false
+//| fig-cap: "Simulated numbers of events in one unit of time, with the Poisson probabilities."
+
+eventCounts({Plot, Inputs})
+```
+
+### Many trials with rare successes {#binomial-limit}
+
+A count of successes in $n$ independent trials, each with probability $p$, has a [Binomial distribution](binomial.qmd).
+If $n$ is large and $p$ is small, the distribution is close to $\text{Poisson}(np)$, so the individual values of $n$ and $p$ hardly matter.
+This is why rare events are often modelled with a Poisson distribution when the number of trials is unknown.
+
+In @fig-poisson-limit, the mean stays the same as the number of trials increases.
+The Binomial variance is $\lambda(1 - p)$, which is always less than the Poisson variance.
+
+```{r}
+#| label: limit-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+lambda <- 4
+n <- 10
+x <- 0:20
+probabilities <- data.frame(
+  x,
+  binomial = density(dist_binomial(n, lambda / n), x)[[1]],
+  poisson = density(dist_poisson(lambda), x)[[1]]
+)
+ggplot(probabilities, aes(x)) +
+  geom_segment(
+    aes(xend = x, y = 0, yend = binomial),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_point(aes(y = binomial), colour = "#0072B2", size = 2) +
+  geom_point(aes(y = poisson), colour = "#000000", shape = 1, size = 3) +
+  labs(x = "x", y = "Probability f(x)")
+```
+
+```{ojs}
+//| label: fig-poisson-limit
+//| echo: false
+//| fig-cap: "Binomial distribution with $n$ trials (blue), and the Poisson distribution with the same mean (black circles)."
+
+binomialLimit({Plot, Inputs})
+```
+
+For any set of counts, the Binomial and Poisson probabilities differ by at most $p(1 - e^{-np})$, and so by less than $p$ [@BarbourHall1984].
+
+::: {.callout-note collapse="true"}
+## Derivation of the limit
+
+Let $p = \lambda/n$ with $\lambda$ fixed.
+The Binomial probability of $x$ successes can be written as
+$$
+  \binom{n}{x}p^x(1 - p)^{n-x} = \frac{\lambda^x}{x!}
+                                 \times \frac{n(n - 1)\cdots(n - x + 1)}{n^x}
+                                 \times \left( 1 - \frac{\lambda}{n} \right)^n
+                                 \times \left( 1 - \frac{\lambda}{n} \right)^{-x}.
+$$
+As $n \to \infty$, the second and fourth factors approach 1, and the third approaches $e^{-\lambda}$.
+The limit is therefore $\lambda^x e^{-\lambda}/x!$, the Poisson probability.
+:::
+
+## Properties
+
+**Equal mean and variance.** Both are $\lambda$, so the ratio of variance to mean is 1.
+Counts with a ratio larger than 1 are called overdispersed, and those with a smaller ratio underdispersed.
+
+**Successive probabilities.** Each probability is a multiple of the one before:
+$$
+  f(x) = \frac{\lambda}{x}\,f(x - 1), \qquad x = 1, 2, \dots
+$$
+The probabilities therefore increase while $x < \lambda$, and decrease once $x > \lambda$.
+
+**Median.** The median is equal to $\lambda$ when $\lambda$ is an integer.
+
+**Sums.** The sum of independent Poisson variables is another Poisson variable, with mean equal to the sum of their means.
+For any $n$, $X$ is the sum of $n$ independent $\text{Poisson}(\lambda/n)$ variables, so the distribution is infinitely divisible.
+
+**Thinning.** Suppose each event is recorded with probability $p$, independently of the others.
+The numbers of recorded and unrecorded events have Poisson distributions with means $p\lambda$ and $(1 - p)\lambda$, and are independent of each other.
+
+**Factorial moments.** For $r = 1, 2, \dots$, these are simpler than the moments about zero:
+$$
+  \text{E}[X(X - 1)\cdots(X - r + 1)] = \lambda^r.
+$$
+
+**A characterisation.** For any bounded function $g$,
+$$
+  \text{E}[X g(X)] = \lambda\,\text{E}[g(X + 1)].
+$$
+Among distributions on $0, 1, 2, \dots$, only $\text{Poisson}(\lambda)$ has this property.
+@Chen1975 used this property to bound the error in Poisson approximations when the trials are dependent.
+
+**Exponential family.** The log probability is
+$$
+  \log f(x) = x\log\lambda - \lambda - \log x!,
+$$
+so the Poisson distribution is a member of the [exponential family](families.qmd), with natural parameter $\log\lambda$ and sufficient statistic $x$.
+
+**Normal approximation.** For large $\lambda$,
+$$
+  F(x) \approx \Phi\left( \frac{x + \frac12 - \lambda}{\sqrt\lambda} \right),
+  \qquad
+  x = 0, 1, 2, \dots,
+$$
+where $\Phi$ is the standard [Normal](normal.qmd) cdf.
+The largest error is 0.021 when $\lambda = 10$, and 0.012 when $\lambda = 30$.
+
+**Square roots.** The variance of $\sqrt{X}$ is close to $1/4$ when $\lambda$ is large, whatever the value of $\lambda$.
+The variance of $2\sqrt{X + 3/8}$ is more nearly constant, a result that @Anscombe1948 credits to A. H. L. Johnson.
+This variance is within 1% of 1 for all $\lambda \ge 4$.
+
+## Related distributions
+
+In this table, $X \sim \text{Poisson}(\lambda)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("poisson")
+```
+
+## Estimation {#estimation}
+
+Let $x_1,\dots,x_n$ be independent observations with mean $\bar{x}$ and variance $s^2$.
+
+### Maximum likelihood
+
+The maximum likelihood estimator is the sample mean, $\hat\lambda = \bar{x}$, which is also the moment estimator.
+It is unbiased with variance $\lambda/n$, the smallest possible for an unbiased estimator.
+The standard error is $\sqrt{\bar{x}/n}$.
+
+If observation $i$ has exposure $t_i$, so that $X_i \sim \text{Poisson}(\theta t_i)$, the estimated rate is the total count divided by the total exposure, $\hat\theta = \sum x_i / \sum t_i$.
+
+### Confidence interval
+
+The total count $T = \sum X_i$ has a $\text{Poisson}(n\lambda)$ distribution, and the relationship with the [Gamma distribution](gamma.qmd) gives an interval for $\lambda$ [@Garwood1936].
+For an observed total $t$, the limits of the $100(1 - \alpha)$% interval are
+
+- the $\alpha/2$ quantile of $\text{Gamma}(t, n)$, or 0 if $t = 0$
+- the $1 - \alpha/2$ quantile of $\text{Gamma}(t + 1, n)$.
+
+The probability that the interval contains $\lambda$ is at least $1 - \alpha$.
+If no events are observed, the one-sided 95% upper limit is $-\log(0.05)/n$, or approximately $3/n$.
+
+### Bayesian inference
+
+The [Gamma distribution](gamma.qmd) is the conjugate prior.
+If the prior for $\lambda$ is $\text{Gamma}(\alpha, \beta)$, the posterior is $\text{Gamma}(\alpha + \sum x_i, \beta + n)$.
+
+### Checking the variance {#dispersion}
+
+If the data have a Poisson distribution, $(n - 1)s^2/\bar{x}$ has approximately a [Chi-squared distribution](chi-squared.qmd) with $n - 1$ degrees of freedom.
+Large values show overdispersion.
+
+## Example: alpha particles
+
+Rutherford and Geiger counted the alpha particles emitted by a film of polonium, by watching for flashes on a zinc sulphide screen [@RutherfordGeiger1910].
+Their table gives the number of particles in each of 2608 intervals of 7.5 seconds.
+If the particles are emitted independently at a constant rate, the counts have a Poisson distribution.
+
+```{r}
+#| label: alpha
+#| message: false
+
+library(dplyr)
+
+alpha <- tibble(
+  particles = 0:14,
+  intervals = c(57, 203, 383, 525, 532, 408, 273, 139, 45, 27, 10, 4, 0, 1, 1)
+)
+alpha_fit <- alpha |>
+  summarise(
+    n = sum(intervals),
+    total = sum(particles * intervals),
+    mean = total / n,
+    variance = sum(intervals * (particles - mean)^2) / (n - 1)
+  )
+alpha_fit
+```
+
+```{r}
+#| label: alpha-numbers
+#| include: false
+
+ratio <- alpha_fit$variance / alpha_fit$mean
+range <- quantile(dist_chisq(alpha_fit$n - 1), c(0.025, 0.975))[[1]] /
+  (alpha_fit$n - 1)
+stopifnot(ratio > range[1], ratio < range[2])
+```
+
+The estimate of $\lambda$ is `{r} sprintf("%.2f", alpha_fit$mean)` particles per interval.
+A 95% confidence interval uses quantiles of two Gamma distributions.
+
+```{r}
+#| label: alpha-interval
+
+with(
+  alpha_fit,
+  c(
+    quantile(dist_gamma(total, n), 0.025),
+    quantile(dist_gamma(total + 1, n), 0.975)
+  )
+)
+```
+
+@fig-alpha compares the observed numbers of intervals with those expected from the fitted distribution.
+
+```{r}
+#| label: fig-alpha
+#| code-fold: true
+#| fig-asp: 0.55
+#| fig-cap: "Number of 7.5-second intervals with each count of alpha particles (bars), and the expected numbers from the fitted Poisson distribution (points)."
+#| fig-alt: >-
+#|   Bar chart of the number of intervals against the number of particles.
+#|   The bars rise from 57 at zero particles to 532 at four, then fall to almost nothing above ten.
+#|   The points for the fitted Poisson distribution are close to the tops of the bars, with the largest gaps at two, four and eight particles.
+
+library(ggplot2)
+
+alpha |>
+  mutate(
+    expected = alpha_fit$n *
+      density(dist_poisson(alpha_fit$mean), particles)[[1]]
+  ) |>
+  ggplot(aes(x = particles)) +
+  geom_col(aes(y = intervals), width = 0.8, fill = "#56B4E9", alpha = 0.6) +
+  geom_point(aes(y = expected), colour = "#0072B2", size = 2) +
+  labs(x = "Alpha particles", y = "Intervals")
+```
+
+The ratio of variance to mean is `{r} sprintf("%.3f", ratio)`.
+For a Poisson distribution and this many intervals, 95% of ratios are between `{r} sprintf("%.3f", range[1])` and `{r} sprintf("%.3f", range[2])`, so the data are consistent with equal mean and variance.
+
+## Notes
+
+- **Overdispersion.** Counts often vary more than a Poisson distribution allows, because the rate is not constant or the events are not independent.
+  The [Negative Binomial](negative-binomial.qmd) and [Poisson-Inverse Gaussian](poisson-inverse-gaussian.qmd) distributions allow for a rate that varies.
+- **Extra zeros.** If zeros are more common than $e^{-\lambda}$, a zero-inflated Poisson distribution may be suitable.
+  See [Inflated distributions](inflated.qmd).
+- **Missing zeros.** Sometimes zeros cannot be observed, such as when counting the people in each occupied house.
+  The zero-truncated Poisson distribution has probabilities $f(x)/(1 - e^{-\lambda})$ for $x = 1, 2, \dots$, and mean $\lambda/(1 - e^{-\lambda})$.
+- **Numerical care.** For large counts, $\lambda^x$ and $x!$ can overflow, so work with log probabilities, using `density(dist, x, log = TRUE)`.
+- **History.** Poisson published the distribution in 1837.
+  @Stigler1982 gives a translation of his account, and describes earlier work by De Moivre.
+- **Further reading.** @JohnsonKempKotz2005 give a comprehensive account.

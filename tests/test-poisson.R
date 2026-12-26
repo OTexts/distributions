@@ -1,0 +1,91 @@
+# Results in poisson.qmd which are not in the data file
+
+test_that("properties of the Poisson distribution are correct", {
+  for (p in entries$poisson$tests) {
+    lambda <- p$lambda
+    X <- dist_poisson(lambda)
+    label <- paste0("poisson(", lambda, ")")
+    for (r in 1:4) {
+      moment <- expectation(X, \(x) sapply(x, \(k) prod(k - seq_len(r) + 1)))
+      expect_equal(moment, lambda^r, label = paste(label, "factorial moment", r))
+    }
+    g <- \(x) 1 / (1 + x)
+    expect_equal(
+      expectation(X, \(x) x * g(x)),
+      lambda * expectation(X, \(x) g(x + 1)),
+      label = paste(label, "characterisation")
+    )
+    # The joint distribution of recorded and unrecorded events
+    k <- expand.grid(recorded = 0:5, unrecorded = 0:5)
+    n <- k$recorded + k$unrecorded
+    expect_equal(
+      dens1(X, n) * dbinom(k$recorded, n, 0.3),
+      dpois(k$recorded, 0.3 * lambda) * dpois(k$unrecorded, 0.7 * lambda),
+      label = paste(label, "thinning")
+    )
+    truncated <- dens1(X, 1:200) / (1 - exp(-lambda))
+    expect_equal(sum(truncated), 1, label = paste(label, "zero-truncated total"))
+    expect_equal(
+      sum(1:200 * truncated),
+      lambda / (1 - exp(-lambda)),
+      label = paste(label, "zero-truncated mean")
+    )
+  }
+})
+
+test_that("the median is within the bounds, and equals an integer mean", {
+  expect_equal(qpois(0.5, 1:100), 1:100)
+  lambda <- seq(0.01, 60, by = 0.01)
+  difference <- qpois(0.5, lambda) - lambda
+  expect_true(all(difference >= -log(2) & difference < 1 / 3))
+})
+
+test_that("the approximations are as accurate as stated", {
+  x <- 0:200
+  error <- \(lambda) {
+    max(abs(ppois(x, lambda) - pnorm((x + 0.5 - lambda) / sqrt(lambda))))
+  }
+  expect_equal(round(c(error(10), error(30)), 3), c(0.021, 0.012))
+
+  variances <- sapply(seq(4, 60, by = 0.1), \(lambda) {
+    p <- dpois(x, lambda)
+    y <- 2 * sqrt(x + 3 / 8)
+    sum(p * y^2) - sum(p * y)^2
+  })
+  expect_lt(max(abs(variances - 1)), 0.01)
+
+  for (n in c(5, 20, 100)) {
+    for (p in c(0.01, 0.1, 0.4, 0.9)) {
+      # The largest difference for any set of counts
+      difference <- sum(abs(dbinom(0:500, n, p) - dpois(0:500, n * p))) / 2
+      expect_lte(difference, p * (1 - exp(-n * p)) + 1e-12)
+    }
+  }
+})
+
+test_that("the confidence interval agrees with poisson.test()", {
+  for (total in c(1, 12, 10097)) {
+    interval <- c(
+      quantile(dist_gamma(total, 26), 0.025),
+      quantile(dist_gamma(total + 1, 26), 0.975)
+    )
+    expect_equal(interval, as.numeric(poisson.test(total, 26)$conf.int))
+  }
+  expect_equal(poisson.test(0, 26, alternative = "less")$conf.int[2], -log(0.05) / 26)
+})
+
+test_that("the Binomial probabilities in JavaScript are correct", {
+  skip_if(Sys.which("node") == "", "node is not installed")
+  script <- "import { binomialPmf } from './js/distributions.js';
+    const f = (n, p) => Array.from({ length: 21 }, (_, x) => binomialPmf(x, n, p));
+    console.log(JSON.stringify([f(10, 0.4), f(10, 0.8), f(200, 0.02)]))"
+  output <- withr::with_dir(
+    here::here(),
+    system2("node", c("--input-type=module", "-"), input = script, stdout = TRUE)
+  )
+  expect_equal(
+    jsonlite::fromJSON(output),
+    rbind(dbinom(0:20, 10, 0.4), dbinom(0:20, 10, 0.8), dbinom(0:20, 200, 0.02)),
+    tolerance = 1e-10
+  )
+})

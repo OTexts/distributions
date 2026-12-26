@@ -5,7 +5,7 @@
 // where spec comes from widget_data() in R/book.R.
 
 import { colours } from "./colours.js";
-import { distributions } from "./distributions.js";
+import { binomialPmf, distributions } from "./distributions.js";
 import { themedPlot } from "./theme.js";
 
 const POINTS = 400;
@@ -494,4 +494,163 @@ export function locationScale({ Plot, Inputs }) {
     summary
   );
   return connect(root, inputs, draw);
+}
+
+// ---- Poisson variables as the number of events in an interval ----
+
+export function eventCounts({ Plot, Inputs }) {
+  const { pdf } = distributions.poisson;
+  const rate = Inputs.range([0.5, 15], { value: 4, step: 0.1, label: "Rate λ" });
+  const buttons = Inputs.button(
+    [
+      ["Simulate once", (n) => add(1, n)],
+      ["Simulate 500 times", (n) => add(500, n)],
+      ["Start again", () => ((counts = []), (events = []), 0)],
+    ],
+    { value: 0 }
+  );
+  const plots = element("div", "");
+  const summary = element("p", "widget-summary");
+  summary.setAttribute("aria-live", "polite");
+  let counts = []; // from each simulation
+  let events = []; // times, from the latest
+
+  function add(n, total) {
+    for (let i = 0; i < n; i++) {
+      events = [];
+      let time = 0;
+      while ((time += -Math.log(1 - Math.random()) / rate.value) < 1) events.push(time);
+      counts.push(events.length);
+    }
+    return total + n;
+  }
+
+  function draw() {
+    const lambda = rate.value;
+    const xlim = [0, 30];
+    const { width, height } = plotSize(plots);
+    const timeline = themedPlot(Plot, {
+      width,
+      height: 100,
+      ariaLabel: "Events in the latest simulation",
+      x: { domain: [0, 1], label: "Time" },
+      marks: [
+        Plot.ruleY([0], { x1: 0, x2: 1, stroke: "#999", strokeWidth: 3 }),
+        Plot.dot(events, { x: (d) => d, y: () => 0, r: 6, fill: colours.event }),
+      ],
+    });
+    const n = counts.length;
+    const tally = Array(xlim[1] + 1).fill(0);
+    counts.forEach((count) => count <= xlim[1] && tally[count]++);
+    const bars = tally.map((count, x) => ({
+      x1: x - 0.4,
+      x2: x + 0.4,
+      y: count / Math.max(n, 1),
+    }));
+    const values = mass((x) => pdf(x, { lambda }), xlim);
+    const histogram = themedPlot(Plot, {
+      width,
+      height,
+      ariaLabel: "Proportions of the simulated counts",
+      ariaDescription: `${n} simulations, with the Poisson(${lambda}) probabilities`,
+      x: { domain: xlim, label: "Number of events" },
+      y: { domain: [0, 1.3 * Math.max(...values.map((d) => d.y))], label: "Proportion" },
+      marks: [
+        Plot.rect(bars, {
+          x1: "x1",
+          x2: "x2",
+          y1: 0,
+          y2: "y",
+          fill: colours.area,
+          fillOpacity: 0.6,
+          clip: true,
+        }),
+        Plot.dot(values, { x: "x", y: "y", fill: colours.curve, r: 4 }),
+      ],
+    });
+    plots.replaceChildren(timeline, histogram);
+    if (n === 0) {
+      summary.textContent = "Press a button to simulate.";
+      return;
+    }
+    const mean = counts.reduce((a, b) => a + b) / n;
+    summary.textContent =
+      `${n} simulation${n === 1 ? "" : "s"}, with ${events.length} ` +
+      `event${events.length === 1 ? "" : "s"} in the latest. ` +
+      `Average number of events ${format(mean)}; the mean of the distribution is λ = ${lambda}.`;
+  }
+
+  // Earlier simulations were for a different rate
+  rate.addEventListener("input", () => {
+    counts = [];
+    events = [];
+  });
+  const root = element(
+    "div",
+    "widget",
+    element("div", "widget-controls", rate, buttons),
+    plots,
+    summary
+  );
+  return connect(root, [rate, buttons], draw);
+}
+
+// ---- Binomial distributions approaching a Poisson ----
+
+export function binomialLimit({ Plot, Inputs }) {
+  const { pdf } = distributions.poisson;
+  const mean = Inputs.range([0.5, 8], { value: 4, step: 0.1, label: "Mean λ" });
+  const size = Inputs.range([10, 200], { value: 10, step: 1, label: "Trials n" });
+  const plots = element("div", "");
+  const summary = element("p", "widget-summary");
+  summary.setAttribute("aria-live", "polite");
+  const xlim = [0, 20];
+
+  function draw() {
+    const lambda = mean.value;
+    const n = size.value;
+    const p = lambda / n;
+    const binomial = mass((x) => binomialPmf(x, n, p), xlim);
+    const poisson = mass((x) => pdf(x, { lambda }), xlim);
+    const { width, height } = plotSize(plots);
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Binomial and Poisson probabilities",
+        ariaDescription: `Binomial with ${n} trials, and Poisson, both with mean ${lambda}`,
+        x: { domain: xlim, label: "x" },
+        y: {
+          domain: [0, 1.08 * Math.max(...[...binomial, ...poisson].map((d) => d.y))],
+          label: "Probability f(x)",
+        },
+        marks: [
+          ...spikes(Plot, binomial, colours.curve),
+          Plot.dot(poisson, {
+            x: "x",
+            y: "y",
+            r: 5,
+            stroke: colours.reference,
+            strokeWidth: 1.5,
+          }),
+        ],
+      })
+    );
+    const key = element("span", "widget-dot");
+    key.style.border = `1.5px solid ${colours.reference}`;
+    summary.replaceChildren(
+      element("span", "", dotKey(colours.curve), `Binomial(${n}, ${format(p)})`),
+      element("span", "", key, `Poisson(${lambda})`),
+      element("span", "", `Variances ${format(lambda * (1 - p))} and ${format(lambda)}`)
+    );
+  }
+
+  const root = element(
+    "div",
+    "widget",
+    element("div", "widget-controls", mean, size),
+    plots,
+    summary
+  );
+  return connect(root, [mean, size], draw);
 }

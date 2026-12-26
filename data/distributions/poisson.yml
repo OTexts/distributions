@@ -1,0 +1,140 @@
+# See README.md in this folder for the fields
+
+name: Poisson
+title: Poisson distribution
+part: Univariate discrete
+constructor: dist_poisson
+notation: '\text{Poisson}(\lambda)'
+parameters:
+  - name: lambda
+    symbol: '\lambda'
+    label: λ
+    title: Mean
+    domain: '\lambda > 0'
+    range: [0.5, 15]
+    step: 0.1
+    default: 4
+figure: # fixed axes of the interactive figures
+  x: [0, 25]
+  'y': [0, 0.6] # quoted, as YAML reads a bare y as true
+support:
+  tex: 'x \in \{0, 1, 2, \dots\}'
+  lower: 0
+  upper: .inf
+facts:
+  mass:
+    tex: 'f(x) = \dfrac{\lambda^x e^{-\lambda}}{x!}'
+    r: lambda^x * exp(-lambda) / factorial(x)
+  cdf:
+    tex: 'F(x) = \displaystyle\sum_{k=0}^{\lfloor x \rfloor} \dfrac{\lambda^k e^{-\lambda}}{k!} = \dfrac{\Gamma(\lfloor x \rfloor + 1, \lambda)}{\lfloor x \rfloor!}'
+    when: 'x \ge 0'
+    note: 'where $\Gamma(a, z) = \int_z^\infty t^{a-1}e^{-t}\,dt$ is the upper incomplete gamma function'
+    r: expint::gammainc(floor(x) + 1, lambda) / factorial(floor(x))
+  quantile:
+    tex: null
+  mean:
+    tex: '\lambda'
+    r: lambda
+  median:
+    tex: null
+    note: 'but it is at least $\lambda - \log 2$ and less than $\lambda + \tfrac13$ [@Choi1994]'
+  mode:
+    tex: '\lfloor \lambda \rfloor'
+    note: 'If $\lambda$ is an integer, $\lambda - 1$ is also a mode.'
+    r: floor(lambda)
+  variance:
+    tex: '\lambda'
+    r: lambda
+  skewness:
+    tex: '1/\sqrt{\lambda}'
+    r: 1 / sqrt(lambda)
+  kurtosis:
+    tex: '1/\lambda'
+    r: 1 / lambda
+  entropy:
+    tex: '\lambda(1 - \log\lambda) + e^{-\lambda}\displaystyle\sum_{k=0}^\infty \dfrac{\lambda^k \log k!}{k!}'
+    r: lambda * (1 - log(lambda)) + sum(exp(-lambda + (0:500) * log(lambda) - lgamma(1:501)) * lgamma(1:501))
+  moment:
+    tex: '\displaystyle\sum_{k=0}^r S(r, k)\,\lambda^k'
+    note: 'for $r = 1, 2, \dots$, where $S(r, k)$ is a Stirling number of the second kind'
+    r: sum(sapply(0:r, \(k) sum((-1)^(k - 0:k) * choose(k, 0:k) * (0:k)^r) / factorial(k) * lambda^k))
+  cumulant:
+    tex: '\lambda'
+    note: 'for $r = 1, 2, \dots$'
+    r: lambda
+  mgf:
+    tex: 'M(t) = \exp\{\lambda(e^t - 1)\}'
+    r: exp(lambda * (exp(t) - 1))
+    r_t: 0.3
+  cf:
+    tex: '\varphi(t) = \exp\{\lambda(e^{it} - 1)\}'
+    r: exp(lambda * (exp(1i * t) - 1))
+    r_t: 0.7
+  pgf:
+    tex: 'G(s) = \exp\{\lambda(s - 1)\}'
+    r: exp(lambda * (s - 1))
+    r_s: 0.6
+related:
+  - to: binomial
+    type: Limit
+    text: 'If $Y_n \sim \text{Binomial}(n, \lambda/n)$, then the distribution of $Y_n$ converges to that of $X$ as $n \to \infty$.'
+    lhs: cdf1(dist_binomial(1e8, lambda / 1e8), x)
+    rhs: cdf1(X, x)
+  - to: poisson
+    type: Sum
+    text: 'If $Y \sim \text{Poisson}(\lambda_2)$ is independent of $X$, then $X + Y \sim \text{Poisson}(\lambda + \lambda_2)$.'
+    lhs: sapply(x, \(z) sum(dens1(X, 0:z) * cdf1(dist_poisson(1.5), z - 0:z)))
+    rhs: cdf1(dist_poisson(lambda + 1.5), x)
+  - to: skellam
+    type: Difference
+    text: 'If $Y \sim \text{Poisson}(\lambda_2)$ is independent of $X$, then $X - Y$ has a Skellam distribution.'
+    lhs: sapply(0:5, \(z) sum(dens1(X, z + 0:200) * dens1(dist_poisson(1.5), 0:200)))
+    rhs: exp(-lambda - 1.5) * (lambda / 1.5)^(0:5 / 2) * besselI(2 * sqrt(1.5 * lambda), 0:5)
+  - to: poisson
+    type: Thinning
+    text: 'If $X$ events occur, and each is counted independently with probability $p$, then the number counted is $\text{Poisson}(p\lambda)$.'
+    lhs: sapply(x, \(k) sum(dens1(X, 0:200) * stats::dbinom(k, 0:200, 0.3)))
+    rhs: dens1(dist_poisson(0.3 * lambda), x)
+  - to: binomial
+    type: Conditional
+    text: 'If $Y \sim \text{Poisson}(\lambda_2)$ is independent of $X$, then $X \mid X + Y = n \sim \text{Binomial}(n, \lambda/(\lambda + \lambda_2))$.'
+    lhs: dens1(X, 0:5) * dens1(dist_poisson(1.5), 5:0) / dens1(dist_poisson(lambda + 1.5), 5)
+    rhs: dens1(dist_binomial(5, lambda / (lambda + 1.5)), 0:5)
+  - to: multinomial
+    type: Conditional
+    text: 'If $Y_i \sim \text{Poisson}(\lambda_i)$ are independent for $i = 1,\dots,k$, then $(Y_1,\dots,Y_k) \mid \sum_i Y_i = n$ has a Multinomial distribution with size $n$ and probabilities $\lambda_i/\sum_j \lambda_j$.'
+    lhs: dens1(X, 2) * dens1(dist_poisson(1.5), 1) * dens1(dist_poisson(2), 3) / dens1(dist_poisson(lambda + 3.5), 6)
+    rhs: dens1(dist_multinomial(6, list(c(lambda, 1.5, 2) / (lambda + 3.5))), cbind(2, 1, 3))
+  - to: exponential
+    type: Poisson process
+    text: 'If the times between events are independent and $\text{Exponential}(\lambda)$, then the number of events in one unit of time is $\text{Poisson}(\lambda)$.'
+    lhs: dens1(X, 0) # no events before the first gap ends
+    rhs: 1 - cdf1(dist_exponential(lambda), 1)
+  - to: gamma
+    type: Poisson process
+    text: 'If $n$ is a positive integer and $T \sim \text{Gamma}(n, 1)$, then $\text{P}(X < n) = \text{P}(T > \lambda)$.'
+    lhs: cdf1(X, 0:5)
+    rhs: sapply(1:6, \(n) 1 - cdf1(dist_gamma(n, 1), lambda))
+  - to: negative-binomial
+    name: Negative Binomial
+    type: Mixture
+    text: 'If $\Lambda \sim \text{Gamma}(\alpha, \beta)$ and $Y \mid \Lambda \sim \text{Poisson}(\Lambda)$, then $Y \sim \text{Negative Binomial}(\alpha, \beta/(1 + \beta))$.'
+    lhs: sapply(0:5, \(n) quad(\(y) stats::dpois(n, y) * dens1(dist_gamma(1.5, lambda), y), 0, Inf))
+    rhs: dens1(dist_negative_binomial(1.5, lambda / (1 + lambda)), 0:5)
+  - to: tweedie
+    type: Random sum
+    text: 'The sum of $X$ independent $\text{Gamma}(\alpha, \beta)$ variables, which is 0 if $X = 0$, has a Tweedie distribution with power $(\alpha + 2)/(\alpha + 1)$.'
+    # With alpha = 1 and beta = 2, the power is 1.5. Compare P(X = 0)
+    lhs: dens1(X, 0)
+    rhs: dens1(dist_tweedie(lambda / 2, 2 * lambda^(-0.5) * 0.5^0.5, 1.5), 0)
+  - to: normal
+    type: Limit
+    text: 'As $\lambda \to \infty$, $(X - \lambda)/\sqrt{\lambda}$ converges to $\text{N}(0, 1)$.'
+    lhs: cdf1(dist_poisson(1e10), 1e10 + 1e5 * qnorm(p))
+    rhs: p
+    tolerance: 1.0e-4
+tests:
+  - {lambda: 0.5}
+  - {lambda: 2}
+  - {lambda: 4.3}
+  - {lambda: 15}
