@@ -1,0 +1,142 @@
+# See README.md in this folder for the fields
+
+name: Beta
+title: Beta distribution
+part: Univariate continuous
+constructor: dist_beta
+notation: '\text{Beta}(\alpha, \beta)'
+parameters:
+  - name: shape1
+    symbol: '\alpha'
+    label: α
+    title: Shape 1
+    domain: '\alpha > 0'
+    range: [0.5, 10]
+    step: 0.1
+    default: 2
+  - name: shape2
+    symbol: '\beta'
+    label: β
+    title: Shape 2
+    domain: '\beta > 0'
+    range: [0.5, 10]
+    step: 0.1
+    default: 4
+support:
+  tex: 'x \in (0, 1)'
+facts:
+  density:
+    tex: 'f(x) = \dfrac{x^{\alpha-1}(1 - x)^{\beta-1}}{\text{B}(\alpha, \beta)}'
+    note: 'where $\text{B}(\alpha, \beta) = \dfrac{\Gamma(\alpha)\Gamma(\beta)}{\Gamma(\alpha + \beta)}$ is the beta function'
+    r: x^(shape1 - 1) * (1 - x)^(shape2 - 1) * gamma(shape1 + shape2) / (gamma(shape1) * gamma(shape2))
+  cdf:
+    tex: 'F(x) = I_x(\alpha, \beta)'
+    note: 'where $I_x(\alpha, \beta) = \frac{1}{\text{B}(\alpha, \beta)}\int_0^x t^{\alpha-1}(1 - t)^{\beta-1}\,dt$ is the regularised incomplete beta function'
+    # The substitution t = u^2 removes any singularity at zero
+    r: sapply(x, \(z) quad(\(u) 2 * u^(2 * shape1 - 1) * (1 - u^2)^(shape2 - 1), 0, sqrt(z))) / beta(shape1, shape2)
+  quantile:
+    tex: null
+  mean:
+    tex: '\dfrac{\alpha}{\alpha + \beta}'
+    r: shape1 / (shape1 + shape2)
+  median:
+    tex: null
+    note: 'but approximately $\dfrac{\alpha - \tfrac13}{\alpha + \beta - \tfrac23}$ if $\alpha, \beta > 1$ [@Kerman2011]'
+  mode:
+    tex: '\dfrac{\alpha - 1}{\alpha + \beta - 2}'
+    when: '\alpha, \beta > 1'
+    note: 'Otherwise the mode is at 0 or 1, or at both if $\alpha, \beta < 1$. Every value is a mode if $\alpha = \beta = 1$.'
+    r: (shape1 - 1) / (shape1 + shape2 - 2)
+    r_when: shape1 > 1 && shape2 > 1
+  variance:
+    tex: '\dfrac{\alpha\beta}{(\alpha + \beta)^2(\alpha + \beta + 1)}'
+    r: shape1 * shape2 / ((shape1 + shape2)^2 * (shape1 + shape2 + 1))
+  skewness:
+    tex: '\dfrac{2(\beta - \alpha)\sqrt{\alpha + \beta + 1}}{(\alpha + \beta + 2)\sqrt{\alpha\beta}}'
+    r: 2 * (shape2 - shape1) * sqrt(shape1 + shape2 + 1) / ((shape1 + shape2 + 2) * sqrt(shape1 * shape2))
+  kurtosis:
+    tex: '\dfrac{6\{(\alpha - \beta)^2(\alpha + \beta + 1) - \alpha\beta(\alpha + \beta + 2)\}}{\alpha\beta(\alpha + \beta + 2)(\alpha + \beta + 3)}'
+    r: 6 * ((shape1 - shape2)^2 * (shape1 + shape2 + 1) - shape1 * shape2 * (shape1 + shape2 + 2)) / (shape1 * shape2 * (shape1 + shape2 + 2) * (shape1 + shape2 + 3))
+  entropy:
+    tex: '\log\text{B}(\alpha, \beta) - (\alpha - 1)\psi(\alpha) - (\beta - 1)\psi(\beta) + (\alpha + \beta - 2)\psi(\alpha + \beta)'
+    note: 'where $\psi$ is the digamma function'
+    r: lbeta(shape1, shape2) - (shape1 - 1) * digamma(shape1) - (shape2 - 1) * digamma(shape2) + (shape1 + shape2 - 2) * digamma(shape1 + shape2)
+  moment:
+    tex: '\dfrac{\text{B}(\alpha + r, \beta)}{\text{B}(\alpha, \beta)}'
+    when: 'r > -\alpha'
+    r: beta(shape1 + r, shape2) / beta(shape1, shape2)
+  cumulant:
+    tex: null
+  mgf:
+    tex: 'M(t) = {}_1F_1(\alpha; \alpha + \beta; t)'
+    note: 'where ${}_1F_1(a; b; z) = \sum_{k=0}^\infty \dfrac{\Gamma(a + k)\Gamma(b)}{\Gamma(a)\Gamma(b + k)}\dfrac{z^k}{k!}$ is the confluent hypergeometric function'
+    r: sum(exp(lgamma(shape1 + 0:100) + lgamma(shape1 + shape2) - lgamma(shape1) - lgamma(shape1 + shape2 + 0:100) - lfactorial(0:100)) * t^(0:100))
+    r_t: 1.5
+  cf:
+    tex: '\varphi(t) = {}_1F_1(\alpha; \alpha + \beta; it)'
+    r: sum(exp(lgamma(shape1 + 0:100) + lgamma(shape1 + shape2) - lgamma(shape1) - lgamma(shape1 + shape2 + 0:100) - lfactorial(0:100)) * (1i * t)^(0:100))
+    r_t: 1.7
+related:
+  - to: uniform
+    type: Special case
+    text: '$\text{Beta}(1, 1)$ is $\text{Uniform}(0, 1)$.'
+    lhs: cdf1(dist_beta(1, 1), x)
+    rhs: cdf1(dist_uniform(0, 1), x)
+  - to: beta
+    type: Reflection
+    text: '$1 - X \sim \text{Beta}(\beta, \alpha)$.'
+    lhs: 1 - cdf1(X, 1 - x)
+    rhs: cdf1(dist_beta(shape2, shape1), x)
+  - to: gamma
+    type: Ratio
+    text: 'If $Y_1 \sim \text{Gamma}(\alpha, \lambda)$ and $Y_2 \sim \text{Gamma}(\beta, \lambda)$ are independent, then $Y_1/(Y_1 + Y_2) \sim \text{Beta}(\alpha, \beta)$.'
+    lhs: sapply(x, \(z) quad(\(s) dens1(dist_gamma(shape1, 2), z * s) * dens1(dist_gamma(shape2, 2), (1 - z) * s) * s, 0, Inf))
+    rhs: dens1(X, x)
+  - to: uniform
+    type: Order statistic
+    text: 'The $k$th smallest of $n$ independent $\text{Uniform}(0, 1)$ variables has a $\text{Beta}(k, n - k + 1)$ distribution.'
+    lhs: sapply(x, \(z) sum(stats::dbinom(2:5, 5, cdf1(dist_uniform(0, 1), z)))) # k = 2 and n = 5
+    rhs: cdf1(dist_beta(2, 4), x)
+  - to: exponential
+    type: Transformation
+    text: 'If $\beta = 1$, then $-\log X \sim \text{Exponential}(\alpha)$.'
+    lhs: 1 - cdf1(dist_beta(shape1, 1), exp(-(1:4)))
+    rhs: cdf1(dist_exponential(shape1), 1:4)
+  - to: beta-prime
+    name: Beta prime
+    type: Transformation
+    text: '$X/(1 - X) \sim \text{Beta}''(\alpha, \beta)$.'
+    lhs: cdf1(X, x)
+    rhs: sapply(x / (1 - x), \(z) quad(\(u) 2 * u^(2 * shape1 - 1) * (1 + u^2)^(-shape1 - shape2), 0, sqrt(z))) / beta(shape1, shape2)
+  - to: f
+    type: Transformation
+    text: '$\dfrac{\beta X}{\alpha(1 - X)} \sim \text{F}(2\alpha, 2\beta)$.'
+    lhs: cdf1(X, x)
+    rhs: cdf1(dist_f(2 * shape1, 2 * shape2), shape2 * x / (shape1 * (1 - x)))
+  - to: binomial
+    type: Tail probability
+    text: 'If $Y \sim \text{Binomial}(n, p)$ and $k = 1,\dots,n$, then $\text{P}(Y \ge k) = \text{P}(W \le p)$, where $W \sim \text{Beta}(k, n - k + 1)$.'
+    lhs: sapply(x, \(z) 1 - cdf1(dist_binomial(7, z), 2)) # k = 3 and n = 7
+    rhs: cdf1(dist_beta(3, 5), x)
+  - to: beta-binomial
+    name: Beta-Binomial
+    type: Mixture
+    text: 'If $Y \mid X \sim \text{Binomial}(n, X)$, then $Y$ has a Beta-Binomial distribution.'
+    lhs: sapply(0:4, \(y) quad(\(u) 2 * u * stats::dbinom(y, 4, u^2) * dens1(X, u^2), 0, 1))
+    rhs: choose(4, 0:4) * beta(shape1 + 0:4, shape2 + 4:0) / beta(shape1, shape2)
+  - to: dirichlet
+    type: Marginal
+    text: 'If $(Y_1,\dots,Y_k) \sim \text{Dirichlet}(\alpha_1,\dots,\alpha_k)$, then $Y_i \sim \text{Beta}(\alpha_i, \sum_{j \ne i}\alpha_j)$.'
+    lhs: sapply(x, \(z) quad(\(v) dens1(dist_dirichlet(list(c(shape1, 1.5, 1.2))), cbind(z, v, 1 - z - v)), 0, 1 - z))
+    rhs: dens1(dist_beta(shape1, 2.7), x)
+  - to: normal
+    type: Limit
+    text: 'As $\alpha$ and $\beta$ increase with $\alpha/\beta$ fixed, $(X - \mu)/\sigma$ converges to $\text{N}(0, 1)$, where $\mu$ and $\sigma$ are the mean and standard deviation of $X$.'
+    lhs: cdf1(dist_beta(1e8 * shape1, 1e8 * shape2), shape1 / (shape1 + shape2) + qnorm(p) * sqrt(shape1 * shape2 / 1e8 / (shape1 + shape2)^3))
+    rhs: p
+    tolerance: 1.0e-3
+tests:
+  - {shape1: 1, shape2: 1}
+  - {shape1: 0.5, shape2: 0.7}
+  - {shape1: 2, shape2: 4}
+  - {shape1: 5.5, shape2: 1.3}

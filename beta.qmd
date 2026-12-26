@@ -1,3 +1,403 @@
 # Beta distribution {#sec-beta .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("beta"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Beta distribution describes quantities between 0 and 1, such as proportions, probabilities and relative humidity.
+The density can take many shapes, and the distribution is widely used to describe uncertainty about an unknown probability.
+We refer to a Beta distribution with shapes $\alpha > 0$ and $\beta > 0$ as $\text{Beta}(\alpha, \beta)$.
+
+## Density
+
+@fig-beta-density shows the density for any shapes $\alpha$ and $\beta$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+shape1 <- 2
+shape2 <- 4
+dist <- dist_beta(shape1, shape2)
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  # This formula for the mode is correct when both shapes are more than 1
+  x = c(mean(dist), median(dist), (shape1 - 1) / (shape1 + shape2 - 2))
+)
+ggplot() +
+  geom_vline(
+    aes(xintercept = x, colour = name),
+    data = averages,
+    linewidth = 0.8
+  ) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(0, 1),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, orderStatistics} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-beta-density
+//| echo: false
+//| fig-cap: "Density of the Beta distribution, with its mean, median and mode."
+
+explorer({Plot, Inputs}, spec)
+```
+
+The first shape $\alpha$ controls the density near 0, and the second shape $\beta$ controls the density near 1.
+
+| Shapes                        | Density                                                              |
+| :--                           | :--                                                                  |
+| $\alpha > 1$ and $\beta > 1$  | One peak, and zero at both ends                                      |
+| $\alpha < 1$ and $\beta < 1$  | U-shaped, and unbounded at both ends                                 |
+| $\alpha < 1$ and $\beta \ge 1$ | Always decreasing, and unbounded at 0                               |
+| $\alpha \ge 1$ and $\beta < 1$ | Always increasing, and unbounded at 1                               |
+| $\alpha = 1$ and $\beta > 1$  | Always decreasing from $\beta$ at 0                                  |
+| $\alpha > 1$ and $\beta = 1$  | Always increasing to $\alpha$ at 1                                   |
+| $\alpha = \beta = 1$          | Constant, which is the [Uniform distribution](uniform.qmd)           |
+
+If the shapes are equal, the density is symmetric about 0.5.
+If the ratio $\alpha/\beta$ is fixed, the mean stays the same, and the spread decreases as the shapes increase.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("beta")
+```
+:::
+
+## Using distributional
+
+Create a Beta distribution with `dist_beta()`.
+The arguments are $\alpha$ (`shape1`) and $\beta$ (`shape2`).
+
+```{r}
+#| label: create
+
+dist_beta(shape1 = 2, shape2 = 4)
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_beta(shape1 = 2, shape2 = 4)
+mean(dist)
+cdf(dist, 0.5)
+quantile(dist, p = c(0.025, 0.5, 0.975))
+generate(dist, 5)
+```
+
+To describe a quantity between $a$ and $b$, rescale a Beta distribution.
+
+```{r}
+#| label: rescale
+
+a <- 10
+b <- 30
+rescaled <- a + (b - a) * dist_beta(2, 4)
+mean(rescaled)
+```
+
+## Parameterisations
+
+Several alternatives use the mean in place of one of the shapes.
+
+| Parameters                                | Conversion to shapes                                                   | Mean   | Variance                 |
+| :--                                       | :--                                                                    | :--    | :--                      |
+| Mean $\mu$, precision $\kappa$            | $\alpha = \mu\kappa$, $\beta = (1 - \mu)\kappa$                        | $\mu$  | $\mu(1 - \mu)/(\kappa + 1)$ |
+| Mean $\mu$, standard deviation $\sigma$   | As above, with $\kappa = \mu(1 - \mu)/\sigma^2 - 1$                    | $\mu$  | $\sigma^2$               |
+| Mode $m$, precision $\kappa > 2$          | $\alpha = 1 + m(\kappa - 2)$, $\beta = 1 + (1 - m)(\kappa - 2)$        | $\{1 + m(\kappa - 2)\}/\kappa$ | $\alpha\beta/\{\kappa^2(\kappa + 1)\}$ |
+
+The precision is $\kappa = \alpha + \beta$, and is also called the concentration or the prior sample size.
+The mean and precision are used in Beta regression, where the logit of the mean is a linear function of the predictors [@FerrariCribariNeto2004].
+The standard deviation cannot be chosen freely: it must be less than $\sqrt{\mu(1 - \mu)}$.
+
+| Software           | Function                                  | Uses                 |
+| :--                | :--                                       | :--                  |
+| **distributional** | `dist_beta(shape1, shape2)`               | Shapes               |
+| Base R             | `dbeta(x, shape1, shape2)`                | Shapes               |
+| Stan               | `beta(alpha, beta)`                       | Shapes               |
+| Stan               | `beta_proportion(mu, kappa)`              | Mean and precision   |
+| SciPy              | `beta(a, b)`                              | Shapes               |
+| Excel              | `BETA.DIST(x, alpha, beta, cumulative, ...)` | Shapes            |
+
+## Where it comes from
+
+### Proportion of a total
+
+Suppose $Y_1$ and $Y_2$ are independent waiting times with [Gamma distributions](gamma.qmd) that have shapes $\alpha$ and $\beta$, and the same rate.
+Then the first time as a proportion of the total, $Y_1/(Y_1 + Y_2)$, has a $\text{Beta}(\alpha, \beta)$ distribution.
+This is the usual way to simulate Beta variables.
+With more than two parts, the proportions have a [Dirichlet distribution](dirichlet.qmd).
+
+### Ordered values {#order-statistics}
+
+Take a sample of $n$ values from a $\text{Uniform}(0, 1)$ distribution, and sort them.
+The $k$th smallest has a $\text{Beta}(k, n - k + 1)$ distribution, as shown in @fig-beta-order.
+
+```{r}
+#| label: order-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+n <- 5
+k <- 2
+order_density <- function(k, ...) {
+  geom_function(
+    fun = \(x) density(dist_beta(k, n - k + 1), x)[[1]],
+    n = 401,
+    ...
+  )
+}
+ggplot() +
+  lapply(setdiff(1:n, k), order_density, colour = "grey60") +
+  order_density(k, colour = "#0072B2", linewidth = 1) +
+  xlim(0, 1) +
+  labs(x = "x", y = "Density f(x)")
+```
+
+```{ojs}
+//| label: fig-beta-order
+//| echo: false
+//| fig-cap: "Densities of the ordered values in a sample of size $n$ from a Uniform distribution on $(0, 1)$. The value with rank $k$ is highlighted."
+
+orderStatistics({Plot, Inputs})
+```
+
+The result extends to a sample from any continuous distribution with cdf $F$.
+If $X_{(k)}$ is the $k$th smallest value, then $F(X_{(k)}) \sim \text{Beta}(k, n - k + 1)$, whatever the distribution.
+
+::: {.callout-note collapse="true"}
+## Derivation of the density
+
+For a small width $\delta$, the $k$th smallest value is between $x$ and $x + \delta$ if $k - 1$ values are less than $x$, one is in the interval, and $n - k$ are greater than $x + \delta$.
+There are $n!/\{(k - 1)!\,(n - k)!\}$ ways to assign the values to these groups, so the probability is approximately
+$$
+  \frac{n!}{(k - 1)!\,(n - k)!}\,x^{k-1}(1 - x)^{n-k}\,\delta.
+$$
+Dividing by $\delta$ gives the density, which is $\text{Beta}(k, n - k + 1)$ because $\text{B}(k, n - k + 1) = (k - 1)!\,(n - k)!/n!$.
+:::
+
+### Updating a probability {#updating}
+
+Let $p$ be the unknown probability of success in independent trials.
+If the prior distribution of $p$ is $\text{Beta}(a, b)$, then after $x$ successes and $y$ failures, the posterior is $\text{Beta}(a + x, b + y)$.
+The prior therefore has the same effect as $a$ successes and $b$ failures that have already been seen.
+Three choices are often used when little is known about $p$: the Uniform prior $\text{Beta}(1, 1)$, the Jeffreys prior $\text{Beta}(\frac12, \frac12)$ [@Jeffreys1946], and the improper limit $\text{Beta}(0, 0)$, for which the posterior mean is the observed proportion.
+
+```{r}
+#| label: update
+
+# 7 successes and 3 failures, with a Uniform prior
+posterior <- dist_beta(1 + 7, 1 + 3)
+mean(posterior)
+hilo(posterior, 95)
+```
+
+## Properties
+
+**Mean and variance.** With $\mu = \alpha/(\alpha + \beta)$, the variance is $\mu(1 - \mu)/(\alpha + \beta + 1)$, which is always less than $\mu(1 - \mu)$.
+
+**Mean, median and mode.** If $1 < \alpha < \beta$, the order is mode, median, mean, and the order is reversed if $1 < \beta < \alpha$ [@Kerman2011].
+The approximation to the median in the table above is also due to @Kerman2011.
+The relative error is less than 4% when both shapes are at least 1, and less than 1% when both are at least 2.
+
+**Logarithms.** The means of the logarithms involve the digamma function $\psi$:
+$$
+  \text{E}[\log X] = \psi(\alpha) - \psi(\alpha + \beta)
+  \qquad\text{and}\qquad
+  \text{E}[\log(1 - X)] = \psi(\beta) - \psi(\alpha + \beta).
+$$
+The logit has mean $\psi(\alpha) - \psi(\beta)$ and variance $\psi'(\alpha) + \psi'(\beta)$.
+
+**Products.** If $Y \sim \text{Beta}(\alpha + \beta, \gamma)$ is independent of $X$, then $XY \sim \text{Beta}(\alpha, \beta + \gamma)$.
+
+**Exponential family.** The log density is
+$$
+  \log f(x) = (\alpha - 1)\log x + (\beta - 1)\log(1 - x) - \log\text{B}(\alpha, \beta),
+$$
+so the Beta distribution is a member of the [exponential family](families.qmd).
+The natural parameters are $\alpha - 1$ and $\beta - 1$, and the sufficient statistics are $\log x$ and $\log(1 - x)$.
+
+## Special cases and extensions {#variations}
+
+- **Arcsine distribution.** $\text{Beta}(\frac12, \frac12)$ has density $1/\{\pi\sqrt{x(1 - x)}\}$ and cdf $\frac{2}{\pi}\arcsin\sqrt{x}$.
+  For a long sequence of tosses of a fair coin, the proportion of time that heads is in the lead has approximately this distribution [@Feller1968].
+  Proportions close to 0 or 1 are therefore more likely than proportions near one half.
+- **Power function distribution.** $\text{Beta}(\alpha, 1)$ has cdf $x^\alpha$.
+  When $\alpha$ is an integer, it is the distribution of the largest of $\alpha$ independent $\text{Uniform}(0, 1)$ variables.
+- **PERT distribution.** This is a Beta distribution rescaled to the interval from $a$ to $b$, and used to describe expert opinion about the duration of a task.
+  With most likely value $m$, the shapes are $1 + 4(m - a)/(b - a)$ and $1 + 4(b - m)/(b - a)$, giving a mean of $(a + 4m + b)/6$.
+  This approximation to the mean comes from the PERT method of planning projects [@Malcolm1959].
+- **Noncentral Beta distribution.** If the Chi-squared variable in the numerator of $Y_1/(Y_1 + Y_2)$ is noncentral, the ratio has a noncentral Beta distribution, which is used to find the power of F tests.
+- **Logit-Normal distribution.** If $\log\{X/(1 - X)\}$ is [Normal](normal.qmd), $X$ has a logit-Normal distribution.
+  The shapes are similar to those of the Beta, but the density is always zero at 0 and 1, and the mean has no closed form.
+- **Continuous Bernoulli distribution.** The density is proportional to $\lambda^x(1 - \lambda)^{1-x}$ for $0 \le x \le 1$, and is used in neural networks for data scaled to this interval [@LoaizaGanem2019].
+
+## Related distributions
+
+In this table, $X \sim \text{Beta}(\alpha, \beta)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("beta")
+```
+
+The [Kumaraswamy distribution](kumaraswamy.qmd) has similar shapes, and a cdf with a closed form.
+
+## Estimation {#estimation}
+
+Let $x_1,\dots,x_n$ be independent observations with mean $\bar{x}$ and variance $s^2$.
+General methods are described in [Estimation](estimation.qmd).
+
+### Moment estimators
+
+Matching the mean and variance gives
+$$
+  \hat\alpha = \bar{x}\hat\kappa
+  \qquad\text{and}\qquad
+  \hat\beta = (1 - \bar{x})\hat\kappa,
+  \qquad\text{where}\quad
+  \hat\kappa = \frac{\bar{x}(1 - \bar{x})}{s^2} - 1.
+$$
+
+### Maximum likelihood estimators
+
+The estimates are the solution of
+$$
+  \begin{aligned}
+    \psi(\hat\alpha) - \psi(\hat\alpha + \hat\beta) & = \frac{1}{n}\sum_{i=1}^n \log x_i,       \\
+    \psi(\hat\beta) - \psi(\hat\alpha + \hat\beta)  & = \frac{1}{n}\sum_{i=1}^n \log(1 - x_i),
+  \end{aligned}
+$$
+which has to be found numerically.
+The moment estimates are good starting values, as in this function.
+
+```{r}
+#| label: fit-beta
+
+fit_beta <- function(x) {
+  kappa <- mean(x) * (1 - mean(x)) / var(x) - 1
+  start <- c(mean(x), 1 - mean(x)) * kappa
+  minus_log_lik <- function(log_shapes) {
+    shapes <- exp(log_shapes)
+    -sum(density(dist_beta(shapes[1], shapes[2]), x, log = TRUE)[[1]])
+  }
+  shapes <- exp(optim(log(start), minus_log_lik)$par)
+  dist_beta(shapes[1], shapes[2])
+}
+```
+
+The [Fisher information](estimation.qmd#fisher-information) matrix for $(\alpha, \beta)$ from one observation is
+$$
+  \begin{pmatrix}
+    \psi'(\alpha) - \psi'(\alpha + \beta) & -\psi'(\alpha + \beta)               \\
+    -\psi'(\alpha + \beta)                & \psi'(\beta) - \psi'(\alpha + \beta)
+  \end{pmatrix}.
+$$
+The two estimates are positively correlated.
+
+The likelihood equations involve $\log x_i$ and $\log(1 - x_i)$, so they have no solution if any observation is exactly 0 or 1.
+See the note on [zeros and ones](#zeros).
+
+## Example: seasonal rainfall in Melbourne
+
+The [Gamma chapter](gamma.qmd) describes the monthly rainfall in Melbourne from 1855 to 2010.
+Here we use the proportion of each year's rain that fell in the six cooler months, from April to September.
+The two halves of the year have approximately Gamma distributions with similar rates, so the proportion should be approximately Beta.
+
+```{r}
+#| label: rain
+#| message: false
+
+library(dplyr)
+library(readr)
+
+rain <- read_csv("data/melbourne_rain.csv") |>
+  filter(n() == 12, .by = year) |> # complete years
+  summarise(proportion = sum(rain[month %in% 4:9]) / sum(rain), .by = year)
+rain_fit <- rain |>
+  summarise(n = n(), dist = fit_beta(proportion))
+rain_fit
+```
+
+```{r}
+#| label: rain-numbers
+#| include: false
+
+wet_winter <- 1 - cdf(rain_fit$dist, 0.6)
+observed <- mean(rain$proportion > 0.6)
+```
+
+```{r}
+#| label: fig-rain-proportion
+#| code-fold: true
+#| fig-asp: 0.55
+#| fig-cap: "Proportion of Melbourne's annual rainfall in April to September, 1856–2010, with the fitted Beta density."
+#| fig-alt: >-
+#|   Histogram of proportions between 0.25 and 0.75, with a fitted curve.
+#|   Both are symmetric with a single peak near 0.5, and the curve follows the bars closely.
+
+library(ggplot2)
+
+ggplot(rain, aes(proportion)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    binwidth = 0.05,
+    boundary = 0,
+    fill = "#56B4E9",
+    alpha = 0.6
+  ) +
+  geom_function(
+    fun = \(x) density(rain_fit$dist, x)[[1]],
+    xlim = c(0, 1),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  labs(x = "Proportion in April to September", y = "Density")
+```
+
+The fitted distribution in @fig-rain-proportion has mean `{r} sprintf("%.3f", mean(rain_fit$dist))`, so on average the rain is spread evenly between the two halves of the year.
+The shapes are almost equal, giving a density that is nearly symmetric.
+The fitted probability that more than 60% of the rain falls in the cooler half is `{r} sprintf("%.2f", wet_winter)`, and the observed proportion of years is `{r} sprintf("%.2f", observed)`.
+
+## Notes
+
+- [**Zeros and ones.**]{#zeros} The Beta distribution gives no probability to 0 or 1.
+  If the data include these values, model them separately with an [inflated distribution](inflated.qmd).
+- **Proportions from counts.** For a proportion of successes in a known number of trials, use the [Binomial](binomial.qmd) or [Beta-Binomial](beta-binomial.qmd) distribution, not a Beta distribution for the ratio.
+- **Numerical care.** When a shape is much less than 1, a large part of the probability can be so close to 0 or 1 that values are rounded to the limits.
+- **Further reading.** @JohnsonKotzBalakrishnan1995 give a comprehensive account.
