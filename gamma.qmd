@@ -76,6 +76,8 @@ The **shape** $\alpha$ controls the form of the density.
 The **rate** $\beta$ only changes the scale.
 Doubling the rate halves every value, while the density keeps its shape.
 
+The Lognormal and Weibull distributions have [similar shapes](#alternatives).
+
 ## Key facts
 
 ::: {.key-facts}
@@ -98,6 +100,8 @@ The parameters can be specified as either `shape` and `rate`, or `shape` and `sc
 dist_gamma(shape = 3, rate = 0.5)
 dist_gamma(shape = 3, scale = 2)
 ```
+
+When the shape is large, work with [log densities](#numerical-care).
 
 The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
 Some are used in this editable example.
@@ -421,7 +425,7 @@ For example, if the prior for a Poisson mean is $\text{Gamma}(\alpha, \beta)$, t
 The Gamma distribution has long been used for rainfall totals [@Thom1958].
 The file [`melbourne_rain.csv`](data/melbourne_rain.csv) contains the total rainfall in Melbourne, in millimetres, for each month from April 1855 to December 2010.
 The daily rainfall was supplied by the Australian Bureau of Meteorology for its Melbourne Regional Office station, and obtained from the Global Historical Climatology Network [@GHCN2012; @GHCNdaily].
-No rain at all was recorded in April 1923, so that month is excluded from the analysis below.
+No rain at all was recorded in April 1923, so that month is excluded from the analysis below (see the note on [zeros](#zeros)).
 
 ```{r}
 #| label: rain
@@ -514,11 +518,11 @@ The observed proportions were `{r} sprintf("%.2f", observed[["Feb"]])` and `{r} 
 
 ## Notes
 
-- **Zeros.** The Gamma distribution gives no probability to zero.
+- [**Zeros.**]{#zeros} The Gamma distribution gives no probability to zero.
   If the data include exact zeros, such as days without rain, model them separately.
   An [inflated distribution](inflated.qmd), from `dist_inflated()`, adds a probability at zero.
-- **Alternatives.** The [Lognormal](lognormal.qmd) and [Weibull](weibull.qmd) distributions have similar shapes.
+- [**Alternatives.**]{#alternatives} The [Lognormal](lognormal.qmd) and [Weibull](weibull.qmd) distributions have similar shapes.
   The Lognormal has a heavier right tail than the Gamma.
   The Weibull tail is heavier when its shape is less than 1, and lighter when it is more than 1.
-- **Numerical care.** For large $\alpha$, both $\Gamma(\alpha)$ and $x^{\alpha-1}$ can overflow, so work with log densities, using `density(dist, x, log = TRUE)`.
+- [**Numerical care.**]{#numerical-care} For large $\alpha$, both $\Gamma(\alpha)$ and $x^{\alpha-1}$ can overflow, so work with log densities, using `density(dist, x, log = TRUE)`.
 - **Further reading.** @JohnsonKotzBalakrishnan1994 give a comprehensive account.

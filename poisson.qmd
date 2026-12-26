@@ -82,7 +82,7 @@ key_facts("poisson")
 ## Using distributional
 
 Create a Poisson distribution with `dist_poisson()`, which has one argument, `lambda`.
-The probability of each count is given by `density()`.
+The probability of each count is given by `density()`, which can also return [log probabilities](#numerical-care).
 
 ```{r}
 #| label: create
@@ -202,7 +202,7 @@ eventCounts({Plot, Inputs})
 A count of successes in $n$ independent trials, each with probability $p$, has a [Binomial distribution](binomial.qmd).
 If $n$ is large and $p$ is small, the distribution is close to $\text{Poisson}(np)$, so the individual values of $n$ and $p$ hardly matter.
 This is why rare events are often modelled with a Poisson distribution when the number of trials is unknown.
-The result is called the law of rare events, or the law of small numbers.
+The result is called the law of rare events, or the [law of small numbers](#small-numbers).
 
 In @fig-poisson-limit, the mean stays the same as the number of trials increases.
 The Binomial variance is $\lambda(1 - p)$, which is always less than the Poisson variance.
@@ -262,7 +262,7 @@ The limit is therefore $\lambda^x e^{-\lambda}/x!$, the Poisson probability.
 
 **Equal mean and variance.** Both are $\lambda$, so the ratio of variance to mean is 1.
 The coefficient of variation is $1/\sqrt\lambda$, so larger counts vary less relative to their mean.
-Counts with a variance-to-mean ratio larger than 1 are called overdispersed, and those with a smaller ratio underdispersed.
+Counts with a variance-to-mean ratio larger than 1 are called [overdispersed](#overdispersion), and those with a smaller ratio underdispersed.
 
 **Successive probabilities.** Each probability is a multiple of the one before:
 $$
@@ -353,7 +353,8 @@ The predictive distribution of a new observation is then [Negative Binomial](neg
 ### Checking the variance {#dispersion}
 
 If the data have a Poisson distribution, $(n - 1)s^2/\bar{x}$ has approximately a [Chi-squared distribution](chi-squared.qmd) with $n - 1$ degrees of freedom.
-Large values show overdispersion.
+Large values show [overdispersion](#overdispersion), which may be due to [extra zeros](#extra-zeros).
+Small values show underdispersion, which may be due to [missing zeros](#missing-zeros).
 
 ## Example: alpha particles
 
@@ -434,7 +435,7 @@ alpha |>
 The ratio of variance to mean is `{r} sprintf("%.3f", ratio)`.
 For a Poisson distribution and this many intervals, 95% of ratios are between `{r} sprintf("%.3f", range[1])` and `{r} sprintf("%.3f", range[2])`, so the data are consistent with equal mean and variance.
 
-## Example: deaths in the Prussian army
+## Example: deaths in the Prussian army {#prussian-army}
 
 @Bortkiewicz1898 found that the numbers of soldiers killed by horse kicks in the Prussian army were close to a Poisson distribution.
 His data covered 14 army corps for the 20 years from 1875 to 1894.
@@ -522,15 +523,15 @@ Mixing counts with different means gives a variance larger than the mean.
 
 ## Notes
 
-- **Overdispersion.** Counts often vary more than a Poisson distribution allows, because the rate is not constant or the events are not independent.
+- [**Overdispersion.**]{#overdispersion} Counts often vary more than a Poisson distribution allows, because the rate is not constant or the events are not independent, as with the [drownings](#prussian-army) above.
   The [Negative Binomial](negative-binomial.qmd) and [Poisson-Inverse Gaussian](poisson-inverse-gaussian.qmd) distributions allow for a rate that varies.
-- **Extra zeros.** If zeros are more common than $e^{-\lambda}$, a zero-inflated Poisson distribution may be suitable.
+- [**Extra zeros.**]{#extra-zeros} If zeros are more common than $e^{-\lambda}$, a zero-inflated Poisson distribution may be suitable.
   See [Inflated distributions](inflated.qmd).
-- **Missing zeros.** Sometimes zeros cannot be observed, such as when counting the people in each occupied house.
+- [**Missing zeros.**]{#missing-zeros} Sometimes zeros cannot be observed, such as when counting the people in each occupied house.
   The zero-truncated Poisson distribution has probabilities $f(x)/(1 - e^{-\lambda})$ for $x = 1, 2, \dots$, and mean $\lambda/(1 - e^{-\lambda})$.
-- **Numerical care.** For large counts, $\lambda^x$ and $x!$ can overflow, so work with log probabilities, using `density(dist, x, log = TRUE)`.
+- [**Numerical care.**]{#numerical-care} For large counts, $\lambda^x$ and $x!$ can overflow, so work with log probabilities, using `density(dist, x, log = TRUE)`.
 - **History.** Poisson published the distribution in 1837.
   @Stigler1982 gives a translation of his account, and describes earlier work by De Moivre.
-- **Law of small numbers.** The name comes from the title of a book by @Bortkiewicz1898, which includes the data on horse kicks used above.
+- [**Law of small numbers.**]{#small-numbers} The name comes from the title of a book by @Bortkiewicz1898, which includes the data on [horse kicks](#prussian-army) used above.
   He was describing a different result: short series of counts with unequal Poisson means tend to look like a sample from a single Poisson distribution [@UnwinVenables2025].
 - **Further reading.** @JohnsonKempKotz2005 give a comprehensive account.
