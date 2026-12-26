@@ -95,6 +95,11 @@ nav#quarto-sidebar .menu-text {
   border-radius: 50%;
 }
 
+// Quarto breaks links in tables in the middle of words
+.table a {
+  word-break: normal;
+}
+
 // Key facts: a table of properties, without a header row
 .key-facts {
   thead {
