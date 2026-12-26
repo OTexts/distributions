@@ -11,5 +11,5 @@ A reference for commonly-used probability distributions, using the [**distributi
 
 The encyclopedia will grow over time, starting with the distributions implemented in the [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package for R.
 
-[The gamma distribution](gamma.qmd){.btn .btn-primary}
+[The Gamma distribution](gamma.qmd){.btn .btn-primary}
 :::

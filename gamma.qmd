@@ -10,8 +10,8 @@ ojs_define(spec = widget_data("gamma"))
 
 {{< include _extensions/r-wasm/live/_knitr.qmd >}}
 
-The gamma distribution describes positive quantities whose values are skewed to the right, such as waiting times, rainfall totals and insurance claims.
-It arises when a quantity is the sum of several independent [exponential](exponential.qmd) waiting times with the same rate, but its flexible shape makes it useful much more widely.
+The Gamma distribution describes positive quantities whose values are skewed to the right, such as waiting times, rainfall totals and insurance claims.
+It arises when a quantity is the sum of several independent [Exponential](exponential.qmd) waiting times with the same rate, but its flexible shape makes it useful much more widely.
 When the shape parameter is an integer, it is also called the Erlang distribution.
 
 ## Density
@@ -62,7 +62,7 @@ import {explorer, hazard, waitingTimes} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-gamma-density
 //| echo: false
-//| fig-cap: "Density of the gamma distribution, with its mean, median and mode."
+//| fig-cap: "Density of the Gamma distribution, with its mean, median and mode."
 
 explorer({Plot, Inputs}, spec)
 ```
@@ -70,7 +70,7 @@ explorer({Plot, Inputs}, spec)
 The **shape** $\alpha$ controls the form of the density.
 
 - If $\alpha < 1$, the density is unbounded at zero and always decreasing.
-- If $\alpha = 1$, it is the [exponential](exponential.qmd) density, which starts at $\beta$ and decreases.
+- If $\alpha = 1$, it is the [Exponential](exponential.qmd) density, which starts at $\beta$ and decreases.
 - If $\alpha > 1$, it starts at zero and rises to a single peak.
   The larger $\alpha$ is, the more symmetric the density becomes.
 
@@ -90,7 +90,7 @@ key_facts("gamma")
 
 ## Using distributional
 
-Create a gamma distribution with `dist_gamma()`.
+Create a Gamma distribution with `dist_gamma()`.
 The parameters can be specified as either `shape` and `rate`, or `shape` and `scale`.
 
 ```{r}
@@ -138,12 +138,12 @@ Software also varies in how the distribution is parameterised.
 ## Where it comes from
 
 Suppose events occur independently at random, at a constant average rate of $\beta$ per unit of time.
-Then the time until the first event has an [exponential distribution](exponential.qmd) with rate $\beta$, and so does the time between each event and the next.
+Then the time until the first event has an [Exponential distribution](exponential.qmd) with rate $\beta$, and so does the time between each event and the next.
 The total time until the $\alpha$th event is the sum of $\alpha$ of these gaps, and it has a $\text{Gamma}(\alpha, \beta)$ distribution.
 
 @fig-gamma-waiting simulates this process with $\beta = 1$.
 The top panel shows the events in the latest simulation, with the last one filled in.
-The histogram collects the total waiting times, and the line is the gamma density.
+The histogram collects the total waiting times, and the line is the Gamma density.
 
 ```{r}
 #| label: waiting-times-code
@@ -209,13 +209,13 @@ timeline / waiting_times + plot_layout(heights = c(1, 4))
 ```{ojs}
 //| label: fig-gamma-waiting
 //| echo: false
-//| fig-cap: "Simulated waiting times until the $\\alpha$th event, with the gamma density."
+//| fig-cap: "Simulated waiting times until the $\\alpha$th event, with the Gamma density."
 
 waitingTimes({Plot, Inputs})
 ```
 
 The same idea gives a way to generate random values when $\alpha$ is an integer.
-If $U_1,\dots,U_\alpha$ are independent and [uniform](uniform.qmd) on $(0, 1)$, then each $-\log(U_i)/\beta$ is an exponential waiting time, so
+If $U_1,\dots,U_\alpha$ are independent and [Uniform](uniform.qmd) on $(0, 1)$, then each $-\log(U_i)/\beta$ is an Exponential waiting time, so
 $$
   -\frac{1}{\beta}\log\prod_{i=1}^{\alpha} U_i \sim \text{Gamma}(\alpha, \beta).
 $$
@@ -236,7 +236,7 @@ When the sum is differentiated, all but one of the terms cancel, giving
 $$
   f(x) = \frac{\beta^\alpha x^{\alpha-1}e^{-\beta x}}{(\alpha - 1)!}.
 $$
-This is the gamma density, because $\Gamma(\alpha) = (\alpha - 1)!$ when $\alpha$ is an integer.
+This is the Gamma density, because $\Gamma(\alpha) = (\alpha - 1)!$ when $\alpha$ is an integer.
 Replacing the factorial with the gamma function gives a distribution for any $\alpha > 0$.
 :::
 
@@ -247,18 +247,18 @@ So for a fixed shape, the standard deviation is proportional to the mean.
 
 **Mean, median and mode.** They always occur in the order mode, median, mean.
 The median has no closed form in general, but it is within $1/(3\beta)$ of the mean [@ChenRubin1986].
-The cube root of $X$ is approximately normal [@WilsonHilferty1931], which gives the approximation
+The cube root of $X$ is approximately Normal [@WilsonHilferty1931], which gives the approximation
 $$
   \text{median} \approx \frac{\alpha}{\beta}\left( 1 - \frac{1}{9\alpha} \right)^3.
 $$
 The error is 1.3% when $\alpha = 1$ and less than 0.5% when $\alpha \ge 2$, but the approximation is poor when $\alpha$ is well below 1.
 
-**Sums.** Adding independent gamma variables with the *same rate* gives another gamma variable, and the shapes add.
+**Sums.** Adding independent Gamma variables with the *same rate* gives another Gamma variable, and the shapes add.
 This fails if the rates differ.
 Conversely, for any $n$, $X$ is the sum of $n$ independent $\text{Gamma}(\alpha/n, \beta)$ variables, so the distribution is infinitely divisible.
 
-**Proportions.** If $X$ and $Y$ are independent gamma variables with the same rate, then the proportion $X/(X + Y)$ is independent of the total $X + Y$.
-Only gamma variables have this property, among independent positive variables that are not constant [@Lukacs1955].
+**Proportions.** If $X$ and $Y$ are independent Gamma variables with the same rate, then the proportion $X/(X + Y)$ is independent of the total $X + Y$.
+Only Gamma variables have this property, among independent positive variables that are not constant [@Lukacs1955].
 
 **Integer shape.** The cdf has a closed form when $\alpha$ is an integer (the Erlang distribution):
 $$
@@ -270,11 +270,11 @@ $$
   \log f(x) = (\alpha - 1)\log x - \beta x + \alpha\log\beta - \log\Gamma(\alpha).
 $$
 The parameters and $x$ only occur together in the first two terms, each of which is a function of the parameters multiplied by a function of $x$.
-This makes the gamma distribution a member of the [exponential family](families.qmd).
+This makes the Gamma distribution a member of the [exponential family](families.qmd).
 The multipliers $\alpha - 1$ and $-\beta$ are its natural parameters, and $\log x$ and $x$ are its sufficient statistics.
 For a sample, $\sum\log x_i$ and $\sum x_i$ therefore contain all the information about the parameters, and the maximum likelihood estimates [below](#maximum-likelihood) depend only on these two sums.
 
-**Maximum entropy.** Of all distributions on the positive real line with the same values of $\text{E}[X]$ and $\text{E}[\log X]$, the gamma distribution has the largest entropy.
+**Maximum entropy.** Of all distributions on the positive real line with the same values of $\text{E}[X]$ and $\text{E}[\log X]$, the Gamma distribution has the largest entropy.
 This follows from its exponential family form [@Jaynes1957].
 
 **Logarithms.** $\text{E}[\log X] = \psi(\alpha) - \log\beta$ and $\text{Var}(\log X) = \psi'(\alpha)$, where $\psi$ is the digamma function and $\psi'$ is its derivative, the trigamma function.
@@ -313,7 +313,7 @@ ggplot() +
 ```{ojs}
 //| label: fig-gamma-hazard
 //| echo: false
-//| fig-cap: "Hazard function of the gamma distribution, with its limit $\\beta$."
+//| fig-cap: "Hazard function of the Gamma distribution, with its limit $\\beta$."
 
 hazard({Plot, Inputs}, spec)
 ```
@@ -329,8 +329,8 @@ In this table, $X \sim \text{Gamma}(\alpha, \beta)$.
 related_distributions("gamma")
 ```
 
-Take care with the [inverse gamma distribution](inverse-gamma.qmd).
-The gamma *rate* becomes its *scale*, so if $X$ is `dist_gamma(a, rate = b)`, then $1/X$ is `dist_inverse_gamma(a, scale = b)`.
+Take care with the [Inverse Gamma distribution](inverse-gamma.qmd).
+The Gamma *rate* becomes its *scale*, so if $X$ is `dist_gamma(a, rate = b)`, then $1/X$ is `dist_inverse_gamma(a, scale = b)`.
 
 ## Estimation {#estimation}
 
@@ -401,7 +401,7 @@ $$
 and then $\hat\beta = \hat\alpha/\bar{x}$.
 This is within 1% of the maximum likelihood estimate when $\hat\alpha \ge 1$, but it is 4% too large when $\hat\alpha = 0.5$, and worse for smaller values.
 
-@YeChen2017 derived estimators from the likelihood equations of the [generalised gamma distribution](generalised-gamma.qmd).
+@YeChen2017 derived estimators from the likelihood equations of the [Generalised Gamma distribution](generalised-gamma.qmd).
 They amount to replacing the covariance in $\text{Cov}(X, \log X) = 1/\beta$ by its sample version:
 $$
   \frac{1}{\hat\beta} = \frac{1}{n}\sum_{i=1}^n x_i\log x_i
@@ -414,12 +414,12 @@ Using the divisor $n - 1$ in the sample covariance makes the estimator of $1/\be
 
 ### Bayesian inference
 
-The gamma distribution is the conjugate prior for the rate of a [Poisson](poisson.qmd) or [exponential](exponential.qmd) distribution, and for the precision (the reciprocal of the variance) of a [normal distribution](normal.qmd) with known mean.
+The Gamma distribution is the conjugate prior for the rate of a [Poisson](poisson.qmd) or [Exponential](exponential.qmd) distribution, and for the precision (the reciprocal of the variance) of a [Normal distribution](normal.qmd) with known mean.
 For example, if the prior for a Poisson mean is $\text{Gamma}(\alpha, \beta)$, then after observing counts $y_1,\dots,y_n$ the posterior is $\text{Gamma}(\alpha + \sum y_i, \beta + n)$.
 
 ## Example: rainfall in Melbourne
 
-The gamma distribution has long been used for rainfall totals [@Thom1958].
+The Gamma distribution has long been used for rainfall totals [@Thom1958].
 The file [`melbourne_rain.csv`](data/melbourne_rain.csv) contains the total rainfall in Melbourne, in millimetres, for each month from April 1855 to December 2010.
 The daily rainfall was supplied by the Australian Bureau of Meteorology for its Melbourne Regional Office station, and obtained from the Global Historical Climatology Network [@GHCN2012; @GHCNdaily].
 No rain at all was recorded in April 1923, so that month is excluded from the analysis below.
@@ -476,7 +476,7 @@ Winter months are reliably damp, while summer months are often dry and occasiona
 #| label: fig-rain
 #| code-fold: true
 #| fig-asp: 0.75
-#| fig-cap: "Monthly rainfall in Melbourne, 1855–2010, with the fitted gamma densities."
+#| fig-cap: "Monthly rainfall in Melbourne, 1855–2010, with the fitted Gamma densities."
 #| fig-alt: >-
 #|   Twelve histograms of rainfall, one for each month, with a fitted density curve on each.
 #|   The curves for January to March are strongly skewed, with many small values and long right tails.
@@ -516,10 +516,10 @@ The observed proportions were `{r} sprintf("%.2f", observed[["Feb"]])` and `{r} 
 
 ## Notes
 
-- **Zeros.** The gamma distribution gives no probability to zero.
+- **Zeros.** The Gamma distribution gives no probability to zero.
   If the data include exact zeros, such as days without rain, model them separately; an [inflated distribution](inflated.qmd), from `dist_inflated()`, adds a probability at zero.
-- **Alternatives.** The [lognormal](lognormal.qmd) and [Weibull](weibull.qmd) distributions have similar shapes.
-  The lognormal has a heavier right tail than the gamma.
+- **Alternatives.** The [Lognormal](lognormal.qmd) and [Weibull](weibull.qmd) distributions have similar shapes.
+  The Lognormal has a heavier right tail than the Gamma.
   The Weibull tail is heavier when its shape is less than 1, and lighter when it is more than 1.
 - **Numerical care.** For large $\alpha$, both $\Gamma(\alpha)$ and $x^{\alpha-1}$ can overflow, so work with log densities, using `density(dist, x, log = TRUE)`.
 - **Further reading.** @JohnsonKotzBalakrishnan1994 give a comprehensive account.

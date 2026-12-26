@@ -1,3 +1,3 @@
-# Generalised extreme value distribution {#sec-generalised-extreme-value .unnumbered}
+# Generalised Extreme Value distribution {#sec-generalised-extreme-value .unnumbered}
 
 To be completed.

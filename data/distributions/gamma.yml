@@ -132,15 +132,15 @@ related:
     lhs: quad(\(s) dens1(X, 0.2 * s) * dens1(dist_gamma(1.5, rate), 0.3 * s) * dens1(dist_gamma(2, rate), 0.5 * s) * s^2, 0, Inf)
     rhs: dens1(dist_dirichlet(list(c(shape, 1.5, 2))), cbind(0.2, 0.3, 0.5))
   - to: inverse-gamma
-    name: Inverse gamma
+    name: Inverse Gamma
     type: Transformation
-    text: '$1/X$ has an inverse gamma distribution with shape $\alpha$ and *scale* $\beta$.'
+    text: '$1/X$ has an Inverse Gamma distribution with shape $\alpha$ and *scale* $\beta$.'
     lhs: 1 - cdf1(X, 1 / x)
     rhs: cdf1(dist_inverse_gamma(shape, scale = rate), x)
   - to: generalised-gamma
-    name: Generalised gamma
+    name: Generalised Gamma
     type: Transformation
-    text: 'If $q > 0$, then $X^q$ has a generalised gamma distribution, with density proportional to $x^{\alpha/q - 1}\exp(-\beta x^{1/q})$ [@Stacy1962].'
+    text: 'If $q > 0$, then $X^q$ has a Generalised Gamma distribution, with density proportional to $x^{\alpha/q - 1}\exp(-\beta x^{1/q})$ [@Stacy1962].'
     lhs: cdf1(X, x^2) # q = 1/2
     rhs: sapply(x, \(z) quad(\(y) y^(2 * shape - 1) * exp(-rate * y^2), 0, z)) * 2 * rate^shape / gamma(shape)
   - to: tweedie
@@ -154,9 +154,9 @@ related:
     lhs: 1 - cdf1(dist_gamma(ceiling(shape), rate), x)
     rhs: sapply(x, \(z) cdf1(dist_poisson(rate * z), ceiling(shape) - 1))
   - to: negative-binomial
-    name: Negative binomial
+    name: Negative Binomial
     type: Mixture
-    text: 'If $N \mid X \sim \text{Poisson}(X)$, then $N \sim \text{Negative binomial}(\alpha, \beta/(1 + \beta))$.'
+    text: 'If $N \mid X \sim \text{Poisson}(X)$, then $N \sim \text{Negative Binomial}(\alpha, \beta/(1 + \beta))$.'
     lhs: sapply(0:5, \(n) quad(\(y) stats::dpois(n, y) * dens1(X, y), 0, Inf))
     rhs: dens1(dist_negative_binomial(shape, rate / (1 + rate)), 0:5)
   - to: normal

@@ -1,3 +1,3 @@
-# Poisson-inverse Gaussian distribution {#sec-poisson-inverse-gaussian .unnumbered}
+# Poisson-Inverse Gaussian distribution {#sec-poisson-inverse-gaussian .unnumbered}
 
 To be completed.
