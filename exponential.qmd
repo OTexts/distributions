@@ -1,3 +1,352 @@
 # Exponential distribution {#sec-exponential .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("exponential"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Exponential distribution describes the time until an event that is equally likely to happen at any moment, such as the decay of a radioactive atom.
+It is also the distribution of the times between events that occur independently at a constant average rate, and the only continuous distribution in which the time already spent waiting has no effect on the time that remains.
+We refer to an Exponential distribution with rate $\beta > 0$ as $\text{Exponential}(\beta)$.
+Some authors call it the negative exponential distribution.
+
+## Density
+
+@fig-exponential-density shows the density for any rate $\beta$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+dist <- dist_exponential(rate = 1)
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean(dist), median(dist), 0)
+)
+ggplot() +
+  geom_vline(
+    aes(xintercept = x, colour = name),
+    data = averages,
+    linewidth = 0.8
+  ) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(0, 8),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, remainingLife} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-exponential-density
+//| echo: false
+//| fig-cap: "Density of the Exponential distribution, with its mean, median and mode."
+
+explorer({Plot, Inputs}, spec)
+```
+
+The **rate** $\beta$ is the only parameter, and is the reciprocal of the mean.
+The density starts at $\beta$, its highest value, and always decreases.
+Changing the rate only changes the scale, so every Exponential distribution has the same shape.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("exponential")
+```
+:::
+
+## Using distributional
+
+Create an Exponential distribution with `dist_exponential()`, which has one argument, `rate`.
+For a distribution with a given mean, use the reciprocal of the mean.
+
+```{r}
+#| label: create
+
+dist_exponential(rate = 0.5)
+mean(dist_exponential(rate = 1 / 20))
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_exponential(rate = 0.5)
+median(dist)
+cdf(dist, 5)
+quantile(dist, p = c(0.25, 0.5, 0.75))
+generate(dist, 5)
+```
+
+## Parameterisations
+
+The distribution is described by either its rate or its mean.
+
+| Parameter                            | Conversion to rate $\beta$   | Mean              | Variance              |
+| :--                                  | :--                          | :--               | :--                   |
+| Mean or scale $\theta$               | $\beta = 1/\theta$           | $\theta$          | $\theta^2$            |
+| Half-life (the median) $m$           | $\beta = (\log 2)/m$         | $m/\log 2$        | $(m/\log 2)^2$        |
+
+| Software           | Function                          | Uses             |
+| :--                | :--                               | :--              |
+| **distributional** | `dist_exponential(rate)`          | Rate             |
+| Base R             | `dexp(x, rate)`                   | Rate             |
+| Stan               | `exponential(beta)`               | Rate             |
+| SciPy              | `expon(scale=)`                   | Scale            |
+| NumPy              | `random.exponential(scale)`       | Scale            |
+| Excel              | `EXPON.DIST(x, lambda, cumulative)` | Rate           |
+
+## Where it comes from
+
+### Events at random times
+
+Suppose events occur independently, one at a time, at a constant average rate of $\beta$ per unit of time.
+The number of events in the next $x$ units of time has a [Poisson distribution](poisson.qmd#poisson-process) with mean $\beta x$, so the probability of waiting longer than $x$ for the first event is
+$$
+  \text{P}(X > x) = \text{P}(\text{no events by time } x) = e^{-\beta x}.
+$$
+This is the survival function of an $\text{Exponential}(\beta)$ distribution.
+The same argument applies after each event, so the times between events are also Exponential, and independent of each other.
+The process is simulated in @fig-poisson-process of the Poisson chapter.
+
+### Lack of memory {#memoryless}
+
+An Exponential variable has the property that
+$$
+  \text{P}(X > s + x \mid X > s) = \text{P}(X > x), \qquad s, x \ge 0.
+$$
+If the lifetime of an item is Exponential, an old item that is still working has the same remaining lifetime distribution as a new one.
+@fig-exponential-memory shows the density of the lifetimes that are longer than $s$.
+This density is the same as the original, but starts at $s$ instead of 0.
+
+```{r}
+#| label: memory-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+dist <- dist_exponential(1)
+s <- 1.5
+survivors <- dist_truncated(dist, lower = s)
+ggplot() +
+  stat_function(
+    fun = \(x) density(dist, x)[[1]],
+    geom = "area",
+    xlim = c(s, 6),
+    fill = "#56B4E9",
+    alpha = 0.6
+  ) +
+  geom_function(fun = \(x) density(dist, x)[[1]], xlim = c(0, 6), n = 401) +
+  geom_function(
+    fun = \(x) density(survivors, x)[[1]],
+    xlim = c(s, 6),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  labs(x = "Lifetime x", y = "Density")
+```
+
+```{ojs}
+//| label: fig-exponential-memory
+//| echo: false
+//| fig-cap: "Density of an Exponential lifetime with rate 1 (black), and the density of the lifetimes longer than $s$ (blue). The shaded area is the proportion of lifetimes longer than $s$."
+
+remainingLife({Plot, Inputs})
+```
+
+::: {.callout-note collapse="true"}
+## No other continuous distribution lacks memory
+
+If $X$ has no memory, its survival function satisfies $S(s + x) = S(s)S(x)$.
+Applying this repeatedly gives $S(m/n) = S(1)^{m/n}$ for any positive integers $m$ and $n$.
+Because $S$ never increases and is continuous from the right, $S(x) = S(1)^x$ for all $x > 0$.
+Setting $\beta = -\log S(1)$ gives $S(x) = e^{-\beta x}$.
+Among distributions on the integers $0, 1, 2, \dots$, the [Geometric distribution](geometric.qmd) has the corresponding property.
+:::
+
+## Properties
+
+**Constant hazard.** The [hazard function](describing.qmd#hazard) is equal to $\beta$ at all ages, so lack of memory and a constant failure rate are the same property.
+The distribution does not suit items that wear out, or lifetimes with early failures.
+The [Weibull](weibull.qmd) and [Gamma](gamma.qmd) distributions allow the hazard to increase or decrease.
+
+**Equal mean and standard deviation.** Both are $1/\beta$, so the coefficient of variation is 1.
+The probability of a value less than the mean is $1 - e^{-1} = 0.632$.
+
+**Minimum.** If $X_1,\dots,X_n$ are independent and $X_i \sim \text{Exponential}(\beta_i)$, then $\min_i X_i \sim \text{Exponential}(\sum_i \beta_i)$.
+The probability that $X_j$ is the smallest is $\beta_j/\sum_i\beta_i$, and which variable is the smallest is independent of the value of the minimum.
+For example, a system that fails when any one of its parts fails has a failure rate equal to the sum of the rates of the parts.
+
+**Order statistics.** Let $X_{(1)} < \dots < X_{(n)}$ be the ordered values of $n$ independent $\text{Exponential}(\beta)$ variables.
+The gaps between successive values are independent, and with $X_{(0)} = 0$,
+$$
+  X_{(i)} - X_{(i-1)} \sim \text{Exponential}\{(n - i + 1)\beta\}, \qquad i = 1,\dots,n
+$$
+[@Renyi1953].
+The mean of the largest value is therefore $\frac{1}{\beta}\left(1 + \frac12 + \dots + \frac1n\right)$, which is approximately $(\log n + 0.577)/\beta$ for large $n$.
+
+**Sums.** The sum of $n$ independent $\text{Exponential}(\beta)$ variables has a $\text{Gamma}(n, \beta)$ distribution.
+If $Y \sim \text{Exponential}(\beta_2)$ is independent of $X$ and $\beta_2 \ne \beta$, then $X + Y$ has density
+$$
+  \frac{\beta\beta_2}{\beta_2 - \beta}\left( e^{-\beta x} - e^{-\beta_2x} \right), \qquad x > 0.
+$$
+Sums with unequal rates have a hypoexponential distribution, which is a type of [phase-type distribution](phase-type.qmd).
+
+**Maximum entropy.** Of all distributions on $(0, \infty)$ with a given mean, the Exponential has the largest entropy [@Jaynes1957].
+
+**Exponential family.** The log density is $\log\beta - \beta x$, so the Exponential distribution is a member of the [exponential family](families.qmd), with natural parameter $-\beta$ and sufficient statistic $x$.
+
+## Related distributions
+
+In this table, $X \sim \text{Exponential}(\beta)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("exponential")
+```
+
+## Estimation {#estimation}
+
+Let $x_1,\dots,x_n$ be independent observations with mean $\bar{x}$.
+General methods are described in [Estimation](estimation.qmd).
+
+### Maximum likelihood
+
+The maximum likelihood estimator is $\hat\beta = 1/\bar{x}$, which is also the moment estimator.
+The mean of $\hat\beta$ is $n\beta/(n - 1)$, so $(n - 1)/(n\bar{x})$ is an unbiased estimator of the rate.
+The [Fisher information](estimation.qmd#fisher-information) from one observation is $1/\beta^2$, giving a standard error of approximately $\hat\beta/\sqrt{n}$.
+
+### Confidence interval
+
+The total $T = \sum X_i$ has a $\text{Gamma}(n, \beta)$ distribution, and so $2\beta T \sim \chi^2_{2n}$.
+For an observed total $t$, the interval
+$$
+  \left( \frac{\chi^2_{2n,\alpha/2}}{2t},\; \frac{\chi^2_{2n,1-\alpha/2}}{2t} \right)
+$$
+contains $\beta$ with probability exactly $1 - \alpha$, where $\chi^2_{2n,p}$ is the $p$ quantile of a [Chi-squared distribution](chi-squared.qmd) with $2n$ degrees of freedom.
+The reciprocals of the limits give an interval for the mean.
+
+### Censored lifetimes {#censored}
+
+In a study of lifetimes, some items often have not failed by the end.
+If $d$ items have failed, and $t$ is the total time for which all the items were observed, then the maximum likelihood estimate of the rate is $\hat\beta = d/t$, with standard error approximately $\hat\beta/\sqrt{d}$.
+@EpsteinSobel1953 studied the case where a test of $n$ items stops at the $d$th failure.
+Then $2\beta T \sim \chi^2_{2d}$, and the confidence interval above applies with $d$ in place of $n$.
+
+### Bayesian inference
+
+The [Gamma distribution](gamma.qmd) is the [conjugate prior](estimation.qmd#bayesian).
+If the prior for $\beta$ is $\text{Gamma}(a, b)$, the posterior is $\text{Gamma}(a + n, b + \sum x_i)$.
+With censored lifetimes, the posterior is $\text{Gamma}(a + d, b + t)$.
+
+## Example: times between large earthquakes
+
+The file [`earthquakes.csv`](data/earthquakes.csv) contains the times of all `{r} nrow(readr::read_csv("data/earthquakes.csv", show_col_types = FALSE))` earthquakes of magnitude 7 or more from 1976 to 2025, from the catalogue of the US Geological Survey [@USGS].
+If large earthquakes occurred independently at a constant rate, the times between them would have an Exponential distribution.
+
+```{r}
+#| label: earthquakes
+#| message: false
+
+library(dplyr)
+library(readr)
+
+gaps <- read_csv("data/earthquakes.csv") |>
+  mutate(days = as.numeric(difftime(time, lag(time), units = "days"))) |>
+  filter(!is.na(days))
+gap_fit <- gaps |>
+  summarise(n = n(), mean = mean(days), sd = sd(days), rate = 1 / mean)
+gap_fit
+```
+
+```{r}
+#| label: earthquake-numbers
+#| include: false
+
+fitted <- dist_exponential(gap_fit$rate)
+observed <- mean(gaps$days < 1)
+expected <- cdf(fitted, 1)
+# Lack of memory: gaps of more than two days, less the two days
+later <- gaps$days[gaps$days > 2] - 2
+later_ratio <- sd(later) / mean(later)
+```
+
+The mean and standard deviation are similar, as they should be for an Exponential distribution.
+@fig-earthquakes shows that the fitted density follows the histogram, except that there are too many very short gaps.
+
+```{r}
+#| label: fig-earthquakes
+#| code-fold: true
+#| fig-asp: 0.55
+#| fig-cap: "Times between successive earthquakes of magnitude 7 or more, 1976–2025, with the fitted Exponential density."
+#| fig-alt: >-
+#|   Histogram of the days between earthquakes, with a decreasing curve.
+#|   The bars fall steadily from the left, with a long right tail reaching beyond 150 days.
+#|   The first bar, for gaps of less than 5 days, is well above the curve, and the other bars are close to the curve.
+
+library(ggplot2)
+
+ggplot(gaps, aes(x = days)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    binwidth = 5,
+    boundary = 0,
+    fill = "#56B4E9",
+    alpha = 0.6
+  ) +
+  geom_function(
+    fun = \(x) density(dist_exponential(gap_fit$rate), x)[[1]],
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  labs(x = "Days", y = "Density")
+```
+
+A gap of less than one day has a fitted probability of `{r} sprintf("%.3f", expected)`, but `{r} sprintf("%.3f", observed)` of the gaps were that short.
+Some large earthquakes trigger others nearby soon afterwards, so the events are not independent.
+@GardnerKnopoff1974 found that earthquakes in Southern California were consistent with a Poisson process only after the aftershocks had been removed.
+
+Lack of memory gives a way to set the short gaps aside.
+If the times are Exponential apart from an excess of short gaps, the gaps of more than two days, less the two days, should also be Exponential.
+For these `{r} length(later)` values, the ratio of the standard deviation to the mean is `{r} sprintf("%.2f", later_ratio)`, compared with `{r} sprintf("%.2f", gap_fit$sd / gap_fit$mean)` for all the gaps and 1 for an Exponential distribution.
+
+## Notes
+
+- **Rate or mean.** Check whether software and books use the rate or the mean.
+  `dist_exponential(20)` has a mean of 0.05, not 20.
+- **Shifted Exponential.** If no value can be less than $\theta$, then $\theta + X$ has density $\beta e^{-\beta(x - \theta)}$ for $x \ge \theta$.
+  The maximum likelihood estimates are $\hat\theta = \min_i x_i$ and $\hat\beta = 1/(\bar{x} - \hat\theta)$.
+  The support depends on $\theta$, so the [standard theory](estimation.qmd#support-parameter) does not apply: $\hat\theta - \theta \sim \text{Exponential}(n\beta)$.
+- **Mixtures.** When the rate varies between items, the hazard of a randomly chosen item decreases with age, even though the hazard of each item is constant.
+  The items with high rates tend to fail first.
+- **Further reading.** @JohnsonKotzBalakrishnan1994 give a comprehensive account.

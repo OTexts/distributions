@@ -1,0 +1,145 @@
+# See README.md in this folder for the fields
+
+name: Exponential
+title: Exponential distribution
+aliases: [Negative exponential distribution]
+part: Univariate continuous
+constructor: dist_exponential
+notation: '\text{Exponential}(\beta)'
+parameters:
+  - name: rate
+    symbol: '\beta'
+    label: β
+    domain: '\beta > 0'
+    range: [0.2, 2]
+    step: 0.1
+    default: 1
+axes: {xlim: [0, 8], ylim: [0, 2]}
+support:
+  tex: 'x \in [0, \infty)'
+  lower: 0
+  upper: .inf
+facts:
+  density:
+    tex: 'f(x) = \beta e^{-\beta x}'
+    r: rate * exp(-rate * x)
+  cdf:
+    tex: 'F(x) = 1 - e^{-\beta x}'
+    r: 1 - exp(-rate * x)
+  quantile:
+    tex: 'Q(p) = -\log(1 - p)/\beta'
+    r: -log(1 - p) / rate
+  mean:
+    tex: '1/\beta'
+    r: 1 / rate
+  median:
+    tex: '(\log 2)/\beta'
+    r: log(2) / rate
+  mode:
+    tex: '0'
+    r: 0
+  variance:
+    tex: '1/\beta^2'
+    r: 1 / rate^2
+  skewness:
+    tex: '2'
+    r: 2
+  kurtosis:
+    tex: '6'
+    r: 6
+  entropy:
+    tex: '1 - \log\beta'
+    r: 1 - log(rate)
+  moment:
+    tex: '\Gamma(r + 1)/\beta^r'
+    when: 'r > -1'
+    r: gamma(r + 1) / rate^r
+  cumulant:
+    tex: '(r - 1)!/\beta^r'
+    note: 'for $r = 1, 2, \dots$'
+    r: factorial(r - 1) / rate^r
+  mgf:
+    tex: 'M(t) = \dfrac{\beta}{\beta - t}'
+    when: 't < \beta'
+    r: rate / (rate - t)
+    r_t: rate / 3
+  cf:
+    tex: '\varphi(t) = \dfrac{\beta}{\beta - it}'
+    r: rate / (rate - 1i * t)
+    r_t: 0.7
+  survival:
+    tex: 'S(x) = e^{-\beta x}'
+    r: exp(-rate * x)
+  hazard:
+    tex: 'h(x) = \beta'
+    r: rep(rate, length(x))
+related:
+  - to: gamma
+    type: Special case
+    text: '$X \sim \text{Gamma}(1, \beta)$.'
+    lhs: cdf1(X, x)
+    rhs: cdf1(dist_gamma(1, rate), x)
+  - to: weibull
+    type: Special case
+    text: '$X$ has a Weibull distribution with shape 1 and scale $1/\beta$. If $k > 0$, then $X^{1/k}$ is Weibull with shape $k$ and scale $\beta^{-1/k}$.'
+    lhs: c(cdf1(X, x), cdf1(X, x^2)) # k = 2
+    rhs: c(cdf1(dist_weibull(1, 1 / rate), x), cdf1(dist_weibull(2, rate^(-1 / 2)), x))
+  - to: exponential
+    type: Scaling
+    text: 'If $c > 0$, then $cX \sim \text{Exponential}(\beta/c)$.'
+    lhs: cdf1(X, x / 2.5)
+    rhs: cdf1(dist_exponential(rate / 2.5), x)
+  - to: exponential
+    type: Minimum
+    text: 'If $Y \sim \text{Exponential}(\beta_2)$ is independent of $X$, then $\min(X, Y) \sim \text{Exponential}(\beta + \beta_2)$.'
+    lhs: 1 - (1 - cdf1(X, x)) * (1 - cdf1(dist_exponential(1.5), x))
+    rhs: cdf1(dist_exponential(rate + 1.5), x)
+  - to: gamma
+    type: Sum
+    text: 'If $X_1,\dots,X_n$ are independent $\text{Exponential}(\beta)$ variables, then $\sum_i X_i \sim \text{Gamma}(n, \beta)$.'
+    lhs: sapply(x, \(z) quad(\(y) cdf1(X, z - y) * dens1(X, y), 0, z)) # n = 2
+    rhs: cdf1(dist_gamma(2, rate), x)
+  - to: chi-squared
+    type: Scaling
+    text: '$2\beta X \sim \chi^2_2$.'
+    lhs: cdf1(X, x / (2 * rate))
+    rhs: cdf1(dist_chisq(2), x)
+  - to: laplace
+    type: Difference
+    text: 'If $X$ and $Y$ are independent $\text{Exponential}(\beta)$ variables, then $X - Y \sim \text{Laplace}(0, 1/\beta)$.'
+    lhs: sapply(x, \(z) quad(\(y) cdf1(X, z + y) * dens1(X, y), 0, Inf))
+    rhs: cdf1(dist_laplace(0, 1 / rate), x)
+  - to: uniform
+    type: Transformation
+    text: '$e^{-\beta X} \sim \text{Uniform}(0, 1)$.'
+    lhs: 1 - cdf1(X, -log(p) / rate)
+    rhs: cdf1(dist_uniform(0, 1), p)
+  - to: pareto
+    type: Transformation
+    text: '$e^X$ has a Pareto type I distribution with shape $\beta$ and minimum 1, and $e^X - 1$ has a Pareto type II distribution with shape $\beta$ and scale 1.'
+    lhs: cdf1(X, log(1 + x))
+    rhs: cdf1(dist_pareto(rate, 1), x)
+  - to: gumbel
+    type: Transformation
+    text: '$-\log(\beta X)$ has a Gumbel distribution with location 0 and scale 1.'
+    lhs: 1 - cdf1(X, exp(-x) / rate)
+    rhs: cdf1(dist_gumbel(0, 1), x)
+  - to: geometric
+    type: Rounding
+    text: '$\lfloor X \rfloor$ has a Geometric distribution with probability $1 - e^{-\beta}$, counting failures.'
+    lhs: cdf1(X, 1:5) - cdf1(X, 0:4)
+    rhs: dens1(dist_geometric(1 - exp(-rate)), 0:4)
+  - to: poisson
+    type: Poisson process
+    text: 'If the times between events are independent and $\text{Exponential}(\beta)$, then the number of events in $t$ units of time is $\text{Poisson}(\beta t)$.'
+    lhs: 1 - cdf1(X, x) # no events before x
+    rhs: sapply(x, \(t) dens1(dist_poisson(rate * t), 0))
+  - to: pareto
+    type: Mixture
+    text: 'If $B \sim \text{Gamma}(a, b)$ and $Y \mid B \sim \text{Exponential}(B)$, then $Y$ has a Pareto type II distribution with shape $a$ and scale $b$.'
+    lhs: sapply(x, \(z) quad(\(b) (1 - exp(-b * z)) * dens1(dist_gamma(1.5, rate), b), 0, Inf))
+    rhs: cdf1(dist_pareto(1.5, rate), x)
+tests:
+  - {rate: 0.5}
+  - {rate: 1}
+  - {rate: 3.2}
