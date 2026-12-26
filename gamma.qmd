@@ -338,6 +338,7 @@ The Gamma *rate* becomes its *scale*, so if $X$ is `dist_gamma(a, rate = b)`, th
 ## Estimation {#estimation}
 
 Let $x_1,\dots,x_n$ be independent observations with mean $\bar{x}$ and variance $s^2$.
+General methods are described in [Estimation](estimation.qmd).
 All the estimators below satisfy $\hat\alpha/\hat\beta = \bar{x}$, so they estimate the mean of the distribution by the sample mean.
 
 ### Moment estimators
@@ -372,23 +373,22 @@ fit_gamma <- function(x) {
 }
 ```
 
-Very small values that have been rounded can have a large effect on the estimates.
+Very small values that have been [rounded](estimation.qmd#censoring) can have a large effect on the estimates.
 
-The Fisher information matrix for $(\alpha, \beta)$ from one observation is
+The [Fisher information](estimation.qmd#fisher-information) matrix for $(\alpha, \beta)$ from one observation is
 $$
   \begin{pmatrix}
     \psi'(\alpha) & -1/\beta       \\
     -1/\beta      & \alpha/\beta^2
   \end{pmatrix}.
 $$
-Inverting it and dividing by $n$ gives the approximate variances in large samples:
+The approximate variances in large samples are
 $$
   \text{Var}(\hat\alpha) \approx \frac{\alpha}{n\{\alpha\psi'(\alpha) - 1\}}
   \qquad
   \text{and}\qquad \text{Var}(\hat\beta)
   \approx \frac{\beta^2\psi'(\alpha)}{n\{\alpha\psi'(\alpha) - 1\}}.
 $$
-Replacing the parameters by their estimates and taking square roots gives standard errors.
 The two estimates are positively correlated, strongly so when $\alpha$ is large.
 
 ### Other closed-form estimators
@@ -417,7 +417,7 @@ Using the divisor $n - 1$ in the sample covariance makes the estimator of $1/\be
 
 ### Bayesian inference
 
-The Gamma distribution is the conjugate prior for the rate of a [Poisson](poisson.qmd) or [Exponential](exponential.qmd) distribution, and for the precision (the reciprocal of the variance) of a [Normal distribution](normal.qmd) with known mean.
+The Gamma distribution is the [conjugate prior](estimation.qmd#bayesian) for the rate of a [Poisson](poisson.qmd) or [Exponential](exponential.qmd) distribution, and for the precision (the reciprocal of the variance) of a [Normal distribution](normal.qmd) with known mean.
 For example, if the prior for a Poisson mean is $\text{Gamma}(\alpha, \beta)$, then after observing counts $y_1,\dots,y_n$ the posterior is $\text{Gamma}(\alpha + \sum y_i, \beta + n)$.
 
 ## Example: rainfall in Melbourne

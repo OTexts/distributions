@@ -324,6 +324,7 @@ related_distributions("poisson")
 ## Estimation {#estimation}
 
 Let $x_1,\dots,x_n$ be independent observations with mean $\bar{x}$ and variance $s^2$.
+General methods are described in [Estimation](estimation.qmd).
 
 ### Maximum likelihood
 
@@ -346,7 +347,7 @@ If no events are observed, the one-sided 95% upper limit is $-\log(0.05)/n$, or 
 
 ### Bayesian inference
 
-The [Gamma distribution](gamma.qmd) is the conjugate prior.
+The [Gamma distribution](gamma.qmd) is the [conjugate prior](estimation.qmd#bayesian).
 If the prior for $\lambda$ is $\text{Gamma}(\alpha, \beta)$, the posterior is $\text{Gamma}(\alpha + \sum x_i, \beta + n)$.
 The predictive distribution of a new observation is then [Negative Binomial](negative-binomial.qmd), with size $\alpha + \sum x_i$ and probability $(\beta + n)/(\beta + n + 1)$.
 
