@@ -16,7 +16,7 @@ When the shape parameter is an integer, it is also called the Erlang distributio
 
 ## Density
 
-The plot below shows the density for any shape $\alpha$ and rate $\beta$.
+@fig-gamma-density shows the density for any shape $\alpha$ and rate $\beta$.
 The axes are fixed so that distributions can be compared, unless "Rescale axes" is selected.
 
 ```{r}
@@ -57,6 +57,13 @@ ggplot() +
 //| echo: false
 
 import {explorer, hazard, waitingTimes} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-gamma-density
+//| echo: false
+//| fig-cap: "Density of the gamma distribution, with its mean, median and mode."
+
 explorer({Plot, Inputs}, spec)
 ```
 
@@ -134,7 +141,7 @@ Suppose events occur independently at random, at a constant average rate of $\be
 Then the time until the first event has an [exponential distribution](exponential.qmd) with rate $\beta$, and so does the time between each event and the next.
 The total time until the $\alpha$th event is the sum of $\alpha$ of these gaps, and it has a $\text{Gamma}(\alpha, \beta)$ distribution.
 
-The figure below simulates this process with $\beta = 1$.
+@fig-gamma-waiting simulates this process with $\beta = 1$.
 The top panel shows the events in the latest simulation, with the last one filled in.
 The histogram collects the total waiting times, and the line is the gamma density.
 
@@ -200,7 +207,9 @@ timeline / waiting_times + plot_layout(heights = c(1, 4))
 ```
 
 ```{ojs}
+//| label: fig-gamma-waiting
 //| echo: false
+//| fig-cap: "Simulated waiting times until the $\\alpha$th event, with the gamma density."
 
 waitingTimes({Plot, Inputs})
 ```
@@ -210,7 +219,7 @@ If $U_1,\dots,U_\alpha$ are independent and [uniform](uniform.qmd) on $(0, 1)$, 
 $$
   -\frac{1}{\beta}\log\prod_{i=1}^{\alpha} U_i \sim \text{Gamma}(\alpha, \beta).
 $$
-This is how the figure works.
+This is how @fig-gamma-waiting works.
 In R, `generate()` uses a method that is faster for large $\alpha$, and allows any $\alpha > 0$.
 
 ::: {.callout-note collapse="true"}
@@ -273,7 +282,7 @@ The variance does not depend on the rate.
 
 **Hazard.** If $X$ is a lifetime, the hazard $h(x) = f(x)/S(x)$ is the failure rate at age $x$ among those that have survived so far.
 It decreases with age if $\alpha < 1$, is constant if $\alpha = 1$, and increases if $\alpha > 1$.
-In every case it approaches $\beta$, so very old items fail at a nearly constant rate.
+In every case it approaches $\beta$, so very old items fail at a nearly constant rate, as shown in @fig-gamma-hazard.
 
 ```{r}
 #| label: hazard-code
@@ -302,7 +311,9 @@ ggplot() +
 ```
 
 ```{ojs}
+//| label: fig-gamma-hazard
 //| echo: false
+//| fig-cap: "Hazard function of the gamma distribution, with its limit $\\beta$."
 
 hazard({Plot, Inputs}, spec)
 ```
