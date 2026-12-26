@@ -1,3 +1,276 @@
 # Multivariate distributions {#sec-multivariate .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+This chapter defines the properties that are used to describe the joint distribution of several variables.
+Properties of a single variable are defined in [Describing a distribution](describing.qmd).
+
+## Joint distributions {#joint}
+
+Let $\boldsymbol{X} = (X_1,\dots,X_k)^\top$ be a vector of $k$ random variables, measured on the same item or at the same time.
+Vectors and matrices are written in bold.
+The **joint distribution** describes the probabilities of all possible combinations of values.
+
+The joint cdf is
+$$
+  F(\boldsymbol{x}) = \text{P}(X_1 \le x_1,\dots,X_k \le x_k).
+$$
+If the variables are continuous, the joint density $f(\boldsymbol{x})$ gives the probability of any region $A$ as an integral,
+$$
+  \text{P}(\boldsymbol{X} \in A) = \int_A f(\boldsymbol{x})\,d\boldsymbol{x}.
+$$
+If the variables are discrete, the joint mass function is $f(\boldsymbol{x}) = \text{P}(X_1 = x_1,\dots,X_k = x_k)$, and the integral is replaced with a sum.
+
+The density of two variables is usually drawn with contours.
+The contours in this book enclose [highest density regions](describing.qmd#hdr) with given probabilities, usually 50%, 90% and 99%.
+
+## Marginal distributions {#marginal}
+
+The distribution of one variable, or of a subset of the variables, is called a **marginal distribution** when it is found from the joint distribution.
+The marginal density is the joint density integrated over all the other variables.
+With two variables,
+$$
+  f_X(x) = \int_{-\infty}^\infty f(x, y)\,dy.
+$$
+The joint distribution determines the marginal distributions, but the marginal distributions do not determine the joint distribution.
+
+## Conditional distributions {#conditional}
+
+The **conditional distribution** of $Y$ given $X = x$ describes $Y$ when the value of $X$ is known.
+The density is
+$$
+  f_{Y \mid X}(y \mid x) = \frac{f(x, y)}{f_X(x)},
+$$
+provided $f_X(x) > 0$.
+As a function of $y$, the conditional density is a slice through the joint density at $x$, rescaled to have an area of 1.
+
+@fig-conditional shows a [bivariate Normal distribution](multivariate-normal.qmd) where both variables have mean 0 and variance 1.
+Moving the line changes the conditional distribution of $Y$, while the marginal distribution stays the same.
+
+```{r}
+#| label: conditional-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+library(patchwork)
+
+rho <- 0.7
+x <- 1.5
+dist <- dist_multivariate_normal(
+  mu = list(c(0, 0)),
+  sigma = list(rbind(c(1, rho), c(rho, 1)))
+)
+grid <- expand.grid(x = seq(-4, 4, by = 0.05), y = seq(-4, 4, by = 0.05))
+grid$density <- density(dist, as.matrix(grid))[[1]]
+# The density on the contours which enclose 50%, 90% and 99% of the probability
+levels <- max(grid$density) * (1 - c(0.5, 0.9, 0.99))
+joint <- ggplot(grid, aes(x, y)) +
+  geom_contour(aes(z = density), breaks = levels, colour = "#0072B2") +
+  geom_vline(xintercept = x, colour = "#E69F00", linewidth = 1)
+conditional <- dist_normal(rho * x, sqrt(1 - rho^2))
+densities <- ggplot() +
+  geom_function(fun = dnorm, xlim = c(-4, 4), n = 401) +
+  geom_function(
+    fun = \(y) density(conditional, y)[[1]],
+    xlim = c(-4, 4),
+    n = 401,
+    colour = "#E69F00",
+    linewidth = 1
+  ) +
+  labs(x = "y", y = "Density")
+joint / densities
+```
+
+```{ojs}
+//| echo: false
+
+import {conditionalSlice} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-conditional
+//| echo: false
+//| fig-cap: "Joint density of two Normal variables, with contours enclosing 50%, 90% and 99% of the probability (top). The conditional density of $Y$ along the orange line is compared with the marginal density of $Y$ (bottom)."
+
+conditionalSlice({Plot, Inputs})
+```
+
+The joint density is the product of a marginal and a conditional density, $f(x, y) = f_X(x)\,f_{Y \mid X}(y \mid x)$.
+This gives a way to simulate from a joint distribution: simulate $X$, then simulate $Y$ given that value of $X$.
+
+The mean and variance of $Y$ can be found from the conditional distributions:
+$$
+  \begin{aligned}
+    \text{E}[Y]   & = \text{E}\{\text{E}[Y \mid X]\},                                  \\
+    \text{Var}(Y) & = \text{E}\{\text{Var}(Y \mid X)\} + \text{Var}\{\text{E}[Y \mid X]\}.
+  \end{aligned}
+$$
+These results are useful for [mixtures](mixtures.qmd), such as the [Negative Binomial](negative-binomial.qmd#mixture) distribution.
+
+## Independence {#independence}
+
+Variables are **independent** if knowing the values of some gives no information about the others.
+Equivalently, the joint density or mass function is the product of the marginal ones:
+$$
+  f(x_1,\dots,x_k) = f_1(x_1) \times \cdots \times f_k(x_k) \quad\text{for all } \boldsymbol{x}.
+$$
+Every conditional distribution is then equal to the corresponding marginal distribution.
+
+Variables can be independent in pairs without all being independent.
+For example, if $X$ and $Y$ are the results of two tosses of a fair coin (0 or 1), and $Z = 1$ if the results are different and 0 if not, then every pair is independent, but any two of the variables determine the third.
+
+## Mean, covariance and correlation {#covariance}
+
+The mean of $\boldsymbol{X}$ is the vector $\boldsymbol{\mu}$ of the individual means.
+
+The **covariance** of two variables measures how they vary together:
+$$
+  \text{Cov}(X, Y) = \text{E}[(X - \mu_X)(Y - \mu_Y)] = \text{E}[XY] - \mu_X\mu_Y.
+$$
+The **covariance matrix** of $\boldsymbol{X}$ is
+$$
+  \text{Cov}(\boldsymbol{X}) = \text{E}[(\boldsymbol{X} - \boldsymbol{\mu})(\boldsymbol{X} - \boldsymbol{\mu})^\top],
+$$
+which has $\text{Cov}(X_i, X_j)$ in row $i$ and column $j$, and the variances on the diagonal.
+It is symmetric, and no linear combination of the variables can have a negative variance, so the matrix is positive semidefinite.
+
+The **correlation** is the covariance divided by both standard deviations:
+$$
+  \text{Cor}(X, Y) = \frac{\text{Cov}(X, Y)}{\sigma_X\sigma_Y}.
+$$
+Correlations are between $-1$ and 1, and do not depend on the units of measurement.
+A correlation of $\pm 1$ means that all the values are on a straight line.
+
+Correlation measures only *linear* association.
+Independent variables with finite variances have zero correlation, but zero correlation does not imply independence, as shown in @fig-uncorrelated.
+The variables on the right are both Normal, but do not have a joint Normal distribution [@MelnickTenenbein1982].
+When the joint distribution is [Multivariate Normal](multivariate-normal.qmd), zero correlation does imply independence.
+
+```{r}
+#| label: fig-uncorrelated
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.45
+#| fig-cap: >-
+#|   Samples from three distributions with zero correlation.
+#|   Only the variables on the left are independent.
+#|   In the centre, $Y$ is $X^2$ plus some noise.
+#|   On the right, $Y$ is $X$ with a random sign, which is independent of $X$.
+#| fig-alt: >-
+#|   Three scatterplots.
+#|   The first is a round cloud of points.
+#|   The second is a U-shaped band of points.
+#|   In the third, all points are on two lines that cross at the origin to form an X.
+
+library(dplyr)
+library(ggplot2)
+
+types <- c("Independent", "Quadratic", "Random sign")
+samples <- tibble(
+  type = factor(rep(types, each = 500), levels = types),
+  x = generate(dist_normal(0, 1), 1500)[[1]],
+  noise = generate(dist_normal(0, 1), 1500)[[1]],
+  y = recode_values(
+    type,
+    "Independent" ~ noise,
+    "Quadratic" ~ x^2 + noise / 2,
+    "Random sign" ~ x * sign(noise)
+  )
+)
+ggplot(samples, aes(x, y)) +
+  geom_point(colour = "#0072B2", size = 0.8, alpha = 0.5) +
+  facet_wrap(vars(type), scales = "free_y")
+```
+
+## Linear combinations {#linear}
+
+If $\boldsymbol{A}$ is a matrix of constants and $\boldsymbol{b}$ is a vector of constants, then
+$$
+  \text{E}[\boldsymbol{A}\boldsymbol{X} + \boldsymbol{b}] = \boldsymbol{A}\boldsymbol{\mu} + \boldsymbol{b}
+  \qquad\text{and}\qquad
+  \text{Cov}(\boldsymbol{A}\boldsymbol{X} + \boldsymbol{b}) = \boldsymbol{A}\,\text{Cov}(\boldsymbol{X})\,\boldsymbol{A}^\top.
+$$
+For two variables, this gives $\text{Var}(X + Y) = \text{Var}(X) + \text{Var}(Y) + 2\,\text{Cov}(X, Y)$.
+The variance of a sum is the sum of the variances only if the variables are uncorrelated.
+
+The joint distribution is determined by the distributions of all the linear combinations $\boldsymbol{a}^\top\boldsymbol{X}$ [@CramerWold1936].
+
+## Transformations {#transformations}
+
+Let $\boldsymbol{X}$ have density $f$, and let $\boldsymbol{Y} = g(\boldsymbol{X})$, where $g$ is differentiable and has an inverse.
+The density of $\boldsymbol{Y}$ is
+$$
+  f\{g^{-1}(\boldsymbol{y})\}\left| \det\frac{\partial g^{-1}(\boldsymbol{y})}{\partial \boldsymbol{y}} \right|,
+$$
+where the last factor is the absolute value of the determinant of the matrix of partial derivatives, called the Jacobian.
+If $\boldsymbol{Y} = \boldsymbol{A}\boldsymbol{X} + \boldsymbol{b}$ and $\boldsymbol{A}$ has an inverse, the factor is $1/|\det\boldsymbol{A}|$.
+
+## Generating functions {#generating-functions}
+
+The moment generating function and characteristic function have a vector argument:
+$$
+  M(\boldsymbol{t}) = \text{E}[e^{\boldsymbol{t}^\top\boldsymbol{X}}]
+  \qquad\text{and}\qquad
+  \varphi(\boldsymbol{t}) = \text{E}[e^{i\boldsymbol{t}^\top\boldsymbol{X}}].
+$$
+Setting some elements of $\boldsymbol{t}$ to zero gives the function for the marginal distribution of the other variables.
+The variables are independent if and only if $\varphi(\boldsymbol{t})$ is the product of the marginal characteristic functions.
+
+## Multivariate versions of a distribution {#versions}
+
+Many joint distributions have the same marginal distributions, so there is usually more than one multivariate version of a univariate distribution.
+The [Multivariate Normal](multivariate-normal.qmd) is an exception, because one version is used almost everywhere.
+
+A multivariate Poisson distribution, for example, can mean any of the following [@Inouye2017].
+
+- **Common shocks.** If $Y_0, Y_1, Y_2$ are independent [Poisson](poisson.qmd) variables, then $X_1 = Y_0 + Y_1$ and $X_2 = Y_0 + Y_2$ are Poisson, with covariance equal to the mean of $Y_0$.
+  The covariance cannot be negative.
+- **Mixtures.** The means of independent Poisson variables have a joint distribution of their own, such as a multivariate Lognormal.
+  The marginal distributions are then not Poisson.
+- **Conditional distributions.** Each variable has a Poisson distribution given the others.
+  The marginal distributions are again not Poisson.
+- **Copulas.** Any marginal distributions can be combined with a [copula](copulas.qmd), which describes the dependence separately.
+
+Always check which version is meant.
+
+## Using distributional {#using}
+
+The multivariate distributions in **distributional** are
+
+- `dist_multivariate_normal()`, `dist_multivariate_t()` and `dist_dirichlet()`, which are continuous
+- `dist_multinomial()`, which is discrete.
+
+Vectors and matrices of parameters are given in lists, with one element for each distribution.
+
+```{r}
+#| label: create
+
+dist <- dist_multivariate_normal(
+  mu = list(c(1, 2)),
+  sigma = list(rbind(c(4, 2), c(2, 3)))
+)
+mean(dist)
+covariance(dist)
+```
+
+Densities and probabilities are found at the rows of a matrix, and simulated values are returned in the same form.
+
+```{r}
+#| label: rows
+
+density(dist, cbind(1, 2))
+cdf(dist, rbind(c(1, 2), c(3, 3)))
+generate(dist, 3)
+```
+
+Note that `variance()` returns only the variances, while `covariance()` returns the whole matrix.
+
+## Further reading {#further-reading}
+
+@KotzBalakrishnanJohnson2000 cover continuous multivariate distributions, and @JohnsonKotzBalakrishnan1997 cover discrete ones.
