@@ -4,32 +4,24 @@ An online reference book, using the [distributional](https://pkg.mitchelloharawi
 
 ## Building
 
-You need Quarto, Node (for the tests), pngquant, and R with these packages:
+You need Quarto, Node (for the tests), pngquant, and [rig](https://github.com/r-lib/rig) to manage R and its packages.
+Install the packages with
 
-- actuar
-- distributional
-- dplyr
-- expint
-- ggplot2
-- here
-- jsonlite
-- knitr
-- lubridate
-- [otexts](https://github.com/OTexts/otexts) (from GitHub)
-- patchwork
-- purrr
-- readr
-- stringr
-- testthat
-- tibble
-- tidyr
-- withr
-- yaml
+```bash
+rig proj sync
+```
+
+This installs the versions given in `rproj.lock` into a library for this project only, in `.rvenv/lib`. R uses the library when it is started from this folder.
+
+- To add a package from CRAN, use `rig proj add <package>`.
+- To update all the packages, use `make update`, then `make` to check that the book still works.
+- [otexts](https://github.com/OTexts/otexts) comes from GitHub.
 
 ```bash
 make          # test, then render into _book/
 make test     # check the formulas and the JavaScript
 make preview  # live preview
+make update   # update the R packages
 make deploy   # render, then upload to OTexts.com/distributions
 ```
 

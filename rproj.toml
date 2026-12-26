@@ -1,0 +1,35 @@
+[project]
+name = "distributions"
+version = "0.1.0"
+type = "project"
+
+[dependencies]
+R = ">= 4.6"
+distributional = "*"
+dplyr = "*"
+ggplot2 = "*"
+here = "*"
+knitr = "*"
+lubridate = "*"
+otexts = { git = "https://github.com/OTexts/otexts.git" }
+patchwork = "*"
+purrr = "*"
+ragg = "*"
+readr = "*"
+rmarkdown = "*"
+stringr = "*"
+tibble = "*"
+tidyr = "*"
+yaml = "*"
+# Needed by distributional, but only for some distributions
+actuar = "*"
+gk = "*"
+LaplacesDemon = "*"
+mvtnorm = "*"
+tweedieDistr = "*"
+
+[dependency-groups.dev]
+expint = "*"
+jsonlite = "*"
+testthat = "*"
+withr = "*"
