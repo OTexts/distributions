@@ -14,6 +14,10 @@ platform = "aarch64-apple-darwin"
 bioc-version = "3.23"
 
 [[targets.direct_dependencies]]
+name = "Horsekicks"
+constraint = "*"
+
+[[targets.direct_dependencies]]
 name = "LaplacesDemon"
 constraint = "*"
 
@@ -1182,6 +1186,17 @@ groups = [
 metadata = { RemoteHash = "3f5b5b1d4e6d12807a95c50b6c88cb1d8af2c5eb5213f08bfe58f278eca2ed23" }
 
 [[targets.packages]]
+package = "Horsekicks"
+version = "1.0.2"
+binary = true
+platform = "aarch64-apple-darwin"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-02-06/bin/macosx/sonoma-arm64/contrib/4.6/Horsekicks_1.0.2.tgz"]
+target = "bin/macosx/sonoma-arm64/4.6/Horsekicks_1.0.2-56d3265b.tgz"
+groups = ["main"]
+metadata = { RemoteHash = "e88a287dcffbcc503e37e82f69f52eb76ae58ad8f09e6d51f88c53d7976c6e94" }
+
+[[targets.packages]]
 package = "otel"
 version = "0.3.0"
 binary = true
@@ -1530,6 +1545,10 @@ metadata = { RemoteHash = "a5fcec17ba772a561a7375ca8fd966bdd5f20dd4e89b4dae07d7d
 r_version = "4.6.2"
 platform = "source"
 bioc-version = "3.23"
+
+[[targets.direct_dependencies]]
+name = "Horsekicks"
+constraint = "*"
 
 [[targets.direct_dependencies]]
 name = "LaplacesDemon"
@@ -2707,6 +2726,17 @@ groups = ["main"]
 metadata = { RemoteHash = "72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4" }
 
 [[targets.packages]]
+package = "Horsekicks"
+version = "1.0.2"
+binary = false
+platform = "source"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-02-06/src/contrib/Horsekicks_1.0.2.tar.gz"]
+target = "src/Horsekicks_1.0.2-56d3265b.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "e88a287dcffbcc503e37e82f69f52eb76ae58ad8f09e6d51f88c53d7976c6e94" }
+
+[[targets.packages]]
 package = "otel"
 version = "0.3.0"
 binary = false
@@ -3060,6 +3090,10 @@ metadata = { RemoteHash = "a5fcec17ba772a561a7375ca8fd966bdd5f20dd4e89b4dae07d7d
 r_version = "4.6.2"
 platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
 bioc-version = "3.23"
+
+[[targets.direct_dependencies]]
+name = "Horsekicks"
+constraint = "*"
 
 [[targets.direct_dependencies]]
 name = "LaplacesDemon"
@@ -4230,6 +4264,17 @@ groups = [
 metadata = { RemoteHash = "3f5b5b1d4e6d12807a95c50b6c88cb1d8af2c5eb5213f08bfe58f278eca2ed23" }
 
 [[targets.packages]]
+package = "Horsekicks"
+version = "1.0.2"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-02-06/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/Horsekicks_1.0.2.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/Horsekicks_1.0.2-56d3265b.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "e88a287dcffbcc503e37e82f69f52eb76ae58ad8f09e6d51f88c53d7976c6e94" }
+
+[[targets.packages]]
 package = "otel"
 version = "0.3.0"
 binary = true
@@ -4578,6 +4623,10 @@ metadata = { RemoteHash = "a5fcec17ba772a561a7375ca8fd966bdd5f20dd4e89b4dae07d7d
 r_version = "4.6.2"
 platform = "x86_64-unknown-linux-gnu-ubuntu-26.04"
 bioc-version = "3.23"
+
+[[targets.direct_dependencies]]
+name = "Horsekicks"
+constraint = "*"
 
 [[targets.direct_dependencies]]
 name = "LaplacesDemon"
@@ -5755,6 +5804,17 @@ groups = [
 metadata = { RemoteHash = "3f5b5b1d4e6d12807a95c50b6c88cb1d8af2c5eb5213f08bfe58f278eca2ed23" }
 
 [[targets.packages]]
+package = "Horsekicks"
+version = "1.0.2"
+binary = true
+platform = "x86_64-unknown-linux-gnu-ubuntu-26.04"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-02-06/bin/linux/resolute-x86_64/4.6/src/contrib/Horsekicks_1.0.2.tar.gz"]
+target = "bin/linux/resolute-x86_64/4.6/Horsekicks_1.0.2-56d3265b.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "e88a287dcffbcc503e37e82f69f52eb76ae58ad8f09e6d51f88c53d7976c6e94" }
+
+[[targets.packages]]
 package = "otel"
 version = "0.3.0"
 binary = true
@@ -6108,6 +6168,10 @@ metadata = { RemoteHash = "a5fcec17ba772a561a7375ca8fd966bdd5f20dd4e89b4dae07d7d
 r_version = "4.6.2"
 platform = "x86_64-w64-mingw32"
 bioc-version = "3.23"
+
+[[targets.direct_dependencies]]
+name = "Horsekicks"
+constraint = "*"
 
 [[targets.direct_dependencies]]
 name = "LaplacesDemon"
@@ -7276,6 +7340,17 @@ groups = [
     "main",
 ]
 metadata = { RemoteHash = "3f5b5b1d4e6d12807a95c50b6c88cb1d8af2c5eb5213f08bfe58f278eca2ed23" }
+
+[[targets.packages]]
+package = "Horsekicks"
+version = "1.0.2"
+binary = true
+platform = "x86_64-w64-mingw32"
+dependencies = []
+sources = ["https://p3m.dev/cran/2025-02-06/bin/windows/contrib/4.6/Horsekicks_1.0.2.zip"]
+target = "bin/windows/4.6/Horsekicks_1.0.2-56d3265b.zip"
+groups = ["main"]
+metadata = { RemoteHash = "e88a287dcffbcc503e37e82f69f52eb76ae58ad8f09e6d51f88c53d7976c6e94" }
 
 [[targets.packages]]
 package = "otel"

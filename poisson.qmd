@@ -434,6 +434,92 @@ alpha |>
 The ratio of variance to mean is `{r} sprintf("%.3f", ratio)`.
 For a Poisson distribution and this many intervals, 95% of ratios are between `{r} sprintf("%.3f", range[1])` and `{r} sprintf("%.3f", range[2])`, so the data are consistent with equal mean and variance.
 
+## Example: deaths in the Prussian army
+
+@Bortkiewicz1898 found that the numbers of soldiers killed by horse kicks in the Prussian army were close to a Poisson distribution.
+His data covered 14 army corps for the 20 years from 1875 to 1894.
+@UnwinVenables2025 returned to the original records, corrected an error in the counts for 1880, extended the data to 1907, and added deaths from falling off a horse and from drowning.
+Their data are in the **Horsekicks** package, with one row for each corps in each year.
+
+```{r}
+#| label: army
+#| message: false
+
+library(dplyr)
+library(Horsekicks)
+library(tidyr)
+
+army <- hkdeaths |>
+  select(year, corps, Kicks = kick, Falls = fall, Drownings = drown) |>
+  pivot_longer(Kicks:Drownings, names_to = "cause", values_to = "deaths") |>
+  mutate(cause = factor(cause, c("Kicks", "Falls", "Drownings")))
+army_fits <- army |>
+  summarise(
+    n = n(),
+    mean = mean(deaths),
+    ratio = var(deaths) / mean,
+    # More accurate than 1 - cdf() for very small probabilities
+    p_value = pchisq((n - 1) * ratio, n - 1, lower.tail = FALSE),
+    .by = cause
+  )
+army_fits
+```
+
+```{r}
+#| label: army-numbers
+#| include: false
+
+ratios <- setNames(army_fits$ratio, army_fits$cause)
+drownings <- hkdeaths |> summarise(deaths = sum(drown), .by = year)
+by_corps <- hkdeaths |> summarise(deaths = sum(drown), .by = corps)
+stopifnot(
+  army_fits$n == 14 * 33,
+  army_fits$p_value[1:2] > 0.3,
+  army_fits$p_value[3] < 0.001,
+  by_corps$corps[which.max(by_corps$deaths)] == "I"
+)
+```
+
+The ratio of variance to mean is `{r} sprintf("%.2f", ratios["Kicks"])` for kicks and `{r} sprintf("%.2f", ratios["Falls"])` for falls, so both are consistent with a Poisson distribution.
+The ratio for drownings is `{r} sprintf("%.2f", ratios["Drownings"])`, and the small p-value from the [Chi-squared test](#dispersion) is strong evidence of overdispersion.
+@fig-army shows that very small and very large numbers of drownings occurred more often than expected.
+
+```{r}
+#| label: fig-army
+#| code-fold: true
+#| fig-asp: 0.45
+#| fig-cap: "Number of corps-years with each count of deaths in the Prussian army, 1875–1907 (bars), and the expected numbers from the fitted Poisson distributions (points)."
+#| fig-alt: >-
+#|   Three bar charts, one for each cause of death.
+#|   For kicks and falls, the bars decrease from zero deaths to four, and the points for the fitted Poisson distributions are close to the tops of the bars.
+#|   For drownings, the bars are above the points for up to two deaths and for eight or more, and below the points in between.
+
+library(ggplot2)
+
+expected <- army |>
+  reframe(
+    count = 0:max(deaths),
+    corps_years = n() * density(dist_poisson(mean(deaths)), count)[[1]],
+    .by = cause
+  )
+ggplot(army) +
+  geom_bar(aes(x = deaths), width = 0.8, fill = "#56B4E9", alpha = 0.6) +
+  geom_point(
+    aes(x = count, y = corps_years),
+    data = expected,
+    colour = "#0072B2",
+    size = 2
+  ) +
+  facet_wrap(vars(cause), scales = "free") +
+  labs(x = "Deaths", y = "Corps-years")
+```
+
+The rate of drowning was not constant.
+There were `{r} drownings$deaths[drownings$year == 1875]` drownings in 1875 but only `{r} drownings$deaths[drownings$year == 1907]` in 1907, and the totals for each corps over the 33 years range from `{r} min(by_corps$deaths)` to `{r} max(by_corps$deaths)`.
+The largest total is for the First Corps, which was stationed near the coast and lakes of East Prussia.
+Mixing counts with different means gives a variance larger than the mean.
+@UnwinVenables2025 also suggest that some soldiers may have drowned in groups, and then the deaths would not be independent.
+
 ## Notes
 
 - **Overdispersion.** Counts often vary more than a Poisson distribution allows, because the rate is not constant or the events are not independent.
@@ -445,4 +531,6 @@ For a Poisson distribution and this many intervals, 95% of ratios are between `{
 - **Numerical care.** For large counts, $\lambda^x$ and $x!$ can overflow, so work with log probabilities, using `density(dist, x, log = TRUE)`.
 - **History.** Poisson published the distribution in 1837.
   @Stigler1982 gives a translation of his account, and describes earlier work by De Moivre.
+- **Law of small numbers.** The name comes from the title of a book by @Bortkiewicz1898, which includes the data on horse kicks used above.
+  He was describing a different result: short series of counts with unequal Poisson means tend to look like a sample from a single Poisson distribution [@UnwinVenables2025].
 - **Further reading.** @JohnsonKempKotz2005 give a comprehensive account.

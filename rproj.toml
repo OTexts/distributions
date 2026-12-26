@@ -9,6 +9,7 @@ distributional = { git = "https://github.com/mitchelloharawild/distributional.gi
 dplyr = "*"
 ggplot2 = "*"
 here = "*"
+Horsekicks = "*"
 knitr = "*"
 lubridate = "*"
 otexts = { git = "https://github.com/OTexts/otexts.git" }
