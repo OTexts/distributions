@@ -11,7 +11,7 @@ ojs_define(spec = widget_data("gamma"))
 {{< include _extensions/r-wasm/live/_knitr.qmd >}}
 
 The gamma distribution describes positive quantities whose values are skewed to the right, such as waiting times, rainfall totals and insurance claims.
-It is a natural choice when a quantity is the sum of several independent [exponential](exponential.qmd) waiting times with the same rate, but its flexible shape makes it useful much more widely.
+It arises when a quantity is the sum of several independent [exponential](exponential.qmd) waiting times with the same rate, but its flexible shape makes it useful much more widely.
 When the shape parameter is an integer, it is also called the Erlang distribution.
 
 ## Density
@@ -34,7 +34,11 @@ averages <- data.frame(
   x = c(mean(dist), median(dist), max(0, (shape - 1) / rate))
 )
 ggplot() +
-  geom_vline(aes(xintercept = x, colour = name), data = averages, linewidth = 0.8) +
+  geom_vline(
+    aes(xintercept = x, colour = name),
+    data = averages,
+    linewidth = 0.8
+  ) +
   geom_function(
     fun = \(x) density(dist, x)[[1]],
     xlim = c(0, 15),
@@ -80,7 +84,7 @@ key_facts("gamma")
 ## Using distributional
 
 Create a gamma distribution with `dist_gamma()`.
-The second argument is the rate; to use the scale instead, name it.
+The parameters can be specified as either `shape` and `rate`, or `shape` and `scale`.
 
 ```{r}
 #| label: create
@@ -89,37 +93,14 @@ dist_gamma(shape = 3, rate = 0.5)
 dist_gamma(shape = 3, scale = 2)
 ```
 
-Like all distributions in the package, it is a vector, so several can be handled at once.
-Here are three with the same mean but different shapes.
-
-```{r}
-#| label: vector
-
-dist <- dist_gamma(shape = c(1, 2, 8), rate = c(1, 2, 8))
-mean(dist)
-variance(dist)
-skewness(dist)
-```
-
-Probabilities and quantiles come from `cdf()` and `quantile()`, random values from `generate()`, and intervals from `hilo()` and `hdr()`.
-
-```{r}
-#| label: functions
-
-cdf(dist, 2)
-quantile(dist, 0.95)
-hilo(dist, 90)
-```
-
-### Live R code {.unnumbered}
-
-You can edit and run this code here, without installing anything.
-The first run takes several seconds, while R is downloaded.
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
 
 ```{webr}
 dist <- dist_gamma(shape = 3, rate = 1)
 mean(dist)
 cdf(dist, 5)
+quantile(dist, p = c(0.25, 0.5, 0.75))
 generate(dist, 5)
 ```
 
@@ -281,7 +262,7 @@ $$
 The parameters and $x$ only occur together in the first two terms, each of which is a function of the parameters multiplied by a function of $x$.
 This makes the gamma distribution a member of the [exponential family](families.qmd).
 The multipliers $\alpha - 1$ and $-\beta$ are its natural parameters, and $\log x$ and $x$ are its sufficient statistics.
-For a sample, $\sum\log x_i$ and $\sum x_i$ therefore contain all the information about the parameters, and the maximum likelihood estimates [below](#maximum-likelihood) depend on the data only through them.
+For a sample, $\sum\log x_i$ and $\sum x_i$ therefore contain all the information about the parameters, and the maximum likelihood estimates [below](#maximum-likelihood) depend only on these two sums.
 
 **Maximum entropy.** Of all distributions on the positive real line with the same values of $\text{E}[X]$ and $\text{E}[\log X]$, the gamma distribution has the largest entropy.
 This follows from its exponential family form [@Jaynes1957].
@@ -466,7 +447,9 @@ print(rain_fits, n = 12, width = Inf)
 
 summer <- rain_fits |> filter(month == "Feb")
 winter <- rain_fits |> filter(month == "Aug")
-observed <- rain |> summarise(p = mean(rain > 100), .by = month) |> tibble::deframe()
+observed <- rain |>
+  summarise(p = mean(rain > 100), .by = month) |>
+  tibble::deframe()
 stopifnot(
   which.min(rain_fits$shape) == 2,
   which.max(rain_fits$shape) == 8
