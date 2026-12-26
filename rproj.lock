@@ -34,6 +34,10 @@ name = "dplyr"
 constraint = "*"
 
 [[targets.direct_dependencies]]
+name = "forcats"
+constraint = "*"
+
+[[targets.direct_dependencies]]
 name = "ggplot2"
 constraint = "*"
 
@@ -1065,6 +1069,24 @@ groups = ["main"]
 metadata = { RemoteHash = "c62f4fc2cc74377d7055903c5f1913b7295f7587456fe468592738a483e264f2" }
 
 [[targets.packages]]
+package = "forcats"
+version = "1.0.1"
+binary = true
+platform = "aarch64-apple-darwin"
+dependencies = [
+    "tibble",
+    "cli",
+    "glue",
+    "lifecycle",
+    "magrittr",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2025-09-26/bin/macosx/sonoma-arm64/contrib/4.6/forcats_1.0.1.tgz"]
+target = "bin/macosx/sonoma-arm64/4.6/forcats_1.0.1-6eae3f2f.tgz"
+groups = ["main"]
+metadata = { RemoteHash = "1de46b83b7038a293e612775197b7ffe47bd079cd2385aa7c65e98171bbd3605" }
+
+[[targets.packages]]
 package = "pkgload"
 version = "1.5.3"
 binary = true
@@ -1084,17 +1106,6 @@ sources = ["https://p3m.dev/cran/2026-06-16/bin/macosx/sonoma-arm64/contrib/4.6/
 target = "bin/macosx/sonoma-arm64/4.6/pkgload_1.5.3-83cb9fd0.tgz"
 groups = ["dev"]
 metadata = { RemoteHash = "5e539f91ca36b8ed80933101baf2a57462b9342c68556f5d4dcb86c01639df28" }
-
-[[targets.packages]]
-package = "xfun"
-version = "0.64"
-binary = true
-platform = "aarch64-apple-darwin"
-dependencies = []
-sources = ["https://p3m.dev/cran/2026-12-18/bin/macosx/sonoma-arm64/contrib/4.6/xfun_0.64.tgz"]
-target = "bin/macosx/sonoma-arm64/4.6/xfun_0.64-5ddeded3.tgz"
-groups = ["main"]
-metadata = { RemoteHash = "f48c2a0289165b8be2085fc6791c1e3c85919252d80b712c87a337b62cc5fa8b" }
 
 [[targets.packages]]
 package = "pillar"
@@ -1129,6 +1140,17 @@ groups = ["main"]
 metadata = { RemoteHash = "0bc5d10e5a34285d4f9e9c572c058c386b9e1515d8faebc1496b2680138280a8" }
 
 [[targets.packages]]
+package = "xfun"
+version = "0.64"
+binary = true
+platform = "aarch64-apple-darwin"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-18/bin/macosx/sonoma-arm64/contrib/4.6/xfun_0.64.tgz"]
+target = "bin/macosx/sonoma-arm64/4.6/xfun_0.64-5ddeded3.tgz"
+groups = ["main"]
+metadata = { RemoteHash = "f48c2a0289165b8be2085fc6791c1e3c85919252d80b712c87a337b62cc5fa8b" }
+
+[[targets.packages]]
 package = "vecvec"
 version = "2.1.0"
 binary = true
@@ -1143,6 +1165,20 @@ sources = ["https://p3m.dev/cran/2026-12-23/bin/macosx/sonoma-arm64/contrib/4.6/
 target = "bin/macosx/sonoma-arm64/4.6/vecvec_2.1.0-c77cf1db.tgz"
 groups = ["main"]
 metadata = { RemoteHash = "0a8289d751d4da705c80b3b23e1f7e0c3257bfa7a3a9364e7ae1552c924ebe6b" }
+
+[[targets.packages]]
+package = "magrittr"
+version = "2.0.5"
+binary = true
+platform = "aarch64-apple-darwin"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-04-05/bin/macosx/sonoma-arm64/contrib/4.6/magrittr_2.0.5.tgz"]
+target = "bin/macosx/sonoma-arm64/4.6/magrittr_2.0.5-0995a92c.tgz"
+groups = [
+    "dev",
+    "main",
+]
+metadata = { RemoteHash = "3f5b5b1d4e6d12807a95c50b6c88cb1d8af2c5eb5213f08bfe58f278eca2ed23" }
 
 [[targets.packages]]
 package = "cpp11"
@@ -1170,20 +1206,6 @@ sources = ["https://p3m.dev/cran/2026-12-11/bin/macosx/sonoma-arm64/contrib/4.6/
 target = "bin/macosx/sonoma-arm64/4.6/vctrs_0.7.4-b7bff988.tgz"
 groups = ["main"]
 metadata = { RemoteHash = "823f3c0f903b03643aef6fa1d9dcc9f4f9257a205b6c77082eb73b56a2eadea1" }
-
-[[targets.packages]]
-package = "magrittr"
-version = "2.0.5"
-binary = true
-platform = "aarch64-apple-darwin"
-dependencies = []
-sources = ["https://p3m.dev/cran/2026-04-05/bin/macosx/sonoma-arm64/contrib/4.6/magrittr_2.0.5.tgz"]
-target = "bin/macosx/sonoma-arm64/4.6/magrittr_2.0.5-0995a92c.tgz"
-groups = [
-    "dev",
-    "main",
-]
-metadata = { RemoteHash = "3f5b5b1d4e6d12807a95c50b6c88cb1d8af2c5eb5213f08bfe58f278eca2ed23" }
 
 [[targets.packages]]
 package = "Horsekicks"
@@ -1564,6 +1586,10 @@ constraint = "*"
 
 [[targets.direct_dependencies]]
 name = "dplyr"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "forcats"
 constraint = "*"
 
 [[targets.direct_dependencies]]
@@ -2604,6 +2630,24 @@ groups = ["main"]
 metadata = { RemoteHash = "c62f4fc2cc74377d7055903c5f1913b7295f7587456fe468592738a483e264f2" }
 
 [[targets.packages]]
+package = "forcats"
+version = "1.0.1"
+binary = false
+platform = "source"
+dependencies = [
+    "tibble",
+    "cli",
+    "glue",
+    "lifecycle",
+    "magrittr",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2025-09-26/src/contrib/forcats_1.0.1.tar.gz"]
+target = "src/forcats_1.0.1-6eae3f2f.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "1de46b83b7038a293e612775197b7ffe47bd079cd2385aa7c65e98171bbd3605" }
+
+[[targets.packages]]
 package = "pkgload"
 version = "1.5.3"
 binary = false
@@ -2623,17 +2667,6 @@ sources = ["https://p3m.dev/cran/2026-06-16/src/contrib/pkgload_1.5.3.tar.gz"]
 target = "src/pkgload_1.5.3-83cb9fd0.tar.gz"
 groups = ["dev"]
 metadata = { RemoteHash = "5e539f91ca36b8ed80933101baf2a57462b9342c68556f5d4dcb86c01639df28" }
-
-[[targets.packages]]
-package = "xfun"
-version = "0.64"
-binary = false
-platform = "source"
-dependencies = []
-sources = ["https://p3m.dev/cran/2026-12-18/src/contrib/xfun_0.64.tar.gz"]
-target = "src/xfun_0.64-5ddeded3.tar.gz"
-groups = ["main"]
-metadata = { RemoteHash = "f48c2a0289165b8be2085fc6791c1e3c85919252d80b712c87a337b62cc5fa8b" }
 
 [[targets.packages]]
 package = "pillar"
@@ -2669,6 +2702,17 @@ system_requirements = "A system with zoneinfo data (e.g. /usr/share/zoneinfo). O
 metadata = { RemoteHash = "0bc5d10e5a34285d4f9e9c572c058c386b9e1515d8faebc1496b2680138280a8" }
 
 [[targets.packages]]
+package = "xfun"
+version = "0.64"
+binary = false
+platform = "source"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-18/src/contrib/xfun_0.64.tar.gz"]
+target = "src/xfun_0.64-5ddeded3.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f48c2a0289165b8be2085fc6791c1e3c85919252d80b712c87a337b62cc5fa8b" }
+
+[[targets.packages]]
 package = "vecvec"
 version = "2.1.0"
 binary = false
@@ -2685,6 +2729,20 @@ groups = ["main"]
 metadata = { RemoteHash = "0a8289d751d4da705c80b3b23e1f7e0c3257bfa7a3a9364e7ae1552c924ebe6b" }
 
 [[targets.packages]]
+package = "magrittr"
+version = "2.0.5"
+binary = false
+platform = "source"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-04-05/src/contrib/magrittr_2.0.5.tar.gz"]
+target = "src/magrittr_2.0.5-0995a92c.tar.gz"
+groups = [
+    "dev",
+    "main",
+]
+metadata = { RemoteHash = "3f5b5b1d4e6d12807a95c50b6c88cb1d8af2c5eb5213f08bfe58f278eca2ed23" }
+
+[[targets.packages]]
 package = "vctrs"
 version = "0.7.4"
 binary = false
@@ -2699,20 +2757,6 @@ sources = ["https://p3m.dev/cran/2026-12-11/src/contrib/vctrs_0.7.4.tar.gz"]
 target = "src/vctrs_0.7.4-b7bff988.tar.gz"
 groups = ["main"]
 metadata = { RemoteHash = "823f3c0f903b03643aef6fa1d9dcc9f4f9257a205b6c77082eb73b56a2eadea1" }
-
-[[targets.packages]]
-package = "magrittr"
-version = "2.0.5"
-binary = false
-platform = "source"
-dependencies = []
-sources = ["https://p3m.dev/cran/2026-04-05/src/contrib/magrittr_2.0.5.tar.gz"]
-target = "src/magrittr_2.0.5-0995a92c.tar.gz"
-groups = [
-    "dev",
-    "main",
-]
-metadata = { RemoteHash = "3f5b5b1d4e6d12807a95c50b6c88cb1d8af2c5eb5213f08bfe58f278eca2ed23" }
 
 [[targets.packages]]
 package = "cpp11"
@@ -3109,6 +3153,10 @@ constraint = "*"
 
 [[targets.direct_dependencies]]
 name = "dplyr"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "forcats"
 constraint = "*"
 
 [[targets.direct_dependencies]]
@@ -4143,6 +4191,24 @@ groups = ["main"]
 metadata = { RemoteHash = "c62f4fc2cc74377d7055903c5f1913b7295f7587456fe468592738a483e264f2" }
 
 [[targets.packages]]
+package = "forcats"
+version = "1.0.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = [
+    "tibble",
+    "cli",
+    "glue",
+    "lifecycle",
+    "magrittr",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2025-09-26/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/forcats_1.0.1.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/forcats_1.0.1-6eae3f2f.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "1de46b83b7038a293e612775197b7ffe47bd079cd2385aa7c65e98171bbd3605" }
+
+[[targets.packages]]
 package = "pkgload"
 version = "1.5.3"
 binary = true
@@ -4162,17 +4228,6 @@ sources = ["https://p3m.dev/cran/2026-06-16/bin/linux/manylinux_2_28-x86_64/4.6/
 target = "bin/linux/manylinux_2_28-x86_64/4.6/pkgload_1.5.3-83cb9fd0.tar.gz"
 groups = ["dev"]
 metadata = { RemoteHash = "5e539f91ca36b8ed80933101baf2a57462b9342c68556f5d4dcb86c01639df28" }
-
-[[targets.packages]]
-package = "xfun"
-version = "0.64"
-binary = true
-platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
-dependencies = []
-sources = ["https://p3m.dev/cran/2026-12-18/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/xfun_0.64.tar.gz"]
-target = "bin/linux/manylinux_2_28-x86_64/4.6/xfun_0.64-5ddeded3.tar.gz"
-groups = ["main"]
-metadata = { RemoteHash = "f48c2a0289165b8be2085fc6791c1e3c85919252d80b712c87a337b62cc5fa8b" }
 
 [[targets.packages]]
 package = "pillar"
@@ -4207,6 +4262,17 @@ groups = ["main"]
 metadata = { RemoteHash = "0bc5d10e5a34285d4f9e9c572c058c386b9e1515d8faebc1496b2680138280a8" }
 
 [[targets.packages]]
+package = "xfun"
+version = "0.64"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-18/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/xfun_0.64.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/xfun_0.64-5ddeded3.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f48c2a0289165b8be2085fc6791c1e3c85919252d80b712c87a337b62cc5fa8b" }
+
+[[targets.packages]]
 package = "vecvec"
 version = "2.1.0"
 binary = true
@@ -4221,6 +4287,20 @@ sources = ["https://p3m.dev/cran/2026-12-23/bin/linux/manylinux_2_28-x86_64/4.6/
 target = "bin/linux/manylinux_2_28-x86_64/4.6/vecvec_2.1.0-c77cf1db.tar.gz"
 groups = ["main"]
 metadata = { RemoteHash = "0a8289d751d4da705c80b3b23e1f7e0c3257bfa7a3a9364e7ae1552c924ebe6b" }
+
+[[targets.packages]]
+package = "magrittr"
+version = "2.0.5"
+binary = true
+platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-04-05/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/magrittr_2.0.5.tar.gz"]
+target = "bin/linux/manylinux_2_28-x86_64/4.6/magrittr_2.0.5-0995a92c.tar.gz"
+groups = [
+    "dev",
+    "main",
+]
+metadata = { RemoteHash = "3f5b5b1d4e6d12807a95c50b6c88cb1d8af2c5eb5213f08bfe58f278eca2ed23" }
 
 [[targets.packages]]
 package = "cpp11"
@@ -4248,20 +4328,6 @@ sources = ["https://p3m.dev/cran/2026-12-11/bin/linux/manylinux_2_28-x86_64/4.6/
 target = "bin/linux/manylinux_2_28-x86_64/4.6/vctrs_0.7.4-b7bff988.tar.gz"
 groups = ["main"]
 metadata = { RemoteHash = "823f3c0f903b03643aef6fa1d9dcc9f4f9257a205b6c77082eb73b56a2eadea1" }
-
-[[targets.packages]]
-package = "magrittr"
-version = "2.0.5"
-binary = true
-platform = "x86_64-unknown-linux-gnu-manylinux_2_28"
-dependencies = []
-sources = ["https://p3m.dev/cran/2026-04-05/bin/linux/manylinux_2_28-x86_64/4.6/src/contrib/magrittr_2.0.5.tar.gz"]
-target = "bin/linux/manylinux_2_28-x86_64/4.6/magrittr_2.0.5-0995a92c.tar.gz"
-groups = [
-    "dev",
-    "main",
-]
-metadata = { RemoteHash = "3f5b5b1d4e6d12807a95c50b6c88cb1d8af2c5eb5213f08bfe58f278eca2ed23" }
 
 [[targets.packages]]
 package = "Horsekicks"
@@ -4642,6 +4708,10 @@ constraint = "*"
 
 [[targets.direct_dependencies]]
 name = "dplyr"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "forcats"
 constraint = "*"
 
 [[targets.direct_dependencies]]
@@ -5682,6 +5752,24 @@ groups = ["main"]
 metadata = { RemoteHash = "c62f4fc2cc74377d7055903c5f1913b7295f7587456fe468592738a483e264f2" }
 
 [[targets.packages]]
+package = "forcats"
+version = "1.0.1"
+binary = true
+platform = "x86_64-unknown-linux-gnu-ubuntu-26.04"
+dependencies = [
+    "tibble",
+    "cli",
+    "glue",
+    "lifecycle",
+    "magrittr",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2025-09-26/bin/linux/resolute-x86_64/4.6/src/contrib/forcats_1.0.1.tar.gz"]
+target = "bin/linux/resolute-x86_64/4.6/forcats_1.0.1-6eae3f2f.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "1de46b83b7038a293e612775197b7ffe47bd079cd2385aa7c65e98171bbd3605" }
+
+[[targets.packages]]
 package = "pkgload"
 version = "1.5.3"
 binary = true
@@ -5701,17 +5789,6 @@ sources = ["https://p3m.dev/cran/2026-06-16/bin/linux/resolute-x86_64/4.6/src/co
 target = "bin/linux/resolute-x86_64/4.6/pkgload_1.5.3-83cb9fd0.tar.gz"
 groups = ["dev"]
 metadata = { RemoteHash = "5e539f91ca36b8ed80933101baf2a57462b9342c68556f5d4dcb86c01639df28" }
-
-[[targets.packages]]
-package = "xfun"
-version = "0.64"
-binary = true
-platform = "x86_64-unknown-linux-gnu-ubuntu-26.04"
-dependencies = []
-sources = ["https://p3m.dev/cran/2026-12-18/bin/linux/resolute-x86_64/4.6/src/contrib/xfun_0.64.tar.gz"]
-target = "bin/linux/resolute-x86_64/4.6/xfun_0.64-5ddeded3.tar.gz"
-groups = ["main"]
-metadata = { RemoteHash = "f48c2a0289165b8be2085fc6791c1e3c85919252d80b712c87a337b62cc5fa8b" }
 
 [[targets.packages]]
 package = "pillar"
@@ -5747,6 +5824,17 @@ system_requirements = "A system with zoneinfo data (e.g. /usr/share/zoneinfo). O
 metadata = { RemoteHash = "0bc5d10e5a34285d4f9e9c572c058c386b9e1515d8faebc1496b2680138280a8" }
 
 [[targets.packages]]
+package = "xfun"
+version = "0.64"
+binary = true
+platform = "x86_64-unknown-linux-gnu-ubuntu-26.04"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-18/bin/linux/resolute-x86_64/4.6/src/contrib/xfun_0.64.tar.gz"]
+target = "bin/linux/resolute-x86_64/4.6/xfun_0.64-5ddeded3.tar.gz"
+groups = ["main"]
+metadata = { RemoteHash = "f48c2a0289165b8be2085fc6791c1e3c85919252d80b712c87a337b62cc5fa8b" }
+
+[[targets.packages]]
 package = "vecvec"
 version = "2.1.0"
 binary = true
@@ -5761,6 +5849,20 @@ sources = ["https://p3m.dev/cran/2026-12-23/bin/linux/resolute-x86_64/4.6/src/co
 target = "bin/linux/resolute-x86_64/4.6/vecvec_2.1.0-c77cf1db.tar.gz"
 groups = ["main"]
 metadata = { RemoteHash = "0a8289d751d4da705c80b3b23e1f7e0c3257bfa7a3a9364e7ae1552c924ebe6b" }
+
+[[targets.packages]]
+package = "magrittr"
+version = "2.0.5"
+binary = true
+platform = "x86_64-unknown-linux-gnu-ubuntu-26.04"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-04-05/bin/linux/resolute-x86_64/4.6/src/contrib/magrittr_2.0.5.tar.gz"]
+target = "bin/linux/resolute-x86_64/4.6/magrittr_2.0.5-0995a92c.tar.gz"
+groups = [
+    "dev",
+    "main",
+]
+metadata = { RemoteHash = "3f5b5b1d4e6d12807a95c50b6c88cb1d8af2c5eb5213f08bfe58f278eca2ed23" }
 
 [[targets.packages]]
 package = "cpp11"
@@ -5788,20 +5890,6 @@ sources = ["https://p3m.dev/cran/2026-12-11/bin/linux/resolute-x86_64/4.6/src/co
 target = "bin/linux/resolute-x86_64/4.6/vctrs_0.7.4-b7bff988.tar.gz"
 groups = ["main"]
 metadata = { RemoteHash = "823f3c0f903b03643aef6fa1d9dcc9f4f9257a205b6c77082eb73b56a2eadea1" }
-
-[[targets.packages]]
-package = "magrittr"
-version = "2.0.5"
-binary = true
-platform = "x86_64-unknown-linux-gnu-ubuntu-26.04"
-dependencies = []
-sources = ["https://p3m.dev/cran/2026-04-05/bin/linux/resolute-x86_64/4.6/src/contrib/magrittr_2.0.5.tar.gz"]
-target = "bin/linux/resolute-x86_64/4.6/magrittr_2.0.5-0995a92c.tar.gz"
-groups = [
-    "dev",
-    "main",
-]
-metadata = { RemoteHash = "3f5b5b1d4e6d12807a95c50b6c88cb1d8af2c5eb5213f08bfe58f278eca2ed23" }
 
 [[targets.packages]]
 package = "Horsekicks"
@@ -6187,6 +6275,10 @@ constraint = "*"
 
 [[targets.direct_dependencies]]
 name = "dplyr"
+constraint = "*"
+
+[[targets.direct_dependencies]]
+name = "forcats"
 constraint = "*"
 
 [[targets.direct_dependencies]]
@@ -7221,6 +7313,24 @@ groups = ["main"]
 metadata = { RemoteHash = "c62f4fc2cc74377d7055903c5f1913b7295f7587456fe468592738a483e264f2" }
 
 [[targets.packages]]
+package = "forcats"
+version = "1.0.1"
+binary = true
+platform = "x86_64-w64-mingw32"
+dependencies = [
+    "tibble",
+    "cli",
+    "glue",
+    "lifecycle",
+    "magrittr",
+    "rlang",
+]
+sources = ["https://p3m.dev/cran/2025-09-26/bin/windows/contrib/4.6/forcats_1.0.1.zip"]
+target = "bin/windows/4.6/forcats_1.0.1-6eae3f2f.zip"
+groups = ["main"]
+metadata = { RemoteHash = "1de46b83b7038a293e612775197b7ffe47bd079cd2385aa7c65e98171bbd3605" }
+
+[[targets.packages]]
 package = "pkgload"
 version = "1.5.3"
 binary = true
@@ -7240,17 +7350,6 @@ sources = ["https://p3m.dev/cran/2026-06-16/bin/windows/contrib/4.6/pkgload_1.5.
 target = "bin/windows/4.6/pkgload_1.5.3-83cb9fd0.zip"
 groups = ["dev"]
 metadata = { RemoteHash = "5e539f91ca36b8ed80933101baf2a57462b9342c68556f5d4dcb86c01639df28" }
-
-[[targets.packages]]
-package = "xfun"
-version = "0.64"
-binary = true
-platform = "x86_64-w64-mingw32"
-dependencies = []
-sources = ["https://p3m.dev/cran/2026-12-18/bin/windows/contrib/4.6/xfun_0.64.zip"]
-target = "bin/windows/4.6/xfun_0.64-5ddeded3.zip"
-groups = ["main"]
-metadata = { RemoteHash = "f48c2a0289165b8be2085fc6791c1e3c85919252d80b712c87a337b62cc5fa8b" }
 
 [[targets.packages]]
 package = "pillar"
@@ -7285,6 +7384,17 @@ groups = ["main"]
 metadata = { RemoteHash = "0bc5d10e5a34285d4f9e9c572c058c386b9e1515d8faebc1496b2680138280a8" }
 
 [[targets.packages]]
+package = "xfun"
+version = "0.64"
+binary = true
+platform = "x86_64-w64-mingw32"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-12-18/bin/windows/contrib/4.6/xfun_0.64.zip"]
+target = "bin/windows/4.6/xfun_0.64-5ddeded3.zip"
+groups = ["main"]
+metadata = { RemoteHash = "f48c2a0289165b8be2085fc6791c1e3c85919252d80b712c87a337b62cc5fa8b" }
+
+[[targets.packages]]
 package = "vecvec"
 version = "2.1.0"
 binary = true
@@ -7299,6 +7409,20 @@ sources = ["https://p3m.dev/cran/2026-12-23/bin/windows/contrib/4.6/vecvec_2.1.0
 target = "bin/windows/4.6/vecvec_2.1.0-c77cf1db.zip"
 groups = ["main"]
 metadata = { RemoteHash = "0a8289d751d4da705c80b3b23e1f7e0c3257bfa7a3a9364e7ae1552c924ebe6b" }
+
+[[targets.packages]]
+package = "magrittr"
+version = "2.0.5"
+binary = true
+platform = "x86_64-w64-mingw32"
+dependencies = []
+sources = ["https://p3m.dev/cran/2026-04-05/bin/windows/contrib/4.6/magrittr_2.0.5.zip"]
+target = "bin/windows/4.6/magrittr_2.0.5-0995a92c.zip"
+groups = [
+    "dev",
+    "main",
+]
+metadata = { RemoteHash = "3f5b5b1d4e6d12807a95c50b6c88cb1d8af2c5eb5213f08bfe58f278eca2ed23" }
 
 [[targets.packages]]
 package = "cpp11"
@@ -7326,20 +7450,6 @@ sources = ["https://p3m.dev/cran/2026-12-11/bin/windows/contrib/4.6/vctrs_0.7.4.
 target = "bin/windows/4.6/vctrs_0.7.4-b7bff988.zip"
 groups = ["main"]
 metadata = { RemoteHash = "823f3c0f903b03643aef6fa1d9dcc9f4f9257a205b6c77082eb73b56a2eadea1" }
-
-[[targets.packages]]
-package = "magrittr"
-version = "2.0.5"
-binary = true
-platform = "x86_64-w64-mingw32"
-dependencies = []
-sources = ["https://p3m.dev/cran/2026-04-05/bin/windows/contrib/4.6/magrittr_2.0.5.zip"]
-target = "bin/windows/4.6/magrittr_2.0.5-0995a92c.zip"
-groups = [
-    "dev",
-    "main",
-]
-metadata = { RemoteHash = "3f5b5b1d4e6d12807a95c50b6c88cb1d8af2c5eb5213f08bfe58f278eca2ed23" }
 
 [[targets.packages]]
 package = "Horsekicks"

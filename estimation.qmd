@@ -1,3 +1,401 @@
 # Estimation {#sec-estimation .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+This chapter describes general methods for estimating the parameters of a distribution from data.
+Results for a particular distribution, such as formulas for the estimators, are in the chapter on that distribution.
+Whether the distribution is suitable for the data is a separate question, covered in [Choosing and checking](choosing.qmd).
+
+Let $x_1,\dots,x_n$ be independent observations from a distribution with density or mass function $f(x; \theta)$, where $\theta$ is a parameter or a vector of parameters.
+An **estimator** $\hat\theta$ is a function of the observations.
+
+- The **bias** is $\text{E}[\hat\theta] - \theta$. An estimator with zero bias is unbiased.
+- The **standard error** is the standard deviation of $\hat\theta$, or an estimate of that standard deviation.
+- The **mean squared error** is $\text{E}[(\hat\theta - \theta)^2]$, which is equal to the variance plus the squared bias.
+
+The examples use the total rainfall in Melbourne each February, in millimetres, from the data described in the [Gamma chapter](gamma.qmd).
+
+```{r}
+#| label: rain
+#| message: false
+
+library(dplyr)
+library(lubridate)
+library(readr)
+
+rain <- read_csv("data/melbourne_rain.csv") |>
+  filter(month(month) == 2) |>
+  pull(rain)
+```
+
+## Method of moments {#moments}
+
+The method of moments chooses the parameters so that the moments of the distribution are equal to those of the data.
+For one parameter, the mean is matched to the sample mean $\bar{x}$.
+For two parameters, the variance is also matched to the sample variance $s^2$.
+
+The estimators are often simple formulas, and make good starting values for other methods.
+They have some disadvantages.
+
+- They are usually less accurate than maximum likelihood estimators in large samples.
+- They need the moments to exist, so the method can't be used for the [Cauchy distribution](cauchy.qmd).
+- They can give impossible values.
+  For a [Binomial distribution](binomial.qmd) with unknown size, the estimated size is $\bar{x}^2/(\bar{x} - s^2)$, which is negative when $s^2 > \bar{x}$.
+
+**L-moments** are expected values of linear combinations of order statistics, and can be matched in the same way [@Hosking1990].
+They are less affected by outliers than ordinary moments, and exist whenever the mean is finite.
+L-moments are often used with [extreme value distributions](generalised-extreme-value.qmd).
+
+## Maximum likelihood {#maximum-likelihood}
+
+The **likelihood** is the joint density or probability of the observations, treated as a function of the parameters.
+Its logarithm is
+$$
+  \ell(\theta) = \sum_{i=1}^n \log f(x_i; \theta).
+$$
+The maximum likelihood estimate is the value of $\theta$ that maximises $\ell(\theta)$ [@Fisher1922].
+It is usually found by solving the **likelihood equations**, which set the derivative of $\ell(\theta)$ with respect to each parameter to zero.
+
+**Large samples.** Under standard conditions, the estimator converges to the true value as $n$ increases, and no other well-behaved estimator has a smaller variance in large samples.
+In small samples it can be biased.
+For example, the estimator of the variance of a [Normal distribution](normal.qmd) has divisor $n$ rather than $n - 1$, and is too small on average.
+
+**Invariance.** If $\hat\theta$ is the maximum likelihood estimate of $\theta$, then $g(\hat\theta)$ is the maximum likelihood estimate of $g(\theta)$.
+So the estimates of a mean, a quantile or a different set of parameters are found by substitution.
+Unbiasedness does not carry over in the same way.
+
+**Exponential families.** The likelihood equations for an [exponential family](families.qmd) match the expected value of each sufficient statistic to its average in the data, provided the natural parameters can vary freely.
+For the Gamma distribution, the statistics are $x$ and $\log x$.
+For the [Poisson](poisson.qmd) distribution, the only statistic is $x$, so maximum likelihood and the method of moments give the same estimate.
+
+@fig-likelihood shows the log-likelihood of a Gamma distribution for the rainfall data.
+The contours slope upwards because the two estimates are positively correlated: with a larger shape $\alpha$, a larger rate $\beta$ is needed to give the same mean, $\alpha/\beta$.
+
+```{r}
+#| label: fig-likelihood
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.65
+#| fig-cap: >-
+#|   Contours of the Gamma log-likelihood for February rainfall in Melbourne, with the maximum likelihood and moment estimates.
+#|   The contours are approximate confidence regions for the two parameters, with levels 50%, 90% and 99% from the inside out.
+#| fig-alt: >-
+#|   Three nested contours, plotted with the shape on the horizontal axis and the rate on the vertical axis.
+#|   The contours are roughly elliptical, and slope upwards.
+#|   The maximum likelihood estimate is at the centre.
+#|   The moment estimate has a slightly larger shape and rate, and is well inside the 50% contour.
+
+library(ggplot2)
+
+surface <- tidyr::expand_grid(
+  shape = seq(0.75, 1.65, length.out = 151),
+  rate = seq(0.013, 0.038, length.out = 151)
+) |>
+  mutate(
+    log_lik = density(dist_gamma(shape, rate), rain, log = TRUE) |>
+      purrr::map_dbl(sum)
+  )
+shape_mle <- uniroot(
+  \(a) log(a) - digamma(a) - log(mean(rain)) + mean(log(rain)),
+  c(0.1, 10),
+  tol = 1e-8
+)$root
+estimates <- tibble(
+  Estimate = c("Maximum likelihood", "Moments"),
+  shape = c(shape_mle, mean(rain)^2 / var(rain)),
+  rate = shape / mean(rain)
+)
+max_log_lik <- log_likelihood(
+  dist_gamma(estimates$shape[1], estimates$rate[1]),
+  list(rain)
+)
+ggplot(surface, aes(x = shape, y = rate)) +
+  geom_contour(
+    aes(z = log_lik),
+    breaks = max_log_lik - qchisq(c(0.5, 0.9, 0.99), df = 2) / 2,
+    colour = "#0072B2",
+    linewidth = 0.8
+  ) +
+  geom_point(aes(colour = Estimate), data = estimates, size = 3) +
+  scale_colour_manual(
+    values = c("Maximum likelihood" = "#D55E00", Moments = "#E69F00")
+  ) +
+  labs(x = "Shape", y = "Rate")
+```
+
+## Numerical fitting {#numerical-fitting}
+
+When the likelihood equations have no explicit solution, the log-likelihood can be maximised numerically.
+The following function works for most distributions with positive parameters.
+The argument `dist` is a function that creates a distribution, such as `dist_gamma`, and `start` contains starting values for its parameters.
+
+```{r}
+#| label: fit-mle
+
+fit_mle <- function(x, dist, start) {
+  minus_log_lik <- function(log_par) {
+    -log_likelihood(do.call(dist, as.list(exp(log_par))), list(x))
+  }
+  fit <- optim(
+    log(start),
+    minus_log_lik,
+    control = list(reltol = 1e-12),
+    hessian = TRUE
+  )
+  stopifnot(fit$convergence == 0)
+  list(
+    estimate = exp(fit$par),
+    log_se = sqrt(diag(solve(fit$hessian))),
+    log_lik = -fit$value
+  )
+}
+```
+
+The same function fits a Gamma and a [Weibull](weibull.qmd) distribution to the rainfall data.
+
+```{r}
+#| label: rain-fits
+
+gamma_fit <- fit_mle(rain, dist_gamma, c(shape = 1, rate = 1 / mean(rain)))
+weibull_fit <- fit_mle(rain, dist_weibull, c(shape = 1, scale = mean(rain)))
+gamma_fit$estimate
+weibull_fit$estimate
+```
+
+- **Scale of the parameters.** Working with the logarithm of a positive parameter avoids impossible values, and makes parameters of very different sizes easier to handle.
+  For a probability, use the logit, `qlogis()`, in the same way.
+- **Starting values.** Moment estimates are usually good enough.
+  Here, both searches started from an Exponential distribution with the same mean as the data.
+- **Checking.** `optim()` can stop at a local maximum, so try several starting values, and compare the maximised log-likelihoods.
+- **Log densities.** Add log densities rather than multiplying densities, because a product of many small values can be rounded to zero.
+
+## Standard errors and confidence intervals {#standard-errors}
+
+### Fisher information {#fisher-information}
+
+The **Fisher information** from one observation is
+$$
+  I(\theta) = -\text{E}\left[ \frac{\partial^2}{\partial\theta^2} \log f(X; \theta) \right].
+$$
+For several parameters, $I(\theta)$ is the matrix with $-\text{E}[\partial^2 \log f(X; \theta) / \partial\theta_j\partial\theta_k]$ in row $j$ and column $k$.
+Under standard conditions, the distribution of $\hat\theta$ in large samples is approximately Normal with mean $\theta$ and variance
+$$
+  \text{Var}(\hat\theta) \approx \frac{1}{n} I(\theta)^{-1}.
+$$
+Under similar conditions, the variance of an unbiased estimator can't be smaller than this (the Cramér–Rao bound).
+Standard errors are the square roots of the diagonal elements, with $\theta$ replaced by $\hat\theta$.
+
+The **observed information** is the matrix of second derivatives of $-\ell(\theta)$ at $\hat\theta$, and replaces $nI(\hat\theta)$ in the formula above.
+It needs no expected values, and `optim()` computes it numerically as the `hessian`.
+For a single parameter, @EfronHinkley1978 argue that the observed information gives the better measure of accuracy.
+
+### Transformed parameters {#delta-method}
+
+The **delta method** gives an approximate standard error for a function of one parameter:
+$$
+  \text{se}\{g(\hat\theta)\} \approx |g'(\hat\theta)| \, \text{se}(\hat\theta).
+$$
+For several parameters, the variance is $\boldsymbol{d}^\top \boldsymbol{V} \boldsymbol{d}$, where $\boldsymbol{d}$ contains the partial derivatives of $g$ and $\boldsymbol{V}$ is the variance matrix of $\hat\theta$.
+For example, the standard error of $\hat\theta$ is approximately $\hat\theta$ times the standard error of $\log\hat\theta$.
+
+```{r}
+#| label: rain-se
+
+gamma_fit$estimate * gamma_fit$log_se
+```
+
+### Confidence intervals {#confidence-intervals}
+
+Three general methods give approximate confidence intervals.
+
+- **Wald intervals** are $\hat\theta \pm z\,\text{se}(\hat\theta)$, where $z = 1.96$ for a 95% interval.
+  They depend on the choice of parameter, so an interval found for $\log\theta$ and then transformed is different from one found directly for $\theta$.
+  For a positive parameter, the log scale also avoids negative limits.
+- **Profile likelihood intervals** use the largest log-likelihood for each value of $\theta$, maximised over any other parameters.
+  A 95% interval contains the values of $\theta$ where this is within 1.92 of its maximum.
+  The limit is half the 0.95 quantile of a [Chi-squared distribution](chi-squared.qmd) with 1 degree of freedom [@Wilks1938].
+  These intervals need not be symmetric, and do not depend on the choice of parameter.
+- **Parametric bootstrap intervals** use samples of size $n$ simulated from the fitted distribution with `generate()`.
+  The parameters are estimated from each sample, and the variation in the estimates replaces the Normal approximation.
+
+For a Gamma distribution, the largest log-likelihood for a fixed shape $\alpha$ is at the rate $\alpha/\bar{x}$.
+@fig-profile compares the intervals for the shape of the rainfall distribution.
+
+```{r}
+#| label: fig-profile
+#| code-fold: true
+#| fig-asp: 0.6
+#| fig-cap: >-
+#|   Profile log-likelihood for the shape of the Gamma distribution fitted to February rainfall, relative to its maximum.
+#|   The horizontal bars are 95% confidence intervals.
+#|   The profile likelihood interval contains the shapes where the curve is above the black line, at -1.92.
+#| fig-alt: >-
+#|   A curve that rises to zero near a shape of 1.1 then falls, slightly more slowly on the right than on the left.
+#|   Below the curve are three horizontal bars.
+#|   The profile likelihood interval and the Wald interval found on the log scale are almost the same.
+#|   The Wald interval found directly for the shape is slightly further to the left.
+
+library(ggplot2)
+
+profile <- function(shape) {
+  log_likelihood(dist_gamma(shape, shape / mean(rain)), list(rain)) -
+    gamma_fit$log_lik
+}
+shape <- gamma_fit$estimate[["shape"]]
+log_se <- gamma_fit$log_se[["shape"]]
+limit <- -qchisq(0.95, df = 1) / 2
+crossing <- function(range) uniroot(\(a) profile(a) - limit, range)$root
+z <- c(-1, 1) * qnorm(0.975)
+intervals <- rbind(
+  "Profile likelihood" = c(crossing(c(0.5, shape)), crossing(c(shape, 2))),
+  "Wald, log scale" = shape * exp(z * log_se),
+  "Wald" = shape + z * shape * log_se
+)
+bars <- tibble(
+  Interval = forcats::fct_inorder(rownames(intervals)),
+  from = intervals[, 1],
+  to = intervals[, 2],
+  y = c(-4.5, -4.8, -5.1)
+)
+curve <- tibble(
+  shape = seq(0.82, 1.45, by = 0.005),
+  log_lik = purrr::map_dbl(shape, profile)
+)
+ggplot() +
+  geom_hline(yintercept = limit) +
+  geom_line(
+    aes(x = shape, y = log_lik),
+    data = curve,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_segment(
+    aes(x = from, xend = to, y = y, colour = Interval),
+    data = bars,
+    linewidth = 2
+  ) +
+  scale_colour_manual(values = c("#E69F00", "#009E73", "#D55E00")) +
+  labs(x = "Shape", y = "Relative log-likelihood")
+```
+
+```{r}
+#| label: interval-numbers
+#| include: false
+
+fmt <- \(x) paste(sprintf("%.2f", x), collapse = " to ")
+stopifnot(
+  max(abs(intervals[1, ] - intervals[2, ])) < 0.01,
+  all(intervals["Wald", ] < intervals[1, ])
+)
+```
+
+The profile likelihood interval is `{r} fmt(intervals[1, ])`, and the Wald interval is `{r} fmt(intervals["Wald", ])`.
+Such small differences are typical of large samples.
+
+Some distributions have intervals with exact coverage, or guaranteed minimum coverage, which are given in their chapters.
+
+## Censored, truncated and rounded data {#censoring}
+
+An observation is **censored** if only a range containing its value is known, such as a lifetime that had not ended when a study finished.
+Data are **truncated** if values outside a range are not recorded at all, so that even their number is unknown.
+In both cases, the likelihood is a product of terms that depend on what is known about each observation.
+
+| What is known                                             | Term in the likelihood              |
+| :--                                                       | :--                                 |
+| Exact value $x$                                           | $f(x)$                              |
+| More than $c$ (right-censored)                            | $1 - F(c)$                          |
+| At most $c$ (left-censored)                               | $F(c)$                              |
+| More than $a$ and at most $b$ (interval-censored)         | $F(b) - F(a)$                       |
+| Continuous value rounded to $x$, to the nearest $\delta$  | $F(x + \delta/2) - F(x - \delta/2)$ |
+| Exact value $x$, recorded only if more than $a$ and at most $b$ (truncated) | $\dfrac{f(x)}{F(b) - F(a)}$ |
+
+The terms for censored data assume that the censoring gives no other information about the value.
+Rounding can usually be ignored if $\delta$ is much smaller than the standard deviation, but matters where the density changes quickly, such as near zero for a Gamma distribution with a small shape.
+
+For example, suppose that February totals of more than 60 mm had only been recorded as "more than 60".
+
+```{r}
+#| label: censored
+
+is_censored <- rain > 60
+minus_log_lik <- function(log_par) {
+  dist <- dist_gamma(exp(log_par[1]), exp(log_par[2]))
+  -log_likelihood(dist, list(rain[!is_censored])) -
+    sum(is_censored) * log(1 - cdf(dist, 60))
+}
+exp(optim(log(c(shape = 1, rate = 0.02)), minus_log_lik)$par)
+```
+
+```{r}
+#| label: censored-numbers
+#| include: false
+
+censored_fit <- exp(optim(log(c(1, 0.02)), minus_log_lik)$par)
+stopifnot(max(abs(censored_fit / gamma_fit$estimate - 1)) < 0.05)
+```
+
+Although `{r} sum(is_censored)` of the `{r} length(rain)` values are censored, the estimates are within 5% of those from the complete data.
+Leaving out the censored values, or replacing them by 60, would make the estimated mean too small.
+
+For truncated data, use `log_likelihood()` with a distribution from `dist_truncated()`, described in [Truncated distributions](truncated.qmd).
+
+## Bayesian inference {#bayesian}
+
+Bayesian inference treats the parameters as random variables.
+The **prior** density $\pi(\theta)$ describes what is known about $\theta$ before seeing the data, and the **posterior** density describes what is known afterwards:
+$$
+  \pi(\theta \mid x_1,\dots,x_n) \propto \pi(\theta) \prod_{i=1}^n f(x_i; \theta).
+$$
+The **predictive distribution** of a new observation averages $f(x; \theta)$ over the posterior, so it allows for uncertainty in the parameters.
+
+A prior is **conjugate** if the posterior belongs to the same family of distributions as the prior.
+Conjugate priors exist for every regular exponential family [@DiaconisYlvisaker1979].
+In this table, $a$ and $b$ are the parameters of the prior, and sums are over the $n$ observations.
+
+| Data                                                            | Prior                                                  | Posterior                                                            | Predictive distribution                            |
+| :-------------------------- | :---------------------- | :-------------------------------- | :-------------------- |
+| [Bernoulli](bernoulli.qmd) probability $p$                     | $p \sim \text{Beta}(a, b)$                             | $\text{Beta}(a + \sum x_i,\, b + n - \sum x_i)$                      | Bernoulli                                          |
+| [Binomial](binomial.qmd) probability $p$ (known size $m$)      | $p \sim \text{Beta}(a, b)$                             | $\text{Beta}(a + \sum x_i,\, b + nm - \sum x_i)$                     | [Beta-Binomial](beta-binomial.qmd)                 |
+| [Geometric](geometric.qmd) probability $p$ (counting failures) | $p \sim \text{Beta}(a, b)$                             | $\text{Beta}(a + n,\, b + \sum x_i)$                                 | Beta-Geometric                                     |
+| [Poisson](poisson.qmd) mean $\lambda$                          | $\lambda \sim \text{Gamma}(a, b)$                      | $\text{Gamma}(a + \sum x_i,\, b + n)$                                | [Negative Binomial](negative-binomial.qmd)         |
+| [Exponential](exponential.qmd) rate $\beta$                    | $\beta \sim \text{Gamma}(a, b)$                        | $\text{Gamma}(a + n,\, b + \sum x_i)$                                | [Pareto type II](pareto.qmd)                       |
+| [Gamma](gamma.qmd) rate $\beta$ (known shape $\alpha$)         | $\beta \sim \text{Gamma}(a, b)$                        | $\text{Gamma}(a + n\alpha,\, b + \sum x_i)$                          | Scaled [Beta prime](beta-prime.qmd)                |
+| [Normal](normal.qmd) mean $\mu$ (known variance $\sigma^2$)    | $\mu \sim \text{N}(a, b)$                              | $\text{N}(v(a/b + \sum x_i/\sigma^2),\, v)$                          | Normal                                             |
+| [Normal](normal.qmd) variance $\sigma^2$ (known mean $\mu$)    | $1/\sigma^2 \sim \text{Gamma}(a, b)$                   | $\text{Gamma}(a + \frac{n}{2},\, b + \frac{1}{2}\sum (x_i - \mu)^2)$ | Scaled and shifted [Student's *t*](student-t.qmd)  |
+| [Multinomial](multinomial.qmd) probabilities $\boldsymbol{p}$  | $\boldsymbol{p} \sim \text{Dirichlet}(\boldsymbol{a})$ | $\text{Dirichlet}(\boldsymbol{a} + \sum \boldsymbol{x}_i)$           | [Dirichlet-Multinomial](dirichlet-multinomial.qmd) |
+
+For the mean of a Normal distribution, $1/v = 1/b + n/\sigma^2$.
+
+Without a conjugate prior, the posterior is usually explored by simulation, such as Markov chain Monte Carlo.
+
+## When the standard theory fails {#failures}
+
+The large-sample results above need the log-likelihood to be smooth, with its maximum away from the edge of the possible values.
+These are the most common exceptions.
+
+- [**Support that depends on a parameter.**]{#support-parameter} For a [Uniform distribution](uniform.qmd) on $(0, \theta)$, the maximum likelihood estimator is the largest observation, which is always less than $\theta$.
+  Its error decreases in proportion to $1/n$ rather than $1/\sqrt{n}$, and is approximately Exponential rather than Normal.
+  @Smith1985 covers distributions with an unknown lower limit, such as the three-parameter [Weibull](weibull.qmd).
+  The standard theory applies if the shape is more than 2, but not if it is 2 or less.
+- [**Unbounded likelihood.**]{#unbounded} For a [mixture](mixtures.qmd) of Normal distributions with different variances, the likelihood tends to infinity when one mean is equal to an observation and the corresponding variance tends to zero [@KieferWolfowitz1956].
+  The likelihood of a three-parameter Weibull is also unbounded: for any shape less than 1, it tends to infinity as the lower limit approaches the smallest observation.
+  Use a sensible local maximum, or constrain the parameters.
+- [**Parameters on a boundary.**]{#boundary} A probability of zero in a mixture or an [inflated distribution](inflated.qmd) is at the edge of its possible values, and the estimator does not then have a Normal distribution.
+  When testing for extra zeros in a [Poisson distribution](poisson.qmd), for example, the likelihood ratio statistic in large samples is zero with probability 0.5, and otherwise has a Chi-squared distribution with 1 degree of freedom [@SelfLiang1987].
+  The result is more complicated for a mixture in which the parameters of the extra component are unknown.
+- [**Several maxima.**]{#several-maxima} The likelihood for the location of a [Cauchy distribution](cauchy.qmd) with known scale can have several local maxima.
+  In large samples, the number in addition to the global maximum has a Poisson distribution with mean $1/\pi$ [@Reeds1985].
+- [**No finite estimate.**]{#no-estimate} The likelihood can keep increasing as a parameter tends to infinity.
+  This happens for the size of a [Negative Binomial distribution](negative-binomial.qmd) when the sample variance, with divisor $n$, is no larger than the mean [@Simonsen1976; @Simonsen1980; @LevinReeds1977].
+  The limit is a Poisson distribution, which then fits better than any Negative Binomial distribution.
+- [**Nearly flat likelihood.**]{#flat} Very different parameters can fit almost equally well.
+  For a Binomial distribution with a large size and a small probability, both unknown, estimates of the size are highly unstable [@OlkinPetkauZidek1981].
+
+## Further reading {#further-reading}
+
+@Davison2003 covers likelihood and Bayesian methods, including non-regular models, with many examples.
