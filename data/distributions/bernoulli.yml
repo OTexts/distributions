@@ -1,0 +1,111 @@
+# See README.md in this folder for the fields
+
+name: Bernoulli
+title: Bernoulli distribution
+part: Univariate discrete
+constructor: dist_bernoulli
+notation: '\text{Bernoulli}(p)'
+parameters:
+  - name: prob
+    symbol: 'p'
+    label: p
+    title: Probability
+    domain: '0 \le p \le 1'
+    type: probability
+    range: [0, 1]
+    step: 0.01
+    default: 0.3
+axes: {xlim: [0, 1], ylim: [0, 1]}
+support:
+  tex: 'x \in \{0, 1\}'
+facts:
+  mass:
+    tex: 'f(x) = p^x(1 - p)^{1-x}'
+    r: prob^x * (1 - prob)^(1 - x)
+  cdf:
+    tex: 'F(x) = 1 - p'
+    when: '0 \le x < 1'
+    r: ifelse(x < 1, 1 - prob, 1)
+  quantile:
+    tex: 'Q(u) = 0 \text{ if } u \le 1 - p,\quad 1 \text{ if } u > 1 - p'
+    r: ifelse(p <= 1 - prob, 0, 1)
+  mean:
+    tex: 'p'
+    r: prob
+  median:
+    tex: '0 \text{ if } p \le \tfrac12,\quad 1 \text{ if } p > \tfrac12'
+    r: ifelse(prob <= 1 / 2, 0, 1)
+  mode:
+    tex: '0 \text{ if } p \le \tfrac12,\quad 1 \text{ if } p \ge \tfrac12'
+    r: ifelse(prob <= 1 / 2, 0, 1)
+  variance:
+    tex: 'p(1 - p)'
+    r: prob * (1 - prob)
+  skewness:
+    tex: '\dfrac{1 - 2p}{\sqrt{p(1 - p)}}'
+    r: (1 - 2 * prob) / sqrt(prob * (1 - prob))
+  kurtosis:
+    tex: '\dfrac{1}{p(1 - p)} - 6'
+    r: 1 / (prob * (1 - prob)) - 6
+  entropy:
+    tex: '-p\log p - (1 - p)\log(1 - p)'
+    r: -prob * log(prob) - (1 - prob) * log(1 - prob)
+  moment:
+    tex: 'p'
+    note: 'for $r = 1, 2, \dots$'
+    r: prob
+  cumulant:
+    tex: '\kappa_1 = p \text{ and } \kappa_{r+1} = p(1 - p)\dfrac{d\kappa_r}{dp}'
+    r: c(prob, prob * (1 - prob), prob * (1 - prob) * (1 - 2 * prob), prob * (1 - prob) * (1 - 6 * prob * (1 - prob)))[r]
+  mgf:
+    tex: 'M(t) = 1 - p + pe^t'
+    r: 1 - prob + prob * exp(t)
+    r_t: 0.8
+  cf:
+    tex: '\varphi(t) = 1 - p + pe^{it}'
+    r: 1 - prob + prob * exp(1i * t)
+    r_t: 0.7
+  pgf:
+    tex: 'G(s) = 1 - p + ps'
+    r: 1 - prob + prob * s
+    r_s: 0.6
+related:
+  - to: binomial
+    type: Special case
+    text: '$X \sim \text{Binomial}(1, p)$.'
+    lhs: dens1(X, 0:1)
+    rhs: dens1(dist_binomial(1, prob), 0:1)
+  - to: categorical
+    type: Special case
+    text: '$X$ has a Categorical distribution with two categories.'
+    lhs: dens1(X, 0:1)
+    rhs: dens1(dist_categorical(list(c(1 - prob, prob))), 1:2)
+  - to: bernoulli
+    type: Reflection
+    text: '$1 - X \sim \text{Bernoulli}(1 - p)$.'
+    lhs: dens1(X, 1:0)
+    rhs: dens1(dist_bernoulli(1 - prob), 0:1)
+  - to: bernoulli
+    type: Product
+    text: 'If $Y \sim \text{Bernoulli}(p_2)$ is independent of $X$, then $XY \sim \text{Bernoulli}(pp_2)$.'
+    lhs: dens1(X, 1) * dens1(dist_bernoulli(0.4), 1)
+    rhs: dens1(dist_bernoulli(0.4 * prob), 1)
+  - to: binomial
+    type: Sum
+    text: 'If $X_1,\dots,X_n$ are independent $\text{Bernoulli}(p)$ variables, then $\sum_i X_i \sim \text{Binomial}(n, p)$.'
+    lhs: c(dens1(X, 0)^2, 2 * dens1(X, 0) * dens1(X, 1), dens1(X, 1)^2) # n = 2
+    rhs: dens1(dist_binomial(2, prob), 0:2)
+  - to: geometric
+    type: Repeated trials
+    text: 'The number of independent $\text{Bernoulli}(p)$ trials equal to 0 before the first equal to 1 has a Geometric distribution with probability $p$.'
+    lhs: dens1(X, 0)^(0:5) * dens1(X, 1)
+    rhs: dens1(dist_geometric(prob), 0:5)
+  - to: uniform
+    type: Threshold
+    text: 'If $U \sim \text{Uniform}(0, 1)$, then the indicator of $U \le p$ has a $\text{Bernoulli}(p)$ distribution.'
+    lhs: cdf1(dist_uniform(0, 1), prob)
+    rhs: dens1(X, 1)
+tests:
+  - {prob: 0.3}
+  - {prob: 0.5}
+  - {prob: 0.85}

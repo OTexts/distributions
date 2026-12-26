@@ -1,3 +1,191 @@
 # Bernoulli distribution {#sec-bernoulli .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("bernoulli"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Bernoulli distribution describes a single trial with two possible outcomes, such as success or failure, coded as 1 and 0.
+This is the building block of the [Binomial](binomial.qmd), [Geometric](geometric.qmd) and [Negative Binomial](negative-binomial.qmd) distributions.
+We refer to a Bernoulli distribution with probability of success $p$ as $\text{Bernoulli}(p)$.
+
+## Probability mass function
+
+@fig-bernoulli-mass shows the two probabilities for any value of $p$.
+
+```{r}
+#| label: mass-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+prob <- 0.3
+dist <- dist_bernoulli(prob)
+mass <- data.frame(x = 0:1, probability = density(dist, 0:1)[[1]])
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean(dist), as.numeric(median(dist)), as.numeric(prob > 0.5)),
+  y = -c(0.05, 0.1, 0.15)
+)
+ggplot(mass, aes(x)) +
+  geom_segment(
+    aes(xend = x, y = 0, yend = probability),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_point(aes(y = probability), colour = "#0072B2", size = 2) +
+  geom_point(aes(y = y, colour = name), data = averages, size = 2.5) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  labs(x = "x", y = "Probability f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-bernoulli-mass
+//| echo: false
+//| fig-cap: "Probability mass function of the Bernoulli distribution, with its mean, median and mode marked below the axis."
+
+explorer({Plot, Inputs}, spec)
+```
+
+The **probability** $p$ is the only parameter, and is also the mean.
+The standard deviation is largest when $p = 0.5$, and decreases to zero as $p$ approaches 0 or 1.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("bernoulli")
+```
+:::
+
+The quantile function is written as $Q(u)$ here, because $p$ is the parameter.
+
+## Using distributional
+
+Create a Bernoulli distribution with `dist_bernoulli()`, which has one argument, `prob`.
+Simulated values and quantiles are `TRUE` or `FALSE`, not 1 or 0.
+
+```{r}
+#| label: create
+
+dist <- dist_bernoulli(prob = 0.3)
+dist
+generate(dist, 5)
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_bernoulli(prob = 0.3)
+mean(dist)
+variance(dist)
+density(dist, 0:1)
+generate(dist, 10)
+```
+
+## Parameterisations
+
+The probability is sometimes replaced by the odds or the log odds, which can take any positive value and any real value.
+
+| Parameter                       | Conversion to probability $p$    | Mean                 | Variance                 |
+| :--                             | :--                              | :--                  | :--                      |
+| Odds $\omega = p/(1 - p)$       | $p = \omega/(1 + \omega)$        | $\omega/(1 + \omega)$ | $\omega/(1 + \omega)^2$ |
+| Log odds $\eta$                 | $p = 1/(1 + e^{-\eta})$          | $1/(1 + e^{-\eta})$  | $e^\eta/(1 + e^\eta)^2$  |
+
+The log odds, or logit, is used in logistic regression, where $\eta$ is a linear function of the predictors.
+
+| Software           | Function                          | Uses        |
+| :--                | :--                               | :--         |
+| **distributional** | `dist_bernoulli(prob)`            | Probability |
+| Base R             | `dbinom(x, size = 1, prob)`       | Probability |
+| Stan               | `bernoulli(theta)`                | Probability |
+| Stan               | `bernoulli_logit(alpha)`          | Log odds    |
+| SciPy              | `bernoulli(p)`                    | Probability |
+| Excel              | `BINOM.DIST(x, 1, p, cumulative)` | Probability |
+
+## Where it comes from
+
+Every event $A$ has an **indicator variable**, which is 1 if $A$ happens and 0 if not.
+The indicator has a $\text{Bernoulli}(p)$ distribution with $p = \text{P}(A)$.
+Because the mean of an indicator is the probability of the event, results about means also apply to probabilities.
+For example, the mean of the number of events that happen is the sum of their probabilities, even if the events are dependent.
+
+A continuous variable $X$ with cdf $F$ becomes a Bernoulli variable when only the event $X > c$ is recorded, with $p = 1 - F(c)$.
+In logistic regression, $X$ can be regarded as an unobserved [Logistic](logistic.qmd) variable, and in probit regression as an unobserved [Normal](normal.qmd) variable.
+
+A sequence of independent trials with the same probability of success is called a **Bernoulli process**.
+Different features of the sequence lead to different distributions.
+
+| Variable                                      | Distribution                               |
+| :--                                           | :--                                        |
+| Result of one trial                           | Bernoulli                                  |
+| Number of successes in $n$ trials             | [Binomial](binomial.qmd)                   |
+| Number of failures before the first success   | [Geometric](geometric.qmd)                 |
+| Number of failures before the $n$th success   | [Negative Binomial](negative-binomial.qmd) |
+
+## Properties
+
+**Powers.** Since $0^r = 0$ and $1^r = 1$, $X^r = X$ for every $r > 0$, so all the moments about zero are equal to $p$.
+
+**Only two values.** Every distribution on $\{0, 1\}$ is a Bernoulli distribution.
+Any variable that takes only two values $a$ and $b$ can be written as $a + (b - a)X$, where $X$ has a Bernoulli distribution.
+
+**Largest variance.** The variance is at most $1/4$, when $p = 0.5$.
+Of all distributions on the interval $[0, 1]$ with mean $p$, the Bernoulli has the largest variance.
+
+**Smallest kurtosis.** The excess kurtosis is $-2$ when $p = 0.5$, the smallest possible value for any distribution.
+
+**Exponential family.** The log probability is
+$$
+  \log f(x) = x\log\frac{p}{1 - p} + \log(1 - p),
+$$
+so the Bernoulli distribution is a member of the [exponential family](families.qmd), with the log odds as the natural parameter and $x$ as the sufficient statistic.
+
+## Related distributions
+
+In this table, $X \sim \text{Bernoulli}(p)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("bernoulli")
+```
+
+A **Rademacher** variable takes the values $-1$ and 1 with equal probability.
+If $X \sim \text{Bernoulli}(0.5)$, then $2X - 1$ has this distribution, which has mean 0 and variance 1.
+Rademacher variables are used to give random signs to residuals in the wild bootstrap.
+
+## Estimation {#estimation}
+
+The number of successes in $n$ independent trials contains all the information about $p$, and has a Binomial distribution.
+Estimators, confidence intervals and Bayesian inference are therefore described in the [Binomial chapter](binomial.qmd#estimation).
+The maximum likelihood estimate is the proportion of successes.
+
+## Notes
+
+- **Dependent trials.** For two Bernoulli variables, zero correlation implies independence, which is not true in general.
+  For three or more, even independence of every pair does not imply that they are all independent.
+- **More than two outcomes.** The [Categorical distribution](categorical.qmd) describes a trial with several possible outcomes.
+- **History.** The name refers to Jacob Bernoulli, whose book *Ars Conjectandi* was published in 1713, after his death.
+  The book includes the first proof of the law of large numbers, for repeated trials with two outcomes [@Stigler1986].
+- **Further reading.** @JohnsonKempKotz2005 cover the Bernoulli distribution with the Binomial.
