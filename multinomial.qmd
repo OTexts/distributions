@@ -1,3 +1,294 @@
 # Multinomial distribution {#sec-multinomial .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Multinomial distribution describes the numbers of results in each of several categories, in a fixed number of independent trials, such as the numbers of voters who choose each party in a random sample, or the numbers of 1s, 2s, …, 6s in a set of rolls of a die.
+It extends the [Binomial distribution](binomial.qmd) to more than two categories.
+We refer to a Multinomial distribution with $n$ trials and probabilities $\boldsymbol{p} = (p_1,\dots,p_k)$ as $\text{Multinomial}(n, \boldsymbol{p})$.
+
+## Probability mass function
+
+@fig-multinomial-mass shows the probabilities for three categories.
+Only the first two counts are plotted, because the third is $x_3 = n - x_1 - x_2$.
+The area of each point is proportional to its probability, and the small grey dots show all the possible values.
+
+```{r}
+#| label: mass-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+n <- 6
+prob <- c(0.5, 0.3, 0.2)
+dist <- dist_multinomial(size = n, prob = list(prob))
+counts <- expand.grid(x1 = 0:n, x2 = 0:n) |>
+  subset(x1 + x2 <= n) |>
+  transform(x3 = n - x1 - x2)
+counts$probability <- density(dist, as.matrix(counts))[[1]]
+ggplot(counts, aes(x1, x2)) +
+  geom_point(size = 0.5, colour = "grey60") +
+  geom_point(aes(size = probability), colour = "#0072B2") +
+  annotate("point", x = n * prob[1], y = n * prob[2], colour = "#D55E00", size = 2) +
+  scale_size_area(max_size = 15) +
+  labs(size = "Probability")
+```
+
+```{ojs}
+//| echo: false
+
+import {multinomialMass} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-multinomial-mass
+//| echo: false
+//| fig-cap: "Probabilities of the Multinomial distribution with three categories. The mean is marked in orange-red."
+
+multinomialMass({Plot, Inputs})
+```
+
+- The **size** $n$ is the number of trials, and the total of the counts.
+- The **probabilities** $p_1,\dots,p_k$ add to 1, and control the mean of each count.
+- The counts are negatively correlated, because a larger count in one category leaves fewer trials for the others.
+  The most likely values in @fig-multinomial-mass therefore slope downwards.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("multinomial")
+```
+:::
+
+## Using distributional
+
+Create a Multinomial distribution with `dist_multinomial()`.
+The probabilities are given in a list, with one vector for each distribution, and are rescaled if they don't add to 1.
+
+```{r}
+#| label: create
+
+dist <- dist_multinomial(size = 6, prob = list(c(0.5, 0.3, 0.2)))
+mean(dist)
+density(dist, cbind(3, 2, 1))
+```
+
+The functions that apply to every multivariate distribution are described in [Multivariate distributions](multivariate.qmd#using).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_multinomial(size = 6, prob = list(c(0.5, 0.3, 0.2)))
+mean(dist)
+covariance(dist)
+generate(dist, 5)
+```
+
+## Parameterisations
+
+Only $k - 1$ of the probabilities can be chosen freely.
+In regression models, the probabilities are replaced by log odds relative to one of the categories, such as the last:
+$$
+  \eta_i = \log\frac{p_i}{p_k}
+  \qquad\text{and}\qquad
+  p_i = \frac{e^{\eta_i}}{\sum_{j=1}^k e^{\eta_j}},
+$$
+where $\eta_k = 0$.
+The conversion from log odds to probabilities is called the softmax function.
+
+| Software           | Function                          | Size                  | Probabilities            |
+| :--                | :--                               | :--                   | :--                      |
+| **distributional** | `dist_multinomial(size, prob)`    | Given                 | Rescaled to add to 1     |
+| Base R             | `dmultinom(x, size, prob)`        | Total of `x`, if omitted | Rescaled to add to 1  |
+| Stan               | `multinomial(theta)`              | Total of the counts   | Must add to 1            |
+| Stan               | `multinomial_logit(gamma)`        | Total of the counts   | Log odds                 |
+| SciPy              | `multinomial(n, p)`               | Given                 | Must add to 1            |
+
+: {tbl-colwidths="[20,34,22,24]"}
+
+The [Categorical distribution](categorical.qmd) is the case $n = 1$, although the result is then usually recorded as the number of the category, not as a vector of counts.
+The two names are often confused, particularly in machine learning.
+
+## Where it comes from
+
+Suppose there are $n$ independent trials, and each has a result in category $i$ with probability $p_i$, for $i = 1,\dots,k$.
+Then the numbers of results in the $k$ categories have a $\text{Multinomial}(n, \boldsymbol{p})$ distribution.
+
+The same distribution arises when the total is not fixed in advance.
+If the counts in the categories are independent [Poisson](poisson.qmd) variables with means $\lambda_1,\dots,\lambda_k$, then given that their total is $n$, the counts are Multinomial with $p_i = \lambda_i/\sum_j\lambda_j$.
+For this reason, tables of counts can be analysed with Poisson regression, even if the total was fixed.
+
+::: {.callout-note collapse="true"}
+## Derivation of the probabilities
+
+Any particular sequence of results with $x_i$ in category $i$ has probability $p_1^{x_1}\cdots p_k^{x_k}$, because the trials are independent.
+The number of such sequences is the number of ways to divide $n$ trials into groups of sizes $x_1,\dots,x_k$, which is the multinomial coefficient $n!/(x_1!\cdots x_k!)$.
+The product of the two is the probability of the counts.
+:::
+
+## Properties
+
+### Merging categories {#merging}
+
+If categories are merged, the new counts are Multinomial, with the probabilities of the merged categories added together.
+For example, if $(X_1, X_2, X_3, X_4) \sim \text{Multinomial}(n, \boldsymbol{p})$, then
+$$
+  (X_1, X_2, X_3 + X_4) \sim \text{Multinomial}\{n, (p_1, p_2, p_3 + p_4)\}.
+$$
+Merging all categories except one shows that each count has a Binomial distribution, $X_i \sim \text{Binomial}(n, p_i)$.
+
+### Conditional distributions {#conditionals}
+
+If some of the counts are known, the others are Multinomial, with the remaining trials and with probabilities rescaled to add to 1.
+For example,
+$$
+  (X_2,\dots,X_k) \mid X_1 = x_1 \sim
+  \text{Multinomial}\left\{ n - x_1, \left( \frac{p_2}{1 - p_1},\dots,\frac{p_k}{1 - p_1} \right) \right\}.
+$$
+So the counts can be simulated one at a time from Binomial distributions:
+$$
+  \begin{aligned}
+    X_1                  & \sim \text{Binomial}(n, p_1),                                              \\
+    X_2 \mid X_1         & \sim \text{Binomial}\left( n - X_1, \frac{p_2}{1 - p_1} \right),           \\
+    X_3 \mid X_1, X_2    & \sim \text{Binomial}\left( n - X_1 - X_2, \frac{p_3}{1 - p_1 - p_2} \right),
+  \end{aligned}
+$$
+and so on.
+
+### Other properties
+
+**Correlation.** The correlation of two counts does not depend on $n$.
+When all the probabilities are equal, every correlation is $-1/(k - 1)$.
+
+**Differences.** The variance of the difference between two counts is
+$$
+  \text{Var}(X_i - X_j) = n\{p_i + p_j - (p_i - p_j)^2\},
+$$
+which is larger than for independent counts, because of the negative covariance.
+This result gives the margin of error for the lead of one candidate over another in an opinion poll.
+
+**Singular covariance matrix.** The counts add to $n$, so the covariance matrix has no inverse.
+Leave out one of the categories if an inverse is needed.
+
+**Exponential family.** When $n$ is known, the Multinomial distribution is a member of the [exponential family](families.qmd), with the log odds $\log(p_i/p_k)$, for $i = 1,\dots,k - 1$, as natural parameters and the counts $x_1,\dots,x_{k-1}$ as sufficient statistics.
+
+## Related distributions
+
+In this table, $\boldsymbol{X} \sim \text{Multinomial}(n, \boldsymbol{p})$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("multinomial")
+```
+
+**Without replacement.** The Multinomial applies to sampling with replacement.
+Without replacement, the counts have a [Multivariate Hypergeometric distribution](multivariate-hypergeometric.qmd).
+
+**Negative Multinomial.** If the trials continue until there have been $m$ results in one particular category, the counts in the other categories have a Negative Multinomial distribution, which extends the [Negative Binomial](negative-binomial.qmd).
+The total is then random, and the counts are positively correlated.
+
+## Estimation {#estimation}
+
+Suppose the counts $x_1,\dots,x_k$ are observed in $n$ trials.
+General methods are described in [Estimation](estimation.qmd).
+
+### Maximum likelihood
+
+The maximum likelihood estimates are the observed proportions, $\hat{p}_i = x_i/n$.
+They are unbiased, with
+$$
+  \text{Var}(\hat{p}_i) = \frac{p_i(1 - p_i)}{n}
+  \qquad\text{and}\qquad
+  \text{Cov}(\hat{p}_i, \hat{p}_j) = -\frac{p_ip_j}{n}.
+$$
+An interval for a single probability can be found with the [Binomial methods](binomial.qmd#confidence-intervals).
+@Goodman1965 gives intervals that contain all $k$ probabilities at once with a given confidence.
+
+### Testing given probabilities {#tests}
+
+If $\boldsymbol{p}$ is specified by a hypothesis, the statistic
+$$
+  \sum_{i=1}^k \frac{(x_i - np_i)^2}{np_i}
+$$
+has approximately a [Chi-squared distribution](chi-squared.qmd) with $k - 1$ degrees of freedom when the hypothesis is true and $n$ is large [@Pearson1900].
+If $q$ parameters have been estimated from the counts by maximum likelihood to find $\boldsymbol{p}$, there are $k - 1 - q$ degrees of freedom.
+
+### Bayesian inference
+
+The [Dirichlet distribution](dirichlet.qmd) is the [conjugate prior](estimation.qmd#bayesian).
+If the prior for $\boldsymbol{p}$ is $\text{Dirichlet}(\alpha_1,\dots,\alpha_k)$, the posterior is $\text{Dirichlet}(\alpha_1 + x_1,\dots,\alpha_k + x_k)$.
+The counts in future trials then have a [Dirichlet-Multinomial distribution](dirichlet-multinomial.qmd).
+
+## Example: Mendel's peas
+
+@Mendel1866 crossed pea plants that differed in the shape and colour of their seeds.
+According to his theory, the two characters are inherited independently, and the four types of seed in the second generation have probabilities in the ratio 9 : 3 : 3 : 1.
+
+```{r}
+#| label: peas
+#| message: false
+
+library(dplyr)
+
+peas <- tibble(
+  type = c(
+    "Round, yellow",
+    "Round, green",
+    "Wrinkled, yellow",
+    "Wrinkled, green"
+  ),
+  seeds = c(315, 108, 101, 32),
+  p = c(9, 3, 3, 1) / 16
+) |>
+  mutate(
+    expected = sum(seeds) * p,
+    sd = sqrt(sum(seeds) * p * (1 - p))
+  )
+peas
+```
+
+All the counts are within one standard deviation of their expected values.
+The Chi-squared statistic combines the differences.
+
+```{r}
+#| label: peas-test
+
+peas |>
+  summarise(
+    statistic = sum((seeds - expected)^2 / expected),
+    p_value = 1 - cdf(dist_chisq(n() - 1), statistic)
+  )
+```
+
+```{r}
+#| label: peas-numbers
+#| include: false
+
+with(peas, {
+  stopifnot(sum(seeds) == 556, abs(seeds - expected) < sd)
+  p_value <<- pchisq(sum((seeds - expected)^2 / expected), 3, lower.tail = FALSE)
+})
+```
+
+If the theory is correct, `{r} round(100 * p_value)`% of experiments of this size would give a larger statistic, so the data agree with the theory very closely.
+@Fisher1936 combined the results of all Mendel's experiments, and concluded that the agreement was too close to be due to chance.
+
+## Notes
+
+- **Overdispersion.** Counts often vary more than the Multinomial allows, because the probabilities differ from one group of trials to another.
+  The [Dirichlet-Multinomial distribution](dirichlet-multinomial.qmd) allows for this variation.
+- **Numerical care.** For large $n$, the multinomial coefficient can overflow, so work with log probabilities, using `density(dist, x, log = TRUE)`.
+- **Further reading.** @JohnsonKotzBalakrishnan1997 give a comprehensive account.

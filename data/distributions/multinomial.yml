@@ -1,0 +1,97 @@
+# See README.md in this folder for the fields
+
+name: Multinomial
+title: Multinomial distribution
+part: Multivariate discrete
+multivariate: true
+constructor: dist_multinomial
+notation: '\text{Multinomial}(n, \boldsymbol{p})'
+parameters:
+  - name: size
+    domain: 'n \in \{1, 2, \dots\}'
+  - name: prob
+    domain: 'p_1,\dots,p_k \ge 0 \text{ with } \sum_i p_i = 1'
+support:
+  tex: 'x_1,\dots,x_k \in \{0, 1, \dots, n\} \text{ with } \sum_i x_i = n'
+facts:
+  mass:
+    tex: 'f(\boldsymbol{x}) = \dfrac{n!}{x_1!\cdots x_k!}\,p_1^{x_1}\cdots p_k^{x_k}'
+    r: apply(x, 1, \(z) factorial(size) / prod(factorial(z)) * prod(prob^z))
+  mean:
+    tex: '\text{E}[X_i] = np_i'
+    r: size * prob
+  mode:
+    tex: null
+    note: 'but any mode satisfies $np_i - 1 < x_i \le (n + k - 1)p_i$ for each $i$ with $p_i > 0$ [@Feller1968]'
+  covariance:
+    tex: '\text{Var}(X_i) = np_i(1 - p_i) \text{ and } \text{Cov}(X_i, X_j) = -np_ip_j \text{ for } i \ne j'
+    r: size * (diag(prob) - prob %o% prob)
+  correlation:
+    tex: '\text{Cor}(X_i, X_j) = -\sqrt{\dfrac{p_ip_j}{(1 - p_i)(1 - p_j)}} \text{ for } i \ne j'
+    r: with(list(o = prob / (1 - prob)), -sqrt(o %o% o) + diag(1 + o))
+  marginal:
+    text: '$X_i \sim \text{Binomial}(n, p_i)$. Subsets of the counts are [Multinomial](#merging) once the other categories are merged'
+  conditional:
+    text: '[Multinomial](#conditionals)'
+  entropy:
+    tex: null
+  mgf:
+    tex: 'M(\boldsymbol{t}) = \left( \sum_{i=1}^k p_ie^{t_i} \right)^n'
+    r: sum(prob * exp(t))^size
+  cf:
+    tex: '\varphi(\boldsymbol{t}) = \left( \sum_{i=1}^k p_ie^{it_i} \right)^n'
+    note: 'where the $i$ multiplying $t_i$ is $\sqrt{-1}$'
+    r: sum(prob * exp(1i * t))^size
+  pgf:
+    tex: 'G(\boldsymbol{s}) = \left( \sum_{i=1}^k p_is_i \right)^n'
+    r: sum(prob * s)^size
+related:
+  - to: binomial
+    type: Special case
+    text: 'If $k = 2$, then $X_1 \sim \text{Binomial}(n, p_1)$ and $X_2 = n - X_1$.'
+    lhs: dens1(dist_multinomial(4, list(c(0.3, 0.7))), cbind(0:4, 4:0))
+    rhs: dens1(dist_binomial(4, 0.3), 0:4)
+  - to: binomial
+    type: Marginal
+    text: '$X_i \sim \text{Binomial}(n, p_i)$.'
+    lhs: sapply(0:size, \(a) sum(dens1(X, cbind(a, 0:(size - a), (size - a):0))))
+    rhs: dens1(dist_binomial(size, prob[1]), 0:size)
+  - to: categorical
+    type: Special case
+    text: 'If $n = 1$, then $\boldsymbol{X}$ has a 1 in one position and 0 elsewhere, and the position has a Categorical distribution with probabilities $\boldsymbol{p}$.'
+    lhs: dens1(dist_multinomial(1, list(prob)), diag(3))
+    rhs: dens1(dist_categorical(list(prob)), 1:3)
+  - to: multinomial
+    type: Sum
+    text: 'If $\boldsymbol{Y} \sim \text{Multinomial}(m, \boldsymbol{p})$ is independent of $\boldsymbol{X}$, then $\boldsymbol{X} + \boldsymbol{Y} \sim \text{Multinomial}(n + m, \boldsymbol{p})$.'
+    # With m = 1, one more trial is in one of the three categories. At the point (n, 1, 0)
+    lhs: dens1(X, cbind(size - 1, 1, 0)) * prob[1] + dens1(X, cbind(size, 0, 0)) * prob[2]
+    rhs: dens1(dist_multinomial(size + 1, list(prob)), cbind(size, 1, 0))
+  - to: poisson
+    type: Conditional
+    text: 'If $Y_i \sim \text{Poisson}(\lambda_i)$ are independent for $i = 1,\dots,k$, then $(Y_1,\dots,Y_k) \mid \sum_i Y_i = n$ has a Multinomial distribution with size $n$ and probabilities $\lambda_i/\sum_j\lambda_j$.'
+    lhs: apply(x, 1, \(z) prod(stats::dpois(z, 4 * prob))) / dens1(dist_poisson(4), size)
+    rhs: dens1(X, x)
+  - to: dirichlet-multinomial
+    name: Dirichlet-Multinomial
+    type: Mixture
+    text: 'If $\boldsymbol{P} \sim \text{Dirichlet}(\boldsymbol{\alpha})$ and $\boldsymbol{Y} \mid \boldsymbol{P} \sim \text{Multinomial}(n, \boldsymbol{P})$, then $\boldsymbol{Y}$ has a Dirichlet-Multinomial distribution.'
+    # P(Y1 = n), as P1 has a Beta(2, 3) distribution when alpha = (2, 1, 2)
+    lhs: quad(\(u) u^size * dens1(dist_beta(2, 3), u), 0, 1)
+    rhs: gamma(5) * gamma(size + 2) / (gamma(size + 5) * gamma(2))
+  - to: multivariate-normal
+    name: Multivariate Normal
+    type: Limit
+    text: 'As $n \to \infty$, $(\boldsymbol{X} - n\boldsymbol{p})/\sqrt{n}$ converges to a Multivariate Normal distribution with mean $\boldsymbol{0}$ and covariance matrix $\text{diag}(\boldsymbol{p}) - \boldsymbol{p}\boldsymbol{p}^\top$, which is singular.'
+    lhs: 1e8 * dens1(dist_multinomial(1e8, list(prob)), cbind(1e8 * prob[1] + 1e3, 1e8 * prob[2] - 2e3, 1e8 * prob[3] + 1e3))
+    rhs: dens1(dist_multivariate_normal(list(c(0, 0)), list(diag(prob[1:2]) - prob[1:2] %o% prob[1:2])), cbind(0.1, -0.2))
+    tolerance: 1.0e-3
+  - to: chi-squared
+    type: Limit
+    text: 'As $n \to \infty$, $\sum_{i=1}^k (X_i - np_i)^2/(np_i)$ converges to $\chi^2_{k-1}$ if every $p_i > 0$.'
+    # The statistic is the quadratic form of the first k - 1 counts
+    lhs: sum(c(0.1, -0.2, 0.1)^2 / prob)
+    rhs: stats::mahalanobis(c(0.1, -0.2), 0, diag(prob[1:2]) - prob[1:2] %o% prob[1:2])
+tests:
+  - {size: 4, prob: [0.3, 0.5, 0.2]}
+  - {size: 6, prob: [0.1, 0.2, 0.7]}
