@@ -113,6 +113,7 @@ format:
     include-in-header:
       - file: js/live-on-request.html
       - file: js/sidebar.html
+      - file: js/function-links.html
     include-before-body:
       - file: js/no-javascript.html
     filters:

@@ -1,0 +1,16 @@
+test_that("each distributional function links to its help page", {
+  js <- readLines(here::here("js/function-links.html")) |>
+    stringr::str_match('^    "(\\w+)": "([\\w.-]+)",$')
+  js <- js[!is.na(js[, 1]), ]
+  pages <- setNames(js[, 3], js[, 2])
+
+  # Each help topic has a page with the same name on the pkgdown site
+  topics <- readRDS(system.file("help/aliases.rds", package = "distributional"))
+  expect_in(pages, topics)
+
+  exports <- getNamespaceExports("distributional")
+  unlisted <- setdiff(exports, names(pages))
+  # Constructors which aren't listed need a page of the same name
+  expect_match(unlisted, "^dist_")
+  expect_equal(unname(topics[unlisted]), unlisted)
+})

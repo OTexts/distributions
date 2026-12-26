@@ -1,0 +1,98 @@
+<script>
+// Link the distributional functions in R code to their help pages: in the text,
+// in chunks, in the interactive figures, and in the output of live R code. The live editor has no links,
+// because clicking there places the cursor.
+(() => {
+  const site = "https://pkg.mitchelloharawild.com/distributional/reference/";
+  // Constructors have pages of the same name, unless they are listed here.
+  // tests/test-function-links.R checks these against the package
+  const pages = {
+    "dist_percentile": "dist_quantile",
+    "cdf": "cdf",
+    "covariance": "covariance.distribution",
+    "density": "density.distribution",
+    "generate": "generate.distribution",
+    "has_symmetry": "has_symmetry",
+    "hdr": "hdr.distribution",
+    "hilo": "hilo.distribution",
+    "is_distribution": "is-distribution",
+    "is_hdr": "is_hdr",
+    "is_hilo": "is_hilo",
+    "kurtosis": "kurtosis",
+    "likelihood": "likelihood",
+    "log_likelihood": "likelihood",
+    "mean": "mean.distribution",
+    "median": "median.distribution",
+    "new_dist": "new_dist",
+    "new_hdr": "new_hdr",
+    "new_hilo": "new_hilo",
+    "parameters": "parameters",
+    "quantile": "quantile.distribution",
+    "skewness": "skewness",
+    "support": "support",
+    "variance": "variance.distribution",
+  };
+  // Base R functions, linked only when their first argument is a distribution:
+  // a variable whose name starts with "dist", or a call to a constructor
+  const shared = ["density", "mean", "median", "quantile"];
+
+  // `after` is the code which follows the name of the function
+  function url(name, after) {
+    if (!/^\s*\(/.test(after)) return;
+    if (shared.includes(name) && !/^\s*\(\s*(dist|\))/.test(after)) return;
+    const page = Object.hasOwn(pages, name) ? pages[name] : /^dist_\w+$/.test(name) && name;
+    return page && `${site}${page}.html`;
+  }
+
+  function link(href, ...content) {
+    const a = document.createElement("a");
+    a.className = "function-link";
+    a.href = href;
+    a.append(...content);
+    return a;
+  }
+
+  // Function names which the syntax highlighter has put in a span
+  function linkSpans(selector) {
+    document.querySelectorAll(selector).forEach((span) => {
+      if (span.querySelector("a")) return;
+      const rest = document.createRange();
+      rest.setStartAfter(span);
+      rest.setEndAfter(span.closest("code").lastChild);
+      const href = url(span.textContent, rest.toString());
+      if (href) span.append(link(href, ...span.childNodes));
+    });
+  }
+
+  // Code outside chunks is linked as a whole
+  function linkInline() {
+    document.querySelectorAll("main code:not(pre code, a code)").forEach((code) => {
+      if (code.querySelector("a")) return;
+      const [, name, after] = code.textContent.match(/^([\w.]+)(\(.*)$/s) ?? [];
+      const href = name && url(name, after);
+      if (href) code.append(link(href, ...code.childNodes));
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    linkInline();
+    linkSpans("main pre.r .fu");
+    // Figures and live output are added, and redrawn, after the page has loaded
+    new MutationObserver(() => {
+      linkInline();
+      linkSpans(".cell-output-container-webr pre.r .tok-function-variableName");
+    }).observe(document.querySelector("main"), { childList: true, subtree: true });
+  });
+})();
+</script>
+<style>
+/* Keep the colours of the code, with an underline to show that it is a link.
+   "main code" is needed to outrank Quarto's rule for links in code */
+main code a.function-link {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+main code a.function-link:hover {
+  text-decoration-style: solid;
+}
+</style>
