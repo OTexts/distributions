@@ -1,0 +1,124 @@
+# See README.md in this folder for the fields
+
+name: Negative Binomial
+title: Negative Binomial distribution
+aliases: [Pascal distribution, Pólya distribution]
+part: Univariate discrete
+constructor: dist_negative_binomial
+notation: '\text{Negative Binomial}(n, p)'
+parameters:
+  - name: size
+    symbol: 'n'
+    label: 'n'
+    domain: 'n > 0'
+    range: [0.2, 10]
+    step: 0.1
+    default: 3
+  - name: prob
+    symbol: 'p'
+    label: p
+    title: Probability
+    domain: '0 < p \le 1'
+    type: probability
+    range: [0.05, 1]
+    step: 0.01
+    default: 0.4
+support:
+  tex: 'x \in \{0, 1, 2, \dots\}'
+facts:
+  mass:
+    tex: 'f(x) = \dfrac{\Gamma(n + x)}{\Gamma(n)\,x!}\,p^n(1 - p)^x'
+    r: gamma(size + x) / (gamma(size) * factorial(x)) * prob^size * (1 - prob)^x
+  cdf:
+    tex: 'F(x) = I_p(n, \lfloor x \rfloor + 1)'
+    when: 'x \ge 0'
+    note: 'where $I_z(a, b)$ is the regularised incomplete beta function'
+    r: pbeta(prob, size, floor(x) + 1)
+  quantile:
+    tex: null
+  mean:
+    tex: '\dfrac{n(1 - p)}{p}'
+    r: size * (1 - prob) / prob
+  median:
+    tex: null
+  mode:
+    tex: '\left\lfloor \dfrac{(n - 1)(1 - p)}{p} \right\rfloor'
+    when: 'n > 1'
+    note: 'The mode is 0 if $n \le 1$. If $(n - 1)(1 - p)/p$ is a positive integer, the integer below it is also a mode.'
+    r: max(0, floor((size - 1) * (1 - prob) / prob))
+  variance:
+    tex: '\dfrac{n(1 - p)}{p^2}'
+    r: size * (1 - prob) / prob^2
+  skewness:
+    tex: '\dfrac{2 - p}{\sqrt{n(1 - p)}}'
+    r: (2 - prob) / sqrt(size * (1 - prob))
+  kurtosis:
+    tex: '\dfrac{6}{n} + \dfrac{p^2}{n(1 - p)}'
+    r: 6 / size + prob^2 / (size * (1 - prob))
+  entropy:
+    tex: null
+  moment:
+    tex: '\displaystyle\sum_{k=0}^r S(r, k)\,\dfrac{\Gamma(n + k)}{\Gamma(n)}\left( \dfrac{1 - p}{p} \right)^k'
+    note: 'for $r = 1, 2, \dots$, where $S(r, k)$ is a Stirling number of the second kind'
+    r: sum(sapply(0:r, \(k) sum((-1)^(k - 0:k) * choose(k, 0:k) * (0:k)^r) / factorial(k) * gamma(size + k) / gamma(size) * ((1 - prob) / prob)^k))
+  cumulant:
+    tex: '\kappa_1 = \dfrac{nq}{1 - q} \text{ and } \kappa_{r+1} = q\,\dfrac{d\kappa_r}{dq}'
+    note: 'where $q = 1 - p$'
+    r: size * c((1 - prob) / prob, (1 - prob) / prob^2, (1 - prob) * (2 - prob) / prob^3, (1 - prob) * (6 - 6 * prob + prob^2) / prob^4)[r]
+  mgf:
+    tex: 'M(t) = \left\{ \dfrac{p}{1 - (1 - p)e^t} \right\}^n'
+    when: 't < -\log(1 - p)'
+    r: (prob / (1 - (1 - prob) * exp(t)))^size
+    r_t: -log(1 - prob) / 3
+  cf:
+    tex: '\varphi(t) = \left\{ \dfrac{p}{1 - (1 - p)e^{it}} \right\}^n'
+    r: (prob / (1 - (1 - prob) * exp(1i * t)))^size
+    r_t: 0.7
+  pgf:
+    tex: 'G(s) = \left\{ \dfrac{p}{1 - (1 - p)s} \right\}^n'
+    r: (prob / (1 - (1 - prob) * s))^size
+    r_s: 0.6
+related:
+  - to: geometric
+    type: Special case
+    text: '$\text{Negative Binomial}(1, p)$ is $\text{Geometric}(p)$, counting failures.'
+    lhs: dens1(dist_negative_binomial(1, prob), 0:5)
+    rhs: dens1(dist_geometric(prob), 0:5)
+  - to: negative-binomial
+    type: Sum
+    text: 'If $Y \sim \text{Negative Binomial}(m, p)$ is independent of $X$, then $X + Y \sim \text{Negative Binomial}(n + m, p)$.'
+    lhs: sapply(x, \(z) sum(dens1(X, 0:z) * dens1(dist_negative_binomial(1.5, prob), z - 0:z)))
+    rhs: dens1(dist_negative_binomial(size + 1.5, prob), x)
+  - to: gamma
+    type: Mixture
+    text: 'If $\Lambda \sim \text{Gamma}(n, p/(1 - p))$ and $Y \mid \Lambda \sim \text{Poisson}(\Lambda)$, then $Y \sim \text{Negative Binomial}(n, p)$.'
+    # The substitution y = u^2 copes with a density which is infinite at zero
+    lhs: sapply(0:5, \(k) quad(\(u) 2 * u * stats::dpois(k, u^2) * dens1(dist_gamma(size, prob / (1 - prob)), u^2), 0, Inf))
+    rhs: dens1(X, 0:5)
+  - to: logarithmic
+    type: Random sum
+    text: 'If $N \sim \text{Poisson}(-n\log p)$, then the sum of $N$ independent Logarithmic variables with parameter $1 - p$ has a $\text{Negative Binomial}(n, p)$ distribution.'
+    # P(X = 0) and P(X = 1)
+    lhs: c(1, -size * log(prob) * dens1(dist_logarithmic(1 - prob), 1)) * dens1(dist_poisson(-size * log(prob)), 0)
+    rhs: dens1(X, 0:1)
+  - to: binomial
+    type: Repeated trials
+    text: 'If $n$ is an integer and $Y \sim \text{Binomial}(m, p)$, then $\text{P}(X \le m - n) = \text{P}(Y \ge n)$ for $m \ge n$.'
+    lhs: cdf1(dist_negative_binomial(3, prob), 0:4)
+    rhs: sapply(3:7, \(m) 1 - cdf1(dist_binomial(m, prob), 2))
+  - to: poisson
+    type: Limit
+    text: 'As $n \to \infty$ with the mean $\mu = n(1 - p)/p$ fixed, the distribution of $X$ converges to $\text{Poisson}(\mu)$.'
+    lhs: cdf1(dist_negative_binomial(1e8, 1e8 / (1e8 + 2)), 0:5)
+    rhs: cdf1(dist_poisson(2), 0:5)
+  - to: gamma
+    type: Limit
+    text: 'As $p \to 0$, $pX$ converges to $\text{Gamma}(n, 1)$.'
+    lhs: cdf1(dist_negative_binomial(size, 1e-6), 1:4 * 1e6)
+    rhs: cdf1(dist_gamma(size, 1), 1:4)
+    tolerance: 1.0e-4
+tests:
+  - {size: 0.7, prob: 0.6}
+  - {size: 1, prob: 0.5}
+  - {size: 3, prob: 0.4}
+  - {size: 8.5, prob: 0.85}
