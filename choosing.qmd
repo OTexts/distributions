@@ -1,3 +1,439 @@
 # Choosing and checking a distribution {#sec-choosing .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+This chapter describes how to choose a distribution for a set of data, and how to check whether it fits.
+The choice starts from the values that are possible and the process that produced them, and the parameters are then found by [estimation](estimation.qmd).
+The fitted distribution can be checked with graphs and tests, and compared with the alternatives.
+All the methods assume that the $n$ observations $x_1,\dots,x_n$ are independent and have the same distribution.
+
+## Support and process {#support}
+
+The [support](describing.qmd#support) of the distribution should match the values that are possible, not only those observed.
+Knowing how the data arose often reduces the choice to one or two distributions.
+The table lists common starting points, and the [Distribution finder](finder.qmd) has more.
+
+| Values | Process or type of data | Distributions |
+| :----- | :------- | :-------- |
+| Two outcomes | A single trial | [Bernoulli](bernoulli.qmd) |
+| Labels | A choice between categories | [Categorical](categorical.qmd) |
+| $0, 1, \dots, m$ | Successes in $m$ independent trials | [Binomial](binomial.qmd) |
+| | Successes when sampling without replacement | [Hypergeometric](hypergeometric.qmd) |
+| $0, 1, 2, \dots$ | Events at random times | [Poisson](poisson.qmd) |
+| | Events whose rate varies | [Negative Binomial](negative-binomial.qmd), [Poisson-Inverse Gaussian](poisson-inverse-gaussian.qmd) |
+| | Failures before one or more successes | [Geometric](geometric.qmd), [Negative Binomial](negative-binomial.qmd) |
+| Positive | Waiting times, lifetimes, amounts and sizes | [Exponential](exponential.qmd), [Gamma](gamma.qmd), [Weibull](weibull.qmd), [Lognormal](lognormal.qmd), [Inverse Gaussian](inverse-gaussian.qmd) |
+| Positive or exactly zero | Amounts with many zeros | [Inflated](inflated.qmd), [Tweedie](tweedie.qmd) |
+| Above a threshold | Large losses, floods, incomes | [Pareto](pareto.qmd), [Generalised Pareto](generalised-pareto.qmd) |
+| Between 0 and 1 | Proportions and probabilities | [Beta](beta.qmd) |
+| All real numbers | Measurements, errors, averages | [Normal](normal.qmd), [Logistic](logistic.qmd) |
+| | The same, with extreme values | [Student's *t*](student-t.qmd), [Laplace](laplace.qmd), [Cauchy](cauchy.qmd) |
+| All real numbers, or bounded on one side | Largest of many values | [Gumbel](gumbel.qmd), [Generalised Extreme Value](generalised-extreme-value.qmd) |
+
+A distribution with the wrong support can still be a useful approximation.
+Heights are always positive, but the probability that a fitted Normal distribution gives to negative heights is negligible.
+If only part of the range can be observed, a [truncated distribution](truncated.qmd) may be needed.
+
+### Shape {#shape}
+
+A histogram, or a [kernel density estimate](from-data.qmd#kernel), shows the number of peaks, the skewness and any unusual values.
+Several peaks suggest that groups have been combined, so model each group separately if the groups are known, and use a [mixture](mixtures.qmd) otherwise.
+Some summary statistics separate the common distributions.
+
+- **Counts.** The variance is equal to the mean for a Poisson distribution, smaller for a Binomial, and larger for a Negative Binomial.
+- **Positive values.** The [coefficient of variation](describing.qmd#moments) is 1 for an Exponential distribution.
+  For a Gamma or Weibull distribution, a value below 1 means that the shape is more than 1.
+- **Logarithms.** If the logarithms of the data have a symmetric histogram, a Lognormal distribution is a candidate.
+- **Tails.** Let $S(x)$ be the proportion of observations above $x$.
+  For an Exponential distribution, $\log S(x)$ is approximately a straight line when plotted against $x$.
+  For a [Pareto distribution](pareto.qmd), or another distribution with a [power-law tail](describing.qmd#tails), $\log S(x)$ is approximately straight for large $x$ when plotted against $\log x$.
+
+Sample skewness and kurtosis are poor guides in small samples, because both are strongly affected by one or two extreme values.
+
+### Example {#example}
+
+The examples in this chapter use the total rainfall in Melbourne each February, in millimetres, from the data described in the [Gamma chapter](gamma.qmd).
+The totals are positive and skewed to the right, so three distributions are fitted by [maximum likelihood](estimation.qmd#maximum-likelihood).
+
+```{r}
+#| label: fits
+#| message: false
+
+library(dplyr)
+library(lubridate)
+library(readr)
+
+rain <- read_csv("data/melbourne_rain.csv") |>
+  filter(month(month) == 2) |>
+  pull(rain)
+
+fit_lognormal <- function(x) {
+  y <- log(x)
+  dist_lognormal(mean(y), sqrt(mean((y - mean(y))^2)))
+}
+shape <- uniroot(
+  \(a) log(a) - digamma(a) - log(mean(rain)) + mean(log(rain)),
+  c(0.1, 10)
+)$root
+fits <- c(
+  Exponential = dist_exponential(1 / mean(rain)),
+  Gamma = dist_gamma(shape, shape / mean(rain)),
+  Lognormal = fit_lognormal(rain)
+)
+```
+
+## QQ plots {#qq-plots}
+
+A **quantile-quantile plot**, or QQ plot, compares the data with a distribution by plotting the ordered observations $x_{(1)} \le \dots \le x_{(n)}$ against quantiles of the distribution.
+If the distribution is suitable, the points are close to a straight line.
+A straight line is easier to judge than the shape of a histogram or a cdf, and the plot shows where the distribution fails to fit.
+Two samples can be compared in the same way, by plotting the quantiles of one against the quantiles of the other.
+
+**Plotting positions.** The $i$th smallest observation is plotted against $Q(p_i)$, where $Q$ is the quantile function and $p_i$ is close to $i/n$.
+The simplest choice is $p_i = i/(n + 1)$, which is the mean of $F(X_{(i)})$ for a continuous distribution with cdf $F$, because $F(X_{(i)})$ has a [Beta distribution](beta.qmd#order-statistics).
+Using $i/n$ would put the largest observation at $Q(1)$, which is often infinite.
+Other common choices are $(i - 0.5)/n$ and $(i - 0.3)/(n + 0.4)$, which is approximately the median of $F(X_{(i)})$.
+The choice mainly affects the points at each end.
+
+**Location and scale.** If $X = \mu + \sigma Z$ with $\sigma > 0$, the quantiles of $X$ are $\mu + \sigma Q_Z(p)$, where $Q_Z$ is the quantile function of $Z$.
+So the points are close to a line for any distribution in the same [location-scale family](families.qmd#location-scale), whatever its parameters, with an intercept of about $\mu$ and a slope of about $\sigma$.
+A single plot of the data against standard Normal quantiles therefore checks for any Normal distribution, before the parameters have been estimated.
+Taking logarithms gives similar plots for the Lognormal, Pareto and [Weibull](weibull.qmd) distributions.
+
+@fig-qq-patterns shows how different distributions look when compared with a Normal distribution.
+
+```{r}
+#| label: qq-patterns-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+n <- 100
+x <- sort(generate(dist_gamma(shape = 2, rate = 1), n)[[1]])
+qq <- data.frame(
+  observed = x,
+  normal = quantile(dist_normal(0, 1), seq(n) / (n + 1))[[1]]
+)
+ggplot(qq, aes(x = normal, y = observed)) +
+  geom_abline(intercept = mean(x), slope = sd(x)) +
+  geom_point(colour = "#E69F00") +
+  labs(x = "Standard Normal quantile", y = "Observation")
+```
+
+```{ojs}
+//| echo: false
+
+import {qqPatterns} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-qq-patterns
+//| echo: false
+//| fig-cap: "Density of a distribution, with the observations in a random sample marked on the axis (top), and a QQ plot of the sample against the Normal distribution (bottom). The line is for a Normal distribution with the same mean and standard deviation as the sample."
+
+qqPatterns({Plot, Inputs})
+```
+
+- Skewness to the right gives a curve that is above the line at both ends.
+  Skewness to the left gives a curve that is below the line at both ends.
+- Long tails give points below the line on the left and above it on the right.
+  Short tails do the opposite.
+- Two separate groups give two nearly straight sections joined by a steep one.
+- Even for a sample from a Normal distribution, the points at each end vary a lot.
+  Repeated samples show how much variation to expect.
+
+The variation can be added to the plot.
+If the distribution is correct and its parameters are known, $F(X_{(i)}) \sim \text{Beta}(i, n + 1 - i)$, so $X_{(i)}$ is between the quantiles of $X$ at the 0.025 and 0.975 quantiles of this Beta distribution with probability 0.95.
+@fig-rain-qq uses these limits for the rainfall data.
+The parameters are estimated from the same data, which brings the points closer to the line, so the probability for each point is then more than 0.95.
+The limits apply to each point separately, and it is common for a few of the points in a sample to be outside the band when the parameters are known.
+
+```{r}
+#| label: fig-rain-qq
+#| code-fold: true
+#| fig-asp: 0.42
+#| fig-cap: "QQ plots of February rainfall in Melbourne (orange) against three fitted distributions. If the distribution is correct, each point is in the shaded band with a probability of at least about 0.95."
+#| fig-alt: >-
+#|   Three scatterplots of the ordered rainfall totals against the quantiles of a fitted distribution, each with a diagonal line and a shaded band that widens to the right.
+#|   For the Exponential and Gamma distributions, the points follow the line and are all in the band.
+#|   For the Lognormal distribution, the points fall below the line and leave the band for large values, with the largest total about 240 where the fitted quantile is about 550.
+
+library(ggplot2)
+
+n <- length(rain)
+i <- seq(n)
+positions <- dist_beta(i, n + 1 - i)
+qq <- purrr::map(names(fits), \(name) {
+  data.frame(
+    distribution = name,
+    observed = sort(rain),
+    fitted = quantile(fits[name], i / (n + 1))[[1]],
+    lower = quantile(fits[name], quantile(positions, 0.025))[[1]],
+    upper = quantile(fits[name], quantile(positions, 0.975))[[1]]
+  )
+}) |>
+  purrr::list_rbind()
+ggplot(qq, aes(x = fitted)) +
+  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "#56B4E9", alpha = 0.4) +
+  geom_abline() +
+  geom_point(aes(y = observed), colour = "#E69F00", size = 1) +
+  facet_wrap(vars(distribution), scales = "free_x") +
+  coord_cartesian(ylim = c(0, 400)) +
+  labs(x = "Quantile of the fitted distribution (mm)", y = "Observed rainfall (mm)")
+```
+
+```{r}
+#| label: qq-numbers
+#| include: false
+
+inside <- with(qq, tapply(observed >= lower & observed <= upper, distribution, mean))
+largest <- qq[qq$distribution == "Lognormal", ][n, ]
+stopifnot(
+  inside[["Exponential"]] == 1,
+  inside[["Gamma"]] == 1,
+  inside[["Lognormal"]] < 0.95,
+  largest$fitted > 2 * largest$observed
+)
+```
+
+The Exponential and Gamma distributions both fit well.
+The Lognormal distribution has too long a tail: the largest total is `{r} sprintf("%.0f", largest$observed)` mm, but the corresponding quantile is `{r} sprintf("%.0f", largest$fitted)` mm.
+
+**PP plots.** A plot of $F(x_{(i)})$ against $p_i$ is called a **probability-probability plot**, or PP plot.
+Departures in the tails are hard to see, because both probabilities are then close to 0 or 1.
+@WilkGnanadesikan1968 discuss both types of plot.
+
+**Counts.** A QQ plot of counts has many tied points, and is hard to read.
+Compare the observed and expected number of observations at each value instead, as in the example for the [Binomial distribution](binomial.qmd#dice).
+
+## Tests of fit {#tests}
+
+A goodness of fit test gives a p-value for the hypothesis that the data come from a particular distribution, or from some member of a family of distributions.
+A large p-value does not show that the distribution is correct.
+In small samples, the tests rarely detect the wrong distribution, and in large samples, they reject any distribution that is only approximately right, even when it is good enough to use.
+A test is therefore most useful alongside a graph that shows the size and type of any departure.
+
+### Chi-squared test {#chi-squared}
+
+Divide the possible values into $K$ classes.
+Let $O_k$ be the number of observations in class $k$, and let $E_k$ be $n$ times the probability of the class.
+Pearson's statistic is
+$$
+  \chi^2 = \sum_{k=1}^K \frac{(O_k - E_k)^2}{E_k}.
+$$
+If the hypothesis is true, the distribution of the statistic in large samples is approximately [Chi-squared](chi-squared.qmd) with $K - 1$ degrees of freedom when the probabilities are known.
+If $q$ parameters are estimated from the counts $O_1,\dots,O_K$ by maximum likelihood, there are $K - 1 - q$ degrees of freedom.
+
+- **Small expected counts.** The usual advice is to combine classes until every $E_k$ is at least 5.
+  This is stricter than necessary, and @Cochran1954 recommended allowing smaller values in the tails, to avoid hiding the departures there.
+- **Estimates from the original data.** If the parameters are estimated from $x_1,\dots,x_n$ rather than from the counts, the Chi-squared distribution with $K - 1 - q$ degrees of freedom gives p-values that are too small.
+  The correct p-value is between those for $K - 1 - q$ and $K - 1$ degrees of freedom [@ChernoffLehmann1954].
+- **Continuous data.** The result depends on the choice of classes, and grouping discards information, so the tests below are usually better.
+
+### Kolmogorov test {#kolmogorov}
+
+The [empirical cdf](from-data.qmd#ecdf) $\hat{F}(x)$ is the proportion of observations that are at most $x$.
+The Kolmogorov statistic is the largest vertical distance between the empirical cdf and the cdf of the distribution:
+$$
+  \begin{aligned}
+    D_n & = \sup_x\, \lvert \hat{F}(x) - F(x) \rvert \\
+        & = \max_i\, \max\Big\{ \frac{i}{n} - F(x_{(i)}), \\
+        & \hspace{4.5em} F(x_{(i)}) - \frac{i - 1}{n} \Big\}.
+  \end{aligned}
+$$
+The second expression holds if $F$ is continuous.
+The distribution of $D_n$ is then the same for every $F$, provided that $F$ is completely specified in advance.
+As $n$ increases, the distribution of $\sqrt{n}\,D_n$ tends to the **Kolmogorov distribution** [@Kolmogorov1933], which has cdf
+$$
+  G(x) = 1 - 2\sum_{j=1}^\infty (-1)^{j-1} e^{-2j^2x^2}
+$$
+for $x > 0$.
+
+- The mean is $\sqrt{\pi/2}\,\log 2 \approx 0.869$, and the standard deviation is 0.260.
+- The 0.95 quantile is 1.358, so the hypothesis is rejected at the 5% level if $D_n > 1.358/\sqrt{n}$ in a large sample.
+- Without the absolute value, the largest value of $\sqrt{n}\{\hat{F}(x) - F(x)\}$ has a simpler limit, with survival function $e^{-2x^2}$.
+  This is a [Weibull distribution](weibull.qmd#rayleigh) with shape 2 and scale $1/\sqrt{2}$, also called a Rayleigh distribution.
+
+The test is available as `ks.test()` in R.
+For a discrete distribution, these limits give p-values that are too large.
+
+Andrei Kolmogorov (1903–1987) was a Russian mathematician, whose axioms are the foundation of probability theory.
+His compatriot Nikolai Smirnov (1900–1966) found the corresponding distribution for comparing two samples in 1939, and later published a table [@Smirnov1948], so the name Kolmogorov–Smirnov is used for both tests.
+
+### Estimated parameters {#estimated-parameters}
+
+If the parameters are estimated from the same data, the fitted cdf is closer to the empirical cdf than the true one usually is.
+The Kolmogorov distribution then gives p-values that are far too large.
+For a Normal distribution with estimated mean and variance, the 0.95 quantile of $\sqrt{n}\,D_n$ is about 0.89 rather than 1.36 in large samples.
+This version is called the **Lilliefors test**, after the American statistician Hubert Lilliefors (1928–2008), who published a table of the quantiles found by simulation [@Lilliefors1967].
+
+A **parametric bootstrap** gives an approximately valid p-value for most distributions, in large samples [@StuteEtAl1993].
+Simulate samples from the fitted distribution, estimate the parameters again from each one, and find the proportion with a statistic at least as large as the one observed.
+
+```{r}
+#| label: bootstrap-test
+
+ks_statistic <- function(x, dist) {
+  n <- length(x)
+  p <- cdf(dist, sort(x))[[1]]
+  sqrt(n) * max(seq(n) / n - p, p - (seq(n) - 1) / n)
+}
+observed <- ks_statistic(rain, fits["Lognormal"])
+simulated <- replicate(1000, {
+  x <- generate(fits["Lognormal"], length(rain))[[1]]
+  ks_statistic(x, fit_lognormal(x))
+})
+mean(simulated >= observed)
+```
+
+```{r}
+#| label: ks-numbers
+#| include: false
+
+kolmogorov_upper <- \(x) 2 * sum((-1)^(0:99) * exp(-2 * (1:100)^2 * x^2))
+stopifnot(
+  abs(kolmogorov_upper(1.358) - 0.05) < 1e-4,
+  kolmogorov_upper(observed) > 0.3,
+  mean(simulated >= observed) < 0.05
+)
+```
+
+So the Lognormal distribution is rejected at the 5% level.
+The Kolmogorov distribution would give a p-value of `{r} sprintf("%.2f", kolmogorov_upper(observed))`, and the poor fit would be missed.
+@fig-kolmogorov shows the reason.
+
+```{r}
+#| label: fig-kolmogorov
+#| code-fold: true
+#| fig-asp: 0.5
+#| fig-cap: "Histogram of $\\sqrt{n}\\,D_n$ for 1000 samples from the fitted Lognormal distribution, with the parameters estimated from each sample. The curve is the density of the Kolmogorov distribution, which is the limit when the parameters are known, and the orange line is the value for the rainfall data."
+#| fig-alt: >-
+#|   A histogram with a peak near 0.6, and nearly all of its area below 1.
+#|   The density curve is lower and wider, with a peak near 0.75 and a tail that extends to about 1.8.
+#|   A vertical line at 0.93 is in the upper tail of the histogram, but close to the centre of the density curve.
+
+library(ggplot2)
+
+kolmogorov_density <- function(x) {
+  k <- 1:100
+  purrr::map_dbl(x, \(x) 8 * x * sum((-1)^(k - 1) * k^2 * exp(-2 * k^2 * x^2)))
+}
+ggplot() +
+  geom_histogram(
+    aes(x = simulated, y = after_stat(density)),
+    binwidth = 0.05,
+    boundary = 0,
+    fill = "#56B4E9"
+  ) +
+  geom_function(
+    fun = kolmogorov_density,
+    xlim = c(0.2, 2),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_vline(xintercept = observed, colour = "#E69F00", linewidth = 1) +
+  labs(x = "Kolmogorov statistic multiplied by the square root of n", y = "Density")
+```
+
+### Other tests {#other-tests}
+
+The Kolmogorov statistic is not sensitive to differences in the tails, where both cdfs are close to 0 or 1.
+The **Anderson–Darling** statistic [@AndersonDarling1952] is a weighted average of $\{\hat{F}(x) - F(x)\}^2$, with weights that are largest in the tails:
+$$
+  A^2 = n\int_{-\infty}^\infty \frac{\{\hat{F}(x) - F(x)\}^2}{F(x)\{1 - F(x)\}}\, f(x)\,dx.
+$$
+The **Cramér–von Mises** statistic leaves out the denominator.
+Both can replace $D_n$ in the parametric bootstrap.
+For the fitted Lognormal distribution, the p-value from the Anderson–Darling statistic is less than 0.001, because the poor fit is mostly in the tails.
+
+Theodore Anderson (1918–2016) and Donald Darling (1915–2014) were American statisticians.
+The Swedish mathematician Harald Cramér (1893–1985) and the Austrian mathematician Richard von Mises (1883–1953) proposed similar statistics around 1930.
+
+For a Normal distribution, the **Shapiro–Wilk** test [@ShapiroWilk1965], available as `shapiro.test()`, compares two estimates of the variance, one of which is based on the slope of a QQ plot.
+The test allows for the estimated parameters, and usually detects departures more often than the Lilliefors test.
+The authors were the American statistician Samuel Shapiro (1930–2023) and the Canadian statistician Martin Wilk (1922–2013).
+
+## Comparing distributions {#aic}
+
+Several distributions often pass the checks above, and the one with the highest likelihood is not always the best choice, because extra parameters usually improve the fit to the data used for estimation, whether or not they are needed.
+**Akaike's information criterion** allows for this by adding a penalty for each parameter:
+$$
+  \text{AIC} = -2\ell(\hat\theta) + 2q,
+$$
+where $\ell(\hat\theta)$ is the maximised [log-likelihood](estimation.qmd#maximum-likelihood) and $q$ is the number of estimated parameters [@Akaike1974].
+The distribution with the smallest AIC is preferred.
+The Japanese statistician Hirotugu Akaike (1927–2009) derived the penalty by considering how well the fitted distribution describes new observations from the same source.
+
+```{r}
+#| label: rain-aic
+
+tibble(
+  distribution = names(fits),
+  log_lik = log_likelihood(fits, list(rain)),
+  q = c(1, 2, 2),
+  aic = -2 * log_lik + 2 * q
+)
+```
+
+```{r}
+#| label: aic-numbers
+#| include: false
+
+log_lik <- log_likelihood(fits, list(rain))
+aic <- -2 * log_lik + 2 * c(1, 2, 2)
+stopifnot(
+  abs(aic[2] - aic[1]) < 2,
+  aic[1] < aic[2],
+  aic[3] - aic[1] > 20,
+  abs(var(rain) / mean(rain)^2 - 1) < 0.2
+)
+```
+
+The Exponential and Gamma distributions are almost equal, and both are much better than the Lognormal.
+
+- Only differences in AIC have a meaning.
+  A difference of less than about 2 is too small to separate two distributions, and a difference of more than about 10 is strong evidence.
+- The smallest AIC can belong to a distribution that fits badly, if the others are worse, so a QQ plot is still needed.
+- The log-likelihoods must be for the same data, and on the same scale.
+  If a Normal distribution is fitted to $\log x_i$, subtract $\sum_i\log x_i$ from its log-likelihood to compare it with distributions fitted to $x_i$, or use a Lognormal distribution instead.
+- A density cannot be compared with a mass function.
+- The **Bayesian information criterion**, $\text{BIC} = -2\ell(\hat\theta) + q\log n$, has a larger penalty when $n \ge 8$, and so prefers simpler distributions [@Schwarz1978].
+- When one distribution is a special case of another, such as the Exponential and the Gamma, a [likelihood ratio test](estimation.qmd#confidence-intervals) can also be used.
+- The penalty of 2 for each parameter relies on the [standard theory](estimation.qmd#failures), which fails when a parameter is at the edge of its possible values.
+
+## After choosing {#after}
+
+When the same data are used to choose a distribution and to estimate its parameters, standard errors and intervals ignore the uncertainty about the choice, and are too optimistic.
+The effect is largest for extreme quantiles, because distributions that agree over the range of the data can differ greatly beyond that range.
+
+```{r}
+#| label: extreme-quantiles
+
+quantile(fits, 0.999)
+```
+
+```{r}
+#| label: extreme-numbers
+#| include: false
+
+stopifnot(
+  max(quantile(fits, 0.5)) / min(quantile(fits, 0.5)) < 1.25,
+  quantile(fits, 0.999)[3] > 3 * max(quantile(fits, 0.999)[1:2])
+)
+```
+
+The three medians are within 25% of each other, but the 0.999 quantile of the Lognormal distribution is more than three times as large as the others.
+If the results depend on such a quantile, report them for each distribution that fits, or use methods designed for the tail, such as the [Generalised Pareto distribution](generalised-pareto.qmd).
+
+If no standard distribution fits, the data can be used directly, as described in [Distributions from data](from-data.qmd).
+
+## Further reading {#further-reading}
+
+@DAgostinoStephens1986 cover graphical methods and tests of fit in detail, with tables for many distributions whose parameters are estimated.

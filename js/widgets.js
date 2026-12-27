@@ -1759,6 +1759,109 @@ export function skewedDensities({ Plot, Inputs }) {
   });
 }
 
+// ---- QQ plots of samples from different distributions, against a Normal ----
+
+export function qqPatterns({ Plot, Inputs }) {
+  const normal = { mu: 0, sigma: 1 };
+  const uniform = Math.random;
+  const z = () => distributions.normal.quantile(1 - uniform(), normal);
+  const component = (x, mu) => 0.5 * dnorm((x - mu) / 0.5) / 0.5;
+  const t = { df: 3, mu: 0, sigma: 1 };
+  const sources = {
+    Normal: { pdf: dnorm, xlim: [-4, 4], generate: z },
+    "Skewed to the right": {
+      pdf: (x) => (x > 0 ? x * Math.exp(-x) : 0),
+      xlim: [-0.5, 8],
+      generate: () => -Math.log((1 - uniform()) * (1 - uniform())),
+    },
+    "Skewed to the left": {
+      pdf: (x) => (x < 0 ? -x * Math.exp(x) : 0),
+      xlim: [-8, 0.5],
+      generate: () => Math.log((1 - uniform()) * (1 - uniform())),
+    },
+    "Long tails": {
+      pdf: (x) => distributions["student-t"].pdf(x, t),
+      xlim: [-8, 8],
+      generate: () => z() / Math.sqrt((z() ** 2 + z() ** 2 + z() ** 2) / 3),
+    },
+    "Short tails": {
+      pdf: (x) => (x >= 0 && x <= 1 ? 1 : 0),
+      xlim: [-0.25, 1.25],
+      generate: uniform,
+    },
+    "Two groups": {
+      pdf: (x) => component(x, -1.5) + component(x, 1.5),
+      xlim: [-4, 4],
+      generate: () => (uniform() < 0.5 ? -1.5 : 1.5) + 0.5 * z(),
+    },
+  };
+  const source = Inputs.select(Object.keys(sources), {
+    label: "Distribution",
+    value: "Skewed to the right",
+  });
+  const size = Inputs.range([10, 500], { value: 100, step: 10, label: "Sample size n" });
+  const button = Inputs.button("New sample");
+  let sample = [];
+  const simulate = () => {
+    sample = Array.from({ length: size.value }, sources[source.value].generate);
+    sample.sort((a, b) => a - b);
+  };
+  simulate();
+  [source, size, button].forEach((input) => input.addEventListener("input", simulate));
+
+  return figure([source, size, button], (plots, summary) => {
+    const { pdf, xlim } = sources[source.value];
+    const n = sample.length;
+    const mean = sample.reduce((a, b) => a + b) / n;
+    const sd = Math.sqrt(sample.reduce((sum, x) => sum + (x - mean) ** 2, 0) / (n - 1));
+    const points = sample.map((y, i) => ({
+      x: distributions.normal.quantile((i + 1) / (n + 1), normal),
+      y,
+    }));
+    const { width, height } = plotSize(plots);
+    const ends = [-3.2, 3.2].map((x) => ({ x, y: mean + sd * x }));
+    const values = [...sample, ...ends.map((d) => d.y)];
+    const density = curve(pdf, xlim);
+    const top = 1.08 * Math.max(...density.map((d) => d.y));
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height: Math.max(0.6 * height, 170),
+        ariaLabel: "Density of the distribution, with the sample",
+        ariaDescription: `${source.value}, with ${n} observations marked on the axis`,
+        x: { domain: xlim, label: "x" },
+        y: { domain: [0, top], label: "Density f(x)" },
+        marks: [
+          line(Plot, density, colours.curve),
+          Plot.ruleX(sample, {
+            y1: 0,
+            y2: 0.08 * top,
+            stroke: colours.event,
+            strokeOpacity: 0.6,
+            clip: true,
+          }),
+        ],
+      }),
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "QQ plot of the sample against a Normal distribution",
+        ariaDescription: `${n} points, with a line for a Normal distribution with the same mean and standard deviation`,
+        x: { domain: [-3.2, 3.2], label: "Standard Normal quantile" },
+        y: { domain: [Math.min(...values), Math.max(...values)], label: "Observation" },
+        marks: [
+          line(Plot, ends, colours.reference, 1.5),
+          Plot.dot(points, { x: "x", y: "y", fill: colours.event, r: 3 }),
+        ],
+      })
+    );
+    summary.replaceChildren(
+      item(dotKey(colours.event), "Observations"),
+      item(lineKey(colours.reference), "Normal, with the same mean and standard deviation")
+    );
+  });
+}
+
 // ---- Hypergeometric distributions approaching a Binomial ----
 
 export function hypergeometricLimit({ Plot, Inputs }) {
