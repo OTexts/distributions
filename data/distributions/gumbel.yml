@@ -1,0 +1,162 @@
+# See README.md in this folder for the fields
+
+name: Gumbel
+title: Gumbel distribution
+aliases: [Type I extreme value distribution, Extreme value distribution, Double exponential distribution, Log-Weibull distribution]
+part: Univariate continuous
+constructor: dist_gumbel
+notation: '\text{Gumbel}(\mu, \sigma)'
+parameters:
+  - name: alpha
+    symbol: '\mu'
+    label: μ
+    title: Location
+    domain: '-\infty < \mu < \infty'
+    type: real
+    range: [-5, 5]
+    step: 0.1
+    default: 0
+  - name: scale
+    symbol: '\sigma'
+    label: σ
+    title: Scale
+    domain: '\sigma > 0'
+    range: [0.5, 4]
+    step: 0.1
+    default: 1
+axes: {xlim: [-10, 15], ylim: [0, 0.75]}
+support:
+  tex: 'x \in (-\infty, \infty)'
+  lower: -.inf
+  upper: .inf
+facts:
+  density:
+    tex: 'f(x) = \dfrac{1}{\sigma}\,e^{-z}\exp(-e^{-z})'
+    note: 'where $z = (x - \mu)/\sigma$'
+    r: exp(-(x - alpha) / scale - exp(-(x - alpha) / scale)) / scale
+  cdf:
+    tex: 'F(x) = \exp\left\{ -e^{-(x - \mu)/\sigma} \right\}'
+    r: exp(-exp(-(x - alpha) / scale))
+  quantile:
+    tex: 'Q(p) = \mu - \sigma\log(-\log p)'
+    r: alpha - scale * log(-log(p))
+  mean:
+    tex: '\mu + \gamma\sigma'
+    note: 'where $\gamma \approx 0.5772$ is Euler''s constant'
+    r: alpha - digamma(1) * scale
+  median:
+    tex: '\mu - \sigma\log(\log 2)'
+    note: 'which is about $\mu + 0.367\sigma$'
+    r: alpha - scale * log(log(2))
+  mode:
+    tex: '\mu'
+    r: alpha
+  variance:
+    tex: '\dfrac{\pi^2\sigma^2}{6}'
+    r: pi^2 * scale^2 / 6
+  skewness:
+    tex: '\dfrac{12\sqrt{6}\,\zeta(3)}{\pi^3}'
+    note: 'which is about 1.140, where $\zeta(r) = \sum_{k=1}^\infty k^{-r}$ is the Riemann zeta function'
+    r: 12 * sqrt(6) * -psigamma(1, 2) / 2 / pi^3
+  kurtosis:
+    tex: '\dfrac{12}{5}'
+    r: 12 / 5
+  entropy:
+    tex: '\log\sigma + \gamma + 1'
+    r: log(scale) - digamma(1) + 1
+  moment:
+    tex: '\displaystyle\sum_{k=0}^r \binom{r}{k}\,\mu^{r-k}(-\sigma)^k\,\Gamma^{(k)}(1)'
+    note: 'for $r = 1, 2, \dots$, where $\Gamma^{(k)}$ is the $k$th derivative of the gamma function'
+    r: |
+      {
+        g <- -digamma(1)
+        zeta3 <- -psigamma(1, 2) / 2
+        # (-1)^k times the derivatives of the gamma function at 1
+        d <- c(1, g, g^2 + pi^2 / 6, g^3 + g * pi^2 / 2 + 2 * zeta3, g^4 + g^2 * pi^2 + 8 * g * zeta3 + 3 * pi^4 / 20)
+        k <- 0:r
+        sum(choose(r, k) * alpha^(r - k) * scale^k * d[k + 1])
+      }
+  cumulant:
+    tex: '\mu + \gamma\sigma \text{ if } r = 1,\quad (r - 1)!\,\zeta(r)\,\sigma^r \text{ if } r \ge 2'
+    r: (-scale)^r * psigamma(1, r - 1) + (r == 1) * alpha
+  mgf:
+    tex: 'M(t) = e^{\mu t}\,\Gamma(1 - \sigma t)'
+    note: 'for $t < 1/\sigma$, and infinite if $t \ge 1/\sigma$'
+    r: exp(alpha * t) * gamma(1 - scale * t)
+    r_t: 0.4 / scale
+  cf:
+    tex: '\varphi(t) = e^{i\mu t}\,\Gamma(1 - i\sigma t)'
+    # The gamma function of a complex number, by Stirling's series after a shift of 20
+    r: |
+      {
+        z <- 1 - 1i * scale * t
+        w <- z + 20
+        log_gamma <- (w - 0.5) * log(w) - w + log(2 * pi) / 2 + 1 / (12 * w) - 1 / (360 * w^3)
+        exp(1i * alpha * t + log_gamma) / prod(z + 0:19)
+      }
+    r_t: 0.7
+related:
+  - to: gumbel
+    type: Location and scale
+    text: 'If $c > 0$, then $a + cX \sim \text{Gumbel}(a + c\mu, c\sigma)$. In particular, $Z = (X - \mu)/\sigma \sim \text{Gumbel}(0, 1)$.'
+    lhs: cdf1(X, (x - 3) / 2) # a = 3 and c = 2
+    rhs: cdf1(dist_gumbel(3 + 2 * alpha, 2 * scale), x)
+  - to: gumbel
+    type: Maximum
+    text: 'If $X_1,\dots,X_n$ are independent, and $X_i \sim \text{Gumbel}(\mu_i, \sigma)$, then $\max_i X_i \sim \text{Gumbel}(\sigma\log\sum_i e^{\mu_i/\sigma},\, \sigma)$. If each $\mu_i = \mu$, the location is $\mu + \sigma\log n$.'
+    # Locations alpha, alpha and alpha + 1
+    lhs: cdf1(X, x)^2 * cdf1(dist_gumbel(alpha + 1, scale), x)
+    rhs: cdf1(dist_gumbel(scale * log(2 * exp(alpha / scale) + exp((alpha + 1) / scale)), scale), x)
+  - to: generalised-extreme-value
+    name: Generalised Extreme Value
+    type: Special case
+    text: '$\text{Gumbel}(\mu, \sigma)$ is the Generalised Extreme Value distribution $\text{GEV}(\mu, \sigma, 0)$, with shape 0.'
+    lhs: cdf1(X, x)
+    rhs: cdf1(dist_gev(alpha, scale, 0), x)
+  - to: generalised-extreme-value
+    name: Generalised Extreme Value
+    type: Transformation
+    text: '$e^X \sim \text{GEV}(e^\mu, \sigma e^\mu, \sigma)$, which has shape $\sigma$ and is also called a Fréchet distribution.'
+    lhs: cdf1(X, x)
+    rhs: cdf1(dist_gev(exp(alpha), scale * exp(alpha), scale), exp(x))
+  - to: weibull
+    type: Transformation
+    text: '$e^{-X} \sim \text{Weibull}(1/\sigma, e^{-\mu})$.'
+    lhs: cdf1(X, x)
+    rhs: 1 - cdf1(dist_weibull(1 / scale, exp(-alpha)), exp(-x))
+  - to: exponential
+    type: Transformation
+    text: '$e^{-X/\sigma} \sim \text{Exponential}(e^{\mu/\sigma})$. If $Y \sim \text{Exponential}(1)$, then $\mu - \sigma\log Y \sim \text{Gumbel}(\mu, \sigma)$.'
+    lhs: cdf1(X, x)
+    rhs: 1 - cdf1(dist_exponential(exp(alpha / scale)), exp(-x / scale))
+  - to: exponential
+    type: Limit
+    text: 'If $Y_1,\dots,Y_n$ are independent $\text{Exponential}(\beta)$ variables, then $\beta\max_i Y_i - \log n$ converges to $\text{Gumbel}(0, 1)$ as $n \to \infty$.'
+    lhs: cdf1(dist_exponential(0.5), (log(1e7) - log(-log(p))) / 0.5)^1e7 # beta = 0.5
+    rhs: p
+  - to: uniform
+    type: Transformation
+    text: 'If $U \sim \text{Uniform}(0, 1)$, then $\mu - \sigma\log(-\log U) \sim \text{Gumbel}(\mu, \sigma)$.'
+    lhs: cdf1(X, alpha - scale * log(-log(p)))
+    rhs: cdf1(dist_uniform(0, 1), p)
+  - to: logistic
+    type: Difference
+    text: 'If $X$ and $Y$ are independent $\text{Gumbel}(\mu, \sigma)$ variables, then $X - Y \sim \text{Logistic}(0, \sigma)$.'
+    lhs: sapply(x, \(z) quad(\(y) cdf1(X, z + y) * dens1(X, y), -Inf, Inf))
+    rhs: cdf1(dist_logistic(0, scale), x)
+  - to: categorical
+    type: Choice
+    text: 'If $X_1,\dots,X_k$ are independent, and $X_i \sim \text{Gumbel}(\mu_i, \sigma)$, then the number $i$ of the largest has a Categorical distribution with probabilities proportional to $e^{\mu_i/\sigma}$.'
+    # The probability that the first of three is the largest
+    lhs: quad(\(y) dens1(X, y) * cdf1(dist_gumbel(alpha + 1, scale), y) * cdf1(dist_gumbel(alpha - 0.5, scale), y), -Inf, Inf)
+    rhs: 1 / (1 + exp(1 / scale) + exp(-0.5 / scale))
+  - to: gompertz
+    type: Condition
+    text: 'Given $X < 0$, the distribution of $-X$ is Gompertz, with hazard $e^{\mu/\sigma}e^{y/\sigma}/\sigma$ at $y > 0$.'
+    # The survival function, from the integral of the hazard
+    lhs: cdf1(X, -c(0.5, 1, 2)) / cdf1(X, 0)
+    rhs: exp(-exp(alpha / scale) * expm1(c(0.5, 1, 2) / scale))
+tests:
+  - {alpha: 0, scale: 1}
+  - {alpha: 1.5, scale: 0.6}
+  - {alpha: -2, scale: 1.7}

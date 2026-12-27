@@ -799,6 +799,19 @@ export const distributions = {
       });
     },
   }),
+  gumbel: {
+    pdf(x, { alpha, scale }) {
+      const z = (x - alpha) / scale;
+      return Math.exp(-z - Math.exp(-z)) / scale;
+    },
+    cdf: (x, { alpha, scale }) => Math.exp(-Math.exp((alpha - x) / scale)),
+    survival: (x, { alpha, scale }) => -Math.expm1(-Math.exp((alpha - x) / scale)),
+    quantile: (p, { alpha, scale }) => alpha - scale * Math.log(-Math.log(p)),
+    mean: ({ alpha, scale }) => alpha + 0.5772156649015329 * scale,
+    mode: ({ alpha }) => alpha,
+    sd: ({ scale }) => (scale * Math.PI) / Math.sqrt(6),
+    axis: ({ alpha, scale }) => [alpha - 2.5 * scale, alpha + 6 * scale],
+  },
   exponential: {
     pdf: (x, { rate }) => (x < 0 ? 0 : rate * Math.exp(-rate * x)),
     cdf: (x, { rate }) => (x < 0 ? 0 : -Math.expm1(-rate * x)),

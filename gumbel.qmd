@@ -1,3 +1,395 @@
+---
+webr:
+  packages: [distributional, actuar]
+  repos:
+    - https://mitchelloharawild.r-universe.dev
+    - https://rconsortium.r-universe.dev
+---
+
 # Gumbel distribution {#sec-gumbel .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("gumbel"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Gumbel distribution describes the largest of many independent values, such as the highest flood level or the largest earthquake in a year, when large values are increasingly rare in roughly the way that they are for an [Exponential](exponential.qmd) or [Normal](normal.qmd) distribution.
+It is also the distribution of the random part of a score in many models of choices.
+We refer to a Gumbel distribution with location $\mu$ and scale $\sigma > 0$ as $\text{Gumbel}(\mu, \sigma)$.
+Other names are the **type I extreme value**, **double exponential** and **log-Weibull** distribution, and sometimes just the **extreme value distribution**.
+The double exponential name is ambiguous, because it is also used for the [Laplace distribution](laplace.qmd).
+The Gumbel is a special case of the [Generalised Extreme Value distribution](generalised-extreme-value.qmd), whose chapter describes the theory of extreme values.
+
+## Density
+
+@fig-gumbel-density shows the density for any location $\mu$ and scale $\sigma$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+location <- 0
+scale <- 1
+dist <- dist_gumbel(location, scale)
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean(dist), median(dist), location)
+)
+ggplot() +
+  geom_vline(
+    aes(xintercept = x, colour = name),
+    data = averages,
+    linewidth = 0.8
+  ) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(-10, 15),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  ylim(0, 0.75) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-gumbel-density
+//| echo: false
+//| fig-cap: "Density of the Gumbel distribution, with its mean, median and mode."
+
+explorer({Plot, Inputs}, spec)
+```
+
+The **location** $\mu$ is the mode, and the $e^{-1} \approx 0.368$ quantile.
+The **scale** $\sigma$ controls the spread.
+Neither affects the shape of the density, which is always skewed to the right.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("gumbel")
+```
+:::
+
+## Using distributional
+
+Create a Gumbel distribution with `dist_gumbel()`.
+Its arguments are `alpha`, which is the location $\mu$, and `scale`.
+The functions for this distribution use the **actuar** package.
+
+```{r}
+#| label: create
+
+dist_gumbel(alpha = 40, scale = 14)
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_gumbel(alpha = 40, scale = 14)
+mean(dist)
+cdf(dist, 100)
+quantile(dist, p = c(0.5, 0.9, 0.99))
+generate(dist, 5)
+```
+
+## Parameterisations
+
+The location and scale are nearly universal, although the symbols vary.
+These other forms are sometimes used.
+
+| Parameters | Distribution function | Conversion |
+| :-- | :-- | :-- |
+| Location $\mu$, rate $a$ | $\exp\{-e^{-a(x - \mu)}\}$ | $\sigma = 1/a$ |
+| Multiplier $b$, rate $a$ | $\exp(-be^{-ax})$ | $\sigma = 1/a$, $\mu = \log(b)/a$ |
+| Mean $m$, standard deviation $s$ | | $\sigma = s\sqrt{6}/\pi$, $\mu = m - \gamma\sigma$ |
+
+Some software has the distribution for maxima described here, and some has the reflected distribution [for minima](#minima).
+
+| Software | Function | Uses |
+| :-- | :-- | :-- |
+| **distributional** | `dist_gumbel(alpha, scale)` | Location and scale |
+| **actuar** | `dgumbel(x, alpha, scale)` | Location and scale |
+| **evd** | `dgumbel(x, loc, scale)` | Location and scale |
+| Stan | `gumbel(mu, beta)` | Location and scale |
+| SciPy | `gumbel_r(loc=, scale=)` | Location and scale; `gumbel_l` is for minima |
+| NumPy | `Generator.gumbel(loc, scale)` | Location and scale |
+| MATLAB | `evpdf(x, mu, sigma)` | Location and scale, for minima |
+
+## Where it comes from
+
+### The largest of many values {#largest}
+
+If $Y_1,\dots,Y_n$ are independent $\text{Exponential}(\beta)$ variables, then
+$$
+  \begin{aligned}
+    & \text{P}\left( \max_i Y_i - \frac{\log n}{\beta} \le x \right) \\
+    & \quad = \left( 1 - \frac{e^{-\beta x}}{n} \right)^n \\
+    & \quad \to \exp(-e^{-\beta x})
+  \end{aligned}
+$$
+as $n \to \infty$, which is the cdf of $\text{Gumbel}(0, 1/\beta)$.
+So the largest value is approximately $\text{Gumbel}(\log(n)/\beta, 1/\beta)$ when $n$ is large.
+
+@fig-gumbel-maxima shows the exact density of the largest value for four sample sizes, when $\beta = 1$.
+Each time $n$ is multiplied by 10, the density moves to the right by about $\log 10 \approx 2.3$.
+The spread hardly changes.
+
+```{r}
+#| label: fig-gumbel-maxima
+#| code-fold: true
+#| fig-asp: 0.55
+#| fig-cap: "Density of the largest of $n$ independent Exponential(1) values (colours), and its Gumbel approximation (black)."
+#| fig-alt: >-
+#|   Four pairs of curves.
+#|   For n = 1 the exact density falls from 1 at zero, and the Gumbel density is quite different, with a peak at zero.
+#|   For n = 10 the two curves are close, with a peak near 2.3.
+#|   For n = 100 and 1000 they can't be told apart, with the same shape and peaks near 4.6 and 6.9.
+
+library(ggplot2)
+
+curves <- expand.grid(x = seq(0, 12, by = 0.02), n = 10^(0:3)) |>
+  transform(
+    exact = n * exp(-x) * (1 - exp(-x))^(n - 1),
+    gumbel = n * exp(-x - n * exp(-x)),
+    n = factor(n)
+  )
+ggplot(curves, aes(x = x, group = n)) +
+  geom_line(aes(y = exact, colour = n), linewidth = 1.5) +
+  geom_line(aes(y = gumbel), colour = "#000000", linewidth = 0.4) +
+  scale_colour_manual(
+    values = c("#CC79A7", "#009E73", "#E69F00", "#56B4E9")
+  ) +
+  labs(x = "Largest value", y = "Density", colour = "n")
+```
+
+The Gumbel is also the limiting distribution of the largest of many Normal, [Gamma](gamma.qmd), [Lognormal](lognormal.qmd) or [Logistic](logistic.qmd) values, after subtracting one sequence of constants and dividing by another.
+The general result is in the chapter on the [Generalised Extreme Value distribution](generalised-extreme-value.qmd#limit-theorem).
+
+### A random number of values {#poisson}
+
+Suppose events occur in a [Poisson process](exponential.qmd), with $\lambda$ per year on average, and their sizes above some threshold are independent $\text{Exponential}(\beta)$ variables.
+The number of events in a year with sizes greater than $x > 0$ has a [Poisson distribution](poisson.qmd) with mean $\lambda e^{-\beta x}$, and the largest is no more than $x$ if there are none of these events.
+So the largest size $M$ in a year satisfies
+$$
+  \text{P}(M \le x) = \exp(-\lambda e^{-\beta x}),
+$$
+which is the cdf of $\text{Gumbel}(\log(\lambda)/\beta, 1/\beta)$.
+This is exact for $x > 0$, and the probability $e^{-\lambda}$ below zero is the probability of a year with no events.
+
+## Properties
+
+**Tails.** The [right tail](describing.qmd#tails) is like that of an Exponential distribution, with $\text{P}(X > x) \approx e^{-(x - \mu)/\sigma}$ for large $x$.
+The left tail decreases much faster, because of the exponential inside an exponential.
+Only 0.06% of values are more than $2\sigma$ below $\mu$, but 12.7% are more than $2\sigma$ above.
+
+**High quantiles.** For small $q$, the $1 - q$ quantile is approximately $\mu + \sigma\log(1/q)$.
+Values that are exceeded with probability 0.1, 0.01, 0.001, ... are therefore nearly equally spaced, about $2.3\sigma$ apart.
+
+**Maximum.** The largest of several independent Gumbel variables with the same scale is also Gumbel with that scale.
+Taking the largest of $n$ values with the same distribution adds $\sigma\log n$ to the location, and changes nothing else.
+Among continuous distributions, only the Gumbel changes in location alone when the largest of $n$ values is taken, for every $n$ [@FisherTippett1928].
+
+**A sum of Exponential variables.** If $E_1, E_2, \dots$ are independent $\text{Exponential}(1)$ variables, then $\sum_{j=1}^n E_j/j$ has the same distribution as the largest of $E_1,\dots,E_n$.
+So $\sum_{j=1}^n E_j/j - \log n$ converges in distribution to $\text{Gumbel}(0, 1)$ as $n \to \infty$.
+This explains the mean, because $\sum_{j=1}^n 1/j - \log n \to \gamma$, and the variance, $\sum_{j=1}^\infty 1/j^2 = \pi^2/6$.
+The Gumbel is also [infinitely divisible](families.qmd#infinite-divisibility), as a limit of shifted sums of independent Exponential variables, each of which is infinitely divisible.
+
+**Exponential family.** If $\sigma$ is known, the Gumbel distributions form an [exponential family](families.qmd#exponential-family) with sufficient statistic $e^{-x/\sigma}$.
+If $\sigma$ is unknown, they do not.
+
+## Gumbel for minima {#minima}
+
+If $X \sim \text{Gumbel}(-\mu, \sigma)$, then $Y = -X$ has the **Gumbel distribution for minima**, also called the **smallest extreme value distribution**, with cdf and density
+$$
+  \begin{aligned}
+    \text{P}(Y \le y) &= 1 - \exp\left\{-e^{(y - \mu)/\sigma}\right\}, \\
+    f(y) &= \frac{1}{\sigma}\,e^{(y - \mu)/\sigma}\exp\left\{-e^{(y - \mu)/\sigma}\right\}.
+  \end{aligned}
+$$
+The mode is still $\mu$, but the density is skewed to the left, the mean is $\mu - \gamma\sigma$ and the median is $\mu + \sigma\log(\log 2)$.
+The smallest of many values has approximately this distribution if the left tail of the distribution of each value is like that of a Normal distribution.
+In R, use `-dist_gumbel(-mu, sigma)`.
+
+The most common use is for the logarithm of a lifetime.
+If $T \sim \text{Weibull}(\alpha, \beta)$, where $\beta$ is the scale, then $\log T$ has the Gumbel distribution for minima with location $\log\beta$ and scale $1/\alpha$.
+The [Gompertz distribution](gompertz.qmd) is the Gumbel for minima conditional on $Y > 0$.
+
+## Related distributions
+
+In this table, $X \sim \text{Gumbel}(\mu, \sigma)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("gumbel")
+```
+
+## Estimation {#estimation}
+
+Let $x_1,\dots,x_n$ be independent observations with mean $\bar{x}$ and standard deviation $s$.
+General methods are described in [Estimation](estimation.qmd).
+
+**Maximum likelihood.** The estimates satisfy
+$$
+  \begin{aligned}
+    \hat\sigma &= \bar{x} - \frac{\sum x_i e^{-x_i/\hat\sigma}}{\sum e^{-x_i/\hat\sigma}}, \\
+    \hat\mu &= -\hat\sigma\log\left( \frac{1}{n}\sum_{i=1}^n e^{-x_i/\hat\sigma} \right).
+  \end{aligned}
+$$
+The first equation has a unique solution unless the observations are all equal, and is solved numerically in this function.
+
+```{r}
+#| label: fit-gumbel
+
+fit_gumbel <- function(x) {
+  # Subtracting the minimum prevents overflow
+  y <- x - min(x)
+  scale <- uniroot(
+    \(s) s + weighted.mean(y, exp(-y / s)) - mean(y),
+    c(1e-3, 1) * mean(y),
+    tol = 1e-10
+  )$root
+  dist_gumbel(min(x) - scale * log(mean(exp(-y / scale))), scale)
+}
+```
+
+In large samples, the approximate variances are
+$$
+  \begin{aligned}
+    \text{Var}(\hat\mu) &\approx \frac{\sigma^2}{n}\left\{ 1 + \frac{6(1 - \gamma)^2}{\pi^2} \right\}, \\
+    \text{Var}(\hat\sigma) &\approx \frac{6\sigma^2}{\pi^2 n}.
+  \end{aligned}
+$$
+The standard errors are therefore about $1.05\sigma/\sqrt{n}$ and $0.78\sigma/\sqrt{n}$.
+The estimated scale is too small on average, by about 7% when $n = 10$ and 1.5% when $n = 50$.
+
+**Method of moments.** The estimates are $\tilde\sigma = s\sqrt{6}/\pi$ and $\tilde\mu = \bar{x} - \gamma\tilde\sigma$.
+The variance of $\tilde\sigma$ is approximately $1.1\sigma^2/n$, so the maximum likelihood estimate needs only about 55% as many observations for the same precision.
+
+**Bayesian inference.** If $\sigma$ is known, each $e^{-X_i/\sigma}$ is Exponential with rate $e^{\mu/\sigma}$, for which the Gamma distribution is the [conjugate prior](exponential.qmd#estimation).
+
+## Example: the largest earthquake each year
+
+The file [`earthquakes.csv`](data/earthquakes.csv) contains the magnitude of every earthquake of magnitude 7 or more from 1976 to 2025 [@USGS].
+The numbers above a given magnitude decrease approximately exponentially as the magnitude increases, which is called the **Gutenberg–Richter law**.
+If the magnitudes are independent Exponential variables above a threshold, and the earthquakes are a Poisson process, the largest magnitude in a year has a Gumbel distribution, [as shown above](#poisson).
+@EpsteinLomnitz1966 proposed this model for large earthquakes.
+
+```{r}
+#| label: largest
+#| message: false
+
+library(dplyr)
+library(readr)
+
+largest <- read_csv("data/earthquakes.csv") |>
+  mutate(year = as.integer(format(time, "%Y"))) |>
+  summarise(magnitude = max(magnitude), .by = year) |>
+  arrange(magnitude) |>
+  mutate(p = (row_number() - 0.5) / n())
+largest_fit <- fit_gumbel(largest$magnitude)
+largest_fit
+```
+
+```{r}
+#| label: largest-numbers
+#| include: false
+
+magnitude <- read_csv("data/earthquakes.csv", show_col_types = FALSE)$magnitude
+par <- parameters(largest_fit)
+# Magnitudes are rounded to 0.1, so 7 or more means 6.95 or more
+model_scale <- mean(magnitude) - 6.95
+model <- dist_gumbel(
+  6.95 + model_scale * log(length(magnitude) / nrow(largest)),
+  model_scale
+)
+expected <- length(magnitude) * exp(-(8.45 - 6.95) / model_scale)
+observed <- sum(magnitude >= 8.45)
+stopifnot(
+  nrow(largest) == 50,
+  is.numeric(par$s),
+  par$s < 0.9 * model_scale,
+  observed < expected / 2,
+  # Statements about the plot
+  max(largest$magnitude) < quantile(largest_fit, 0.99),
+  tail(largest$magnitude, 10) < quantile(model, tail(largest$p, 10))[[1]]
+)
+```
+
+If $p = F(x)$, then $-\log(-\log p) = (x - \mu)/\sigma$, so a graph of the ordered observations against $-\log(-\log p)$ is a straight line for a Gumbel distribution, with slope $\sigma$ and intercept $\mu$.
+This graph is called a **Gumbel plot**.
+In @fig-gumbel-plot, $p$ is $(i - 0.5)/n$ for the $i$th smallest of the $n$ observations.
+The black line uses the magnitudes of all `{r} length(magnitude)` earthquakes rather than only the largest in each year, with $1/\beta$ estimated by their mean less 6.95, because the magnitudes were rounded to one decimal place.
+
+```{r}
+#| label: fig-gumbel-plot
+#| code-fold: true
+#| fig-asp: 0.65
+#| fig-cap: "Gumbel plot of the largest earthquake magnitude in each year, 1976–2025 (orange). The blue line is the Gumbel distribution fitted to these values by maximum likelihood, and the black line is the Gumbel distribution implied by Exponential magnitudes for all the earthquakes."
+#| fig-alt: >-
+#|   Scatterplot of 50 magnitudes from 7.3 to 9.1 against minus log of minus log p, from about minus 1.5 to 4.6.
+#|   The points increase in short horizontal steps, and are close to the blue line, although the largest is well below it.
+#|   The black line is steeper, and is above all of the points on the right.
+
+library(ggplot2)
+
+quakes <- read_csv("data/earthquakes.csv", show_col_types = FALSE)
+implied_scale <- mean(quakes$magnitude) - 6.95
+implied_location <- 6.95 + implied_scale * log(nrow(quakes) / nrow(largest))
+ggplot(largest, aes(x = -log(-log(p)), y = magnitude)) +
+  geom_abline(
+    slope = implied_scale,
+    intercept = implied_location,
+    colour = "#000000"
+  ) +
+  geom_abline(
+    slope = parameters(largest_fit)$s,
+    intercept = parameters(largest_fit)$a,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_point(colour = "#E69F00") +
+  labs(x = "-log(-log(p))", y = "Largest magnitude")
+```
+
+The Gumbel distribution fits the annual maxima well.
+However, the estimated scale is `{r} sprintf("%.2f", par$s)`, compared with `{r} sprintf("%.2f", model_scale)` from the magnitudes of all the earthquakes.
+The Exponential model predicts too many of the greatest earthquakes: about `{r} round(expected)` of magnitude 8.5 or more in the 50 years, when there were `{r} observed`.
+Extrapolating from the many smaller events would therefore overstate the risk, and the annual maxima are a better guide to the extremes here.
+
+## Notes
+
+- [**Name.**]{#name} Emil Julius Gumbel (1891–1966) was a German statistician and pacifist, who was dismissed from Heidelberg University for his political views and later worked in France and the United States.
+  He did not discover the distribution.
+  @FisherTippett1928 derived it as one of the three possible limits for the largest of many values.
+  @Gumbel1935 credited their work, and developed the methods and applications over the next 25 years, especially for floods [@Gumbel1941; @Gumbel1958].
+- **Earlier uses.** The lifetime distribution proposed by Benjamin Gompertz in 1825 is a truncated Gumbel distribution for minima.
+- **Type I.** The numbering of the three types of extreme value distribution is unrelated to the type I and type II [Pareto distributions](pareto.qmd).
+- **Numerical care.** Probabilities far into the right tail are inaccurate for `dist_gumbel()`, even with `tail = "upper"`: $\text{P}(X > \mu + 40\sigma)$ is given as zero, but is about $4 \times 10^{-18}$.
+  Use `dist_gev(mu, sigma, 0)` instead, which is the same distribution and is accurate with `tail = "upper"`.
+- **Further reading.** @JohnsonKotzBalakrishnan1995 and @KotzNadarajah2000 give comprehensive accounts.

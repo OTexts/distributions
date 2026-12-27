@@ -75,6 +75,9 @@ distributions:
     shape: [right]
     tails: [light]
     uses: [extremes]
+    variants:
+      Gumbel for minima: minima
+      Smallest extreme value: minima
   generalised-extreme-value:
     summary: The largest of many independent values, combining the Gumbel, Fréchet and reversed Weibull distributions.
     support: real # the limit on one side depends on the parameters
