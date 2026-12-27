@@ -431,7 +431,7 @@ The fit is close, but other body measurements can be noticeably skewed, especial
 ## Notes
 
 - [**Name.**]{#name} "Normal" means usual or conforming to a standard, and does not imply that other distributions are abnormal.
-  The word was used for this distribution independently by Charles Peirce in 1873, and by Wilhelm Lexis and Francis Galton in 1877 [@KruskalStigler1997].
+  The word was used for this distribution, apparently independently, by Charles Peirce in 1873, and by Wilhelm Lexis and Francis Galton in 1877 [@KruskalStigler1997].
   The name Gaussian refers to Carl Friedrich Gauss (1777–1855), a German mathematician who derived the distribution in 1809 as a model for errors of observation.
   Gauss was not the first: Abraham De Moivre (1667–1754), a French mathematician who worked in London, found the curve in 1733 as an approximation to the [Binomial distribution](binomial.qmd).
   @Stigler1986 gives a detailed history.
