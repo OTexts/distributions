@@ -25,3 +25,22 @@ test_that("chapters with live R code have what it needs", {
   ojs <- purrr::map_lgl(text, \(x) any(startsWith(x, "```{ojs")))
   expect_equal(basename(chapters[live & !ojs]), character())
 })
+
+# Some distributions need another package, which is loaded only if the page asks for it
+test_that("live R code has the packages that its distributions need", {
+  needs <- c(
+    dist_pareto = "actuar",
+    dist_multivariate_normal = "mvtnorm",
+    dist_multivariate_t = "mvtnorm",
+    dist_dirichlet = "LaplacesDemon"
+  )
+  for (chapter in fs::dir_ls(here::here(), glob = "*.qmd")) {
+    text <- paste(readLines(chapter, warn = FALSE), collapse = "\n")
+    cells <- stringr::str_extract_all(text, "(?s)```\\{webr\\}.*?```")[[1]]
+    used <- needs[purrr::map_lgl(names(needs), \(f) any(grepl(f, cells, fixed = TRUE)))]
+    listed <- stringr::str_match(text, "packages: \\[(.*?)\\]")[2]
+    for (package in used) {
+      expect_match(listed, package, label = paste(basename(chapter), "packages"))
+    }
+  }
+})

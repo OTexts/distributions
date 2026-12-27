@@ -1,3 +1,11 @@
+---
+webr:
+  packages: [distributional, actuar]
+  repos:
+    - https://mitchelloharawild.r-universe.dev
+    - https://rconsortium.r-universe.dev
+---
+
 # Pareto distribution {#sec-pareto .unnumbered}
 
 ```{r}
