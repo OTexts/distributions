@@ -1,3 +1,507 @@
 # F distribution {#sec-f .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("f"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The F distribution describes the ratio of two independent estimates of the same variance, when the data are [Normal](normal.qmd).
+The main uses are in the analysis of variance, tests of several regression coefficients together, and comparisons of two variances.
+The distribution is rarely used as a model for data.
+We refer to an F distribution with $\nu_1 > 0$ and $\nu_2 > 0$ degrees of freedom as $\text{F}(\nu_1, \nu_2)$.
+Other names are the Fisher–Snedecor distribution, Snedecor's F distribution, and the variance ratio distribution.
+
+## Density
+
+@fig-f-density shows the density for any degrees of freedom $\nu_1$ and $\nu_2$.
+For small $\nu_2$ the upper tail is very long, so the axis stops at 6 or less.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+df1 <- 5
+df2 <- 10
+dist <- dist_f(df1, df2)
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean(dist), median(dist), df2 * max(0, df1 - 2) / (df1 * (df2 + 2)))
+)
+ggplot() +
+  geom_vline(
+    aes(xintercept = x, colour = name),
+    data = averages,
+    linewidth = 0.8
+  ) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(0, min(6, quantile(dist, 0.995))),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, fStatistics} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-f-density
+//| echo: false
+//| fig-cap: "Density of the F distribution, with its mean, median and mode."
+
+explorer({Plot, Inputs}, spec)
+```
+
+- The **numerator degrees of freedom** $\nu_1$ control the shape near zero.
+  The density is unbounded at zero if $\nu_1 < 2$, starts at 1 if $\nu_1 = 2$, and starts at zero and rises to a single peak if $\nu_1 > 2$.
+- The **denominator degrees of freedom** $\nu_2$ control the weight of the upper tail.
+  Small values give a heavy tail.
+
+Neither parameter needs to be an integer.
+As both increase, the distribution becomes concentrated around 1.
+The order of the parameters matters, because $\text{F}(\nu_1, \nu_2)$ and $\text{F}(\nu_2, \nu_1)$ are different distributions unless $\nu_1 = \nu_2$.
+
+The table gives $Q(0.95)$, which is the critical value for a test at the 5% level.
+
+| $\nu_2$  | $\nu_1 = 1$ |     2 |     3 |     5 |    10 |    20 |
+| --:      |         --: |   --: |   --: |   --: |   --: |   --: |
+| 1        |       161.4 | 199.5 | 215.7 | 230.2 | 241.9 | 248.0 |
+| 2        |       18.51 | 19.00 | 19.16 | 19.30 | 19.40 | 19.45 |
+| 5        |        6.61 |  5.79 |  5.41 |  5.05 |  4.74 |  4.56 |
+| 10       |        4.96 |  4.10 |  3.71 |  3.33 |  2.98 |  2.77 |
+| 20       |        4.35 |  3.49 |  3.10 |  2.71 |  2.35 |  2.12 |
+| 50       |        4.03 |  3.18 |  2.79 |  2.40 |  2.03 |  1.78 |
+| $\infty$ |        3.84 |  3.00 |  2.60 |  2.21 |  1.83 |  1.57 |
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("f")
+```
+:::
+
+## Using distributional
+
+Create an F distribution with `dist_f()`.
+A third argument, `ncp`, gives the [noncentral F distribution](#noncentral), but is not shown when the distribution is printed.
+
+```{r}
+#| label: create
+
+dist_f(df1 = 5, df2 = 10)
+dist_f(df1 = 5, df2 = 10, ncp = 3)
+```
+
+The p-value of a test is usually an upper tail probability, which is found by setting `tail = "upper"`.
+
+```{r}
+#| label: p-value
+
+cdf(dist_f(df1 = 5, df2 = 10), 3.33, tail = "upper")
+```
+
+In the current version of **distributional**, the mean and variance are `NA` where they are infinite, as well as where they do not exist.
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_f(df1 = 5, df2 = 10)
+mean(dist)
+variance(dist)
+quantile(dist, p = c(0.025, 0.5, 0.975))
+generate(dist, 5)
+```
+
+## Parameterisations
+
+The two degrees of freedom are the parameters in all common software, with the numerator first.
+
+| Software           | Function                              | Noncentral version  |
+| :--                | :--                                   | :--                 |
+| **distributional** | `dist_f(df1, df2, ncp)`               | `ncp`               |
+| Base R             | `df(x, df1, df2, ncp)`                | `ncp`               |
+| JAGS               | `df(n, m)`                            | None                |
+| SciPy              | `f(dfn, dfd)`                         | `ncf(dfn, dfd, nc)` |
+| Excel              | `F.DIST(x, deg_freedom1, deg_freedom2, cumulative)` | None  |
+
+Stan has no F distribution.
+Excel truncates the degrees of freedom to integers.
+
+## Where it comes from
+
+If $V_1$ and $V_2$ are independent variables with [Chi-squared distributions](chi-squared.qmd) on $\nu_1$ and $\nu_2$ degrees of freedom, then
+$$
+  X = \frac{V_1/\nu_1}{V_2/\nu_2} \sim \text{F}(\nu_1, \nu_2).
+$$
+The numerator and denominator both have mean 1.
+In applications, each is an estimate of a variance $\sigma^2$, divided by $\sigma^2$.
+The unknown $\sigma^2$ then cancels in the ratio, so the statistic can be calculated from the data.
+These are the main examples, for independent observations from Normal distributions.
+
+[**Analysis of variance.**]{#anova} Suppose there are $g$ groups, all with variance $\sigma^2$, and group $i$ has $n_i$ observations with mean $\bar{X}_i$ and variance $S_i^2$.
+Let $n = \sum_i n_i$, and let $\bar{X}$ be the mean of all the observations.
+The variation between the group means and the variation within the groups are measured by the **mean squares**
+$$
+  \begin{aligned}
+    M_{\text{B}} & = \frac{1}{g - 1}\sum_{i=1}^g n_i(\bar{X}_i - \bar{X})^2, \\
+    M_{\text{W}} & = \frac{1}{n - g}\sum_{i=1}^g (n_i - 1)S_i^2.
+  \end{aligned}
+$$
+The mean of $M_{\text{W}}$ is always $\sigma^2$.
+If the true means of the groups are equal, so is the mean of $M_{\text{B}}$, and
+$$
+  \frac{M_{\text{B}}}{M_{\text{W}}} \sim \text{F}(g - 1, n - g).
+$$
+If the true means differ, $M_{\text{B}}$ tends to be larger, so large values of the ratio are evidence against equal means.
+
+@fig-f-statistics simulates this statistic when $\sigma = 1$ and the groups are the same size.
+The top panel has a row for each group, with the observations in the latest simulation and their mean.
+Statistics above 8 are not shown in the histogram.
+If the true means are equal, 5% of the statistics are above $Q(0.95)$.
+When the true means differ, the percentage is larger, and the statistic has a [noncentral F distribution](#noncentral).
+
+```{r}
+#| label: statistics-code
+#| code-fold: true
+#| message: false
+#| output: false
+
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+library(tidyr)
+
+groups <- 3
+size <- 10
+simulations <- expand_grid(
+  simulation = 1:1000,
+  group = 1:groups,
+  i = 1:size
+) |>
+  mutate(x = generate(dist_normal(0, 1), n())[[1]])
+
+latest <- simulations |> filter(simulation == 1000)
+observations <- ggplot(latest, aes(x = x, y = factor(group))) +
+  geom_point(size = 2, colour = "#E69F00") +
+  geom_point(
+    aes(x = mean),
+    data = latest |> summarise(mean = mean(x), .by = group),
+    shape = "|",
+    size = 8,
+    colour = "#D55E00"
+  ) +
+  coord_cartesian(xlim = c(-5, 5)) +
+  scale_y_discrete(breaks = NULL) +
+  labs(x = "Observation", y = NULL)
+
+statistics <- simulations |>
+  summarise(mean = mean(x), variance = var(x), .by = c(simulation, group)) |>
+  summarise(f = size * var(mean) / mean(variance), .by = simulation) |>
+  ggplot(aes(x = f)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    binwidth = 0.25,
+    boundary = 0,
+    fill = "#56B4E9",
+    alpha = 0.6
+  ) +
+  geom_function(
+    fun = \(x) density(dist_f(groups - 1, groups * (size - 1)), x)[[1]],
+    xlim = c(0, 8),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  coord_cartesian(xlim = c(0, 8)) +
+  labs(x = "F statistic", y = "Density")
+
+observations / statistics + plot_layout(heights = c(1, 3))
+```
+
+```{ojs}
+//| label: fig-f-statistics
+//| echo: false
+//| fig-cap: "Simulated F statistics for comparing the means of $g$ groups, with the density of the statistic (blue). The black line is the density when the true means are equal, $\\text{F}(g - 1, n - g)$. The two are the same at the default settings."
+
+fStatistics({Plot, Inputs})
+```
+
+**Regression.** Let $R_1$ be the residual sum of squares from a linear regression with $n$ observations and $q_1$ coefficients, and $R_0$ the residual sum of squares from a smaller model with $q_0$ of the coefficients, where the others are set to zero.
+If the errors are independent $\text{N}(0, \sigma^2)$ variables and the smaller model is correct, then
+$$
+  \begin{aligned}
+    & \frac{(R_0 - R_1)/(q_1 - q_0)}{R_1/(n - q_1)} \\
+    & \qquad\sim \text{F}(q_1 - q_0, n - q_1),
+  \end{aligned}
+$$
+provided that none of the explanatory variables is redundant.
+When $q_1 - q_0 = 1$, the statistic is the square of the [*t* statistic](student-t.qmd#where-it-comes-from) for the extra coefficient.
+
+[**Two variances.**]{#two-variances} If samples of sizes $n_1$ and $n_2$ from distributions with variances $\sigma_1^2$ and $\sigma_2^2$ have sample variances $S_1^2$ and $S_2^2$, then
+$$
+  \frac{S_1^2/\sigma_1^2}{S_2^2/\sigma_2^2} \sim \text{F}(n_1 - 1, n_2 - 1).
+$$
+
+::: {.callout-note collapse="true"}
+## Derivation of the density
+
+Given $V_2 = v$, $X = (\nu_2/\nu_1)V_1/v$ is a multiple of a $\chi^2_{\nu_1}$ variable.
+Averaging its density over the $\chi^2_{\nu_2}$ density of $V_2$ gives
+$$
+  f(x) = c\,x^{\nu_1/2-1}\int_0^\infty v^{(\nu_1+\nu_2)/2-1}
+         e^{-\frac{v}{2}(1 + \nu_1x/\nu_2)}\,dv,
+$$
+where
+$$
+  c = \frac{(\nu_1/\nu_2)^{\nu_1/2}}{2^{(\nu_1+\nu_2)/2}\,\Gamma(\frac{\nu_1}{2})\Gamma(\frac{\nu_2}{2})}.
+$$
+The integrand is an unscaled [Gamma](gamma.qmd) density with shape $(\nu_1 + \nu_2)/2$ and rate $(1 + \nu_1x/\nu_2)/2$, so the integral is
+$$
+  \Gamma\left( \tfrac{\nu_1+\nu_2}{2} \right) 2^{(\nu_1+\nu_2)/2}
+  \left( 1 + \frac{\nu_1x}{\nu_2} \right)^{-(\nu_1+\nu_2)/2}.
+$$
+Multiplying these gives the density in the [key facts](#key-facts).
+:::
+
+## Properties
+
+**Reciprocal.** Exchanging the two estimates of variance gives the reciprocal of the ratio, so $1/X \sim \text{F}(\nu_2, \nu_1)$.
+If $Q(p; \nu_1, \nu_2)$ is the quantile function of $\text{F}(\nu_1, \nu_2)$, then
+$$
+  Q(p; \nu_1, \nu_2) = \frac{1}{Q(1 - p; \nu_2, \nu_1)}.
+$$
+Printed tables use this result to leave out the lower quantiles.
+
+**Averages.** The mode is always less than 1, and the mean is always more than 1.
+The mean depends only on $\nu_2$.
+
+**Tail.** The upper tail follows a [power law](describing.qmd#tails).
+For large $x$,
+$$
+  \text{P}(X > x) \approx \frac{2}{\nu_2\,\text{B}(\frac{\nu_1}{2}, \frac{\nu_2}{2})}\left( \frac{\nu_2}{\nu_1x} \right)^{\nu_2/2}.
+$$
+The moments are therefore finite only up to an order less than $\nu_2/2$.
+
+[**Two degrees of freedom.**]{#small-df} The cdf and quantile function have simple forms if either parameter is 2.
+
+| Distribution         | $F(x)$                                                | $Q(p)$                                                             |
+| :--                  | :--                                                   | :--                                                                |
+| $\text{F}(2, \nu_2)$ | $1 - \left( 1 + \dfrac{2x}{\nu_2} \right)^{-\nu_2/2}$ | $\dfrac{\nu_2}{2}\left\{ (1 - p)^{-2/\nu_2} - 1 \right\}$           |
+| $\text{F}(\nu_1, 2)$ | $\left( \dfrac{\nu_1x}{\nu_1x + 2} \right)^{\nu_1/2}$ | $\dfrac{2}{\nu_1}\left( p^{-2/\nu_1} - 1 \right)^{-1}$              |
+
+## Noncentral F, Hotelling's $T^2$ and Fisher's $z$ {#variations}
+
+[**Noncentral F.**]{#noncentral} If the numerator $V_1$ has instead a [noncentral Chi-squared distribution](chi-squared.qmd#noncentral) with $\nu_1$ degrees of freedom and noncentrality parameter $\lambda \ge 0$, then the ratio has a noncentral F distribution.
+The mean is
+$$
+  \frac{\nu_2(\nu_1 + \lambda)}{\nu_1(\nu_2 - 2)}
+$$
+if $\nu_2 > 2$, and the variance is
+$$
+  \frac{2\nu_2^2\{(\nu_1 + \lambda)^2 + (\nu_1 + 2\lambda)(\nu_2 - 2)\}}{\nu_1^2(\nu_2 - 2)^2(\nu_2 - 4)}
+$$
+if $\nu_2 > 4$.
+If the denominator is noncentral as well, the distribution is called doubly noncentral.
+
+The main use is to find the power of an F test.
+In the [analysis of variance](#anova), if the true mean of group $i$ is $\mu_i$, the statistic has a noncentral F distribution with
+$$
+  \lambda = \frac{1}{\sigma^2}\sum_{i=1}^g n_i(\mu_i - \bar\mu)^2,
+$$
+where $\bar\mu = \sum_i n_i\mu_i/n$.
+This code finds the power of a test at the 5% level with three groups of 10 observations, when $\sigma = 1$ and the true means are 0, 0.5 and 1.
+
+```{r}
+#| label: power
+
+means <- c(0, 0.5, 1)
+ncp <- sum(10 * (means - mean(means))^2)
+critical <- quantile(dist_f(2, 27), 0.95)
+cdf(dist_f(2, 27, ncp), critical, tail = "upper")
+```
+
+[**Hotelling's $T^2$.**]{#hotelling} The square of a *t* statistic has an F distribution, and Hotelling's $T^2$ extends this to vectors.
+The statistic for the mean of [one sample](multivariate-normal.qmd#estimation) of $k$ variables is described with the Multivariate Normal distribution.
+To compare two samples of sizes $n_1$ and $n_2$ from Multivariate Normal distributions with the same covariance matrix, the statistic is
+$$
+  T^2 = \frac{n_1n_2}{n_1 + n_2}\,\boldsymbol{d}^\top\boldsymbol{S}^{-1}\boldsymbol{d},
+$$
+where $\boldsymbol{d}$ is the difference between the sample means, and $\boldsymbol{S}$ is the pooled covariance matrix, with $m = n_1 + n_2 - 2$ degrees of freedom.
+If the true means are equal and $m \ge k$, then
+$$
+  \frac{m - k + 1}{km}\,T^2 \sim \text{F}(k, m - k + 1).
+$$
+The same result holds for one sample, with $m = n - 1$.
+The distribution of $T^2$ itself is called **Hotelling's $T^2$ distribution** [@Hotelling1931].
+
+[**Fisher's $z$ distribution.**]{#fisher-z} If $X \sim \text{F}(\nu_1, \nu_2)$, then $Z = \tfrac12\log X$ has **Fisher's $z$ distribution** [@Fisher1928], with density
+$$
+  f(z) = \frac{2\nu_1^{\nu_1/2}\nu_2^{\nu_2/2}e^{\nu_1z}}{\text{B}(\frac{\nu_1}{2}, \frac{\nu_2}{2})(\nu_1e^{2z} + \nu_2)^{(\nu_1+\nu_2)/2}}.
+$$
+The variable $Z$ is the logarithm of a ratio of standard deviations.
+The mode is 0, and exchanging the degrees of freedom changes the sign of $Z$.
+The distribution is much closer to [Normal](normal.qmd) than the F distribution, and if both $\nu_1$ and $\nu_2$ are large,
+$$
+  \begin{aligned}
+    \text{E}[Z]   & \approx \frac12\left( \frac{1}{\nu_2} - \frac{1}{\nu_1} \right), \\
+    \text{Var}(Z) & \approx \frac12\left( \frac{1}{\nu_1} + \frac{1}{\nu_2} \right).
+  \end{aligned}
+$$
+[Fisher's $z$ transformation](multivariate-normal.qmd#estimation) of a correlation is different, although it uses the same letter.
+In **distributional**, this distribution is a [transformation](transformed.qmd) of an F distribution.
+
+```{r}
+#| label: fisher-z
+
+z <- log(dist_f(df1 = 5, df2 = 10)) / 2
+quantile(z, 0.95)
+```
+
+## Related distributions
+
+In this table, $X \sim \text{F}(\nu_1, \nu_2)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("f")
+```
+
+## Estimation {#estimation}
+
+The degrees of freedom are nearly always known, because they come from the numbers of observations, groups and coefficients.
+The distribution is used to estimate a ratio of variances.
+If samples of sizes $n_1$ and $n_2$ from two Normal distributions have variances $s_1^2$ and $s_2^2$, a 95% confidence interval for $\sigma_1^2/\sigma_2^2$ is
+$$
+  \left( \frac{s_1^2/s_2^2}{Q(0.975)},\; \frac{s_1^2/s_2^2}{Q(0.025)} \right),
+$$
+where $Q$ is the quantile function of $\text{F}(n_1 - 1, n_2 - 1)$.
+
+This interval depends heavily on the data being Normal, and large samples do not help.
+If both samples come from a distribution with excess kurtosis $\gamma_2$, the coverage of the interval approaches $2\Phi(1.96/\sqrt{1 + \gamma_2/2}) - 1$ as the sample sizes increase, where $\Phi$ is the standard Normal cdf.
+For [Exponential](exponential.qmd) data, with $\gamma_2 = 6$, the coverage is only 67%.
+The [analysis of variance](#anova) compares means, and is much less affected.
+
+## Example: plant growth
+
+The `PlantGrowth` data in R contain the dried weights of 30 plants, from an experiment with a control group and two treatments, each applied to 10 plants.
+The F statistic compares the means of the three groups.
+
+```{r}
+#| label: plants
+
+f_test <- anova(lm(weight ~ group, data = PlantGrowth))
+f_test
+observed <- f_test[["F value"]][1]
+```
+
+The p-value assumes that the weights are Normal with equal variances.
+A **randomisation test** does not.
+If the treatments have no effect, the weights would have been the same however the plants were allocated to the groups.
+Shuffling the weights many times, and calculating the F statistic each time, therefore shows the distribution of the statistic when there is no effect.
+
+```{r}
+#| label: shuffle
+
+shuffled <- replicate(10000, sample(PlantGrowth$weight))
+fit <- lm(shuffled ~ group, data = PlantGrowth)
+within <- colSums(resid(fit)^2)
+total <- sum((PlantGrowth$weight - mean(PlantGrowth$weight))^2)
+f_statistics <- ((total - within) / 2) / (within / 27)
+```
+
+```{r}
+#| label: plant-numbers
+#| include: false
+
+null <- dist_f(2, 27)
+p_f <- cdf(null, observed, tail = "upper")
+p_shuffled <- mean(f_statistics >= observed)
+beyond <- mean(f_statistics > quantile(null, 0.95))
+group_means <- tapply(PlantGrowth$weight, PlantGrowth$group, mean)
+stopifnot(
+  fit$df.residual == 27,
+  nlevels(PlantGrowth$group) == 3,
+  # The distribution fits the shuffled statistics
+  abs(p_f - p_shuffled) < 0.005,
+  abs(beyond - 0.05) < 0.008,
+  p_f < 0.05,
+  # The treatments have opposite effects
+  group_means["trt1"] < group_means["ctrl"],
+  group_means["ctrl"] < group_means["trt2"]
+)
+```
+
+@fig-plants compares the shuffled statistics with the $\text{F}(2, 27)$ density.
+
+```{r}
+#| label: fig-plants
+#| code-fold: true
+#| fig-asp: 0.6
+#| fig-cap: "Histogram of F statistics from 10,000 random allocations of the plant weights to three groups, with the F(2, 27) density (blue). The orange line marks the statistic from the experiment."
+#| fig-alt: >-
+#|   A histogram that is highest at zero and decreases steadily, with a long tail to the right.
+#|   The density curve follows the tops of the bars closely.
+#|   A vertical line at 4.8 is far into the tail, with few statistics beyond it.
+
+library(ggplot2)
+
+ggplot(data.frame(f = f_statistics), aes(x = f)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    binwidth = 0.25,
+    boundary = 0,
+    fill = "#56B4E9",
+    alpha = 0.6
+  ) +
+  geom_function(
+    fun = \(x) density(dist_f(2, 27), x)[[1]],
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_vline(xintercept = observed, colour = "#E69F00", linewidth = 0.8) +
+  coord_cartesian(xlim = c(0, 8)) +
+  labs(x = "F statistic", y = "Density")
+```
+
+The distribution fits well.
+The proportion of shuffled statistics at least as large as the observed value, `{r} sprintf("%.2f", observed)`, is `{r} sprintf("%.3f", p_shuffled)`, and the p-value from the F distribution is `{r} sprintf("%.3f", p_f)`.
+So the differences between the groups are larger than chance would usually produce.
+The mean weight is `{r} sprintf("%.2f", group_means["ctrl"])` for the control group, `{r} sprintf("%.2f", group_means["trt1"])` for the first treatment, and `{r} sprintf("%.2f", group_means["trt2"])` for the second.
+
+## Notes
+
+- [**Name.**]{#name} The American statistician George Snedecor (1881–1974) tabulated the variance ratio and introduced the letter F [@Snedecor1934], apparently as a compliment to the British statistician Ronald Fisher (1890–1962).
+  Fisher had found the distribution earlier, but in terms of $z = \tfrac12\log F$.
+  He presented the [$z$ distribution](#fisher-z) at a congress in 1924 as a family that includes the Normal, [Chi-squared](chi-squared.qmd) and [Student's *t*](student-t.qmd) distributions as special cases, and used it in the analysis of variance [@Fisher1928].
+- **One tail or two.** The analysis of variance uses only the upper tail, because differences between the true means make the statistic larger.
+  A test that two variances are equal uses both tails.
+- [**Numerical care.**]{#numerical-care} For large $x$, `1 - cdf(dist, x)` loses accuracy and is eventually zero, but `cdf(dist, x, tail = "upper")` is accurate.
+  For the noncentral distribution, neither is accurate when the probability is less than about $10^{-8}$.
+  The `mean()` of a transformed distribution, such as Fisher's $z$ above, is an approximation that can be poor when the degrees of freedom are small.
+- **Pairs of means.** The [Studentised range distribution](studentised-range.qmd) is used to compare all pairs of group means after an analysis of variance.
+- **Further reading.** @JohnsonKotzBalakrishnan1995 give a comprehensive account, including the noncentral version.

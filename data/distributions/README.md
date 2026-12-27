@@ -6,6 +6,7 @@ Each supplies the key facts table, the interactive figures, the table of related
 - `facts`: each has `tex` (displayed), and optionally `when` (a condition), `note`, and `r`.
   `r` is an R expression in the parameters (and `x`, `t` or `r`) that is tested against **distributional** and numerical integration.
   `r_when` is the R version of a condition, such as `df > 2` for a moment that doesn't always exist. The fact is tested only where the condition is true.
+  `r_otherwise`, for a mean or variance, is its value elsewhere, if **distributional** doesn't give it. Only the JavaScript is compared with it.
   `tex: null` means there is no closed form, and `text` gives a fact in words instead.
   A discrete distribution has `mass` in place of `density`, and can have `pgf`, tested at `r_s`.
 - `related`: `text` is displayed. `lhs` and `rhs` are R expressions which the tests check are equal.

@@ -1,0 +1,187 @@
+# See README.md in this folder for the fields
+
+name: F
+title: F distribution
+aliases: [Fisher–Snedecor distribution, Snedecor's F distribution, Variance ratio distribution]
+part: Univariate continuous
+constructor: dist_f
+notation: '\text{F}(\nu_1, \nu_2)'
+parameters:
+  - name: df1
+    symbol: '\nu_1'
+    label: ν₁
+    title: Numerator degrees of freedom
+    domain: '\nu_1 > 0'
+    range: [1, 50]
+    step: 1
+    default: 5
+  - name: df2
+    symbol: '\nu_2'
+    label: ν₂
+    title: Denominator degrees of freedom
+    domain: '\nu_2 > 0'
+    range: [1, 50]
+    step: 1
+    default: 10
+support:
+  tex: 'x \in (0, \infty)'
+facts:
+  density:
+    tex: 'f(x) = \dfrac{(\nu_1/\nu_2)^{\nu_1/2}\,x^{\nu_1/2-1}}{\text{B}(\frac{\nu_1}{2}, \frac{\nu_2}{2})}\left( 1 + \dfrac{\nu_1x}{\nu_2} \right)^{-(\nu_1+\nu_2)/2}'
+    note: 'where $\text{B}(a, b) = \Gamma(a)\Gamma(b)/\Gamma(a + b)$ is the beta function'
+    r: (df1 / df2)^(df1 / 2) * x^(df1 / 2 - 1) / beta(df1 / 2, df2 / 2) * (1 + df1 * x / df2)^(-(df1 + df2) / 2)
+  cdf:
+    tex: 'F(x) = I_w(\tfrac{\nu_1}{2}, \tfrac{\nu_2}{2})'
+    note: 'where $w = \nu_1x/(\nu_1x + \nu_2)$ and $I_w$ is the [regularised incomplete beta function](beta.qmd#key-facts)'
+    # The substitution t = u^2 removes the singularity at zero. For the upper tail, t = 1 - u^2
+    r: |
+      sapply(x, \(z) {
+        w <- df1 * z / (df1 * z + df2)
+        total <- beta(df1 / 2, df2 / 2)
+        if (w < 0.5) {
+          quad(\(u) 2 * u^(df1 - 1) * (1 - u^2)^(df2 / 2 - 1), 0, sqrt(w)) / total
+        } else {
+          1 - quad(\(u) 2 * u^(df2 - 1) * (1 - u^2)^(df1 / 2 - 1), 0, sqrt(1 - w)) / total
+        }
+      })
+  quantile:
+    tex: null
+    note: 'except if [$\nu_1 = 2$ or $\nu_2 = 2$](#small-df), and for a few other values'
+  mean:
+    tex: '\dfrac{\nu_2}{\nu_2 - 2}'
+    when: '\nu_2 > 2'
+    note: Otherwise, the mean is infinite
+    r: df2 / (df2 - 2)
+    r_when: df2 > 2
+    r_otherwise: Inf
+  median:
+    tex: null
+    note: 'but equal to 1 if $\nu_1 = \nu_2$'
+  mode:
+    tex: '\dfrac{\nu_2(\nu_1 - 2)}{\nu_1(\nu_2 + 2)}'
+    when: '\nu_1 \ge 2'
+    note: Otherwise, the mode is 0
+    r: df2 * max(0, df1 - 2) / (df1 * (df2 + 2))
+  variance:
+    tex: '\dfrac{2\nu_2^2(\nu_1 + \nu_2 - 2)}{\nu_1(\nu_2 - 2)^2(\nu_2 - 4)}'
+    when: '\nu_2 > 4'
+    note: Infinite if $2 < \nu_2 \le 4$. Otherwise, the variance does not exist
+    r: 2 * df2^2 * (df1 + df2 - 2) / (df1 * (df2 - 2)^2 * (df2 - 4))
+    r_when: df2 > 4
+    r_otherwise: if (df2 > 2) Inf else NA_real_
+  skewness:
+    tex: '\dfrac{(2\nu_1 + \nu_2 - 2)\sqrt{8(\nu_2 - 4)}}{(\nu_2 - 6)\sqrt{\nu_1(\nu_1 + \nu_2 - 2)}}'
+    when: '\nu_2 > 6'
+    note: Infinite if $4 < \nu_2 \le 6$. Otherwise, the skewness does not exist
+    r: (2 * df1 + df2 - 2) * sqrt(8 * (df2 - 4)) / ((df2 - 6) * sqrt(df1 * (df1 + df2 - 2)))
+    r_when: df2 > 6
+  kurtosis:
+    tex: '\dfrac{12\{\nu_1(5\nu_2 - 22)(\nu_1 + \nu_2 - 2) + (\nu_2 - 4)(\nu_2 - 2)^2\}}{\nu_1(\nu_2 - 6)(\nu_2 - 8)(\nu_1 + \nu_2 - 2)}'
+    when: '\nu_2 > 8'
+    note: Infinite if $4 < \nu_2 \le 8$. Otherwise, the kurtosis does not exist
+    r: 12 * (df1 * (5 * df2 - 22) * (df1 + df2 - 2) + (df2 - 4) * (df2 - 2)^2) / (df1 * (df2 - 6) * (df2 - 8) * (df1 + df2 - 2))
+    r_when: df2 > 8
+  entropy:
+    tex: '\begin{aligned} & \log\left\{ \tfrac{\nu_2}{\nu_1}\text{B}(\tfrac{\nu_1}{2}, \tfrac{\nu_2}{2}) \right\} + (1 - \tfrac{\nu_1}{2})\psi(\tfrac{\nu_1}{2}) \\ & \quad - (1 + \tfrac{\nu_2}{2})\psi(\tfrac{\nu_2}{2}) + \tfrac{\nu_1+\nu_2}{2}\psi(\tfrac{\nu_1+\nu_2}{2}) \end{aligned}'
+    note: 'where $\psi$ is the digamma function'
+    r: log(df2 / df1 * beta(df1 / 2, df2 / 2)) + (1 - df1 / 2) * digamma(df1 / 2) - (1 + df2 / 2) * digamma(df2 / 2) + (df1 + df2) / 2 * digamma((df1 + df2) / 2)
+  moment:
+    tex: '\left( \dfrac{\nu_2}{\nu_1} \right)^r \dfrac{\text{B}(\frac{\nu_1}{2} + r, \frac{\nu_2}{2} - r)}{\text{B}(\frac{\nu_1}{2}, \frac{\nu_2}{2})}'
+    when: '-\tfrac{\nu_1}{2} < r < \tfrac{\nu_2}{2}'
+    note: Otherwise, the moment is infinite
+    r: (df2 / df1)^r * beta(df1 / 2 + r, df2 / 2 - r) / beta(df1 / 2, df2 / 2)
+    r_when: r < df2 / 2
+  cumulant:
+    tex: null
+    note: 'and exists only if $r < \nu_2/2$'
+  mgf:
+    text: 'Does not exist. $\text{E}[e^{tX}]$ is infinite for all $t > 0$'
+  cf:
+    tex: '\varphi(t) = \dfrac{\Gamma(\frac{\nu_1+\nu_2}{2})}{\Gamma(\frac{\nu_2}{2})}\,U\left( \tfrac{\nu_1}{2}, 1 - \tfrac{\nu_2}{2}, -\tfrac{\nu_2}{\nu_1}it \right)'
+    note: 'where $U(a, b, z) = \frac{1}{\Gamma(a)}\int_0^\infty e^{-zs}s^{a-1}(1 + s)^{b-a-1}\,ds$ is the confluent hypergeometric function of the second kind [@Phillips1982]'
+    # Written with the function of the first kind, which has a series. This needs df2 / 2 not
+    # to be an integer
+    r: |
+      local({
+        a <- df1 / 2
+        b <- 1 - df2 / 2
+        z <- -1i * df2 * t / df1
+        first <- \(a, b, z) sum(cumprod(c(1 + 0i, (a + 0:150) / (b + 0:150) * z / 1:151)))
+        gamma((df1 + df2) / 2) / gamma(df2 / 2) *
+          (gamma(1 - b) / gamma(a - b + 1) * first(a, b, z) +
+            gamma(b - 1) / gamma(a) * z^(1 - b) * first(a - b + 1, 2 - b, z))
+      })
+    r_t: 0.3
+related:
+  - to: chi-squared
+    type: Ratio
+    text: 'If $V_1 \sim \chi^2_{\nu_1}$ and $V_2 \sim \chi^2_{\nu_2}$ are independent, then $\dfrac{V_1/\nu_1}{V_2/\nu_2} \sim \text{F}(\nu_1, \nu_2)$.'
+    lhs: sapply(x, \(z) quad(\(u) 2 * u * cdf1(dist_chisq(df1), df1 * z * u^2 / df2) * dens1(dist_chisq(df2), u^2), 0, Inf)) # V2 = u^2
+    rhs: cdf1(X, x)
+  - to: f
+    name: F
+    type: Reciprocal
+    text: '$1/X \sim \text{F}(\nu_2, \nu_1)$.'
+    lhs: 1 - cdf1(X, 1 / (1:4))
+    rhs: cdf1(dist_f(df2, df1), 1:4)
+  - to: student-t
+    name: Student's *t*
+    type: Square
+    text: 'If $T \sim t_\nu$, then $T^2 \sim \text{F}(1, \nu)$.'
+    lhs: cdf1(dist_student_t(df2), sqrt(1:4)) - cdf1(dist_student_t(df2), -sqrt(1:4))
+    rhs: cdf1(dist_f(1, df2), 1:4)
+  - to: beta
+    type: Transformation
+    text: '$\dfrac{\nu_1X}{\nu_1X + \nu_2} \sim \text{Beta}(\tfrac{\nu_1}{2}, \tfrac{\nu_2}{2})$.'
+    lhs: cdf1(X, df2 * p / (df1 * (1 - p)))
+    rhs: cdf1(dist_beta(df1 / 2, df2 / 2), p)
+  - to: beta-prime
+    name: Beta prime
+    type: Scaling
+    text: '$\nu_1X/\nu_2 \sim \text{Beta}''(\tfrac{\nu_1}{2}, \tfrac{\nu_2}{2})$.'
+    lhs: cdf1(X, df2 * (1:4) / df1)
+    rhs: sapply(1:4, \(z) quad(\(u) 2 * u^(df1 - 1) * (1 + u^2)^(-(df1 + df2) / 2), 0, sqrt(z))) / beta(df1 / 2, df2 / 2)
+  - to: gamma
+    type: Ratio
+    text: 'If $Y_1 \sim \text{Gamma}(\alpha_1, \beta)$ and $Y_2 \sim \text{Gamma}(\alpha_2, \beta)$ are independent, then $\dfrac{Y_1/\alpha_1}{Y_2/\alpha_2} \sim \text{F}(2\alpha_1, 2\alpha_2)$.'
+    # alpha_1 = df1 / 2, alpha_2 = df2 / 2 and beta = 3
+    lhs: sapply(x, \(z) quad(\(u) 2 * u * cdf1(dist_gamma(df1 / 2, 3), df1 * z * u^2 / df2) * dens1(dist_gamma(df2 / 2, 3), u^2), 0, Inf))
+    rhs: cdf1(X, x)
+  - to: exponential
+    type: Ratio
+    text: 'If $X_1,\dots,X_m$ and $Y_1,\dots,Y_n$ are independent $\text{Exponential}(\beta)$ variables with means $\bar{X}$ and $\bar{Y}$, then $\bar{X}/\bar{Y} \sim \text{F}(2m, 2n)$.'
+    # m = 1, n = 2 and beta = 3
+    lhs: sapply(1:4, \(z) quad(\(y) cdf1(dist_exponential(3), z * y / 2) * 9 * y * exp(-3 * y), 0, Inf))
+    rhs: cdf1(dist_f(2, 4), 1:4)
+  - to: laplace
+    type: Ratio
+    text: 'If $X_1$ and $X_2$ are independent $\text{Laplace}(\mu, \sigma)$ variables, then $\lvert X_1 - \mu\rvert/\lvert X_2 - \mu\rvert \sim \text{F}(2, 2)$.'
+    lhs: sapply(1:4, \(z) quad(\(y) 2 * dens1(dist_laplace(0, 2), y) * (2 * cdf1(dist_laplace(0, 2), z * y) - 1), 0, Inf))
+    rhs: cdf1(dist_f(2, 2), 1:4)
+  - to: pareto
+    type: Special case
+    text: '$\text{F}(2, \nu)$ is a type II Pareto (Lomax) distribution with shape $\nu/2$ and scale $\nu/2$.'
+    lhs: cdf1(dist_f(2, df2), 1:4)
+    rhs: cdf1(dist_pareto(df2 / 2, df2 / 2), 1:4)
+  - to: logistic
+    type: Transformation
+    text: 'If $\nu_1 = \nu_2 = 2$, then $\log X \sim \text{Logistic}(0, 1)$.'
+    lhs: cdf1(dist_f(2, 2), exp(-2:2))
+    rhs: cdf1(dist_logistic(0, 1), -2:2)
+  - to: chi-squared
+    type: Limit
+    text: 'As $\nu_2 \to \infty$ with $\nu_1$ fixed, $\nu_1X$ converges to $\chi^2_{\nu_1}$.'
+    lhs: cdf1(dist_f(df1, 1e8), x)
+    rhs: cdf1(dist_chisq(df1), df1 * x)
+  - to: normal
+    type: Limit
+    text: 'As $\nu_1 \to \infty$ and $\nu_2 \to \infty$, $(X - 1)\big/\sqrt{2/\nu_1 + 2/\nu_2}$ converges to $\text{N}(0, 1)$.'
+    lhs: cdf1(dist_f(1e8 * df1, 1e8 * df2), 1 + qnorm(p) * sqrt(2e-8 / df1 + 2e-8 / df2))
+    rhs: p
+    tolerance: 1.0e-3
+tests:
+  - {df1: 5.5, df2: 13}
+  - {df1: 1, df2: 5}
+  - {df1: 12, df2: 9.3}
+  - {df1: 2, df2: 3}
+  - {df1: 4, df2: 2.7}

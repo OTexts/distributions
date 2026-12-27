@@ -5,7 +5,7 @@
 // where spec comes from widget_data() in R/book.R.
 
 import { colours } from "./colours.js";
-import { binomialPmf, distributions, dnorm, lgamma, multinomialPmf, pgamma, uniformSumPdf } from "./distributions.js";
+import { binomialPmf, distributions, dnorm, lgamma, multinomialPmf, noncentralFPdf, noncentralFUpper, pgamma, uniformSumPdf } from "./distributions.js";
 import { themedPlot } from "./theme.js";
 
 const POINTS = 400;
@@ -2035,6 +2035,126 @@ export function gumbelMax({ Plot, Inputs }) {
         n === 0
           ? "Press a button to simulate."
           : `${n} simulation${n === 1 ? "" : "s"}, with category ${best + 1} the largest in the latest`
+      )
+    );
+  });
+}
+
+// ---- F statistics from a one-way analysis of variance ----
+
+export function fStatistics({ Plot, Inputs }) {
+  const groups = Inputs.range([2, 6], { value: 3, step: 1, label: "Number of groups g" });
+  const size = Inputs.range([2, 20], { value: 10, step: 1, label: "Observations per group" });
+  const spread = Inputs.range([0, 0.6], {
+    value: 0,
+    step: 0.1,
+    label: "Standard deviation of the true means",
+  });
+  let statistics = [];
+  let latest = [];
+  // The Box-Muller transform
+  const normal = () =>
+    Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+  const average = (x) => x.reduce((a, b) => a + b) / x.length;
+  const squares = (x, centre) => x.reduce((sum, z) => sum + (z - centre) ** 2, 0);
+  const add = (count) => {
+    const g = groups.value;
+    const n = size.value;
+    // Equally spaced, and the observations have standard deviation 1
+    const centre = (i) => spread.value * (i - (g - 1) / 2) * Math.sqrt(12 / (g * g - 1));
+    for (let i = 0; i < count; i++) {
+      latest = Array.from({ length: g }, (_, i) =>
+        Array.from({ length: n }, () => centre(i) + normal())
+      );
+      const means = latest.map(average);
+      const between = (n * squares(means, average(means))) / (g - 1);
+      const within =
+        latest.reduce((sum, x, i) => sum + squares(x, means[i]), 0) / (g * (n - 1));
+      statistics.push(between / within);
+    }
+  };
+  const restart = () => {
+    statistics = [];
+    latest = [];
+  };
+  const buttons = Inputs.button(
+    [
+      ["Simulate once", (n) => (add(1), n + 1)],
+      ["Simulate 1000 times", (n) => (add(1000), n + 1)],
+      ["Start again", (n) => (restart(), n + 1)],
+    ],
+    { value: 0 }
+  );
+  // Earlier statistics had a different distribution
+  [groups, size, spread].forEach((input) => input.addEventListener("input", restart));
+
+  return figure([groups, size, spread, buttons], (plots, summary) => {
+    const g = groups.value;
+    const central = { df1: g - 1, df2: g * (size.value - 1) };
+    const par = { ...central, ncp: g * size.value * spread.value ** 2 };
+    const { width, height } = plotSize(plots);
+    const row = (i) => (2 * i + 1) / g - 1;
+    const observations = themedPlot(Plot, {
+      width,
+      height: 60 + 22 * g,
+      ariaLabel: "Observations in the latest simulation, with a row for each group and its mean",
+      x: { domain: [-5, 5], label: "Observation" },
+      marks: [
+        Plot.dot(
+          latest.flatMap((x, i) => x.map((value) => ({ x: value, y: row(i) }))),
+          { x: "x", y: "y", r: 4, fill: colours.event, clip: true }
+        ),
+        Plot.ruleX(
+          latest.map((x, i) => ({ x: average(x), y1: row(i) - 0.7 / g, y2: row(i) + 0.7 / g })),
+          { x: "x", y1: "y1", y2: "y2", stroke: colours.mean, strokeWidth: 2.5, clip: true }
+        ),
+      ],
+    });
+    const upper = 8;
+    const binWidth = 0.25;
+    const n = statistics.length;
+    const counts = Array(upper / binWidth).fill(0);
+    statistics.forEach((x) => {
+      if (x < upper) counts[Math.floor(x / binWidth)]++;
+    });
+    const bins = counts.map((count, i) => ({
+      x1: i * binWidth,
+      x2: (i + 1) * binWidth,
+      y: count / (Math.max(n, 1) * binWidth),
+    }));
+    const histogram = themedPlot(Plot, {
+      width,
+      height,
+      ariaLabel: "Histogram of the simulated F statistics",
+      ariaDescription: `${n} simulations, with the density of the statistic, and the F density with ${par.df1} and ${par.df2} degrees of freedom`,
+      x: { domain: [0, upper], label: "F statistic" },
+      y: { domain: [0, g === 2 ? 1.7 : g === 3 ? 1.1 : 0.9], label: "Density" },
+      marks: [
+        Plot.rect(bins, {
+          x1: "x1",
+          x2: "x2",
+          y1: 0,
+          y2: "y",
+          fill: colours.area,
+          fillOpacity: 0.6,
+          shapeRendering: "crispEdges",
+          clip: true,
+        }),
+        line(Plot, curve((x) => noncentralFPdf(x, par), [0, upper]), colours.curve),
+        line(Plot, curve((x) => distributions.f.pdf(x, central), [0, upper]), colours.reference, 1.5),
+      ],
+    });
+    plots.replaceChildren(observations, histogram);
+    const critical = distributions.f.quantile(0.95, central);
+    const beyond = statistics.filter((x) => x > critical).length;
+    summary.replaceChildren(
+      item(lineKey(colours.curve), "Density of the statistic"),
+      item(lineKey(colours.reference), `F(${par.df1}, ${par.df2})`),
+      item(`P(F > ${critical.toFixed(2)}) = ${noncentralFUpper(critical, par).toFixed(3)}`),
+      item(
+        n === 0
+          ? "Press a button to simulate."
+          : `Proportion in ${n} simulation${n === 1 ? "" : "s"} ${(beyond / n).toFixed(3)}`
       )
     );
   });

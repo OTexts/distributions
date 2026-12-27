@@ -60,6 +60,8 @@ test_that("JavaScript functions agree with distributional", {
       moment <- \(fact, default) {
         if (applies(entry$facts[[fact]], cases[[i]])) {
           do.call(evaluate, c(entry$facts[[fact]]$r, cases[[i]]))
+        } else if (!is.null(entry$facts[[fact]]$r_otherwise)) {
+          do.call(evaluate, c(entry$facts[[fact]]$r_otherwise, cases[[i]]))
         } else {
           default
         }

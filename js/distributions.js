@@ -227,6 +227,34 @@ function hypergeometricTails(x, { m, n, k }) {
   return below ? { lower: sum, upper: 1 - sum } : { lower: 1 - sum, upper: sum };
 }
 
+// An F variable x gives a Beta variable df1 * x / (df1 * x + df2).
+// Use its reflection when it is close to 1, so both tails are accurate
+const fTails = (x, df1, df2) => {
+  if (x <= 0) return { lower: 0, upper: 1 };
+  const ratio = (df1 * x) / df2;
+  if (ratio < 1) return betaTails(ratio / (1 + ratio), df1 / 2, df2 / 2);
+  const { lower, upper } = betaTails(1 / (1 + ratio), df2 / 2, df1 / 2);
+  return { lower: upper, upper: lower };
+};
+
+// The density of the noncentral F distribution, and P(X > x). The numerator has
+// df1 + 2j degrees of freedom, where j is a Poisson variable with mean ncp / 2
+const noncentralSum = (ncp, term) => {
+  let sum = 0;
+  for (let j = 0; j < 50 + 2 * ncp; j++) {
+    const weight = ncp === 0 ? +(j === 0) : Math.exp(j * Math.log(ncp / 2) - ncp / 2 - lgamma(j + 1));
+    if (weight > 1e-14) sum += weight * term(j);
+  }
+  return sum;
+};
+export const noncentralFPdf = (x, { df1, df2, ncp }) =>
+  noncentralSum(ncp, (j) => {
+    const scale = df1 / (df1 + 2 * j);
+    return scale * distributions.f.pdf(scale * x, { df1: df1 + 2 * j, df2 });
+  });
+export const noncentralFUpper = (x, { df1, df2, ncp }) =>
+  noncentralSum(ncp, (j) => fTails((df1 * x) / (df1 + 2 * j), df1 + 2 * j, df2).upper);
+
 // For each distribution, functions of its parameters, which are given as an
 // object named by the arguments of the distributional constructor. Those with
 // a restriction on their parameters jointly have valid(), and those which don't
@@ -561,6 +589,31 @@ export const distributions = {
     mean: ({ shape, scale }) => scale * Math.exp(lgamma(1 + 1 / shape)),
     mode: ({ shape, scale }) => (shape <= 1 ? 0 : scale * (1 - 1 / shape) ** (1 / shape)),
     sd: (par) => distributions.weibull.mean(par) * Math.sqrt(weibullVariation(par.shape)),
+  },
+  f: {
+    pdf(x, { df1, df2 }) {
+      if (x < 0) return 0;
+      if (x === 0) return df1 < 2 ? Infinity : df1 === 2 ? 1 : 0;
+      const ratio = (df1 * x) / df2;
+      const a = df1 / 2;
+      const b = df2 / 2;
+      return Math.exp(
+        lgamma(a + b) - lgamma(a) - lgamma(b) +
+          a * Math.log(ratio / (1 + ratio)) - b * Math.log1p(ratio) - Math.log(x)
+      );
+    },
+    cdf: (x, { df1, df2 }) => fTails(x, df1, df2).lower,
+    survival: (x, { df1, df2 }) => fTails(x, df1, df2).upper,
+    quantile: (p, { df1, df2 }) => positiveQuantile((x) => fTails(x, df1, df2).lower, p),
+    mean: ({ df2 }) => (df2 > 2 ? df2 / (df2 - 2) : Infinity),
+    mode: ({ df1, df2 }) => (df2 * Math.max(0, df1 - 2)) / (df1 * (df2 + 2)),
+    // NaN where it doesn't exist
+    sd: ({ df1, df2 }) =>
+      df2 > 4
+        ? (df2 / (df2 - 2)) * Math.sqrt((2 * (df1 + df2 - 2)) / (df1 * (df2 - 4)))
+        : df2 > 2 ? Infinity : NaN,
+    // The 0.995 quantile is too far away when df2 is small
+    axis: (par) => [0, Math.min(6, distributions.f.quantile(0.995, par))],
   },
   poisson: {
     // The probability mass function

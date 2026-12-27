@@ -121,6 +121,12 @@ related:
     text: 'If $Y \sim \text{Pareto}(1, \sigma)$, the type II distribution, then $\log Y \sim \text{Logistic}(\log\sigma, 1)$.'
     lhs: cdf1(dist_pareto(1, scale), exp(-2:2))
     rhs: cdf1(dist_logistic(log(scale), 1), -2:2)
+  - to: f
+    name: F
+    type: Transformation
+    text: 'If $Y \sim \text{F}(2, 2)$, then $\mu + \sigma\log Y \sim \text{Logistic}(\mu, \sigma)$.'
+    lhs: cdf1(X, location + scale * -2:2)
+    rhs: cdf1(dist_f(2, 2), exp(-2:2))
 tests:
   - {location: 0, scale: 1}
   - {location: 1.5, scale: 0.6}
