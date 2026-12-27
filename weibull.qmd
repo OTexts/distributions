@@ -260,7 +260,7 @@ The weakest link approximation is therefore exact for a chain of Weibull links.
 **Logarithms.** $-\log X$ has a [Gumbel distribution](gumbel.qmd), with $\text{E}[\log X] = \log\sigma - \gamma/\alpha$ and $\text{Var}(\log X) = \pi^2/(6\alpha^2)$, where $\gamma \approx 0.5772$ is Euler's constant.
 The scale and shape of $X$ become the location and scale of $\log X$, so regression models for lifetimes, such as `survreg()`, often use $\log X$.
 
-**Exponential family.** When $\alpha$ is known, the Weibull distributions form an [exponential family](families.qmd) with sufficient statistic $x^\alpha$.
+**Exponential family.** When $\alpha$ is known, the Weibull distributions form an [exponential family](families.qmd#exponential-family) with sufficient statistic $x^\alpha$.
 When $\alpha$ is unknown they do not, and no statistic of fixed dimension then summarises the data.
 
 ## Variants {#variants}

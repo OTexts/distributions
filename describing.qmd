@@ -645,4 +645,4 @@ The median and mode change in the same way as the mean.
 Skewness and excess kurtosis do not depend on the location or scale.
 
 Many distributions can be written with different sets of parameters, so each chapter includes a table of alternatives and conversions.
-Families of distributions built from a location and a scale are discussed further in [Families and relationships](families.qmd).
+Families of distributions built from a location and a scale are discussed further in [Families and relationships](families.qmd#location-scale).

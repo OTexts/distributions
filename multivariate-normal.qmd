@@ -279,7 +279,7 @@ When $k$ is large, nearly all observations are therefore at a distance of about 
 
 **Maximum entropy.** Of all distributions on $\mathbb{R}^k$ with a given covariance matrix, the Multivariate Normal has the largest entropy.
 
-**Exponential family.** The Multivariate Normal distribution is a member of the [exponential family](families.qmd), with natural parameters $\boldsymbol{\Sigma}^{-1}\boldsymbol{\mu}$ and $-\frac12\boldsymbol{\Sigma}^{-1}$, and sufficient statistics $\boldsymbol{x}$ and $\boldsymbol{x}\boldsymbol{x}^\top$.
+**Exponential family.** The Multivariate Normal distribution is a member of the [exponential family](families.qmd#exponential-family), with natural parameters $\boldsymbol{\Sigma}^{-1}\boldsymbol{\mu}$ and $-\frac12\boldsymbol{\Sigma}^{-1}$, and sufficient statistics $\boldsymbol{x}$ and $\boldsymbol{x}\boldsymbol{x}^\top$.
 
 ## Related distributions
 

@@ -1,3 +1,512 @@
 # Families and relationships {#sec-families .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+Most of the distributions in this book are related to each other.
+Some are built from simpler distributions by an operation such as adding or transforming variables, some are limits of others, and some belong to a general family with shared properties.
+The relationships of each distribution are listed in its own chapter.
+
+| Operation                                       | Function in **distributional**       | Details                             |
+| :---------------------------------- | :------------------------ | :------------------- |
+| Shift, scale or transform a variable            | Arithmetic, or `dist_transformed()`  | [Transformed](transformed.qmd)      |
+| Keep only the values in an interval             | `dist_truncated()`                   | [Truncated](truncated.qmd)          |
+| Add extra probability at one value              | `dist_inflated()`                    | [Inflated](inflated.qmd)            |
+| Choose at random between several distributions  | `dist_mixture()`                     | [Mixtures](mixtures.qmd)            |
+| Add independent variables                       | `dist_convolved()`                   | [Convolved](convolved.qmd)          |
+
+## Location and scale families {#location-scale}
+
+Let $Z$ be a variable with a fixed distribution, called the standard distribution.
+The distributions of $X = \mu + \sigma Z$, for all real $\mu$ and all $\sigma > 0$, form a **location-scale family**.
+All members have the same shape, and their densities, quantiles and moments are found from those of $Z$ with [this table](describing.qmd#parameters).
+For example, if $z_p$ is the $p$ quantile of $Z$, the $p$ quantile of $X$ is $\mu + \sigma z_p$.
+If a large sample comes from any member of the family, a plot of its quantiles against $z_p$ is therefore close to a straight line, except perhaps in the tails.
+
+- **Location-scale families:** [Normal](normal.qmd), [Cauchy](cauchy.qmd), [Laplace](laplace.qmd), [Logistic](logistic.qmd), [Gumbel](gumbel.qmd) and [Uniform](uniform.qmd), and [Student's *t*](student-t.qmd) for fixed degrees of freedom.
+- **Scale families**, where $\mu = 0$: [Exponential](exponential.qmd), and [Gamma](gamma.qmd) and [Weibull](weibull.qmd) for a fixed shape.
+
+A **log-location-scale family** contains the distributions of $e^X$, where $X$ is in a location-scale family.
+If $X$ is Normal, $e^X$ is [Lognormal](lognormal.qmd); if $X$ is Logistic, $e^X$ is [Log-logistic](log-logistic.qmd); and if $-X$ is Gumbel, $e^X$ is Weibull.
+The scale of $e^X$ is $e^\mu$, and its shape is determined by $\sigma$.
+
+## Transformations {#transformations}
+
+Let $Y = g(X)$, where $X$ is continuous and $g$ is increasing or decreasing on the support of $X$.
+If $g^{-1}$ is differentiable, the density of $Y$ is
+$$
+  f_Y(y) = f_X\big(g^{-1}(y)\big) \left| \frac{d}{dy}\, g^{-1}(y) \right|.
+$$
+If $g$ is increasing and continuous, the quantiles are $Q_Y(p) = g(Q_X(p))$.
+If several values of $x$ give the same $y$, their contributions are added.
+For example, the density of $Y = X^2$ is $\{f_X(\sqrt{y}) + f_X(-\sqrt{y})\}/(2\sqrt{y})$ for $y > 0$.
+
+| Distribution of $X$                                  | Transformation    | Distribution of the result                                       |
+| :---------------------------- | :--------- | :------------------------------------ |
+| $\text{Uniform}(0, 1)$                               | $-\log X$         | [Exponential](exponential.qmd) with rate 1                       |
+| $\text{N}(\mu, \sigma^2)$                            | $e^X$             | [Lognormal](lognormal.qmd)                                       |
+| $\text{N}(0, 1)$                                     | $X^2$             | [Chi-squared](chi-squared.qmd) with 1 degree of freedom          |
+| $\text{Exponential}(1)$                              | $X^{1/\alpha}$, $\alpha > 0$ | [Weibull](weibull.qmd) with shape $\alpha$ and scale 1           |
+| $\text{Exponential}(\alpha)$                         | $e^X$             | [Pareto type I](pareto.qmd) with shape $\alpha$ and minimum 1    |
+| $\text{Gamma}(\alpha, \beta)$                        | $1/X$             | [Inverse Gamma](inverse-gamma.qmd) with shape $\alpha$ and scale $\beta$ |
+| $\text{Beta}(\alpha, \beta)$                         | $X/(1 - X)$       | [Beta prime](beta-prime.qmd)                                     |
+
+If $U \sim \text{Uniform}(0, 1)$, then $Q(U)$ has the distribution with quantile function $Q$.
+This is the basis of [inverse transform sampling](uniform.qmd#inverse-transform), and links any continuous distribution to any other distribution: if $X$ has a continuous cdf $F$, then $Q(F(X))$ has quantile function $Q$.
+
+## Order statistics {#order-statistics}
+
+Let $X_1,\dots,X_n$ be independent variables with the same cdf $F$.
+Sorted into increasing order, they are called **order statistics**, and written $X_{(1)} \le \dots \le X_{(n)}$.
+The $k$th smallest is at most $x$ if and only if at least $k$ of the variables are, so its cdf is a [Binomial](binomial.qmd) probability:
+$$
+  \begin{aligned}
+    & \text{P}(X_{(k)} \le x) \\
+    & \quad = \sum_{j=k}^n \binom{n}{j} F(x)^j\{1 - F(x)\}^{n-j}.
+  \end{aligned}
+$$
+For a continuous distribution with density $f$, the density of $X_{(k)}$ is
+$$
+  \begin{aligned}
+    & \frac{n!}{(k - 1)!\,(n - k)!} \\
+    & \quad \times F(x)^{k-1}\{1 - F(x)\}^{n-k} f(x).
+  \end{aligned}
+$$
+Then $F(X_{(k)}) \sim \text{Beta}(k, n - k + 1)$, as explained in the [Beta chapter](beta.qmd#order-statistics).
+The mean of $F(X_{(k)})$ is $k/(n + 1)$, so $X_{(k)}$ is often plotted against $Q(k/(n + 1))$ to compare a sample with a distribution.
+
+@fig-order-statistics shows the densities for a sample of five.
+
+```{r}
+#| label: fig-order-statistics
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.6
+#| fig-cap: >-
+#|   Densities of the order statistics for five independent Exponential variables with rate 1 (coloured), and the density of each variable (black).
+#| fig-alt: >-
+#|   Five coloured densities and one black density.
+#|   The density of the smallest value is highest at zero, where it is five times as high as the black density, and falls very quickly.
+#|   The others start at zero, and are further to the right, lower and wider as the rank increases.
+#|   The density of the largest value peaks near x = 1.6 and has a long right tail.
+
+library(ggplot2)
+
+n <- 5
+dist <- dist_exponential(1)
+x <- seq(0, 5, length.out = 501)
+f <- density(dist, x)[[1]]
+u <- cdf(dist, x)[[1]]
+purrr::map(1:n, \(k) {
+  # F(X) is Beta(k, n - k + 1)
+  y <- density(dist_beta(k, n - k + 1), u)[[1]] * f
+  data.frame(x, y, k = factor(k))
+}) |>
+  purrr::list_rbind() |>
+  ggplot(aes(x, y)) +
+  geom_line(aes(colour = k), linewidth = 0.8) +
+  geom_function(fun = \(x) density(dist, x)[[1]], colour = "#000000", n = 401) +
+  labs(x = "x", y = "Density", colour = "Rank k")
+```
+
+**Minimum and maximum.** The two extremes have simple cdfs:
+$$
+  \begin{aligned}
+    \text{P}(X_{(n)} \le x) & = F(x)^n, \\
+    \text{P}(X_{(1)} \le x) & = 1 - \{1 - F(x)\}^n.
+  \end{aligned}
+$$
+More generally, the cdf of the maximum of independent variables is the product of their cdfs, and the survival function of the minimum is the product of their survival functions.
+The [hazard function](describing.qmd#hazard) of the minimum of continuous variables is therefore the sum of their hazard functions.
+The minimum stays in the same family for independent [Exponential](exponential.qmd) variables, where the rates are added, for [Weibull](weibull.qmd) variables with the same shape, and for [Geometric](geometric.qmd) variables.
+The maximum stays in the same family for [Gumbel](gumbel.qmd) variables with the same scale.
+For $n$ independent variables with the same distribution, any limiting distribution of the maximum as $n \to \infty$, after shifting and scaling, is a [Generalised Extreme Value distribution](generalised-extreme-value.qmd) or a constant.
+
+**Range.** For a continuous distribution, the range $R = X_{(n)} - X_{(1)}$ has cdf
+$$
+  \begin{aligned}
+    & \text{P}(R \le r) \\
+    & = n\int f(x) \\
+    & \quad \times \{F(x + r) - F(x)\}^{n-1}\,dx
+  \end{aligned}
+$$
+for $r \ge 0$, with the integral over the support of $X$.
+The [Studentised range distribution](studentised-range.qmd) is based on the range of Normal variables.
+
+**Sample quantiles.** In a large sample from a continuous distribution, the order statistics that are not close to either end are approximately Normal, under the conditions given in [Estimation](estimation.qmd#moments).
+
+## Sums {#sums}
+
+If $X$ and $Y$ are independent, the distribution of $X + Y$ is called the **convolution** of their distributions.
+The density, or the mass function for variables on the integers, is
+$$
+  \begin{aligned}
+    f_{X+Y}(s) & = \int_{-\infty}^\infty f_X(x)f_Y(s - x)\,dx, \\
+    f_{X+Y}(s) & = \sum_x f_X(x)f_Y(s - x).
+  \end{aligned}
+$$
+[Generating and characteristic functions](describing.qmd#generating-functions) are multiplied, which is often easier than finding the convolution.
+Means, variances and other cumulants are added, if they exist.
+
+In this table, $X$ and $Y$ are independent.
+The results extend to any number of variables.
+
+| Distribution of $X$ and $Y$                                                                   | Distribution of $X + Y$                                              |
+| :------------------------------------------------- | :---------------------------------- |
+| [Normal](normal.qmd): $\text{N}(\mu_1, \sigma_1^2)$, $\text{N}(\mu_2, \sigma_2^2)$             | $\text{N}(\mu_1 + \mu_2, \sigma_1^2 + \sigma_2^2)$                   |
+| [Cauchy](cauchy.qmd): locations $\mu_1$, $\mu_2$; scales $\sigma_1$, $\sigma_2$                | Cauchy: location $\mu_1 + \mu_2$, scale $\sigma_1 + \sigma_2$        |
+| [Gamma](gamma.qmd): $\text{Gamma}(\alpha_1, \beta)$, $\text{Gamma}(\alpha_2, \beta)$           | $\text{Gamma}(\alpha_1 + \alpha_2, \beta)$                           |
+| [Exponential](exponential.qmd): both $\text{Exponential}(\beta)$                               | $\text{Gamma}(2, \beta)$                                             |
+| [Chi-squared](chi-squared.qmd): $\nu_1$, $\nu_2$ degrees of freedom                            | Chi-squared: $\nu_1 + \nu_2$ degrees of freedom                      |
+| [Inverse Gaussian](inverse-gaussian.qmd): means $\mu_1$, $\mu_2$; shapes $c\mu_1^2$, $c\mu_2^2$ | Inverse Gaussian: mean $\mu_1 + \mu_2$, shape $c(\mu_1 + \mu_2)^2$   |
+| [Bernoulli](bernoulli.qmd): both $\text{Bernoulli}(p)$                                         | $\text{Binomial}(2, p)$                                              |
+| [Binomial](binomial.qmd): $\text{Binomial}(n_1, p)$, $\text{Binomial}(n_2, p)$                 | $\text{Binomial}(n_1 + n_2, p)$                                      |
+| [Poisson](poisson.qmd): $\text{Poisson}(\lambda_1)$, $\text{Poisson}(\lambda_2)$               | $\text{Poisson}(\lambda_1 + \lambda_2)$                              |
+| [Geometric](geometric.qmd), counting failures: both with probability $p$                       | $\text{Negative Binomial}(2, p)$                                     |
+| [Negative Binomial](negative-binomial.qmd): sizes $n_1$, $n_2$; both with probability $p$      | $\text{Negative Binomial}(n_1 + n_2, p)$                             |
+| [Multinomial](multinomial.qmd): sizes $n_1$, $n_2$; both with probabilities $\boldsymbol{p}$   | $\text{Multinomial}(n_1 + n_2, \boldsymbol{p})$                      |
+| [Multivariate Normal](multivariate-normal.qmd): $\text{N}_k(\boldsymbol{\mu}_1, \boldsymbol{\Sigma}_1)$, $\text{N}_k(\boldsymbol{\mu}_2, \boldsymbol{\Sigma}_2)$ | $\text{N}_k(\boldsymbol{\mu}_1 + \boldsymbol{\mu}_2, \boldsymbol{\Sigma}_1 + \boldsymbol{\Sigma}_2)$ |
+
+**Random sums.** Let $S = Y_1 + \dots + Y_N$, where the $Y_i$ are independent with the same distribution, and the count $N$ is random and independent of them, with $S = 0$ if $N = 0$.
+The distribution of $S$ is called a **compound distribution**, and if $N$ is Poisson, a **compound Poisson distribution**.
+Provided that the variances of $Y$ and $N$ are finite,
+$$
+  \begin{aligned}
+    \text{E}[S]     & = \text{E}[N]\,\text{E}[Y], \\
+    \text{Var}(S) & = \text{E}[N]\,\text{Var}(Y) \\
+                  & \quad + \text{Var}(N)\,\text{E}[Y]^2.
+  \end{aligned}
+$$
+An example is the total of the claims made on an insurance company in a year.
+The Negative Binomial distribution is compound Poisson with [Logarithmic](logarithmic.qmd) variables, and the [Tweedie distribution](tweedie.qmd) with a power between 1 and 2 is compound Poisson with Gamma variables.
+
+## Mixtures {#mixtures}
+
+A **mixture** arises when a parameter of the distribution of $X$ is itself random.
+If $X \mid \Theta = \theta$ has density $f(x; \theta)$, and $\Theta$ has density $w(\theta)$, the density of $X$ is the average
+$$
+  f(x) = \int f(x; \theta)\,w(\theta)\,d\theta.
+$$
+If $\Theta$ takes values $\theta_1,\dots,\theta_m$ with probabilities $w_1,\dots,w_m$, this is the finite mixture $\sum_{j=1}^m w_j f(x; \theta_j)$.
+The mean and variance, if they exist, are
+$$
+  \begin{aligned}
+    \text{E}[X]     & = \text{E}\big[\text{E}[X \mid \Theta]\big], \\
+    \text{Var}(X) & = \text{E}\big[\text{Var}(X \mid \Theta)\big] \\
+                  & \quad + \text{Var}\big(\text{E}[X \mid \Theta]\big).
+  \end{aligned}
+$$
+A mixture is therefore at least as variable as its components are on average.
+
+Several distributions in this book are mixtures of others:
+
+- a Poisson distribution with a Gamma mean is [Negative Binomial](negative-binomial.qmd)
+- a Binomial distribution with a Beta probability is [Beta-Binomial](beta-binomial.qmd)
+- an Exponential distribution with a Gamma rate is [Pareto type II](pareto.qmd)
+- a Normal distribution with mean 0, and the reciprocal of its variance distributed as $\text{Gamma}(\nu/2, \nu/2)$, is [Student's *t*](student-t.qmd) with $\nu$ degrees of freedom.
+
+Predictive distributions in [Bayesian inference](estimation.qmd#bayesian) are mixtures of the same kind.
+
+## Limits {#limits}
+
+A sequence of distributions with cdfs $F_n$ **converges in distribution** to one with cdf $F$ if $F_n(x) \to F(x)$ at every $x$ where $F$ is continuous.
+If $X_n$ converges in distribution to $X$, then $g(X_n)$ converges to $g(X)$ for any continuous function $g$.
+The moments of $X_n$ need not converge to those of $X$.
+For example, if $X_n$ is equal to $n$ with probability $1/n$ and otherwise zero, its limit is zero but its mean is always 1.
+
+In this table, **standardised** means after subtracting the mean and dividing by the standard deviation.
+
+| Distribution                                                             | What changes                                                | Limit                                                  |
+| :------------------------------ | :------------------------------ | :---------------------------- |
+| [Binomial](binomial.qmd) $(n, p)$                                        | $n \to \infty$ with $np = \lambda$ fixed                    | $\text{Poisson}(\lambda)$                              |
+| Binomial $(n, p)$, standardised                                          | $n \to \infty$ with $p$ fixed                               | $\text{N}(0, 1)$                                       |
+| [Hypergeometric](hypergeometric.qmd), sample size $n$                    | Population size $\to \infty$, with the proportion $p$ of successes fixed | $\text{Binomial}(n, p)$                   |
+| [Negative Binomial](negative-binomial.qmd) $(n, p)$                      | $n \to \infty$ with mean $\lambda$ fixed                    | $\text{Poisson}(\lambda)$                              |
+| [Geometric](geometric.qmd), multiplied by its probability $p$            | $p \to 0$                                                   | $\text{Exponential}(1)$                                |
+| [Poisson](poisson.qmd) $(\lambda)$, standardised                         | $\lambda \to \infty$                                        | $\text{N}(0, 1)$                                       |
+| [Gamma](gamma.qmd) $(\alpha, \beta)$, standardised                       | $\alpha \to \infty$                                         | $\text{N}(0, 1)$                                       |
+| [Student's *t*](student-t.qmd)                                           | Degrees of freedom $\to \infty$                             | $\text{N}(0, 1)$                                       |
+| [Beta](beta.qmd) $(\alpha, \beta)$, multiplied by $\beta$                | $\beta \to \infty$ with $\alpha$ fixed                      | $\text{Gamma}(\alpha, 1)$                              |
+| [F](f.qmd) $(\nu_1, \nu_2)$, multiplied by $\nu_1$                       | $\nu_2 \to \infty$ with $\nu_1$ fixed                       | [Chi-squared](chi-squared.qmd), $\nu_1$ degrees of freedom |
+
+The Normal limits, apart from that of Student's *t*, follow from the [central limit theorem](normal.qmd#where-it-comes-from), because the variables have the same distribution as sums with an increasing number of terms.
+
+**Stable distributions.** The central limit theorem needs a finite variance.
+More generally, if sums of independent variables with the same distribution converge after shifting and scaling, and the limit is not constant, that limit is a [Stable distribution](stable.qmd).
+These are the distributions for which, for every $n$, the sum of $n$ independent copies has the same distribution as one copy, after shifting and scaling.
+The scale is multiplied by $n^{1/\alpha}$ for some $\alpha$ with $0 < \alpha \le 2$.
+The Normal distribution has $\alpha = 2$, and is the only one with a finite variance, apart from a constant.
+The Cauchy distribution has $\alpha = 1$, and the mean of $n$ independent Cauchy variables with the same distribution has that distribution too.
+
+## Skewing a symmetric distribution {#skewing}
+
+Two general methods add a shape parameter to a density $f$ that is symmetric about zero.
+In both, a location and scale can then be added.
+
+**Azzalini's method** multiplies the density by a cdf $G$ which has a density symmetric about zero:
+$$
+  f_\alpha(x) = 2f(x)\,G(\alpha x)
+$$
+is a density for all real $\alpha$ [@Azzalini1985; @Azzalini2020].
+If $f$ and $G$ are the standard Normal density and cdf, the result is the [Skew-Normal distribution](skew-normal.qmd).
+The density is unchanged when $\alpha = 0$, and changing the sign of $\alpha$ reflects the distribution.
+The distribution of $|X|$ is the same for every $\alpha$, and so are the even moments $\text{E}[X^2], \text{E}[X^4], \dots$, if they exist.
+The method is named after Adelchi Azzalini (born 1951), an Italian statistician, although @OHaganLeonard1976 had already used skewed Normal densities as prior distributions.
+
+**Fernández and Steel's method** stretches the density by a factor $\gamma > 0$ on one side of zero, and compresses it by the same factor on the other [@FernandezSteel1998]:
+$$
+  f_\gamma(x) = \frac{2}{\gamma + 1/\gamma}
+  \begin{cases}
+    f(x/\gamma) & \text{if } x \ge 0, \\
+    f(\gamma x) & \text{if } x < 0.
+  \end{cases}
+$$
+The density is unchanged when $\gamma = 1$, and replacing $\gamma$ with $1/\gamma$ reflects the distribution.
+A mode at zero stays there, and $\text{P}(X \ge 0) = \gamma^2/(1 + \gamma^2)$.
+For Student's *t* distribution, both tails still decrease like powers of $|x|$ with the same exponent.
+With a Normal density, the result is the two-piece Normal distribution, which was published in 1897 in a posthumous book by the German scientist Gustav Fechner (1801–1887) [@Wallis2014].
+
+The methods are compared in @fig-skewing.
+If $Y$ has density $f$, Azzalini's method gives a density close to that of $|Y|$ when $\alpha$ is large, and Fernández and Steel's method gives a density close to that of $\gamma|Y|$ when $\gamma$ is large.
+
+```{r}
+#| label: skewing-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+alpha <- 2
+gamma <- 1.5
+symmetric <- dist_normal(0, 1)
+f <- function(x) density(symmetric, x)[[1]]
+curve <- function(fun, ...) geom_function(fun = fun, xlim = c(-6, 6), n = 401, ...)
+ggplot() +
+  curve(f, colour = "#000000") +
+  curve(
+    \(x) 2 * f(x) * cdf(symmetric, alpha * x)[[1]],
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  curve(
+    \(x) 2 / (gamma + 1 / gamma) * f(ifelse(x >= 0, x / gamma, x * gamma)),
+    colour = "#E69F00",
+    linewidth = 1
+  ) +
+  labs(x = "x", y = "Density f(x)")
+```
+
+```{ojs}
+//| echo: false
+
+import {skewedDensities} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-skewing
+//| echo: false
+//| fig-cap: "A symmetric density (black), skewed by Azzalini's method using its own cdf (blue), and by Fernández and Steel's method (orange)."
+
+skewedDensities({Plot, Inputs})
+```
+
+## Exponential family {#exponential-family}
+
+A set of distributions is an **exponential family** if the density or mass function can be written as
+$$
+  \begin{aligned}
+    & f(x; \theta) \\
+    & = c(x)\exp\left\{ \sum_{j=1}^m \eta_j(\theta)T_j(x) - A(\theta) \right\}
+  \end{aligned}
+$$
+for all values of the parameters $\theta$, where $c(x) \ge 0$ does not depend on $\theta$.
+The functions $\eta_1,\dots,\eta_m$ are the **natural parameters**, $T_1,\dots,T_m$ are the **sufficient statistics**, and $A(\theta)$ makes the total probability equal to 1.
+The support cannot depend on $\theta$, because $f(x; \theta) = 0$ only where $c(x) = 0$.
+
+A distribution of this form is also called a member of the exponential family.
+Some distributions have this form only when one of their parameters is known.
+In this table, all probabilities are strictly between 0 and 1, because the support changes at those limits.
+
+| Distribution                                       | Known          | Natural parameters                                                                                       | Sufficient statistics                          |
+| :------------------------- | :-------------- | :------------------------------- | :---------------------- |
+| [Normal](normal.qmd)                               |                | $\mu/\sigma^2$, $-1/(2\sigma^2)$                                                                          | $x$, $x^2$                                     |
+| [Lognormal](lognormal.qmd)                         |                | $\mu/\sigma^2$, $-1/(2\sigma^2)$                                                                          | $\log x$, $(\log x)^2$                         |
+| [Laplace](laplace.qmd), scale $\sigma$             | Location $\mu$ | $-1/\sigma$                                                                                              | $\lvert x - \mu\rvert$                         |
+| [Exponential](exponential.qmd)                     |                | $-\beta$                                                                                                 | $x$                                            |
+| [Gamma](gamma.qmd)                                 |                | $\alpha - 1$, $-\beta$                                                                                   | $\log x$, $x$                                  |
+| [Chi-squared](chi-squared.qmd)                     |                | $\nu/2 - 1$                                                                                              | $\log x$                                       |
+| [Weibull](weibull.qmd), scale $\sigma$             | Shape $\alpha$ | $-\sigma^{-\alpha}$                                                                                      | $x^\alpha$                                     |
+| [Pareto type I](pareto.qmd), shape $\alpha$        | Minimum        | $-(\alpha + 1)$                                                                                          | $\log x$                                       |
+| [Inverse Gamma](inverse-gamma.qmd), shape $\alpha$, scale $\beta$ |  | $-(\alpha + 1)$, $-\beta$                                                                                 | $\log x$, $1/x$                                |
+| [Inverse Gaussian](inverse-gaussian.qmd), mean $\mu$, shape $\lambda$ | | $-\lambda/(2\mu^2)$, $-\lambda/2$                                                                    | $x$, $1/x$                                     |
+| [Beta](beta.qmd)                                   |                | $\alpha - 1$, $\beta - 1$                                                                                | $\log x$, $\log(1 - x)$                        |
+| [Bernoulli](bernoulli.qmd)                         |                | $\log\{p/(1 - p)\}$                                                                                      | $x$                                            |
+| [Binomial](binomial.qmd)                           | Size $n$       | $\log\{p/(1 - p)\}$                                                                                      | $x$                                            |
+| [Geometric](geometric.qmd), counting failures      |                | $\log(1 - p)$                                                                                            | $x$                                            |
+| [Negative Binomial](negative-binomial.qmd)         | Size $n$       | $\log(1 - p)$                                                                                            | $x$                                            |
+| [Poisson](poisson.qmd)                             |                | $\log\lambda$                                                                                            | $x$                                            |
+| [Logarithmic](logarithmic.qmd), parameter $p$      |                | $\log p$                                                                                                 | $x$                                            |
+| [Categorical](categorical.qmd) with $k$ categories |                | $\log(p_i/p_k)$ for $i < k$                                                                              | Indicators of $x = i$ for $i < k$              |
+| [Multinomial](multinomial.qmd)                     | Size $n$       | $\log(p_i/p_k)$ for $i < k$                                                                              | $x_i$ for $i < k$                              |
+| [Multivariate Normal](multivariate-normal.qmd)     |                | $\boldsymbol{\Sigma}^{-1}\boldsymbol{\mu}$, $-\frac12\boldsymbol{\Sigma}^{-1}$                            | $\boldsymbol{x}$, $\boldsymbol{x}\boldsymbol{x}^\top$ |
+| [Dirichlet](dirichlet.qmd)                         |                | $\alpha_i - 1$ for each $i$                                                                              | $\log x_i$ for each $i$                        |
+
+Other choices of natural parameters and sufficient statistics are possible.
+For example, $\alpha$ can replace $\alpha - 1$ if $c(x)$ is changed to match.
+
+The [Uniform distribution](uniform.qmd) with unknown limits is not an exponential family, because its support depends on the parameters.
+Nor are the [Cauchy](cauchy.qmd) and [Logistic](logistic.qmd) distributions with an unknown location or scale, or [Student's *t*](student-t.qmd) with unknown degrees of freedom.
+
+### Properties {#exponential-family-properties}
+
+**Moments.** If the natural parameters can vary freely, write $A$ as a function of them, $A(\eta_1,\dots,\eta_m)$.
+The derivatives of $A$ are the cumulants of the sufficient statistics, so
+$$
+  \begin{aligned}
+    \text{E}[T_j(X)]                & = \frac{\partial A}{\partial\eta_j}, \\
+    \text{Cov}\{T_i(X), T_j(X)\} & = \frac{\partial^2 A}{\partial\eta_i\,\partial\eta_j}.
+  \end{aligned}
+$$
+For the Poisson distribution, $\eta = \log\lambda$ and $A = e^\eta$, so every cumulant is $e^\eta = \lambda$.
+
+**Sufficiency.** For a sample $x_1,\dots,x_n$, apart from a factor that does not involve $\theta$, the likelihood depends on the data only through the $m$ sums $\sum_{i=1}^n T_j(x_i)$.
+Conversely, under regularity conditions, which include a support that does not depend on the parameters, only exponential families have a sufficient statistic with the same dimension for every sample size [@Koopman1936; @Pitman1936].
+
+**Maximum likelihood.** If the estimates exist, they make the expected value of each sufficient statistic [equal to its average in the data](estimation.qmd#maximum-likelihood), provided the natural parameters can vary freely.
+
+**Conjugate priors.** The prior with density proportional to $\exp\{\sum_j a_j\eta_j(\theta) - bA(\theta)\}$ gives a posterior of the same form, with $a_j$ increased by $\sum_i T_j(x_i)$ and $b$ increased by $n$.
+[Examples](estimation.qmd#bayesian) are the Beta prior for a Binomial probability and the Gamma prior for a Poisson mean.
+
+**Maximum entropy.** If $c(x)$ is constant on the support, each member has the largest [entropy](describing.qmd#entropy) of all distributions on that support with the same values of $\text{E}[T_j(X)]$ [@Jaynes1957].
+The Normal distribution, for example, has the largest entropy for a given mean and variance.
+
+**Variance functions.** If $x$ is the only sufficient statistic, the variance is a function of the mean $\mu$.
+This function, with the range of possible means, identifies the family.
+
+| Family                                   | Variance         |
+| :--                                      | :--              |
+| Normal with known variance               | $\sigma^2$       |
+| Poisson                                  | $\mu$            |
+| Gamma with known shape $\alpha$          | $\mu^2/\alpha$   |
+| Binomial with known size $n$             | $\mu - \mu^2/n$  |
+| Negative Binomial with known size $n$    | $\mu + \mu^2/n$  |
+
+Apart from changes of location and scale and sums of independent variables, only one other family, based on the hyperbolic secant distribution, has a variance that is at most quadratic in the mean [@Morris1982].
+The variance function is also used in **generalised linear models**, where the mean depends on explanatory variables, and the variance is proportional to a function of the mean.
+
+**Name.** The form was discussed by several authors in 1934–1936: the British statistician Ronald Fisher (1890–1962), the French mathematician Georges Darmois (1888–1960), the Australian mathematician Edwin Pitman (1897–1993) and the American mathematician Bernard Koopman (1900–1981).
+The name "exponential family" has been common since about 1950.
+It refers to the exponential function in the density, not to the [Exponential distribution](exponential.qmd).
+
+## Power series distributions {#power-series}
+
+A **power series distribution** has a mass function on $0, 1, 2, \dots$ of the form
+$$
+  f(x) = \frac{c(x)\,\theta^x}{C(\theta)},
+  \quad
+  C(\theta) = \sum_{x=0}^\infty c(x)\theta^x,
+$$
+where $\theta > 0$, $c(x) \ge 0$ and $C(\theta)$ is finite [@Noack1950].
+This is an exponential family with natural parameter $\log\theta$ and sufficient statistic $x$.
+The mean is $\mu = \theta C'(\theta)/C(\theta)$, the variance is $\theta\,d\mu/d\theta$, and the probability generating function is $G(s) = C(\theta s)/C(\theta)$.
+
+| Distribution                                         | $\theta$      | $c(x)$                      | $C(\theta)$            |
+| :--                                                  | :--           | :--                         | :--                    |
+| [Binomial](binomial.qmd) with size $n$               | $p/(1 - p)$   | $\binom{n}{x}$              | $(1 + \theta)^n$       |
+| [Poisson](poisson.qmd)                               | $\lambda$     | $1/x!$                      | $e^\theta$             |
+| [Negative Binomial](negative-binomial.qmd) with size $n$ | $1 - p$   | $\binom{x + n - 1}{x}$      | $(1 - \theta)^{-n}$    |
+| [Logarithmic](logarithmic.qmd) with parameter $p$    | $p$           | $1/x$ for $x \ge 1$         | $-\log(1 - \theta)$    |
+
+### The Panjer class {#panjer}
+
+The **Panjer class**, or $(a, b, 0)$ class, contains the distributions on $0, 1, 2, \dots$ with
+$$
+  f(x) = \left( a + \frac{b}{x} \right) f(x - 1)
+$$
+for every positive integer $x$.
+Apart from a variable that is always zero, the only members are the Poisson, Binomial (with $p < 1$) and Negative Binomial distributions [@SundtJewell1981].
+
+| Distribution                              | $a$              | $b$                    |
+| :--                                       | :--              | :--                    |
+| $\text{Binomial}(n, p)$                   | $-\dfrac{p}{1 - p}$ | $\dfrac{(n + 1)p}{1 - p}$ |
+| $\text{Poisson}(\lambda)$                 | $0$              | $\lambda$              |
+| $\text{Negative Binomial}(n, p)$          | $1 - p$          | $(n - 1)(1 - p)$       |
+
+The mean is $(a + b)/(1 - a)$, and the variance is the mean divided by $1 - a$.
+So $a$ is negative for the Binomial, where the variance is less than the mean, and positive for the Negative Binomial, where the variance is greater.
+
+The ratio $f(x)/f(x - 1)$, multiplied by $x$, is $ax + b$, a straight line as shown in @fig-panjer.
+With the probabilities replaced by the proportions in a sample, the slope of the line suggests which of the three distributions to use.
+
+```{r}
+#| label: fig-panjer
+#| code-fold: true
+#| fig-asp: 0.6
+#| fig-cap: "The ratio of successive probabilities, multiplied by $x$, for three distributions with mean 4."
+#| fig-alt: >-
+#|   Three sets of points, each on a straight line, against x from 1 to 10.
+#|   The Negative Binomial points rise, the Poisson points are at a constant height of 4, and the Binomial points fall.
+#|   The three lines cross at x = 5.
+
+library(ggplot2)
+
+dists <- c(
+  "Negative Binomial(4, 0.5)" = dist_negative_binomial(4, 0.5),
+  "Poisson(4)" = dist_poisson(4),
+  "Binomial(12, 1/3)" = dist_binomial(12, 1 / 3)
+)
+x <- 1:10
+purrr::map2(names(dists), dists, \(name, dist) {
+  y <- x * density(dist, x)[[1]] / density(dist, x - 1)[[1]]
+  data.frame(name, x, y)
+}) |>
+  purrr::list_rbind() |>
+  ggplot(aes(x, y, colour = factor(name, levels = names(dists)))) +
+  geom_line() +
+  geom_point(size = 2) +
+  scale_x_continuous(breaks = x) +
+  labs(x = "x", y = "x f(x) / f(x - 1)", colour = NULL)
+```
+
+The class is named after Harry Panjer, a Canadian actuary, who used it to calculate [compound distributions](#sums) without convolutions [@Panjer1981].
+If the count $N$ is in the class, and each $Y_i$ is a positive integer with mass function $g$, then $\text{P}(S = 0) = \text{P}(N = 0)$, and for $s = 1, 2, \dots$
+$$
+  \begin{aligned}
+    & \text{P}(S = s) \\
+    & \quad = \sum_{y=1}^s \left( a + \frac{by}{s} \right) g(y) \\
+    & \qquad\quad \times \text{P}(S = s - y).
+  \end{aligned}
+$$
+
+## Infinite divisibility {#infinite-divisibility}
+
+A distribution is **infinitely divisible** if, for every positive integer $n$, it is the distribution of the sum of $n$ independent variables with a common distribution.
+Equivalently, for every $n$, its characteristic function is the $n$th power of another characteristic function.
+Each infinitely divisible distribution corresponds to a **Lévy process**, which has independent changes over separate intervals of time, with a distribution that depends only on the length of the interval.
+The [Poisson process](poisson.qmd#poisson-process) is an example, and so is Brownian motion, where the changes are Normal.
+These processes are named after the French mathematician Paul Lévy (1886–1971).
+
+- The [Normal](normal.qmd), [Cauchy](cauchy.qmd), [Gamma](gamma.qmd), [Chi-squared](chi-squared.qmd), [Inverse Gaussian](inverse-gaussian.qmd), [Poisson](poisson.qmd) and [Negative Binomial](negative-binomial.qmd) distributions are infinitely divisible.
+  All follow from the [table of sums](#sums).
+- The [Laplace distribution](laplace.qmd) is infinitely divisible, as the difference between two independent Exponential variables with the same rate.
+- So are the [Lognormal](lognormal.qmd) [@Thorin1977] and [Student's *t*](student-t.qmd) [@Grosswald1976] distributions, but the proofs are much harder.
+- All compound Poisson distributions are infinitely divisible.
+  Conversely, every infinitely divisible distribution is a limit of compound Poisson distributions [@MainardiRogosin2008].
+
+**Distributions that are not infinitely divisible.** No distribution with bounded support is infinitely divisible, unless it is a constant.
+Each of the $n$ variables would have to lie in an interval of width at most $w/n$, where $w$ is the width of the support, giving a sum with variance at most $w^2/(4n)$, which tends to zero.
+The [Binomial](binomial.qmd), [Uniform](uniform.qmd) and [Beta](beta.qmd) distributions are therefore not infinitely divisible.
+
+**Kurtosis.** The excess kurtosis of the sum of $n$ independent variables with the same distribution is $1/n$ times that of each variable, so it cannot be less than $-2/n$.
+An infinitely divisible distribution with a finite fourth moment therefore never has negative excess kurtosis.
+
+**Origin.** The Italian statistician Bruno de Finetti (1906–1985) began the theory in 1929, and the name was first printed in a 1936 paper by G. M. Bawly, a student of Andrei Kolmogorov in Moscow [@MainardiRogosin2008].
+
+## Further reading {#further-reading}
+
+@LeemisMcQueston2008 has a chart of the relationships between 76 univariate distributions.
+@SteutelVanHarn2003 is devoted to infinite divisibility.

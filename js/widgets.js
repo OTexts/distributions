@@ -1704,3 +1704,57 @@ export function binaryThreshold({ Plot, Inputs }) {
     );
   });
 }
+
+// A symmetric density f, and two ways to skew it
+export function skewedDensities({ Plot, Inputs }) {
+  const standard = { mu: 0, sigma: 1 };
+  const t = { ...standard, df: 3 };
+  const symmetric = {
+    Normal: {
+      f: (x) => distributions.normal.pdf(x, standard),
+      cdf: (x) => distributions.normal.cdf(x, standard),
+    },
+    Laplace: {
+      f: (x) => 0.5 * Math.exp(-Math.abs(x)),
+      cdf: (x) => (x < 0 ? 0.5 * Math.exp(x) : 1 - 0.5 * Math.exp(-x)),
+    },
+    "Student's t, 3 df": {
+      f: (x) => distributions["student-t"].pdf(x, t),
+      cdf: (x) => distributions["student-t"].cdf(x, t),
+    },
+  };
+  const type = Inputs.select(Object.keys(symmetric), { label: "Symmetric density" });
+  const alpha = Inputs.range([-10, 10], { value: 2, step: 0.1, label: "Azzalini α" });
+  const gamma = Inputs.range([0.2, 5], { value: 1.5, step: 0.1, label: "Fernández–Steel γ" });
+  const xlim = [-6, 6];
+
+  return figure([type, alpha, gamma], (plots, summary) => {
+    const { f, cdf } = symmetric[type.value];
+    const [a, g] = [alpha.value, gamma.value];
+    const { width, height } = plotSize(plots);
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "A symmetric density, and two skewed versions",
+        ariaDescription: `${type.value} density, with α = ${a} and γ = ${g}`,
+        x: { domain: xlim, label: "x" },
+        y: { domain: [0, 0.8], label: "Density f(x)" },
+        marks: [
+          line(Plot, curve(f, xlim), colours.reference, 1.5),
+          line(Plot, curve((x) => 2 * f(x) * cdf(a * x), xlim), colours.curve),
+          line(
+            Plot,
+            curve((x) => (2 / (g + 1 / g)) * f(x >= 0 ? x / g : x * g), xlim),
+            colours.event
+          ),
+        ],
+      })
+    );
+    summary.replaceChildren(
+      item(lineKey(colours.reference), "Symmetric"),
+      item(lineKey(colours.curve), "Azzalini"),
+      item(lineKey(colours.event), "Fernández and Steel")
+    );
+  });
+}

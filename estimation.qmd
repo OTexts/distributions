@@ -77,7 +77,7 @@ For example, the estimator of the variance of a [Normal distribution](normal.qmd
 So the estimates of a mean, a quantile or a different set of parameters are found by substitution.
 Unbiasedness does not carry over in the same way.
 
-**Exponential families.** The likelihood equations for an [exponential family](families.qmd) match the expected value of each sufficient statistic to its average in the data, provided the natural parameters can vary freely.
+**Exponential families.** The likelihood equations for an [exponential family](families.qmd#exponential-family) match the expected value of each sufficient statistic to its average in the data, provided the natural parameters can vary freely.
 For the [Gamma distribution](gamma.qmd), the statistics are $x$ and $\log x$.
 For the [Poisson distribution](poisson.qmd), the only statistic is $x$, so maximum likelihood and the method of moments give the same estimate.
 

@@ -239,7 +239,7 @@ $$
   \log f(x) = \frac{\mu}{\sigma^2}\,x - \frac{1}{2\sigma^2}\,x^2
               - \frac{\mu^2}{2\sigma^2} - \log(\sigma\sqrt{2\pi}),
 $$
-so the Normal distribution is a member of the [exponential family](families.qmd).
+so the Normal distribution is a member of the [exponential family](families.qmd#exponential-family).
 The natural parameters are $\mu/\sigma^2$ and $-1/(2\sigma^2)$, and the sufficient statistics are $x$ and $x^2$.
 
 **Tails.** The tails are very light.

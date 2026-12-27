@@ -222,7 +222,7 @@ The Bates distribution is a rescaled Irwin–Hall distribution, so the same earl
 
 **Products.** If $U_1,\dots,U_n$ are independent $\text{Uniform}(0, 1)$ variables, then $-\log\prod_i U_i$ has a [Gamma distribution](gamma.qmd) with shape $n$ and rate 1.
 
-**Not an exponential family.** The support depends on the parameters, so the Uniform distribution is not a member of the [exponential family](families.qmd) when either limit is unknown.
+**Not an exponential family.** The support depends on the parameters, so the Uniform distribution is not a member of the [exponential family](families.qmd#exponential-family) when either limit is unknown.
 
 ## Log-uniform distribution and Benford's law {#log-uniform}
 

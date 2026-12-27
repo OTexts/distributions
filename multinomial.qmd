@@ -182,7 +182,7 @@ This result gives the margin of error for the lead of one candidate over another
 **Singular covariance matrix.** The counts add to $n$, so the covariance matrix has no inverse.
 If every $p_i > 0$, leaving out one of the categories gives a matrix that has an inverse.
 
-**Exponential family.** When $n$ is known and every $p_i > 0$, the Multinomial distribution is a member of the [exponential family](families.qmd), with the log odds $\log(p_i/p_k)$, for $i = 1,\dots,k - 1$, as natural parameters and the counts $x_1,\dots,x_{k-1}$ as sufficient statistics.
+**Exponential family.** When $n$ is known and every $p_i > 0$, the Multinomial distribution is a member of the [exponential family](families.qmd#exponential-family), with the log odds $\log(p_i/p_k)$, for $i = 1,\dots,k - 1$, as natural parameters and the counts $x_1,\dots,x_{k-1}$ as sufficient statistics.
 
 ## Related distributions
 

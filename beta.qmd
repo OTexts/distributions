@@ -253,7 +253,7 @@ The logit has mean $\psi(\alpha) - \psi(\beta)$ and variance $\psi'(\alpha) + \p
 $$
   \log f(x) = (\alpha - 1)\log x + (\beta - 1)\log(1 - x) - \log\text{B}(\alpha, \beta),
 $$
-so the Beta distribution is a member of the [exponential family](families.qmd).
+so the Beta distribution is a member of the [exponential family](families.qmd#exponential-family).
 The natural parameters are $\alpha - 1$ and $\beta - 1$, and the sufficient statistics are $\log x$ and $\log(1 - x)$.
 
 ## Special cases and extensions {#variations}

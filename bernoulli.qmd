@@ -165,7 +165,7 @@ The entropy is also largest when $p = 0.5$, and is then $\log 2$, or one bit.
 $$
   \log f(x) = x\log\frac{p}{1 - p} + \log(1 - p),
 $$
-so the Bernoulli distribution is a member of the [exponential family](families.qmd), with the log odds as the natural parameter and $x$ as the sufficient statistic.
+so the Bernoulli distribution is a member of the [exponential family](families.qmd#exponential-family), with the log odds as the natural parameter and $x$ as the sufficient statistic.
 
 ## Related distributions
 

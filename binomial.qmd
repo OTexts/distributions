@@ -215,7 +215,7 @@ For example, the empirical cdf of $n$ independent observations at a point $y$ is
 
 **Sums.** The sum of independent Binomial variables with the *same probability* is another Binomial variable, with size equal to the sum of their sizes.
 
-**Exponential family.** When $n$ is known, the Binomial distribution is a member of the [exponential family](families.qmd), with natural parameter $\log\{p/(1 - p)\}$ and sufficient statistic $x$.
+**Exponential family.** When $n$ is known, the Binomial distribution is a member of the [exponential family](families.qmd#exponential-family), with natural parameter $\log\{p/(1 - p)\}$ and sufficient statistic $x$.
 
 **Normal approximation.** If $np(1 - p)$ is large, then for $x = 0, 1,\dots,n$,
 $$

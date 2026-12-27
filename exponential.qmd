@@ -227,7 +227,7 @@ Sums with unequal rates have a hypoexponential distribution, which is a type of 
 
 **Maximum entropy.** Of all distributions on $(0, \infty)$ with a given mean, the Exponential has the largest entropy [@Shannon1948continued].
 
-**Exponential family.** The log density is $\log\beta - \beta x$, so the Exponential distribution is a member of the [exponential family](families.qmd), with natural parameter $-\beta$ and sufficient statistic $x$.
+**Exponential family.** The log density is $\log\beta - \beta x$, so the Exponential distribution is a member of the [exponential family](families.qmd#exponential-family), with natural parameter $-\beta$ and sufficient statistic $x$.
 
 ## Related distributions
 

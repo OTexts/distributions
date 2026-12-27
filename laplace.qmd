@@ -166,7 +166,7 @@ However, the distribution is infinitely divisible: for any positive integer $n$,
 
 **Maximum entropy.** Of all continuous distributions on the real line with the same value of $\text{E}\lvert X - \mu\rvert$, for a given $\mu$, the Laplace distribution with location $\mu$ has the largest entropy.
 
-**Exponential family.** The Laplace distribution is a member of the [exponential family](families.qmd) if $\mu$ is known, with sufficient statistic $\lvert x - \mu\rvert$, but not if $\mu$ is unknown.
+**Exponential family.** The Laplace distribution is a member of the [exponential family](families.qmd#exponential-family) if $\mu$ is known, with sufficient statistic $\lvert x - \mu\rvert$, but not if $\mu$ is unknown.
 
 ## Asymmetric Laplace distribution {#asymmetric}
 

@@ -275,7 +275,7 @@ $$
   \end{aligned}
 $$
 The parameters and $x$ only occur together in the first two terms, each of which is a function of the parameters multiplied by a function of $x$.
-This makes the Gamma distribution a member of the [exponential family](families.qmd).
+This makes the Gamma distribution a member of the [exponential family](families.qmd#exponential-family).
 The multipliers $\alpha - 1$ and $-\beta$ are its natural parameters, and $\log x$ and $x$ are its sufficient statistics.
 For a sample, $\sum\log x_i$ and $\sum x_i$ therefore contain all the information about the parameters, and the maximum likelihood estimates [below](#maximum-likelihood) depend only on these two sums.
 

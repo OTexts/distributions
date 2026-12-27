@@ -314,7 +314,7 @@ $$
 A common approximation is a Lognormal distribution with the same mean and variance as the sum [@Fenton1960].
 The Lognormal distribution is infinitely divisible [@Thorin1977].
 
-**Exponential family.** The Lognormal is a member of the [exponential family](families.qmd), with natural parameters $\mu/\sigma^2$ and $-1/(2\sigma^2)$, and sufficient statistics $\log x$ and $(\log x)^2$.
+**Exponential family.** The Lognormal is a member of the [exponential family](families.qmd#exponential-family), with natural parameters $\mu/\sigma^2$ and $-1/(2\sigma^2)$, and sufficient statistics $\log x$ and $(\log x)^2$.
 
 **Maximum entropy.** Of all distributions on the positive real line with the same mean and variance of $\log X$, the Lognormal has the largest entropy.
 

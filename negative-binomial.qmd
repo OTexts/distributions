@@ -274,7 +274,7 @@ Variables with the same size but different means do not have this property.
 
 **Tail.** The probabilities decrease approximately geometrically for large $x$, more slowly than Poisson probabilities.
 
-**Exponential family.** When $n$ is known, the Negative Binomial distribution is a member of the [exponential family](families.qmd), with natural parameter $\log(1 - p)$ and sufficient statistic $x$.
+**Exponential family.** When $n$ is known, the Negative Binomial distribution is a member of the [exponential family](families.qmd#exponential-family), with natural parameter $\log(1 - p)$ and sufficient statistic $x$.
 When $n$ is unknown, it is not.
 
 ## Related distributions

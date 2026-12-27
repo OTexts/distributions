@@ -245,7 +245,7 @@ It takes 14.7 rolls of a fair die, on average, to see all six faces.
 **Maximum entropy.** Of all distributions on $0, 1, 2, \dots$ with a given mean, the Geometric has the largest [entropy](describing.qmd#entropy).
 The [Exponential](exponential.qmd) has the same property among continuous distributions on $(0, \infty)$.
 
-**Exponential family.** The log probability is $\log p + x\log(1 - p)$, so for $p < 1$ the Geometric distribution is a member of the [exponential family](families.qmd), with natural parameter $\log(1 - p)$ and sufficient statistic $x$.
+**Exponential family.** The log probability is $\log p + x\log(1 - p)$, so for $p < 1$ the Geometric distribution is a member of the [exponential family](families.qmd#exponential-family), with natural parameter $\log(1 - p)$ and sufficient statistic $x$.
 
 ## Related distributions
 
