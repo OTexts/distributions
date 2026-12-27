@@ -146,7 +146,13 @@ test_that("the estimates are correct", {
       likelihood <- dhyper(x, 0:N, N:0, k)
       best <- (0:N)[dplyr::near(likelihood, max(likelihood))]
       m <- (N + 1) * x / k
-      expected <- if (x == k) N else if (x > 0 && m == round(m)) m - 1:0 else floor(m)
+      expected <- if (x == k) {
+        N
+      } else if (x > 0 && m == round(m)) {
+        m - 1:0
+      } else {
+        floor(m)
+      }
       expect_equal(best, expected)
     }
     for (m in 0:N) {

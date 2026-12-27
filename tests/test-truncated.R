@@ -18,7 +18,10 @@ test_that("the density, cdf and quantiles are those of the conditional distribut
 
 test_that("both limits are included", {
   X <- dist_poisson(2)
-  expect_equal(dens1(dist_truncated(X, 1, 3), 0:4), c(0, dpois(1:3, 2), 0) / sum(dpois(1:3, 2)))
+  expect_equal(
+    dens1(dist_truncated(X, 1, 3), 0:4),
+    c(0, dpois(1:3, 2), 0) / sum(dpois(1:3, 2))
+  )
   expect_equal(dens1(dist_truncated(X, 0), 0:3), dpois(0:3, 2))
   mixed <- dist_truncated(dist_inflated(dist_normal(1, 1), 0.3, 0), 0)
   expect_equal(cdf1(mixed, 0), 0.3 / (0.3 + 0.7 * pnorm(1)))

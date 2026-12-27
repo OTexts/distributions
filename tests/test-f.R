@@ -75,7 +75,9 @@ test_that("results for the noncentral distribution are correct", {
   first <- (a + lambda) / a * inverse[1]
   second <- (2 * (a + 2 * lambda) + (a + lambda)^2) / a^2 * inverse[2]
   mean <- b * (a + lambda) / (a * (b - 2))
-  variance <- 2 * b^2 * ((a + lambda)^2 + (a + 2 * lambda) * (b - 2)) /
+  variance <- 2 *
+    b^2 *
+    ((a + lambda)^2 + (a + 2 * lambda) * (b - 2)) /
     (a^2 * (b - 2)^2 * (b - 4))
   expect_equal(c(mean, variance), c(first, second - first^2))
   expect_equal(c(mean(X), variance(X)), c(mean, variance))
@@ -88,7 +90,11 @@ test_that("results for the noncentral distribution are correct", {
   expect_equal(cdf(statistic, qf(0.95, 2, 27), tail = "upper"), power)
   # The upper tail loses accuracy, as described in the notes. P(X > 200) is less than
   # that of a central distribution with more numerator degrees of freedom
-  far <- quad(\(v) pchisq(3 * 200 * v / 20, 3, 2, lower.tail = FALSE) * dchisq(v, 20), 0, 60)
+  far <- quad(
+    \(v) pchisq(3 * 200 * v / 20, 3, 2, lower.tail = FALSE) * dchisq(v, 20),
+    0,
+    60
+  )
   expect_gt(cdf(dist_f(3, 20, 2), 200, tail = "upper"), 100 * far)
 })
 
@@ -113,8 +119,12 @@ test_that("results for Fisher's z distribution are correct", {
   b <- 10
   z <- c(-1, 0, 0.7)
   f <- \(z) {
-    2 * a^(a / 2) * b^(b / 2) / beta(a / 2, b / 2) *
-      exp(a * z) / (a * exp(2 * z) + b)^((a + b) / 2)
+    2 *
+      a^(a / 2) *
+      b^(b / 2) /
+      beta(a / 2, b / 2) *
+      exp(a * z) /
+      (a * exp(2 * z) + b)^((a + b) / 2)
   }
   Z <- log(dist_f(a, b)) / 2
   expect_equal(f(z), dens1(Z, z))

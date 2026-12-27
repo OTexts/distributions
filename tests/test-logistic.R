@@ -59,8 +59,11 @@ test_that("results for the generalised Logistic are correct", {
   # Type I
   expect_equal(pbeta(plogis(z), 2.3, 1), (1 + exp(-z))^(-2.3))
   # Order statistics
-  exact <- factorial(5) / (factorial(1) * factorial(3)) *
-    plogis(z) * (1 - plogis(z))^3 * dlogis(z)
+  exact <- factorial(5) /
+    (factorial(1) * factorial(3)) *
+    plogis(z) *
+    (1 - plogis(z))^3 *
+    dlogis(z)
   expect_equal(generalised(z, 2, 5 - 2 + 1), exact)
 })
 
@@ -106,9 +109,13 @@ test_that("the estimation results are correct", {
   s <- 1.7
   X <- dist_logistic(0, s)
   score <- list(\(x) tanh(x / (2 * s)) / s, \(x) (x / s * tanh(x / (2 * s)) - 1) / s)
-  information <- outer(1:2, 1:2, Vectorize(\(i, j) {
-    expectation(X, \(x) score[[i]](x) * score[[j]](x))
-  }))
+  information <- outer(
+    1:2,
+    1:2,
+    Vectorize(\(i, j) {
+      expectation(X, \(x) score[[i]](x) * score[[j]](x))
+    })
+  )
   expect_equal(
     information,
     diag(c(1 / (3 * s^2), (3 + pi^2) / (9 * s^2))),

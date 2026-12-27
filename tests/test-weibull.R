@@ -134,7 +134,12 @@ test_that("the variance used in the figures is accurate for large shapes", {
   skip_if(Sys.which("node") == "", "node is not installed")
   shape <- c(99.9, 100, 1e6)
   input <- lapply(shape, \(shape) {
-    list(name = "weibull", parameters = list(shape = shape, scale = 1), x = c(1, 1), p = c(0.5, 0.5))
+    list(
+      name = "weibull",
+      parameters = list(shape = shape, scale = 1),
+      x = c(1, 1),
+      p = c(0.5, 0.5)
+    )
   })
   output <- system2(
     "node",

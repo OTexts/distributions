@@ -59,7 +59,11 @@ test_that("products and ratios are correct", {
   # The example
   expect_equal(cdf1(log(X) - log(Y), 0), pbeta(0.5, 3, 2), tolerance = 1e-5)
   # The ratio has mean E(X) E(1/Y) = 3, which is more than E(X) / E(Y)
-  expect_equal(quad(Vectorize(\(p) qbeta(p, 3, 2) / qbeta(1 - p, 2, 3)), 0, 1), 3, tolerance = 1e-3)
+  expect_equal(
+    quad(Vectorize(\(p) qbeta(p, 3, 2) / qbeta(1 - p, 2, 3)), 0, 1),
+    3,
+    tolerance = 1e-3
+  )
   expect_equal(mean_of(Y, \(y) 1 / y), 1, tolerance = 1e-5)
 })
 

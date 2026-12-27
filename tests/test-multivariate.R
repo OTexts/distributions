@@ -19,7 +19,10 @@ support_grid <- function(name, parameters) {
     # Heavy tails need a grid which extends much further, so space it out with sinh()
     sd <- sqrt(diag(parameters$sigma))
     u <- seq(-22, 22, by = 0.2)
-    x <- expand.grid(parameters$mu[1] + sd[1] * sinh(u), parameters$mu[2] + sd[2] * sinh(u))
+    x <- expand.grid(
+      parameters$mu[1] + sd[1] * sinh(u),
+      parameters$mu[2] + sd[2] * sinh(u)
+    )
     list(x = unname(as.matrix(x)), area = prod(sd) * 0.2^2 * c(cosh(u) %o% cosh(u)))
   } else {
     # A sum over a grid is very accurate for a smooth density with light tails
