@@ -194,7 +194,7 @@ The variance of a rounding error is $\delta^2/12$.
 
 Suppose events occur in a [Poisson process](poisson.qmd#poisson-process), and exactly one event occurs between times $a$ and $b$.
 Then the time of that event is $\text{Uniform}(a, b)$, whatever the rate of the process.
-More generally, if $n$ events occur in the interval, their times are distributed like $n$ independent $\text{Uniform}(a, b)$ values that have been sorted.
+More generally, if $n$ events occur in the interval, their times are distributed like $n$ independent $\text{Uniform}(a, b)$ values that have been sorted [@Ross2024, Theorem 5.2].
 
 ## Properties
 

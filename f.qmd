@@ -400,7 +400,7 @@ $$
 $$
 where $Q$ is the quantile function of $\text{F}(n_1 - 1, n_2 - 1)$.
 
-This interval depends heavily on the data being Normal, and large samples do not help.
+This interval depends heavily on the data being Normal [@Box1953], and large samples do not help.
 If both samples come from a distribution with excess kurtosis $\gamma_2$, the coverage of the interval approaches $2\Phi(1.96/\sqrt{1 + \gamma_2/2}) - 1$ as the sample sizes increase, where $\Phi$ is the standard Normal cdf.
 For [Exponential](exponential.qmd) data, with $\gamma_2 = 6$, the coverage is only 67%.
 The [analysis of variance](#anova) compares means, and is much less affected.

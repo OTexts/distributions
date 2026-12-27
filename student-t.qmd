@@ -134,7 +134,7 @@ The degrees of freedom are always one of the parameters, but the scale can be re
 | Mean $\mu$, standard deviation $\omega$ (for $\nu > 2$) | $\sigma = \omega\sqrt{(\nu - 2)/\nu}$    | $\mu$ | $\omega^2$               |
 
 The means in the table exist if $\nu > 1$, and the variances are finite if $\nu > 2$.
-The version with standard deviation $\omega = 1$ is common in models of financial volatility.
+The version with standard deviation $\omega = 1$ is common in models of financial volatility [e.g., @Bollerslev1987].
 
 | Software           | Function                              | Other parameters        |
 | :--                | :--                                   | :--                     |
