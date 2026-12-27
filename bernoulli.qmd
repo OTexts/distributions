@@ -11,7 +11,8 @@ ojs_define(spec = widget_data("bernoulli"))
 {{< include _extensions/r-wasm/live/_knitr.qmd >}}
 
 The Bernoulli distribution describes a single trial with two possible outcomes, such as success or failure, coded as 1 and 0.
-This is the building block of the [Binomial](binomial.qmd), [Geometric](geometric.qmd) and [Negative Binomial](negative-binomial.qmd) distributions.
+It is used for yes-or-no data, such as whether an item is faulty or a patient recovers.
+Independent trials of this kind are the basis of the [Binomial](binomial.qmd), [Geometric](geometric.qmd) and [Negative Binomial](negative-binomial.qmd) distributions.
 We refer to a Bernoulli distribution with probability of success $p$ as $\text{Bernoulli}(p)$.
 
 ## Probability mass function
@@ -28,10 +29,11 @@ library(ggplot2)
 prob <- 0.3
 dist <- dist_bernoulli(prob)
 mass <- data.frame(x = 0:1, probability = density(dist, 0:1)[[1]])
+modes <- mass$x[dplyr::near(mass$probability, max(mass$probability))]
 averages <- data.frame(
-  name = c("Mean", "Median", "Mode"),
-  x = c(mean(dist), as.numeric(median(dist)), as.numeric(prob > 0.5)),
-  y = -c(0.05, 0.1, 0.15)
+  name = c("Mean", "Median", rep("Mode", length(modes))),
+  x = c(mean(dist), as.numeric(median(dist)), modes),
+  y = -c(0.05, 0.1, rep(0.15, length(modes)))
 )
 ggplot(mass, aes(x)) +
   geom_segment(
@@ -44,6 +46,7 @@ ggplot(mass, aes(x)) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
+  coord_cartesian(ylim = c(-0.15, 1)) +
   labs(x = "x", y = "Probability f(x)", colour = NULL)
 ```
 
@@ -104,12 +107,12 @@ generate(dist, 10)
 
 ## Parameterisations
 
-The probability is sometimes replaced by the odds or the log odds, which can take any positive value and any real value.
+If $0 < p < 1$, the probability can be replaced by the odds, which can take any positive value, or the log odds, which can take any real value.
 
 | Parameter                       | Conversion to probability $p$    | Mean                 | Variance                 |
 | :--                             | :--                              | :--                  | :--                      |
 | Odds $\omega = p/(1 - p)$       | $p = \omega/(1 + \omega)$        | $\omega/(1 + \omega)$ | $\omega/(1 + \omega)^2$ |
-| Log odds $\eta$                 | $p = 1/(1 + e^{-\eta})$          | $1/(1 + e^{-\eta})$  | $e^\eta/(1 + e^\eta)^2$  |
+| Log odds $\eta = \log\omega$    | $p = 1/(1 + e^{-\eta})$          | $1/(1 + e^{-\eta})$  | $e^\eta/(1 + e^\eta)^2$  |
 
 The log odds, or logit, is used in logistic regression, where $\eta$ is a linear function of the predictors.
 
@@ -135,26 +138,27 @@ In logistic regression, $X$ can be regarded as an unobserved [Logistic](logistic
 A sequence of independent trials with the same probability of success is called a **Bernoulli process**.
 Different features of the sequence lead to different distributions.
 
-| Variable                                      | Distribution                               |
-| :--                                           | :--                                        |
-| Result of one trial                           | Bernoulli                                  |
-| Number of successes in $n$ trials             | [Binomial](binomial.qmd)                   |
-| Number of failures before the first success   | [Geometric](geometric.qmd)                 |
-| Number of failures before the $n$th success   | [Negative Binomial](negative-binomial.qmd) |
+| Variable                                              | Distribution                               |
+| :--                                                   | :--                                        |
+| Result of one trial                                   | Bernoulli                                  |
+| Number of successes in $n$ trials                     | [Binomial](binomial.qmd)                   |
+| Number of failures before the first success           | [Geometric](geometric.qmd)                 |
+| Number of failures before a fixed number of successes | [Negative Binomial](negative-binomial.qmd) |
 
 ## Properties
 
 **Powers.** Since $0^r = 0$ and $1^r = 1$, $X^r = X$ for every $r > 0$, so all the moments about zero are equal to $p$.
 
 **Only two values.** Every distribution on $\{0, 1\}$ is a Bernoulli distribution.
-Any variable that takes only two values $a$ and $b$ can be written as $a + (b - a)X$, where $X$ has a Bernoulli distribution.
+Any variable that takes only two values $a$ and $b$ has a **two-point distribution**, and can be written as $a + (b - a)X$, where $X$ has a Bernoulli distribution.
 
 **Largest variance.** The variance is at most $1/4$, when $p = 0.5$.
 Of all distributions on the interval $[0, 1]$ with mean $p$, the Bernoulli has the largest variance.
+The entropy is also largest when $p = 0.5$, and is then $\log 2$, or one bit.
 
 **Smallest kurtosis.** The excess kurtosis is $-2$ when $p = 0.5$, the smallest possible value for any distribution.
 
-**Exponential family.** The log probability is
+**Exponential family.** If $0 < p < 1$, the log probability is
 $$
   \log f(x) = x\log\frac{p}{1 - p} + \log(1 - p),
 $$
@@ -173,18 +177,20 @@ related_distributions("bernoulli")
 
 A **Rademacher** variable takes the values $-1$ and 1 with equal probability.
 If $X \sim \text{Bernoulli}(0.5)$, then $2X - 1$ has this distribution, which has mean 0 and variance 1.
-Rademacher variables are used to give random signs to residuals in the wild bootstrap.
+Rademacher variables are used to give random signs to residuals in the wild bootstrap [@DavidsonFlachaire2008].
+The name refers to Hans Rademacher (1892–1969), a German-born mathematician, who introduced a sequence of functions with values $-1$ and 1 in 1922.
 
 ## Estimation {#estimation}
 
 The number of successes in $n$ independent trials contains all the information about $p$, and has a Binomial distribution.
 Estimators, confidence intervals and Bayesian inference are therefore described in the [Binomial chapter](binomial.qmd#estimation).
 The maximum likelihood estimate is the proportion of successes.
+The [Fisher information](estimation.qmd#fisher-information) about $p$ from one trial is $1/\{p(1 - p)\}$.
 
 ## Notes
 
 - [**Name.**]{#name} Jacob Bernoulli (1655–1705) was a Swiss mathematician, and one of several in his family.
-  His book *Ars Conjectandi*, published in 1713 after his death, is about repeated trials with two outcomes, and includes the first proof of the law of large numbers [@Stigler1986].
+  His book *Ars Conjectandi*, published in 1713 after his death, covers repeated trials with two outcomes, and includes the first proof of the law of large numbers [@Stigler1986].
   He was not the first to study such trials: Blaise Pascal and Pierre de Fermat had discussed games of this kind in 1654.
   In older books, "Bernoulli distribution" often means the [Binomial distribution](binomial.qmd).
 - **Dependent trials.** For two Bernoulli variables, zero correlation implies independence, which is not true in general.

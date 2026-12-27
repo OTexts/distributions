@@ -2,6 +2,7 @@
 
 name: Bernoulli
 title: Bernoulli distribution
+aliases: [Rademacher distribution]
 part: Univariate discrete
 constructor: dist_bernoulli
 notation: '\text{Bernoulli}(p)'
@@ -43,9 +44,11 @@ facts:
     r: prob * (1 - prob)
   skewness:
     tex: '\dfrac{1 - 2p}{\sqrt{p(1 - p)}}'
+    when: '0 < p < 1'
     r: (1 - 2 * prob) / sqrt(prob * (1 - prob))
   kurtosis:
     tex: '\dfrac{1}{p(1 - p)} - 6'
+    when: '0 < p < 1'
     r: 1 / (prob * (1 - prob)) - 6
   entropy:
     tex: '-p\log p - (1 - p)\log(1 - p)'
