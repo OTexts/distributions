@@ -15,6 +15,12 @@ support_grid <- function(name, parameters) {
     y <- expand.grid(centre[1] * exp(z), centre[2] * exp(z), centre[3])
     x <- unname(as.matrix(y / rowSums(y)))
     list(x = x, area = 0.3^2 * x[, 1] * x[, 2] * x[, 3])
+  } else if ("df" %in% names(parameters)) {
+    # Heavy tails need a grid which extends much further, so space it out with sinh()
+    sd <- sqrt(diag(parameters$sigma))
+    u <- seq(-22, 22, by = 0.2)
+    x <- expand.grid(parameters$mu[1] + sd[1] * sinh(u), parameters$mu[2] + sd[2] * sinh(u))
+    list(x = unname(as.matrix(x)), area = prod(sd) * 0.2^2 * c(cosh(u) %o% cosh(u)))
   } else {
     # A sum over a grid is very accurate for a smooth density with light tails
     sd <- sqrt(diag(parameters$sigma))
@@ -34,26 +40,31 @@ test_that("formulas for multivariate distributions are correct", {
     value <- \(fact, ...) {
       do.call(evaluate, c(entry$facts[[fact]]$r, parameters, list(...)))
     }
+    exists <- \(fact) applies(entry$facts[[fact]], parameters)
     expect_equal(average(1), 1, label = paste(label, "total probability"))
     points <- points_of(X, 10)
     fact <- intersect(c("density", "mass"), names(entry$facts))
     expect_equal(value(fact, x = points), dens1(X, points), label = paste(label, fact))
 
-    m <- apply(x, 2, average)
-    v <- crossprod(sweep(x, 2, m) * sqrt(f * grid$area))
-    expect_equal(value("mean"), m, label = paste(label, "mean"))
-    expect_equal(
-      value("mean"),
-      c(mean(X)),
-      label = paste(label, "mean in distributional")
-    )
-    expect_equal(value("covariance"), v, label = paste(label, "covariance"))
-    expect_equal(
-      value("covariance"),
-      unname(covariance(X)[[1]]),
-      label = paste(label, "covariance in distributional")
-    )
-    expect_equal(value("correlation"), cov2cor(v), label = paste(label, "correlation"))
+    if (exists("mean")) {
+      m <- apply(x, 2, average)
+      expect_equal(value("mean"), m, label = paste(label, "mean"))
+      expect_equal(
+        value("mean"),
+        c(mean(X)),
+        label = paste(label, "mean in distributional")
+      )
+    }
+    if (exists("covariance")) {
+      v <- crossprod(sweep(x, 2, m) * sqrt(f * grid$area))
+      expect_equal(value("covariance"), v, label = paste(label, "covariance"))
+      expect_equal(
+        value("covariance"),
+        unname(covariance(X)[[1]]),
+        label = paste(label, "covariance in distributional")
+      )
+      expect_equal(value("correlation"), cov2cor(v), label = paste(label, "correlation"))
+    }
 
     if (!is.null(entry$facts$mode$r) && applies(entry$facts$mode, parameters)) {
       mode <- value("mode")
@@ -65,8 +76,13 @@ test_that("formulas for multivariate distributions are correct", {
     }
     t <- seq(0.3, -0.2, length.out = ncol(x))
     tx <- c(x %*% t)
-    expect_equal(value("mgf", t = t), average(exp(tx)), label = paste(label, "mgf"))
-    expect_equal(value("cf", t = t), average(exp(1i * tx)), label = paste(label, "cf"))
+    # Some mgfs don't exist
+    if (!is.null(entry$facts$mgf$r)) {
+      expect_equal(value("mgf", t = t), average(exp(tx)), label = paste(label, "mgf"))
+    }
+    if (exists("cf")) {
+      expect_equal(value("cf", t = t), average(exp(1i * tx)), label = paste(label, "cf"))
+    }
     if ("pgf" %in% names(entry$facts)) {
       s <- c(0.6, 0.9, 0.4)
       pgf <- average(apply(x, 1, \(z) prod(s^z)))

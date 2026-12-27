@@ -130,6 +130,13 @@ related:
     text: 'If $T \sim t_\nu$, then $T^2 \sim \text{F}(1, \nu)$.'
     lhs: cdf1(dist_student_t(df2), sqrt(1:4)) - cdf1(dist_student_t(df2), -sqrt(1:4))
     rhs: cdf1(dist_f(1, df2), 1:4)
+  - to: multivariate-t
+    name: Multivariate *t*
+    type: Quadratic form
+    text: 'If $\boldsymbol{Y} \sim t_{k,\nu}(\boldsymbol{\mu}, \boldsymbol{\Sigma})$, then $\dfrac{(\boldsymbol{Y} - \boldsymbol{\mu})^\top\boldsymbol{\Sigma}^{-1}(\boldsymbol{Y} - \boldsymbol{\mu})}{k} \sim \text{F}(k, \nu)$.'
+    # With two standard variables, in polar coordinates
+    lhs: sapply(1:3, \(z) quad(\(r) 2 * pi * r * dens1(dist_multivariate_t(df2, list(c(0, 0)), list(diag(2))), cbind(r, 0)), 0, sqrt(2 * z)))
+    rhs: cdf1(dist_f(2, df2), 1:3)
   - to: beta
     type: Transformation
     text: '$\dfrac{\nu_1X}{\nu_1X + \nu_2} \sim \text{Beta}(\tfrac{\nu_1}{2}, \tfrac{\nu_2}{2})$.'

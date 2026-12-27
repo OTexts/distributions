@@ -1,3 +1,524 @@
+---
+webr:
+  packages: [distributional, mvtnorm]
+  repos:
+    - https://mitchelloharawild.r-universe.dev
+    - https://rconsortium.r-universe.dev
+---
+
 # Multivariate *t* distribution {#sec-multivariate-t .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Multivariate *t* distribution describes several variables that each have a [Student's *t* distribution](student-t.qmd) with the same degrees of freedom.
+It has the same elliptical shape as the [Multivariate Normal distribution](multivariate-normal.qmd), but extreme values are more common, and several variables are often extreme at the same time.
+It is used as a model for data with outliers, such as financial returns, and for several *t* statistics that share an estimate of variance.
+We refer to a Multivariate *t* distribution of $k$ variables, with $\nu > 0$ degrees of freedom, location vector $\boldsymbol{\mu}$ and scale matrix $\boldsymbol{\Sigma}$, as $t_{k,\nu}(\boldsymbol{\mu}, \boldsymbol{\Sigma})$.
+The scale matrix is *not* the covariance matrix.
+Another name is the Multivariate Student distribution, and the case $\nu = 1$ is called the [Multivariate Cauchy distribution](#cauchy).
+
+## Density
+
+@fig-mvt-density shows the contours of the density of two variables with location 0, for any degrees of freedom $\nu$, scales $\sigma_1$ and $\sigma_2$, and correlation $\rho$.
+The black contours are for the Normal distribution with $\boldsymbol{\Sigma}$ as its covariance matrix, which is the limit as $\nu \to \infty$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+df <- 3
+scale <- c(1.2, 1)
+rho <- 0.6
+sigma <- diag(scale) %*% rbind(c(1, rho), c(rho, 1)) %*% diag(scale)
+dist <- dist_multivariate_t(df = df, mu = list(c(0, 0)), sigma = list(sigma))
+normal <- dist_multivariate_normal(mu = list(c(0, 0)), sigma = list(sigma))
+grid <- expand.grid(x1 = seq(-10, 10, by = 0.1), x2 = seq(-10, 10, by = 0.1))
+grid$t <- density(dist, as.matrix(grid[1:2]))[[1]]
+grid$normal <- density(normal, as.matrix(grid[1:2]))[[1]]
+# The density on the contours which enclose 50%, 90% and 99% of the probability
+outside <- 1 - c(0.5, 0.9, 0.99)
+ggplot(grid, aes(x1, x2)) +
+  geom_contour(
+    aes(z = normal),
+    breaks = max(grid$normal) * outside,
+    colour = "#000000",
+    linewidth = 0.4
+  ) +
+  geom_contour(
+    aes(z = t),
+    breaks = max(grid$t) * outside^((df + 2) / df),
+    colour = "#0072B2",
+    linewidth = 0.8
+  ) +
+  coord_equal()
+```
+
+```{ojs}
+//| echo: false
+
+import {tContours} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-mvt-density
+//| echo: false
+//| fig-cap: "Contours of the bivariate *t* density (blue) and the bivariate Normal density (black), each enclosing 50%, 90% and 99% of the probability. For small $\\nu$, the outer contours are partly or completely beyond the axes."
+
+tContours({Plot, Inputs})
+```
+
+- The **degrees of freedom** $\nu$ control the weight of the tails.
+  The contours have the same shape for every $\nu$, but the outer ones are much further apart when $\nu$ is small.
+- The **location** $\boldsymbol{\mu}$ is the centre of the contours, where the density is highest.
+- The **scale matrix** $\boldsymbol{\Sigma}$ controls the spread and the direction of the contours.
+  For two variables, the matrix is
+  $$
+    \boldsymbol{\Sigma} = \begin{pmatrix}
+      \sigma_1^2              & \rho\,\sigma_1\sigma_2 \\
+      \rho\,\sigma_1\sigma_2  & \sigma_2^2
+    \end{pmatrix},
+  $$
+  where $\sigma_1$ and $\sigma_2$ are the scales of the marginal distributions, not the standard deviations.
+  If $\nu > 2$, then $\rho$ is the correlation.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("multivariate-t")
+```
+:::
+
+## Using distributional
+
+Create a Multivariate *t* distribution with `dist_multivariate_t()`.
+The location vector (`mu`) and *scale* matrix (`sigma`) are given in lists, with one element for each distribution.
+
+```{r}
+#| label: create
+
+dist <- dist_multivariate_t(
+  df = 5,
+  mu = list(c(0, 0)),
+  sigma = list(rbind(c(4, 2), c(2, 3)))
+)
+covariance(dist)
+```
+
+The covariance matrix is $\nu/(\nu - 2) = 5/3$ times the scale matrix.
+If $\nu \le 2$, `covariance()` returns `NA`, with a warning.
+
+By default, `quantile()` finds the single value $q$ for which *all* the variables are less than $q$ with the given probability.
+The quantiles of each marginal distribution need `kind = "marginal"`.
+The defaults are the other way round for `dist_multivariate_normal()`.
+
+```{r}
+#| label: quantiles
+
+quantile(dist, 0.9)
+quantile(dist, 0.9, kind = "marginal")
+```
+
+The functions that apply to every multivariate distribution are described in [Multivariate distributions](multivariate.qmd#using).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_multivariate_t(
+  df = 5,
+  mu = list(c(0, 0)),
+  sigma = list(rbind(c(4, 2), c(2, 3)))
+)
+covariance(dist)
+density(dist, cbind(1, 2))
+cdf(dist, cbind(1, 2))
+generate(dist, 5)
+```
+
+[**Problems with `cdf()`.**]{#cdf-problems} In the current version of **distributional**, `cdf()` and the default version of `quantile()` work only if $\nu$ is an integer, and are wrong if $\boldsymbol{\mu} \ne \boldsymbol{0}$, because they use a noncentral distribution.
+Adding `type = "shifted"` gives the correct results for any $\boldsymbol{\mu}$, but $\nu$ must still be an integer.
+
+```{r}
+#| label: shifted
+
+moved <- dist_multivariate_t(
+  df = 5,
+  mu = list(c(1, 2)),
+  sigma = list(rbind(c(4, 2), c(2, 3)))
+)
+cdf(moved, cbind(2, 4), type = "shifted")
+```
+
+## Parameterisations
+
+| Parameters                                             | Conversion to scale matrix $\boldsymbol{\Sigma}$ |
+| :--                                                    | :--                                              |
+| Covariance matrix $\boldsymbol{C}$ (for $\nu > 2$)     | $\boldsymbol{C}(\nu - 2)/\nu$                    |
+| Scales $\boldsymbol{\sigma}$, correlation matrix $\boldsymbol{R}$ | $\boldsymbol{D}\boldsymbol{R}\boldsymbol{D}$, where $\boldsymbol{D} = \text{diag}(\boldsymbol{\sigma})$ |
+| Inverse scale matrix $\boldsymbol{\Omega}$             | $\boldsymbol{\Omega}^{-1}$                       |
+| Cholesky factor $\boldsymbol{L}$, which is lower triangular | $\boldsymbol{L}\boldsymbol{L}^\top$         |
+
+| Software           | Function                                | Uses            |
+| :--                | :--                                     | :--             |
+| **distributional** | `dist_multivariate_t(df, mu, sigma)`    | Scale matrix    |
+| **mvtnorm**        | `dmvt(x, delta, sigma, df)`             | Scale matrix    |
+| Stan               | `multi_student_t(nu, mu, Sigma)`        | Scale matrix    |
+| Stan               | `multi_student_t_cholesky(nu, mu, L)`   | Cholesky factor |
+| SciPy              | `multivariate_t(loc, shape, df)`        | Scale matrix    |
+
+: {tbl-colwidths="[20,55,25]"}
+
+Although several of these call the matrix `sigma`, none of them takes the covariance matrix.
+By default, `dmvt()` returns the logarithm of the density.
+
+## Where it comes from
+
+If $\boldsymbol{Z} \sim \text{N}_k(\boldsymbol{0}, \boldsymbol{\Sigma})$, and $V$ is independent of $\boldsymbol{Z}$ with a [Chi-squared distribution](chi-squared.qmd) on $\nu$ degrees of freedom, then
+$$
+  \boldsymbol{X} = \boldsymbol{\mu} + \frac{\boldsymbol{Z}}{\sqrt{V/\nu}} \sim t_{k,\nu}(\boldsymbol{\mu}, \boldsymbol{\Sigma}).
+$$
+All the variables are divided by the *same* $\sqrt{V/\nu}$.
+When $V$ is small, they all tend to be far from $\boldsymbol{\mu}$ together.
+
+**Shared estimates of variance.** The usual source of this ratio is a set of Normal estimates with standard errors based on the same estimate of variance.
+In a linear regression with independent $\text{N}(0, \sigma^2)$ errors, for example, the *t* statistics of $k$ coefficients (each estimate minus the true value, divided by its standard error) have a joint $t_{k,\nu}(\boldsymbol{0}, \boldsymbol{R})$ distribution.
+Here, $\boldsymbol{R}$ is the correlation matrix of the estimates, and $\nu$ is the number of observations minus the number of coefficients in the model.
+The same applies when several treatments are compared with one control, using a pooled variance.
+Quantiles of the joint distribution then give tests or intervals that are all correct at once with a chosen probability.
+
+## Properties
+
+### Marginal and conditional distributions {#marginals}
+
+Divide the variables into two groups, $\boldsymbol{X}_1$ and $\boldsymbol{X}_2$, containing $k_1$ and $k_2$ variables, and [divide the parameters](multivariate-normal.qmd#properties) in the same way.
+
+The marginal distribution of $\boldsymbol{X}_1$ is $t_{k_1,\nu}(\boldsymbol{\mu}_1, \boldsymbol{\Sigma}_{11})$, with the same degrees of freedom.
+
+[The conditional distribution]{#conditionals} of $\boldsymbol{X}_1$ given $\boldsymbol{X}_2 = \boldsymbol{x}_2$ is also Multivariate *t* [@Ding2016], with $\nu + k_2$ degrees of freedom, location
+$$
+  \boldsymbol{\mu}_1 + \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}(\boldsymbol{x}_2 - \boldsymbol{\mu}_2),
+$$
+and scale matrix
+$$
+  \frac{\nu + d_2^2}{\nu + k_2}
+  (\boldsymbol{\Sigma}_{11} - \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}\boldsymbol{\Sigma}_{21}),
+$$
+where $d_2^2 = (\boldsymbol{x}_2 - \boldsymbol{\mu}_2)^\top\boldsymbol{\Sigma}_{22}^{-1}(\boldsymbol{x}_2 - \boldsymbol{\mu}_2)$.
+The location is the same as the conditional mean for the Multivariate Normal, but here the spread depends on $\boldsymbol{x}_2$.
+If $\boldsymbol{x}_2$ is far from $\boldsymbol{\mu}_2$, the other variables are more variable too.
+
+### Zero correlation is not independence {#independence}
+
+The variables in a Multivariate *t* distribution are never independent, even if $\boldsymbol{\Sigma}$ is diagonal.
+Zero correlation means that one variable does not affect the location of the others, but their spread still changes.
+@fig-mvt-independence compares two uncorrelated pairs of variables with the same marginal distributions.
+When the variables are independent, two extreme values rarely occur together, so the points spread out along the axes.
+
+```{r}
+#| label: fig-mvt-independence
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.55
+#| fig-cap: "Samples of 3000 points from two joint distributions. In both, the variables are uncorrelated and have a $t_3$ distribution. The axes leave out a few extreme points."
+#| fig-alt: >-
+#|   Two scatterplots.
+#|   For the bivariate t distribution, the points form a round cloud, with scattered points in every direction.
+#|   For independent variables, the outlying points are mostly close to the horizontal and vertical axes, so the cloud has the shape of a plus sign.
+
+library(dplyr)
+library(ggplot2)
+
+n <- 3000
+types <- c("Bivariate t", "Independent t variables")
+joint <- dist_multivariate_t(3, mu = list(c(0, 0)), sigma = list(diag(2)))
+pairs <- generate(joint, n)[[1]]
+independent <- matrix(generate(dist_student_t(3), 2 * n)[[1]], ncol = 2)
+tibble(
+  type = rep(types, each = n),
+  x1 = c(pairs[, 1], independent[, 1]),
+  x2 = c(pairs[, 2], independent[, 2])
+) |>
+  ggplot(aes(x1, x2)) +
+  geom_point(colour = "#0072B2", size = 0.8, alpha = 0.5) +
+  facet_wrap(vars(type)) +
+  coord_equal(xlim = c(-12, 12), ylim = c(-12, 12))
+```
+
+### Joint extremes {#tail-dependence}
+
+Suppose $X_1$ and $X_2$ have the same location, the same scale, and correlation parameter $\rho$, with $\lvert\rho\rvert < 1$.
+Let $q$ be the $p$ quantile of both.
+@fig-mvt-tail shows the probability that $X_2 > q$, given that $X_1 > q$.
+As $p \to 1$, the probability tends to zero for the Normal distribution, but the limit for the bivariate *t* is
+$$
+  \lambda = 2\,\text{P}\left( T > \sqrt{\frac{(\nu + 1)(1 - \rho)}{1 + \rho}} \right),
+$$
+where $T \sim t_{\nu+1}$ [@DemartaMcNeil2005].
+This **coefficient of tail dependence** is positive even if $\rho \le 0$.
+
+```{r}
+#| label: fig-mvt-tail
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.55
+#| fig-cap: "Probability that one variable is above its $p$ quantile, given that the other is above its own, for bivariate *t* and Normal distributions with $\\rho = 0.5$. The thin horizontal lines show the limits as $p \\to 1$ for the *t* distributions."
+#| fig-alt: >-
+#|   Line graph of the conditional probability against p, from 0.5 to 0.99999, with a logarithmic scale for 1 - p.
+#|   All curves start at two thirds.
+#|   The curve for the Normal distribution falls towards zero, while the curves for 2, 5 and 10 degrees of freedom level off at 0.39, 0.21 and 0.08, although the last has not yet reached its limit.
+
+library(dplyr)
+library(ggplot2)
+
+rho <- 0.5
+sigma <- list(rbind(c(1, rho), c(rho, 1)))
+df <- c(2, 5, 10)
+curves <- expand.grid(above = 10^seq(log10(0.5), -5, length.out = 60), df = df) |>
+  rowwise() |>
+  mutate(
+    # By symmetry, use the lower tail
+    q = quantile(dist_student_t(df), above),
+    joint = cdf(dist_multivariate_t(df, list(c(0, 0)), sigma), cbind(q, q))
+  ) |>
+  ungroup()
+limits <- tibble(
+  df = df,
+  limit = 2 * pt(-sqrt((df + 1) * (1 - rho) / (1 + rho)), df + 1)
+)
+normal <- tibble(above = unique(curves$above), q = qnorm(above)) |>
+  rowwise() |>
+  mutate(
+    joint = cdf(dist_multivariate_normal(list(c(0, 0)), sigma), cbind(q, q))
+  )
+ggplot(curves, aes(above, joint / above)) +
+  geom_hline(aes(yintercept = limit, colour = factor(df)), limits, linewidth = 0.3) +
+  geom_line(data = normal, linewidth = 1) +
+  geom_line(aes(colour = factor(df)), linewidth = 1) +
+  annotate("text", x = 2e-5, y = 0.045, label = "Normal", hjust = 1) +
+  scale_x_continuous(
+    transform = c("log10", "reverse"),
+    breaks = c(0.5, 0.1, 0.01, 0.001, 1e-4, 1e-5),
+    labels = c("0.5", "0.9", "0.99", "0.999", "0.9999", "0.99999")
+  ) +
+  expand_limits(y = 0) +
+  labs(x = "p", y = "Conditional probability", colour = "ν")
+```
+
+### Other properties
+
+**Contours.** The squared [Mahalanobis distance](multivariate-normal.qmd#other-properties) $d^2(\boldsymbol{x}) = (\boldsymbol{x} - \boldsymbol{\mu})^\top\boldsymbol{\Sigma}^{-1}(\boldsymbol{x} - \boldsymbol{\mu})$ satisfies $d^2(\boldsymbol{X})/k \sim \text{F}(k, \nu)$.
+The contour that encloses probability $1 - \alpha$ is therefore the ellipsoid where $d^2(\boldsymbol{x})$ is $k$ times the $1 - \alpha$ quantile of the [F distribution](f.qmd).
+For two variables, this value is $\nu(\alpha^{-2/\nu} - 1)$.
+
+**Sums.** Linear combinations of the elements of $\boldsymbol{X}$ have a Student's *t* distribution, as shown in the table of [related distributions](#related-distributions).
+The sum of two *independent* Multivariate *t* vectors does not have a Multivariate *t* distribution in general.
+
+## Multivariate Cauchy distribution {#cauchy}
+
+When $\nu = 1$, every marginal distribution is [Cauchy](cauchy.qmd), and the density is
+$$
+  \begin{aligned}
+    f(\boldsymbol{x}) & = \frac{\Gamma(\frac{k+1}{2})}{\pi^{(k+1)/2}\lvert\boldsymbol{\Sigma}\rvert^{1/2}} \\
+                      & \qquad \times \left\{ 1 + d^2(\boldsymbol{x}) \right\}^{-(k+1)/2}.
+  \end{aligned}
+$$
+The characteristic function is $\exp\{i\boldsymbol{\mu}^\top\boldsymbol{t} - (\boldsymbol{t}^\top\boldsymbol{\Sigma}\boldsymbol{t})^{1/2}\}$.
+The mean of $n$ independent vectors therefore has the same distribution as one of them, however large $n$ is.
+Although the mean does not exist, the conditional mean of some variables given the others does, because the conditional distribution has at least 2 degrees of freedom.
+
+## Related distributions
+
+In this table, $\boldsymbol{X} \sim t_{k,\nu}(\boldsymbol{\mu}, \boldsymbol{\Sigma})$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("multivariate-t")
+```
+
+## Estimation {#estimation}
+
+Let $\boldsymbol{x}_1,\dots,\boldsymbol{x}_n$ be independent observations.
+General methods are described in [Estimation](estimation.qmd).
+For known $\nu$, the maximum likelihood estimates satisfy
+$$
+  \begin{aligned}
+    \hat{\boldsymbol{\mu}}    & = \frac{\sum_{i=1}^n w_i\boldsymbol{x}_i}{\sum_{i=1}^n w_i}, \\
+    \hat{\boldsymbol{\Sigma}} & = \frac{1}{n}\sum_{i=1}^n w_i(\boldsymbol{x}_i - \hat{\boldsymbol{\mu}})(\boldsymbol{x}_i - \hat{\boldsymbol{\mu}})^\top,
+  \end{aligned}
+$$
+where $w_i = (\nu + k)/(\nu + d_i^2)$, and $d_i^2$ is the squared Mahalanobis distance of $\boldsymbol{x}_i$ using the estimates.
+Observations far from the centre have small weights, so the estimates are much less affected by outliers than the sample mean and covariance matrix [@LangeLittleTaylor1989].
+This function alternates between the weights and the estimates, which is an EM algorithm, and finds $\nu$ by maximising the resulting likelihood.
+
+```{r}
+#| label: fit-multivariate-t
+
+fit_multivariate_t <- function(x, max_df = 100) {
+  fit <- function(df) {
+    mu <- colMeans(x)
+    sigma <- cov(x)
+    for (i in 1:200) {
+      w <- (df + ncol(x)) / (df + mahalanobis(x, mu, sigma))
+      mu <- colSums(w * x) / sum(w)
+      sigma <- crossprod(sqrt(w) * sweep(x, 2, mu)) / nrow(x)
+    }
+    dist_multivariate_t(df, list(mu), list(sigma))
+  }
+  log_lik <- \(df) sum(density(fit(df), x, log = TRUE)[[1]])
+  fit(optimize(log_lik, c(1, max_df), maximum = TRUE)$maximum)
+}
+```
+
+The search starts at $\nu = 1$ because the [likelihood is unbounded](estimation.qmd#unbounded) when $\nu < k/(n - 1)$: if $\boldsymbol{\mu}$ equals one of $n$ distinct observations, the likelihood tends to infinity as $\boldsymbol{\Sigma}$ shrinks to zero.
+An estimate close to `max_df` means that the data show little or no sign of heavier tails than a Multivariate Normal distribution.
+
+**Bayesian inference.** The Multivariate *t* is also a posterior distribution, for the mean vector $\boldsymbol{\mu}$ of [Multivariate Normal](multivariate-normal.qmd#estimation) data when the covariance matrix $\boldsymbol{\Sigma}$ is unknown.
+With $n > k$ observations, and the prior $\pi(\boldsymbol{\mu}, \boldsymbol{\Sigma}) \propto \lvert\boldsymbol{\Sigma}\rvert^{-(k+1)/2}$, the posterior distribution of $\boldsymbol{\mu}$ is
+$$
+  t_{k,n-k}\left( \bar{\boldsymbol{x}},\, \frac{n - 1}{n(n - k)}\boldsymbol{S} \right),
+$$
+where $\bar{\boldsymbol{x}}$ and $\boldsymbol{S}$ are the sample mean and covariance matrix.
+
+## Example: daily returns of two share indices
+
+The [Student's *t* chapter](student-t.qmd#example-daily-returns-of-a-share-index) fits a distribution to the daily returns of the German DAX index from 1991 to 1998.
+Here we add the French CAC index, which has the highest correlation with the DAX of the other three indices in the `EuStockMarkets` data.
+
+```{r}
+#| label: returns
+
+log_returns <- 100 * diff(log(as.matrix(EuStockMarkets)))
+returns <- log_returns[, c("DAX", "CAC")]
+returns_fit <- fit_multivariate_t(returns)
+parameters(returns_fit)$df
+covariance(returns_fit)[[1]]
+cov(returns)
+```
+
+```{r}
+#| label: return-numbers
+#| include: false
+
+n <- nrow(returns)
+fitted <- parameters(returns_fit)
+normal_fit <- dist_multivariate_normal(list(colMeans(returns)), list(cov(returns)))
+# Expected number of days when both variables are below a limit, for a t distribution
+# with any degrees of freedom, by integrating the conditional distribution
+both_below <- function(dist, limit) {
+  p <- parameters(dist)
+  z <- (limit - p$mu[[1]]) / sqrt(diag(p$sigma[[1]]))
+  rho <- cov2cor(p$sigma[[1]])[1, 2]
+  conditional <- \(x) {
+    spread <- sqrt((1 - rho^2) * (p$df + x^2) / (p$df + 1))
+    dt(x, p$df) * pt((z[2] - rho * x) / spread, p$df + 1)
+  }
+  integrate(conditional, -Inf, z[1], rel.tol = 1e-8)$value
+}
+summarise_pair <- function(x) {
+  t_fit <- fit_multivariate_t(x)
+  reflected <- fit_multivariate_t(-x)
+  normal <- dist_multivariate_normal(list(colMeans(x)), list(cov(x)))
+  c(
+    falls = sum(x[, 1] < -2.5 & x[, 2] < -2.5),
+    normal = nrow(x) * cdf(normal, cbind(-2.5, -2.5)),
+    t = nrow(x) * both_below(t_fit, -2.5),
+    rises = sum(x[, 1] > 2.5 & x[, 2] > 2.5),
+    t_rises = nrow(x) * both_below(reflected, -2.5)
+  )
+}
+all_pairs <- sapply(combn(4, 2, simplify = FALSE), \(i) summarise_pair(log_returns[, i]))
+pair <- summarise_pair(returns)
+beyond <- c(
+  normal = sum(mahalanobis(returns, colMeans(returns), cov(returns)) > qchisq(0.99, 2)),
+  t = sum(
+    mahalanobis(returns, fitted$mu[[1]], fitted$sigma[[1]]) > 2 * qf(0.99, 2, fitted$df)
+  )
+)
+stopifnot(
+  n == 1859,
+  names(which.max(cor(log_returns)["DAX", -1])) == "CAC",
+  # Too many points outside the Normal contour, and not outside the t contour
+  beyond["normal"] > 2 * 0.01 * n,
+  beyond["t"] < 1.2 * 0.01 * n,
+  # In every pair, both fits expect too few joint falls, but the t is closer, and
+  # expects too many joint rises
+  all_pairs["falls", ] > 2.5 * all_pairs["normal", ],
+  all_pairs["falls", ] > all_pairs["t", ],
+  all_pairs["t", ] > all_pairs["normal", ],
+  all_pairs["rises", ] < all_pairs["t_rises", ]
+)
+```
+
+@fig-mvt-returns shows the returns with contours of the fitted distributions.
+Only 1% of the points, or about `{r} round(0.01 * n)` of the `{r} n` days, should be outside each outer contour.
+The actual numbers are `{r} beyond["normal"]` for the Normal distribution and `{r} beyond["t"]` for the *t* distribution, which has `{r} sprintf("%.1f", fitted$df)` degrees of freedom.
+
+```{r}
+#| label: fig-mvt-returns
+#| code-fold: true
+#| fig-asp: 0.8
+#| fig-cap: "Daily log returns of the DAX and CAC indices, 1991–1998, with contours of the fitted bivariate *t* (blue) and Normal (black) densities, each enclosing 50% and 99% of the probability."
+#| fig-alt: >-
+#|   Scatterplot of CAC returns against DAX returns, with a cloud of points which slopes upwards.
+#|   Two blue and two black ellipses have the same centre and direction.
+#|   The inner blue ellipse is smaller than the inner black one, and the outer blue ellipse is larger than the outer black one.
+#|   Many points are between the two outer ellipses, and the most extreme point is a large fall in both indices.
+
+library(ggplot2)
+
+normal <- dist_multivariate_normal(list(colMeans(returns)), list(cov(returns)))
+df <- parameters(returns_fit)$df
+grid <- expand.grid(DAX = seq(-10, 7.5, by = 0.05), CAC = seq(-8, 7.5, by = 0.05))
+grid$normal <- density(normal, as.matrix(grid[1:2]))[[1]]
+grid$t <- density(returns_fit, as.matrix(grid[1:2]))[[1]]
+outside <- c(0.5, 0.01)
+ggplot(as.data.frame(returns), aes(DAX, CAC)) +
+  geom_point(colour = "#E69F00", size = 0.8, alpha = 0.6) +
+  geom_contour(
+    aes(z = normal),
+    data = grid,
+    breaks = density(normal, mean(normal)) * outside,
+    colour = "#000000"
+  ) +
+  geom_contour(
+    aes(z = t),
+    data = grid,
+    breaks = density(returns_fit, mean(returns_fit)) * outside^((df + 2) / df),
+    colour = "#0072B2",
+    linewidth = 0.8
+  ) +
+  coord_equal() +
+  labs(x = "DAX return (%)", y = "CAC return (%)")
+```
+
+Both log returns were below $-2.5$% on `{r} pair["falls"]` days.
+The expected number is `{r} round(pair["normal"])` for the Normal distribution and `{r} round(pair["t"])` for the *t* distribution.
+The *t* distribution is symmetric, so it can't allow for joint falls being more common than joint rises: both log returns were above 2.5% on `{r} pair["rises"]` days, when `{r} round(pair["t_rises"])` were expected.
+The other five pairs of indices show the same pattern, with more joint falls than expected and fewer joint rises, but the *t* distribution is always closer than the Normal to the number of joint falls.
+
+## Notes
+
+- [**Name.**]{#name} The name [Student](student-t.qmd#name) is explained in the Student's *t* chapter.
+  The multivariate version was introduced in 1954 by the Australian statistician Edmund Cornish (1909–1973), for any number of variables [@Cornish1954], and by the Canadian statistician Charles Dunnett (1921–2007) and the American statistician Milton Sobel (1919–2002), for two variables [@DunnettSobel1954].
+  The Multivariate Cauchy distribution takes the name of its [marginal distributions](cauchy.qmd#name).
+- **Scale and covariance.** A common mistake is to use the sample covariance matrix as $\boldsymbol{\Sigma}$.
+  The variances are then too large by a factor of $\nu/(\nu - 2)$, which is 3 when $\nu = 3$.
+- **One value of $\nu$.** All the marginal distributions have the same degrees of freedom, which is restrictive if some variables have heavier tails than others.
+  A *t* [copula](copulas.qmd) keeps the dependence of the Multivariate *t*, but allows any marginal distributions.
+- **Other versions.** Several other joint distributions with *t* marginals have been proposed, but the name usually means the version described here.
+- **Further reading.** @KotzNadarajah2004 give a comprehensive account, but the claim there that the conditional distributions are not generally Multivariate *t* is wrong [@Ding2016].

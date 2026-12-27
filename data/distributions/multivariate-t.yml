@@ -1,0 +1,114 @@
+# See README.md in this folder for the fields
+
+name: Multivariate *t*
+title: Multivariate *t* distribution
+aliases: [Multivariate Student distribution, Multivariate Cauchy distribution]
+part: Multivariate continuous
+multivariate: true
+constructor: dist_multivariate_t
+notation: 't_{k,\nu}(\boldsymbol{\mu}, \boldsymbol{\Sigma})'
+parameters:
+  - name: df
+    domain: '\nu > 0'
+  - name: mu
+    domain: '\boldsymbol{\mu} \in \mathbb{R}^k'
+  - name: sigma
+    domain: '\boldsymbol{\Sigma} \text{, a } {k \times k} \text{ symmetric positive definite matrix}'
+support:
+  tex: '\boldsymbol{x} \in \mathbb{R}^k'
+facts:
+  density:
+    tex: '\begin{aligned} f(\boldsymbol{x}) & = \dfrac{\Gamma(\frac{\nu + k}{2})}{\Gamma(\frac{\nu}{2})\,(\nu\pi)^{k/2}\lvert\boldsymbol{\Sigma}\rvert^{1/2}} \\ & \quad \times \left\{ 1 + \tfrac{1}{\nu}(\boldsymbol{x} - \boldsymbol{\mu})^\top \boldsymbol{\Sigma}^{-1} (\boldsymbol{x} - \boldsymbol{\mu}) \right\}^{-(\nu + k)/2} \end{aligned}'
+    r: with(list(k = length(mu)), gamma((df + k) / 2) / gamma(df / 2) / sqrt(det(df * pi * sigma)) * (1 + colSums((t(x) - mu) * solve(sigma, t(x) - mu)) / df)^(-(df + k) / 2))
+  mean:
+    tex: '\boldsymbol{\mu}'
+    when: '\nu > 1'
+    note: Otherwise, the mean does not exist
+    r: mu
+    r_when: df > 1
+  mode:
+    tex: '\boldsymbol{\mu}'
+    r: mu
+  covariance:
+    tex: '\text{Cov}(\boldsymbol{X}) = \dfrac{\nu}{\nu - 2}\,\boldsymbol{\Sigma}'
+    when: '\nu > 2'
+    note: Otherwise, the variances are not finite
+    r: df / (df - 2) * sigma
+    r_when: df > 2
+  correlation:
+    tex: '\text{Cor}(X_i, X_j) = \Sigma_{ij}/\sqrt{\Sigma_{ii}\Sigma_{jj}}'
+    when: '\nu > 2'
+    r: sigma / sqrt(outer(diag(sigma), diag(sigma)))
+    r_when: df > 2
+  marginal:
+    text: '$X_i \sim t_\nu(\mu_i, \Sigma_{ii})$, and any subset of the variables is [Multivariate *t*](#marginals)'
+  conditional:
+    text: '[Multivariate *t*](#conditionals), with more degrees of freedom'
+  entropy:
+    tex: '\begin{aligned} & \log\left\{ (\nu\pi)^{k/2}\lvert\boldsymbol{\Sigma}\rvert^{1/2}\,\Gamma(\tfrac{\nu}{2})/\Gamma(\tfrac{\nu + k}{2}) \right\} \\ & \quad + \tfrac12(\nu + k)\left\{ \psi(\tfrac{\nu + k}{2}) - \psi(\tfrac{\nu}{2}) \right\} \end{aligned}'
+    note: 'where $\psi$ is the digamma function'
+    r: with(list(k = length(mu)), log(sqrt(det(df * pi * sigma)) * gamma(df / 2) / gamma((df + k) / 2)) + (df + k) / 2 * (digamma((df + k) / 2) - digamma(df / 2)))
+  mgf:
+    text: 'Does not exist. $\text{E}[e^{\boldsymbol{t}^\top\boldsymbol{X}}]$ is infinite for all $\boldsymbol{t} \ne \boldsymbol{0}$'
+  cf:
+    tex: '\varphi(\boldsymbol{t}) = e^{i\boldsymbol{\mu}^\top\boldsymbol{t}}\,\dfrac{2^{1 - \nu/2}}{\Gamma(\nu/2)}\,s^{\nu/2}K_{\nu/2}(s)'
+    note: 'for $\boldsymbol{t} \ne \boldsymbol{0}$, where $s = \sqrt{\nu\,\boldsymbol{t}^\top\boldsymbol{\Sigma}\boldsymbol{t}}$ and $K$ is the modified Bessel function of the second kind'
+    r: with(list(s = sqrt(df * sum(t * sigma %*% t))), exp(1i * sum(mu * t)) * 2^(1 - df / 2) / gamma(df / 2) * s^(df / 2) * besselK(s, df / 2))
+    # The sum over a grid converges slowly for heavy tails, which are tested
+    # in test-multivariate-t.R
+    r_when: df > 5
+related:
+  - to: student-t
+    name: Student's *t*
+    type: Special case
+    text: 'If $k = 1$, then $X \sim t_\nu(\mu, \sigma^2)$.'
+    lhs: dens1(dist_multivariate_t(df, 1, list(matrix(4))), cbind(0:3))
+    rhs: dens1(dist_student_t(df, 1, 2), 0:3)
+  - to: student-t
+    name: Student's *t*
+    type: Linear combination
+    text: 'If $\boldsymbol{a} \ne \boldsymbol{0}$, then $\boldsymbol{a}^\top\boldsymbol{X} \sim t_\nu(\boldsymbol{a}^\top\boldsymbol{\mu}, \boldsymbol{a}^\top\boldsymbol{\Sigma}\boldsymbol{a})$.'
+    # X1 + 2 X2
+    lhs: sapply(0:3, \(z) quad(\(v) dens1(X, cbind(z - 2 * v, v)), -Inf, Inf))
+    rhs: dens1(dist_student_t(df, mu[1] + 2 * mu[2], sqrt(sigma[1, 1] + 4 * sigma[1, 2] + 4 * sigma[2, 2])), 0:3)
+  - to: multivariate-t
+    type: Linear transformation
+    text: 'If $\boldsymbol{A}$ is an $m \times k$ matrix of rank $m$, then $\boldsymbol{A}\boldsymbol{X} + \boldsymbol{b} \sim t_{m,\nu}(\boldsymbol{A}\boldsymbol{\mu} + \boldsymbol{b}, \boldsymbol{A}\boldsymbol{\Sigma}\boldsymbol{A}^\top)$.'
+    # A = (2 1; 0 3), with determinant 6, and b = 0
+    lhs: dens1(X, x) / 6
+    rhs: with(list(A = rbind(c(2, 1), c(0, 3))), dens1(dist_multivariate_t(df, list(c(A %*% mu)), list(A %*% sigma %*% t(A))), x %*% t(A)))
+  - to: multivariate-normal
+    name: Multivariate Normal
+    type: Limit
+    text: '$\boldsymbol{X}$ converges to $\text{N}_k(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ as $\nu \to \infty$.'
+    lhs: dens1(dist_multivariate_t(1e7, list(mu), list(sigma)), rbind(mu, mu + 1, mu - 2))
+    rhs: dens1(dist_multivariate_normal(list(mu), list(sigma)), rbind(mu, mu + 1, mu - 2))
+    tolerance: 1.0e-5
+  - to: multivariate-normal
+    name: Multivariate Normal
+    type: Ratio
+    text: 'If $\boldsymbol{Z} \sim \text{N}_k(\boldsymbol{0}, \boldsymbol{\Sigma})$ and $V \sim \chi^2_\nu$ are independent, then $\boldsymbol{\mu} + \boldsymbol{Z}/\sqrt{V/\nu} \sim t_{k,\nu}(\boldsymbol{\mu}, \boldsymbol{\Sigma})$.'
+    lhs: apply(x, 1, \(z) quad(\(v) sapply(v, \(w) dens1(dist_multivariate_normal(list(mu * 0), list(sigma)), rbind((z - mu) * sqrt(w / df))) * w / df) * dens1(dist_chisq(df), v), 0, Inf))
+    rhs: dens1(X, x)
+  - to: gamma
+    type: Mixture
+    text: 'If $V \sim \text{Gamma}(\nu/2, \nu/2)$ and $\boldsymbol{Y} \mid V \sim \text{N}_k(\boldsymbol{\mu}, \boldsymbol{\Sigma}/V)$, then $\boldsymbol{Y} \sim t_{k,\nu}(\boldsymbol{\mu}, \boldsymbol{\Sigma})$.'
+    lhs: apply(x, 1, \(z) quad(\(v) sapply(v, \(w) dens1(dist_multivariate_normal(list(mu), list(sigma / w)), rbind(z))) * dens1(dist_gamma(df / 2, df / 2), v), 0, Inf))
+    rhs: dens1(X, x)
+  - to: f
+    name: F
+    type: Quadratic form
+    text: '$(\boldsymbol{X} - \boldsymbol{\mu})^\top\boldsymbol{\Sigma}^{-1}(\boldsymbol{X} - \boldsymbol{\mu})/k \sim \text{F}(k, \nu)$.'
+    # The form is u on an ellipse of area pi * u * sqrt(det(sigma)), when k = 2
+    lhs: sapply(1:4, \(q) quad(\(u) pi * sqrt(det(sigma)) * dens1(X, cbind(mu[1] + sqrt(u) * t(chol(sigma))[1, 1], mu[2] + sqrt(u) * t(chol(sigma))[2, 1])), 0, 2 * q))
+    rhs: cdf1(dist_f(2, df), 1:4)
+  - to: cauchy
+    type: Marginal
+    text: 'If $\nu = 1$, then $X_i \sim \text{Cauchy}(\mu_i, \sqrt{\Sigma_{ii}})$.'
+    lhs: sapply(0:3, \(z) quad(\(v) dens1(dist_multivariate_t(1, list(mu), list(sigma)), cbind(z, v)), -Inf, Inf))
+    rhs: dens1(dist_cauchy(mu[1], sqrt(sigma[1, 1])), 0:3)
+tests:
+  - {df: 5.5, mu: [0, 0], sigma: [[1, 0], [0, 1]]}
+  - {df: 12, mu: [1, 2], sigma: [[4, 2], [2, 3]]}
+  - {df: 3.5, mu: [-1, 0.5], sigma: [[1, -0.9], [-0.9, 2]]}
+  - {df: 1, mu: [1, 0], sigma: [[1, 0.5], [0.5, 1]]}

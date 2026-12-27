@@ -2498,3 +2498,65 @@ export function finder({ Inputs }, { items, filters }) {
   update();
   return root;
 }
+
+// ---- A bivariate t distribution, compared with the Normal ----
+
+// The squared distance from the centre of the contour of a bivariate t density which
+// contains a given probability, in units of the scale matrix
+export const tContour = (probability, df) =>
+  df * Math.expm1((-2 / df) * Math.log1p(-probability));
+
+export function tContours({ Plot, Inputs }) {
+  const freedom = Inputs.range([1, 30], { value: 3, step: 0.5, label: "Degrees of freedom ν" });
+  const scale1 = Inputs.range([0.5, 2], { value: 1.2, step: 0.1, label: "Scale σ₁" });
+  const scale2 = Inputs.range([0.5, 2], { value: 1, step: 0.1, label: "Scale σ₂" });
+  const correlation = Inputs.range([-0.95, 0.95], {
+    value: 0.6,
+    step: 0.05,
+    label: "Correlation ρ",
+  });
+  const xlim = [-10, 10];
+
+  return figure([freedom, scale1, scale2, correlation], (plots, summary) => {
+    const [df, s1, s2, rho] = [freedom, scale1, scale2, correlation].map((d) => d.value);
+    const { width } = plotSize(plots);
+    // The same scale on both axes, except on narrow screens
+    const height = Math.min(500, 0.9 * width);
+    const half = Math.min(10, (10 * (height - 54)) / (width - 78));
+    // The ellipses of the Normal, enlarged for the t distribution
+    const contour = (level, enlarge) =>
+      ellipse(level, rho).map(({ x, y }) => ({ x: enlarge * s1 * x, y: enlarge * s2 * y }));
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Contours of a bivariate t density and a bivariate Normal density",
+        ariaDescription: `${df} degrees of freedom, scales ${s1} and ${s2}, and correlation ${rho}`,
+        x: { domain: xlim, label: "x₁" },
+        y: { domain: [-half, half], label: "x₂" },
+        marks: [
+          ...LEVELS.map((level) => line(Plot, contour(level, 1), colours.reference, 1)),
+          ...LEVELS.map((level) =>
+            line(
+              Plot,
+              contour(level, Math.sqrt(tContour(level, df) / (-2 * Math.log(1 - level)))),
+              colours.curve,
+              2
+            )
+          ),
+        ],
+      })
+    );
+    const variance = (s) => (df > 2 ? format((s * s * df) / (df - 2)) : "∞");
+    summary.replaceChildren(
+      item(lineKey(colours.curve), `t with ν = ${format(df)}`),
+      item(lineKey(colours.reference), "Normal"),
+      item(`Squared scales ${format(s1 * s1)} and ${format(s2 * s2)}`),
+      item(
+        df > 1
+          ? `Variances ${variance(s1)} and ${variance(s2)}`
+          : "Variances do not exist"
+      )
+    );
+  });
+}
