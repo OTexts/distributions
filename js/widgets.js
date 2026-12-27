@@ -775,6 +775,105 @@ export function centralLimit({ Plot, Inputs }) {
   });
 }
 
+// ---- The t statistics of samples from a Normal distribution ----
+
+export function tStatistics({ Plot, Inputs }) {
+  const { pdf, survival } = distributions["student-t"];
+  const size = Inputs.range([2, 30], { value: 4, step: 1, label: "Sample size n" });
+  let statistics = [];
+  let latest = [];
+  // The Box-Muller transform
+  const normal = () =>
+    Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+  const average = (x) => x.reduce((a, b) => a + b) / x.length;
+  const add = (count) => {
+    const n = size.value;
+    for (let i = 0; i < count; i++) {
+      latest = Array.from({ length: n }, normal);
+      const mean = average(latest);
+      const variance = latest.reduce((sum, x) => sum + (x - mean) ** 2, 0) / (n - 1);
+      statistics.push(mean / Math.sqrt(variance / n));
+    }
+  };
+  const restart = () => {
+    statistics = [];
+    latest = [];
+  };
+  const buttons = Inputs.button(
+    [
+      ["Simulate once", (n) => (add(1), n + 1)],
+      ["Simulate 1000 times", (n) => (add(1000), n + 1)],
+      ["Start again", (n) => (restart(), n + 1)],
+    ],
+    { value: 0 }
+  );
+  size.addEventListener("input", restart); // earlier samples had a different size
+
+  return figure([size, buttons], (plots, summary) => {
+    const par = { df: size.value - 1, mu: 0, sigma: 1 };
+    const { width, height } = plotSize(plots);
+    const observations = themedPlot(Plot, {
+      width,
+      height: 100,
+      ariaLabel: "Observations in the latest sample, with their mean",
+      x: { domain: [-4, 4], label: "Observation" },
+      marks: [
+        Plot.ruleX(latest.length > 0 ? [average(latest)] : [], {
+          stroke: colours.mean,
+          strokeWidth: 2.5,
+        }),
+        Plot.dot(latest, { x: (d) => d, y: () => 0, r: 6, fill: colours.event, clip: true }),
+      ],
+    });
+    const xlim = [-8, 8];
+    const binWidth = 0.5;
+    const n = statistics.length;
+    const counts = Array((xlim[1] - xlim[0]) / binWidth).fill(0);
+    statistics.forEach((t) => {
+      if (t >= xlim[0] && t < xlim[1]) counts[Math.floor((t - xlim[0]) / binWidth)]++;
+    });
+    const bins = counts.map((count, i) => ({
+      x1: xlim[0] + i * binWidth,
+      x2: xlim[0] + (i + 1) * binWidth,
+      y: count / (Math.max(n, 1) * binWidth),
+    }));
+    const histogram = themedPlot(Plot, {
+      width,
+      height,
+      ariaLabel: "Histogram of the simulated t statistics",
+      ariaDescription: `${n} simulations, with the t density with ${par.df} degrees of freedom, and the standard Normal density`,
+      x: { domain: xlim, label: "t statistic" },
+      y: { domain: [0, 0.5], label: "Density" },
+      marks: [
+        Plot.rect(bins, {
+          x1: "x1",
+          x2: "x2",
+          y1: 0,
+          y2: "y",
+          fill: colours.area,
+          fillOpacity: 0.6,
+          shapeRendering: "crispEdges",
+          clip: true,
+        }),
+        line(Plot, curve(dnorm, xlim), colours.reference, 1.5),
+        line(Plot, curve((t) => pdf(t, par), xlim), colours.curve),
+      ],
+    });
+    plots.replaceChildren(observations, histogram);
+    const extreme = statistics.filter((t) => Math.abs(t) > 1.96).length;
+    summary.replaceChildren(
+      item(lineKey(colours.curve), `t with ${par.df} degree${par.df === 1 ? "" : "s"} of freedom`),
+      item(lineKey(colours.reference), "Normal"),
+      item(`P(|T| > 1.96) = ${(2 * survival(1.96, par)).toFixed(3)}`),
+      item(
+        n === 0
+          ? "Press a button to simulate."
+          : `Proportion in ${n} simulation${n === 1 ? "" : "s"} ${(extreme / n).toFixed(3)}`
+      )
+    );
+  });
+}
+
 // ---- The lack of memory of an Exponential distribution ----
 
 export function remainingLife({ Plot, Inputs }) {

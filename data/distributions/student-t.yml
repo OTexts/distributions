@@ -1,0 +1,160 @@
+# See README.md in this folder for the fields
+
+name: Student's *t*
+title: Student's *t* distribution
+aliases: [t distribution, Location-scale t distribution, Pearson type VII distribution]
+part: Univariate continuous
+constructor: dist_student_t
+notation: 't_\nu(\mu, \sigma^2)'
+parameters:
+  - name: df
+    symbol: '\nu'
+    label: ν
+    title: Degrees of freedom
+    domain: '\nu > 0'
+    range: [1, 30]
+    step: 0.5
+    default: 3
+  - name: mu
+    symbol: '\mu'
+    label: μ
+    title: Location
+    domain: '-\infty < \mu < \infty'
+    type: real
+    range: [-5, 5]
+    step: 0.1
+    default: 0
+  - name: sigma
+    symbol: '\sigma'
+    label: σ
+    title: Scale
+    domain: '\sigma > 0'
+    range: [0.5, 5]
+    step: 0.1
+    default: 1
+axes: {xlim: [-10, 10], ylim: [0, 0.8]}
+support:
+  tex: 'x \in (-\infty, \infty)'
+  lower: -.inf
+  upper: .inf
+facts:
+  density:
+    tex: 'f(x) = \dfrac{1}{\sigma\sqrt{\nu}\,\text{B}(\frac{\nu}{2}, \frac12)} \left\{ 1 + \dfrac{(x - \mu)^2}{\nu\sigma^2} \right\}^{-(\nu + 1)/2}'
+    note: 'where $\text{B}(a, b) = \Gamma(a)\Gamma(b)/\Gamma(a + b)$ is the beta function'
+    r: (1 + (x - mu)^2 / (df * sigma^2))^(-(df + 1) / 2) / (sigma * sqrt(df) * beta(df / 2, 1 / 2))
+  cdf:
+    tex: 'F(x) = \begin{cases} \frac12 I_w(\frac{\nu}{2}, \frac12) & \text{if } x \le \mu \\ 1 - \frac12 I_w(\frac{\nu}{2}, \frac12) & \text{if } x > \mu \end{cases}'
+    note: 'where $w = \nu\sigma^2/\{\nu\sigma^2 + (x - \mu)^2\}$ and $I_w$ is the [regularised incomplete beta function](beta.qmd#key-facts)'
+    # The substitution t = 1 - u^2 removes the singularity at one
+    r: |
+      sapply((x - mu) / sigma, \(z) {
+        w <- df / (df + z^2)
+        tail <- quad(\(u) 2 * (1 - u^2)^(df / 2 - 1), sqrt(1 - w), 1) / beta(df / 2, 1 / 2) / 2
+        if (z <= 0) tail else 1 - tail
+      })
+  quantile:
+    tex: null
+    note: 'except for a few values of $\nu$, including [1 and 2](#small-df)'
+  mean:
+    tex: '\mu'
+    when: '\nu > 1'
+    note: Otherwise, the mean does not exist
+    r: mu
+    r_when: df > 1
+  median:
+    tex: '\mu'
+    r: mu
+  mode:
+    tex: '\mu'
+    r: mu
+  variance:
+    tex: '\dfrac{\nu\sigma^2}{\nu - 2}'
+    when: '\nu > 2'
+    note: Infinite if $1 < \nu \le 2$. Otherwise, the variance does not exist
+    r: df * sigma^2 / (df - 2)
+    r_when: df > 2
+  skewness:
+    tex: '0'
+    when: '\nu > 3'
+    note: Otherwise, the skewness does not exist
+    r: 0
+    r_when: df > 3
+  kurtosis:
+    tex: '\dfrac{6}{\nu - 4}'
+    when: '\nu > 4'
+    note: Infinite if $2 < \nu \le 4$. Otherwise, the kurtosis does not exist
+    r: 6 / (df - 4)
+    r_when: df > 4
+  entropy:
+    tex: '\tfrac12(\nu + 1)\left\{ \psi\left( \tfrac{\nu + 1}{2} \right) - \psi\left( \tfrac{\nu}{2} \right) \right\} + \log\left\{ \sigma\sqrt{\nu}\,\text{B}(\tfrac{\nu}{2}, \tfrac12) \right\}'
+    note: 'where $\psi$ is the digamma function'
+    r: (df + 1) / 2 * (digamma((df + 1) / 2) - digamma(df / 2)) + log(sigma * sqrt(df) * beta(df / 2, 1 / 2))
+  moment:
+    tex: '\displaystyle\sum_{k=0}^{\lfloor r/2 \rfloor} \binom{r}{2k}\mu^{r-2k}\sigma^{2k}\nu^k \prod_{j=1}^k \dfrac{2j - 1}{\nu - 2j}'
+    note: 'for $r = 1, 2, \dots$ with $r < \nu$'
+    r: sum(sapply(0:floor(r / 2), \(k) choose(r, 2 * k) * mu^(r - 2 * k) * sigma^(2 * k) * df^k * prod((2 * seq_len(k) - 1) / (df - 2 * seq_len(k)))))
+    r_when: r < df
+  cumulant:
+    tex: null
+    note: 'and exists only if $r < \nu$'
+  mgf:
+    text: 'Does not exist. $\text{E}[e^{tX}]$ is infinite for all $t \ne 0$'
+  cf:
+    tex: '\varphi(t) = e^{i\mu t}\,\dfrac{2^{1 - \nu/2}}{\Gamma(\nu/2)}\,s^{\nu/2}K_{\nu/2}(s)'
+    note: 'for $t \ne 0$, where $s = \sigma\sqrt{\nu}\,\lvert t\rvert$ and $K$ is the modified Bessel function of the second kind'
+    r: exp(1i * mu * t) * 2^(1 - df / 2) / gamma(df / 2) * (sigma * sqrt(df) * abs(t))^(df / 2) * besselK(sigma * sqrt(df) * abs(t), df / 2)
+    r_t: 0.7
+related:
+  - to: student-t
+    type: Location and scale
+    text: 'If $c \ne 0$, then $a + cX \sim t_\nu(a + c\mu, c^2\sigma^2)$. In particular, $T = (X - \mu)/\sigma \sim t_\nu$.'
+    lhs: 1 - cdf1(X, (x - 3) / -2) # a = 3 and c = -2
+    rhs: cdf1(dist_student_t(df, 3 - 2 * mu, 2 * sigma), x)
+  - to: normal
+    type: Limit
+    text: '$X$ converges to $\text{N}(\mu, \sigma^2)$ as $\nu \to \infty$.'
+    lhs: cdf1(dist_student_t(1e8, mu, sigma), x)
+    rhs: cdf1(dist_normal(mu, sigma), x)
+  - to: cauchy
+    type: Special case
+    text: 'If $\nu = 1$, then $X \sim \text{Cauchy}(\mu, \sigma)$.'
+    lhs: cdf1(dist_student_t(1, mu, sigma), x)
+    rhs: cdf1(dist_cauchy(mu, sigma), x)
+  - to: chi-squared
+    type: Ratio
+    text: 'If $Z \sim \text{N}(0, 1)$ and $V \sim \chi^2_\nu$ are independent, then $\mu + \sigma Z/\sqrt{V/\nu} \sim t_\nu(\mu, \sigma^2)$.'
+    lhs: cdf1(X, x)
+    rhs: sapply((x - mu) / sigma, \(z) quad(\(u) 2 * u * stats::pnorm(z * u / sqrt(df)) * dens1(dist_chisq(df), u^2), 0, Inf)) # V = u^2
+  - to: gamma
+    type: Mixture
+    text: 'If $V \sim \text{Gamma}(\nu/2, \nu/2)$ and $Y \mid V \sim \text{N}(\mu, \sigma^2/V)$, then $Y \sim t_\nu(\mu, \sigma^2)$.'
+    lhs: cdf1(X, x)
+    rhs: sapply(x, \(z) quad(\(u) 2 * u * stats::pnorm(z, mu, sigma / u) * dens1(dist_gamma(df / 2, df / 2), u^2), 0, Inf)) # V = u^2
+  - to: inverse-gamma
+    name: Inverse Gamma
+    type: Mixture
+    text: 'If $W$ has an Inverse Gamma distribution with shape $\nu/2$ and *scale* $\nu\sigma^2/2$, and $Y \mid W \sim \text{N}(\mu, W)$, then $Y \sim t_\nu(\mu, \sigma^2)$.'
+    lhs: cdf1(X, x)
+    rhs: sapply(x, \(z) quad(\(u) 2 / u^3 * stats::pnorm(z, mu, 1 / u) * dens1(dist_inverse_gamma(df / 2, scale = df * sigma^2 / 2), 1 / u^2), 0, Inf)) # W = 1 / u^2
+  - to: f
+    name: F
+    type: Square
+    text: 'If $T \sim t_\nu$, then $T^2 \sim \text{F}(1, \nu)$.'
+    lhs: cdf1(X, mu + sigma * sqrt(1:4)) - cdf1(X, mu - sigma * sqrt(1:4))
+    rhs: cdf1(dist_f(1, df), 1:4)
+  - to: beta
+    type: Transformation
+    text: 'If $T \sim t_\nu$, then $T^2/(\nu + T^2) \sim \text{Beta}(\tfrac12, \tfrac{\nu}{2})$.'
+    lhs: cdf1(X, mu + sigma * sqrt(df * p / (1 - p))) - cdf1(X, mu - sigma * sqrt(df * p / (1 - p)))
+    rhs: cdf1(dist_beta(1 / 2, df / 2), p)
+  - to: multivariate-t
+    name: Multivariate *t*
+    type: Marginal
+    text: 'If $\boldsymbol{X}$ has a Multivariate *t* distribution with $\nu$ degrees of freedom, then each of its elements has a Student''s *t* distribution with $\nu$ degrees of freedom.'
+    lhs: sapply(x, \(z) quad(\(y) dens1(dist_multivariate_t(df, list(c(mu, 0)), list(matrix(c(sigma^2, sigma / 2, sigma / 2, 1), 2))), cbind(z, y)), -Inf, Inf))
+    rhs: dens1(X, x)
+tests:
+  - {df: 5.5, mu: 0, sigma: 1}
+  - {df: 12, mu: 1.5, sigma: 0.6}
+  - {df: 3.5, mu: -2, sigma: 1.7}
+  - {df: 1.5, mu: 1, sigma: 0.8}

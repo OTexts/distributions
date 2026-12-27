@@ -97,6 +97,19 @@ const normalUpper = (z) => {
   return z < 0 ? 1 - tail : tail;
 };
 
+// log(gamma(a + 1/2) / gamma(a)). The difference loses accuracy when a is large, so
+// use its asymptotic series there
+const lgammaHalf = (a) =>
+  a > 100
+    ? Math.log(a) / 2 - 1 / (8 * a) + 1 / (192 * a ** 3)
+    : lgamma(a + 0.5) - lgamma(a);
+
+// P(T > z) for a standard Student's t variable
+const studentUpper = (z, df) => {
+  const tail = betaTails(df / (df + z * z), df / 2, 0.5).lower / 2;
+  return z < 0 ? 1 - tail : tail;
+};
+
 export const dnorm = (z) => Math.exp((-z * z) / 2) / Math.sqrt(2 * Math.PI);
 
 // Quantile of a distribution on (0, Infinity), by bisection
@@ -195,6 +208,32 @@ export const distributions = {
     mode: ({ mu }) => mu,
     sd: ({ sigma }) => sigma,
     axis: ({ mu, sigma }) => [mu - 3.5 * sigma, mu + 3.5 * sigma],
+  },
+  "student-t": {
+    pdf(x, { df, mu, sigma }) {
+      const z = (x - mu) / sigma;
+      return (
+        Math.exp(lgammaHalf(df / 2) - ((df + 1) / 2) * Math.log1p((z * z) / df)) /
+        (sigma * Math.sqrt(Math.PI * df))
+      );
+    },
+    cdf: (x, { df, mu, sigma }) => studentUpper((mu - x) / sigma, df),
+    survival: (x, { df, mu, sigma }) => studentUpper((x - mu) / sigma, df),
+    quantile(p, { df, mu, sigma }) {
+      if (p <= 0) return -Infinity;
+      if (p >= 1) return Infinity;
+      if (p === 0.5) return mu;
+      // As for the Normal distribution
+      const tail = Math.min(p, 1 - p);
+      const z = positiveQuantile((z) => 1 - 2 * studentUpper(z, df), 1 - 2 * tail);
+      return mu + (p < 0.5 ? -z : z) * sigma;
+    },
+    // NaN where they don't exist
+    mean: ({ df, mu }) => (df > 1 ? mu : NaN),
+    mode: ({ mu }) => mu,
+    sd: ({ df, sigma }) =>
+      df > 2 ? sigma * Math.sqrt(df / (df - 2)) : df > 1 ? Infinity : NaN,
+    axis: ({ mu, sigma }) => [mu - 6 * sigma, mu + 6 * sigma],
   },
   exponential: {
     pdf: (x, { rate }) => (x < 0 ? 0 : rate * Math.exp(-rate * x)),

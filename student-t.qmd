@@ -1,3 +1,498 @@
 # Student's *t* distribution {#sec-student-t .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("student-t"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+Student's *t* distribution is symmetric and bell-shaped like the [Normal](normal.qmd), but extreme values are more common.
+Tests and confidence intervals for the mean of a Normal distribution use the *t* distribution when the variance is unknown.
+The *t* distribution is also a model for data with occasional extreme values, such as financial returns.
+We refer to a Student's *t* distribution with $\nu > 0$ degrees of freedom, location $\mu$ and scale $\sigma > 0$ as $t_\nu(\mu, \sigma^2)$.
+The **standard** *t* distribution, $t_\nu(0, 1)$, is written as $t_\nu$, and many books and programs provide only this version.
+Other names are the *t* distribution, the location-scale *t* distribution, and the [Pearson type VII distribution](#name).
+
+## Density
+
+@fig-student-t-density shows the density for any degrees of freedom $\nu$, location $\mu$ and scale $\sigma$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+dist <- dist_student_t(df = 3, mu = 0, sigma = 1)
+ggplot() +
+  # The mean, median and mode are all equal
+  geom_vline(xintercept = mean(dist), colour = "#D55E00", linewidth = 0.8) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(-10, 10),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  labs(x = "x", y = "Density f(x)")
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, tStatistics} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-student-t-density
+//| echo: false
+//| fig-cap: "Density of Student's *t* distribution. The median and mode are equal, and so is the mean if $\\nu > 1$."
+
+explorer({Plot, Inputs}, spec)
+```
+
+- The **degrees of freedom** $\nu$ control the weight of the tails.
+  Small values give heavy tails and a lower peak.
+  If $\nu = 1$, the distribution is [Cauchy](cauchy.qmd), and as $\nu$ increases, the density approaches the Normal.
+  The degrees of freedom need not be an integer.
+- The **location** $\mu$ is the centre of symmetry.
+- The **scale** $\sigma$ stretches the distribution, but is not the standard deviation, which is $\sigma\sqrt{\nu/(\nu - 2)}$ if $\nu > 2$.
+
+The table shows how the tails of $t_\nu$ depend on the degrees of freedom.
+The last three rows give quantiles that are often used for confidence intervals.
+
+| $\nu$                         |      1 |     2 |     3 |     5 |     10 |     30 | $\infty$ (Normal) |
+| :--                           |    --: |   --: |   --: |   --: |    --: |    --: |               --: |
+| $\text{P}(\lvert T\rvert > 3)$ | 0.205 | 0.095 | 0.058 | 0.030 |  0.013 |  0.005 |             0.003 |
+| $Q(0.95)$                     |  6.314 | 2.920 | 2.353 | 2.015 |  1.812 |  1.697 |             1.645 |
+| $Q(0.975)$                    | 12.706 | 4.303 | 3.182 | 2.571 |  2.228 |  2.042 |             1.960 |
+| $Q(0.995)$                    | 63.657 | 9.925 | 5.841 | 4.032 |  3.169 |  2.750 |             2.576 |
+
+: {tbl-colwidths="[20,11,11,11,11,11,11,14]"}
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("student-t")
+```
+:::
+
+## Using distributional
+
+Create a Student's *t* distribution with `dist_student_t()`.
+The location and scale are 0 and 1 unless other values are given.
+
+```{r}
+#| label: create
+
+dist_student_t(df = 5)
+dist_student_t(df = 5, mu = 10, sigma = 2)
+```
+
+The mean and variance are `NA` where they do not exist, and the variance is `Inf` where it is infinite.
+
+```{r}
+#| label: no-moments
+
+heavy <- c(dist_student_t(1), dist_student_t(2), dist_student_t(3))
+mean(heavy)
+variance(heavy)
+```
+
+A fourth argument, `ncp`, gives the [noncentral *t* distribution](#noncentral).
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_student_t(df = 5, mu = 10, sigma = 2)
+variance(dist)
+cdf(dist, 13)
+quantile(dist, p = c(0.025, 0.5, 0.975))
+hilo(dist, 95)
+generate(dist, 5)
+```
+
+## Parameterisations
+
+The degrees of freedom are always one of the parameters, but the scale can be replaced by the standard deviation or a precision.
+
+| Parameters                                              | Conversion to scale $\sigma$             | Mean  | Variance                 |
+| :--                                                     | :--                                      | :--   | :--                      |
+| Location $\mu$, squared scale $\theta$                  | $\sigma = \sqrt{\theta}$                 | $\mu$ | $\theta\nu/(\nu - 2)$    |
+| Location $\mu$, precision $\tau$                        | $\sigma = 1/\sqrt{\tau}$                 | $\mu$ | $\nu/\{\tau(\nu - 2)\}$  |
+| Mean $\mu$, standard deviation $\omega$ (for $\nu > 2$) | $\sigma = \omega\sqrt{(\nu - 2)/\nu}$    | $\mu$ | $\omega^2$               |
+
+The means in the table exist if $\nu > 1$, and the variances are finite if $\nu > 2$.
+The version with standard deviation $\omega = 1$ is common in models of financial volatility.
+
+| Software           | Function                              | Other parameters        |
+| :--                | :--                                   | :--                     |
+| **distributional** | `dist_student_t(df, mu, sigma, ncp)`  | Location, scale and [noncentrality](#noncentral) |
+| Base R             | `dt(x, df, ncp)`                      | Noncentrality           |
+| Stan               | `student_t(nu, mu, sigma)`            | Location and scale      |
+| JAGS               | `dt(mu, tau, k)`                      | Location and precision  |
+| SciPy              | `t(df, loc, scale)`                   | Location and scale      |
+| Excel              | `T.DIST(x, deg_freedom, cumulative)`  | None                    |
+
+In Excel, the degrees of freedom should be an integer.
+
+## Where it comes from
+
+If $Z \sim \text{N}(0, 1)$, and $V$ is independent of $Z$ with a [Chi-squared distribution](chi-squared.qmd) on $\nu$ degrees of freedom, then
+$$
+  T = \frac{Z}{\sqrt{V/\nu}} \sim t_\nu.
+$$
+The usual source of this ratio is a sample $X_1,\dots,X_n$ of independent observations from $\text{N}(\mu, \sigma^2)$, with mean $\bar{X}$ and variance $S^2$.
+If $\sigma$ were known, $(\bar{X} - \mu)/(\sigma/\sqrt{n})$ would have a standard [Normal](normal.qmd) distribution.
+Replacing $\sigma$ by its estimate $S$ divides this variable by $S/\sigma$.
+Because $S^2$ is [independent of $\bar{X}$](normal.qmd#properties), and $(n - 1)S^2/\sigma^2 \sim \chi^2_{n-1}$, the result is the ***t* statistic**
+$$
+  T = \frac{\bar{X} - \mu}{S/\sqrt{n}} \sim t_{n-1}.
+$$
+The distribution does not depend on $\mu$ or $\sigma$.
+Its heavy tails come from samples in which $S$ is much smaller than $\sigma$.
+
+@fig-student-t-statistics simulates samples and collects their *t* statistics.
+The top panel shows the observations in the latest sample, with their mean marked.
+The axis of the histogram stops at $\pm 8$, so the most extreme statistics are not shown, especially when $n$ is small.
+@Student1908 did a similar simulation by hand, using 750 samples of size 4 from the heights of 3000 criminals, written on pieces of cardboard and shuffled.
+
+```{r}
+#| label: statistics-code
+#| code-fold: true
+#| message: false
+#| output: false
+
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+library(tidyr)
+
+n <- 4
+samples <- expand_grid(sample = 1:1000, i = 1:n) |>
+  mutate(x = generate(dist_normal(0, 1), n())[[1]])
+
+latest <- samples |> filter(sample == 1000)
+observations <- ggplot(latest, aes(x = x, y = 0)) +
+  geom_vline(xintercept = mean(latest$x), colour = "#D55E00", linewidth = 0.8) +
+  geom_point(size = 3, colour = "#E69F00") +
+  scale_y_continuous(breaks = NULL) +
+  coord_cartesian(xlim = c(-4, 4)) +
+  labs(x = "Observation", y = NULL)
+
+statistics <- samples |>
+  summarise(t = mean(x) / (sd(x) / sqrt(n())), .by = sample) |>
+  ggplot(aes(x = t)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    binwidth = 0.5,
+    boundary = 0,
+    fill = "#56B4E9",
+    alpha = 0.6
+  ) +
+  geom_function(fun = dnorm, n = 401) +
+  geom_function(
+    fun = \(x) density(dist_student_t(n - 1), x)[[1]],
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  coord_cartesian(xlim = c(-8, 8)) +
+  labs(x = "t statistic", y = "Density")
+
+observations / statistics + plot_layout(heights = c(1, 4))
+```
+
+```{ojs}
+//| label: fig-student-t-statistics
+//| echo: false
+//| fig-cap: "Simulated *t* statistics from samples of $n$ observations, with the $t_{n-1}$ density (blue) and the standard Normal density (black)."
+
+tStatistics({Plot, Inputs})
+```
+
+The same argument applies whenever a Normal estimate is divided by a standard error based on an independent Chi-squared variable, as in these examples for independent observations.
+
+- **Regression.** In a linear regression with $\text{N}(0, \sigma^2)$ errors, an estimated coefficient minus its true value, divided by its standard error, has a *t* distribution.
+  The degrees of freedom are $n$ minus the number of coefficients.
+- **Two means.** Suppose samples of sizes $n_1$ and $n_2$ from Normal distributions with the same variance have means $\bar{X}_1$ and $\bar{X}_2$, and variances $S_1^2$ and $S_2^2$.
+  Let $S_{\text{p}}^2 = \{(n_1 - 1)S_1^2 + (n_2 - 1)S_2^2\}/(n_1 + n_2 - 2)$ be the pooled variance.
+  If the means of the two distributions are equal, then
+  $$
+    \frac{\bar{X}_1 - \bar{X}_2}{S_{\text{p}}\sqrt{1/n_1 + 1/n_2}} \sim t_{n_1+n_2-2}.
+  $$
+- **Prediction.** If $X^*$ is a new observation from the same Normal distribution as the sample, then $(X^* - \bar{X})/(S\sqrt{1 + 1/n}) \sim t_{n-1}$, which gives a prediction interval for $X^*$.
+- **Correlation.** If $R$ is the sample correlation of $n$ pairs from a [bivariate Normal distribution](multivariate-normal.qmd) with zero correlation, then $R\sqrt{(n - 2)/(1 - R^2)} \sim t_{n-2}$.
+
+::: {.callout-note collapse="true"}
+## Derivation of the density
+
+Given $V = v$, $T$ is Normal with mean 0 and variance $\nu/v$.
+Averaging its density over the $\chi^2_\nu$ density of $V$ gives
+$$
+  \begin{aligned}
+    f(t) & = \int_0^\infty \sqrt{\frac{v}{2\pi\nu}}\,e^{-vt^2/(2\nu)}\,
+             \frac{v^{\nu/2-1}e^{-v/2}}{2^{\nu/2}\,\Gamma(\nu/2)}\,dv \\
+         & = \frac{1}{\sqrt{\pi\nu}\;2^{(\nu+1)/2}\,\Gamma(\nu/2)}
+             \int_0^\infty v^{(\nu+1)/2-1}
+             e^{-\frac{v}{2}(1 + t^2/\nu)}\,dv.
+  \end{aligned}
+$$
+The integrand is an unscaled [Gamma](gamma.qmd) density with shape $(\nu + 1)/2$ and rate $(1 + t^2/\nu)/2$, so the integral is $\Gamma(\frac{\nu+1}{2})\,2^{(\nu+1)/2}(1 + t^2/\nu)^{-(\nu+1)/2}$, and
+$$
+  f(t) = \frac{\Gamma(\frac{\nu+1}{2})}{\sqrt{\pi\nu}\,\Gamma(\frac{\nu}{2})}
+         \left( 1 + \frac{t^2}{\nu} \right)^{-(\nu+1)/2}.
+$$
+:::
+
+## Properties
+
+**Tails.** The tails follow a [power law](describing.qmd#tails).
+For $T \sim t_\nu$ and large $t$,
+$$
+  \text{P}(T > t) \approx \frac{\nu^{\nu/2-1}}{\text{B}(\frac{\nu}{2}, \frac12)}\,t^{-\nu}.
+$$
+The moment $\text{E}\lvert X\rvert^r$ is therefore finite only if $r < \nu$.
+
+**Shape.** The density has a single peak, with points of inflection at $\mu \pm \sigma\sqrt{\nu/(\nu + 2)}$.
+If $\nu > 1$, the mean absolute deviation is
+$$
+  \text{E}\lvert X - \mu\rvert = \frac{2\sigma\sqrt{\nu}}{(\nu - 1)\,\text{B}(\frac{\nu}{2}, \frac12)}.
+$$
+
+[**Small integer degrees of freedom.**]{#small-df} The cdf of $T \sim t_\nu$ has a closed form when $\nu$ is an integer, and is simple when $\nu$ is small.
+
+| $\nu$ | $F(t)$                                                                                            | $Q(p)$                             |
+| :--   | :----------------                                                                                 | :-------                           |
+| 1     | $\dfrac12 + \dfrac{1}{\pi}\arctan t$                                                              | $\tan\{\pi(p - \frac12)\}$         |
+| 2     | $\dfrac12 + \dfrac{t}{2\sqrt{2 + t^2}}$                                                           | $\dfrac{2p - 1}{\sqrt{2p(1 - p)}}$ |
+| 3     | $\dfrac12 + \dfrac{1}{\pi}\left\{ \arctan\dfrac{t}{\sqrt3} + \dfrac{\sqrt3\,t}{3 + t^2} \right\}$ | No closed form                     |
+
+**Sums.** The sum of independent *t* variables does not have a *t* distribution in general.
+The [Cauchy distribution](cauchy.qmd), with $\nu = 1$, is an exception.
+The distribution is infinitely divisible for every $\nu$ [@Grosswald1976].
+
+**Scale mixture.** A *t* variable is [Normal](normal.qmd) with a random variance, which has an [Inverse Gamma distribution](inverse-gamma.qmd), as shown in the table of [related distributions](#related-distributions).
+This form is used for simulation and for [estimating](#maximum-likelihood) $\mu$ and $\sigma$.
+
+**Maximum entropy.** Of all distributions on the real line with the same value of $\text{E}[\log\{1 + (X - \mu)^2/(\nu\sigma^2)\}]$, the $t_\nu(\mu, \sigma^2)$ distribution has the largest entropy.
+The expected value is $\psi(\frac{\nu+1}{2}) - \psi(\frac{\nu}{2})$, where $\psi$ is the digamma function.
+
+## Noncentral and generalised versions {#variations}
+
+[**Noncentral *t*.**]{#noncentral} If $Z \sim \text{N}(0, 1)$ and $V \sim \chi^2_\nu$ are independent, then $(Z + \delta)/\sqrt{V/\nu}$ has a noncentral *t* distribution with **noncentrality parameter** $\delta$.
+The distribution is skewed if $\delta \ne 0$, with mean
+$$
+  \delta m, \qquad\text{where}\quad m = \sqrt{\frac{\nu}{2}}\,\frac{\Gamma(\frac{\nu-1}{2})}{\Gamma(\frac{\nu}{2})},
+$$
+if $\nu > 1$, and variance $\nu(1 + \delta^2)/(\nu - 2) - \delta^2m^2$ if $\nu > 2$.
+The main use is to find the power of a *t* test.
+If the hypothesis $\mu = 0$ is tested using $n$ observations from $\text{N}(\mu, \sigma^2)$, the statistic $\sqrt{n}\,\bar{X}/S$ has $n - 1$ degrees of freedom and noncentrality parameter $\delta = \sqrt{n}\,\mu/\sigma$.
+This code finds the power of a two-sided test at the 5% level when $n = 20$ and $\mu = \sigma/2$.
+
+```{r}
+#| label: power
+
+n <- 20
+critical <- quantile(dist_student_t(n - 1), 0.975)
+statistic <- dist_student_t(n - 1, ncp = sqrt(n) * 0.5)
+1 - cdf(statistic, critical) + cdf(statistic, -critical)
+```
+
+**Generalised [Cauchy](cauchy.qmd).** Replacing the square in the density by another power gives a density proportional to
+$$
+  \left\{ 1 + \left\lvert\frac{x - \mu}{b}\right\rvert^k \right\}^{-h},
+$$
+for scale $b > 0$, $k > 0$ and $h > 1/k$ [@Rider1957].
+The *t* distribution is the case $k = 2$, $h = (\nu + 1)/2$ and $b = \sigma\sqrt{\nu}$.
+
+Skewed versions of the *t* distribution are described with the [Skew-Normal distribution](skew-normal.qmd).
+
+## Related distributions
+
+In this table, $X \sim t_\nu(\mu, \sigma^2)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("student-t")
+```
+
+## Estimation {#estimation}
+
+Let $x_1,\dots,x_n$ be independent observations from $t_\nu(\mu, \sigma^2)$.
+General methods are described in [Estimation](estimation.qmd).
+
+### Maximum likelihood estimators {#maximum-likelihood}
+
+For known $\nu$, the estimates satisfy
+$$
+  \begin{aligned}
+    \hat\mu      & = \frac{\sum_{i=1}^n w_ix_i}{\sum_{i=1}^n w_i}, \\
+    \hat\sigma^2 & = \frac{1}{n}\sum_{i=1}^n w_i(x_i - \hat\mu)^2,
+  \end{aligned}
+$$
+where
+$$
+  w_i = \frac{\nu + 1}{\nu + (x_i - \hat\mu)^2/\hat\sigma^2}.
+$$
+The weights are small for observations far from the centre, so outliers have much less effect than on the sample mean and variance.
+Alternating between the weights and the estimates until they stop changing is an example of the EM algorithm [@LangeLittleTaylor1989].
+
+If $\nu$ is unknown, the log-likelihood can be maximised numerically, as in this function.
+
+```{r}
+#| label: fit-student-t
+
+fit_student_t <- function(x) {
+  make_dist <- \(par) dist_student_t(exp(par[1]), par[2], exp(par[3]))
+  fit <- optim(
+    c(log(5), median(x), log(mad(x))),
+    \(par) -log_likelihood(make_dist(par), list(x)),
+    control = list(reltol = 1e-12)
+  )
+  stopifnot(fit$convergence == 0)
+  make_dist(fit$par)
+}
+```
+
+- The [likelihood is unbounded](estimation.qmd#unbounded) when $\nu$ is unknown.
+  If $\mu$ equals one of $n$ distinct observations and $\nu < 1/(n - 1)$, the likelihood tends to infinity as $\sigma \to 0$ [@FernandezSteel1999].
+  Such small values of $\nu$ are rarely sensible, so a local maximum with larger $\nu$ is used instead.
+- If the data have lighter tails than a Normal distribution, the likelihood can keep increasing as $\nu \to \infty$, and there is [no finite estimate](estimation.qmd#no-estimate).
+- Large values of $\nu$ are hard to tell apart, so the estimate of $\nu$ is imprecise unless the sample is large or the tails are heavy.
+
+The [Fisher information](estimation.qmd#fisher-information) matrix for $(\mu, \sigma, \nu)$ from one observation has elements
+$$
+  \begin{aligned}
+    I_{\mu\mu}       & = \frac{\nu + 1}{(\nu + 3)\sigma^2},       \\
+    I_{\sigma\sigma} & = \frac{2\nu}{(\nu + 3)\sigma^2},          \\
+    I_{\sigma\nu}    & = -\frac{2}{\sigma(\nu + 1)(\nu + 3)},     \\
+    I_{\nu\nu}       & = \tfrac14\left\{ \psi'\left( \tfrac{\nu}{2} \right) - \psi'\left( \tfrac{\nu+1}{2} \right) \right\} \\
+                    & \qquad - \frac{\nu + 5}{2\nu(\nu + 1)(\nu + 3)},
+  \end{aligned}
+$$
+where $\psi'$ is the trigamma function, and $I_{\mu\sigma} = I_{\mu\nu} = 0$.
+The standard error of $\hat\mu$ in large samples is approximately $\sigma\sqrt{(\nu + 3)/\{n(\nu + 1)\}}$, whether or not $\nu$ and $\sigma$ are known.
+
+### Moment estimators
+
+Matching the mean $\bar{x}$, variance $s^2$ and excess kurtosis $g_2$ of the sample gives $\hat\mu = \bar{x}$, $\hat\nu = 4 + 6/g_2$ and $\hat\sigma^2 = s^2(\hat\nu - 2)/\hat\nu$, provided that $g_2 > 0$.
+These estimators are poor for heavy tails, because $\hat\nu$ is always more than 4.
+
+### Bayesian inference
+
+The *t* distribution is also a posterior distribution, for the mean of [Normal](normal.qmd) data with an unknown variance.
+For $n \ge 2$ observations from $\text{N}(\mu, \sigma^2)$, with mean $\bar{x}$ and variance $s^2 > 0$, and the prior $\pi(\mu, \sigma^2) \propto 1/\sigma^2$, the posterior distribution of $\mu$ is $t_{n-1}(\bar{x}, s^2/n)$.
+The predictive distribution of a new observation is $t_{n-1}\{\bar{x}, s^2(1 + 1/n)\}$.
+These give the same intervals as the [confidence interval](normal.qmd#estimation) for a Normal mean and the prediction interval [above](#where-it-comes-from).
+
+## Example: daily returns of a share index
+
+Changes in share prices are usually small, but very large changes happen more often than a Normal distribution predicts.
+The `EuStockMarkets` data in R contain the closing values of four European share indices from 1991 to 1998, leaving out weekends and holidays.
+This example uses the German DAX index.
+The **log return** on day $i$ is $100\log(c_i/c_{i-1})$, where $c_i$ is the closing value, and is close to the percentage change.
+
+```{r}
+#| label: returns
+
+returns <- 100 * diff(log(as.numeric(EuStockMarkets[, "DAX"])))
+fits <- c(
+  Normal = dist_normal(mean(returns), sd(returns)),
+  "Student's t" = fit_student_t(returns)
+)
+fits
+```
+
+```{r}
+#| label: return-numbers
+#| include: false
+
+fitted <- parameters(fits[2])
+centre <- mean(returns)
+beyond <- 3 * sd(returns)
+outside <- sum(abs(returns - centre) > beyond)
+expected <- length(returns) *
+  (cdf(fits, centre - beyond) + 1 - cdf(fits, centre + beyond))
+stopifnot(
+  length(returns) == 1859,
+  # The t distribution predicts the number of extreme returns, and the Normal doesn't
+  outside > 4 * expected[1],
+  abs(outside - expected[2]) < 2,
+  # The largest fall is well beyond both fits
+  min(returns) == returns[which.max(abs(returns))],
+  min(returns) < quantile(fits[2], 0.5 / length(returns)),
+  # The largest rises are smaller than the t distribution predicts
+  tail(sort(returns), 5) < tail(quantile(fits[2], ppoints(length(returns)))[[1]], 5),
+  # Large changes follow large changes
+  acf(abs(returns), lag.max = 5, plot = FALSE)$acf[-1] > 2 * 2 / sqrt(length(returns))
+)
+```
+
+The fitted *t* distribution has `{r} sprintf("%.1f", fitted$df)` degrees of freedom.
+Of the `{r} length(returns)` returns, `{r} outside` are more than three standard deviations from the mean.
+The expected number is `{r} round(expected[1])` for the Normal distribution, and `{r} round(expected[2])` for the *t* distribution.
+
+@fig-returns plots the ordered returns against the matching quantiles of each fitted distribution.
+The points are close to the line if the distribution fits well.
+
+```{r}
+#| label: fig-returns
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.55
+#| fig-cap: "Daily log returns of the DAX index, 1991–1998, plotted against the quantiles of the fitted Normal and Student's *t* distributions. The line shows equal values."
+#| fig-alt: >-
+#|   Two scatterplots of the ordered returns against fitted quantiles, each with a diagonal line.
+#|   For the Normal distribution, the points bend away from the line at both ends, with the lowest returns well below the line and the highest above.
+#|   For Student's t distribution, nearly all the points are close to the line, apart from the lowest return, which is well below it, and a few of the highest, which are below it.
+
+library(dplyr)
+library(ggplot2)
+
+tibble(name = names(fits), dist = fits) |>
+  reframe(
+    returns = sort(returns),
+    fitted = quantile(dist, ppoints(length(returns)))[[1]],
+    .by = name
+  ) |>
+  ggplot(aes(x = fitted, y = returns)) +
+  geom_abline() +
+  geom_point(colour = "#E69F00", size = 1) +
+  facet_wrap(vars(name)) +
+  labs(x = "Quantile of the fitted distribution (%)", y = "Return (%)")
+```
+
+The *t* distribution fits much better in the tails, although the largest fall, of `{r} sprintf("%.1f", -min(returns))`%, is still more extreme than expected, and the largest rises are smaller than expected.
+The fit treats the returns as independent, but large changes tend to be followed by more large changes, so the distribution describes the returns over the whole period, not on a particular day.
+
+## Notes
+
+- [**Name.**]{#name} "Student" was the pseudonym of William Sealy Gosset (1876–1937), an English chemist and statistician who worked for the Guinness brewery in Dublin.
+  Gosset derived the distribution for small samples of experimental results [@Student1908], but was not the first.
+  The German mathematician Jacob Lüroth (1844–1910) had obtained the distribution in 1876, as what would now be called a posterior distribution [@PfanzaglSheynin1996].
+  Gosset's statistic was $z = t/\sqrt{n - 1}$.
+  The change to $t$ came from correspondence with the British statistician Ronald Fisher (1890–1962) in the 1920s [@Eisenhart1979].
+  Pearson type VII is the name of the same family of curves in the system of the English statistician Karl Pearson (1857–1936).
+- **Scale and standard deviation.** A common mistake is to use the standard deviation of the data as $\sigma$.
+  When $\nu = 3$, the standard deviation is $\sqrt3 \approx 1.73$ times the scale.
+- **Large samples.** The [Normal distribution](normal.qmd) is often used in place of $t_\nu$ when $\nu$ is more than about 30.
+  The relative error is largest in the tails: when $\nu = 30$, the probability of a value outside $\pm 1.96$ is 0.059, not 0.05.
+- [**Numerical care.**]{#numerical-care} For large $x$, `1 - cdf(dist, x)` loses accuracy, and is eventually rounded to zero.
+  By symmetry, the same probability is `cdf(dist, 2 * mu - x)`, which is accurate.
+  In the current version of **distributional**, `mean()` and `variance()` return `NaN` when $\nu$ is more than about 340, because a gamma function overflows.
+- **Several variables.** The [Multivariate *t* distribution](multivariate-t.qmd) extends the distribution to vectors.
+- **Further reading.** @JohnsonKotzBalakrishnan1995 give a comprehensive account.
