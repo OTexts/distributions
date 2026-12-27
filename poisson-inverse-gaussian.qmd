@@ -226,7 +226,7 @@ $$
   \end{aligned}
 $$
 where $\omega^2 = 2\lambda + \lambda^2/\mu^2$.
-The integral is $2(\lambda/\omega)^{x - 1/2}K_{x - 1/2}(\omega)$, from a standard result for the modified Bessel function $K_\nu$, which gives the mass function in the key facts.
+The integral is $2(\lambda/\omega)^{x - 1/2}K_{x - 1/2}(\omega)$, from a standard result for the [modified Bessel function](special-functions.qmd#bessel) $K_\nu$, which gives the mass function in the key facts.
 :::
 
 ### Counts in clusters {#clusters}

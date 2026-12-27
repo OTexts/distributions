@@ -227,7 +227,7 @@ The left tail is much lighter, because of the factor $e^{-\beta/x}$, so values c
 **Mean, median and mode.** The order is always mode, median, mean.
 The bounds for the median in the key facts follow from those for the [Gamma distribution](gamma.qmd#properties) [@ChenRubin1986].
 
-**Reciprocal and logarithm.** $\text{E}[1/X] = \alpha/\beta$, $\text{E}[\log X] = \log\beta - \psi(\alpha)$ and $\text{Var}(\log X) = \psi'(\alpha)$, where $\psi$ is the digamma function and $\psi'$ is its derivative.
+**Reciprocal and logarithm.** $\text{E}[1/X] = \alpha/\beta$, $\text{E}[\log X] = \log\beta - \psi(\alpha)$ and $\text{Var}(\log X) = \psi'(\alpha)$, where $\psi$ is the [digamma function](special-functions.qmd#digamma) and $\psi'$ is its derivative.
 
 **Exponential family.** The Inverse Gamma distribution is a member of the [exponential family](families.qmd#exponential-family), with natural parameters $-(\alpha + 1)$ and $-\beta$, and sufficient statistics $\log x$ and $1/x$.
 

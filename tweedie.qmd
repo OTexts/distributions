@@ -237,7 +237,7 @@ Several well-known distributions are Tweedie models, and there is a Tweedie mode
 : {tbl-colwidths="[16,49,35]"}
 
 Apart from the powers 0, 1, 2 and 3, the density is usually calculated from an infinite series or an integral [@DunnSmyth2005].
-Some other powers have a density that can be written with special functions, such as a Bessel function if $p = \frac32$.
+Some other powers have a density that can be written with special functions, such as a [Bessel function](special-functions.qmd#bessel) if $p = \frac32$.
 
 ## Related distributions
 

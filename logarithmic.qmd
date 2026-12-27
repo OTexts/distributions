@@ -215,7 +215,7 @@ The ratio approaches $p$ for large $x$, so the tail is similar to that of a [Geo
 **Variance and mean.** The ratio of the variance to the mean $\mu$ is $1/(1 - p) - \mu$.
 The variance is less than the mean if $p < 1 - 1/e \approx 0.632$, and greater if $p > 1 - 1/e$.
 
-**Median.** When $p$ is close to 1, the median is approximately $e^{-\gamma}/\sqrt{1 - p} \approx 0.56/\sqrt{1 - p}$, where $\gamma \approx 0.5772$ is Euler's constant [@JohnsonKempKotz2005, p. 307].
+**Median.** When $p$ is close to 1, the median is approximately $e^{-\gamma}/\sqrt{1 - p} \approx 0.56/\sqrt{1 - p}$, where $\gamma \approx 0.5772$ is [Euler's constant](special-functions.qmd#euler) [@JohnsonKempKotz2005, p. 307].
 The mean is then much larger.
 If $p = 0.9999$, for example, the median is `{r} quantile(dist_logarithmic(0.9999), 0.5)` and the mean is `{r} round(mean(dist_logarithmic(0.9999)))`.
 
