@@ -428,7 +428,7 @@ $$
   f(x) = \left( a + \frac{b}{x} \right) f(x - 1)
 $$
 for every positive integer $x$.
-Apart from a variable that is always zero, the only members are the Poisson, Binomial (with $p < 1$) and Negative Binomial distributions [@SundtJewell1981].
+Apart from a variable that is always zero, the only members are the Poisson, Binomial (with $p < 1$) and Negative Binomial distributions [@Katz1965; @SundtJewell1981].
 
 | Distribution                              | $a$              | $b$                    |
 | :--                                       | :--              | :--                    |
