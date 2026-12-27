@@ -106,13 +106,13 @@ related:
     rhs: choose(5, 0:5) * beta(size + 0:5, 1.5 + 5:0) / beta(size, 1.5)
   - to: gamma
     type: Mixture
-    text: 'If $\Lambda \sim \text{Gamma}(n, p/(1 - p))$ and $Y \mid \Lambda \sim \text{Poisson}(\Lambda)$, then $Y \sim \text{Negative Binomial}(n, p)$.'
+    text: 'If $p < 1$, $\Lambda \sim \text{Gamma}(n, p/(1 - p))$ and $Y \mid \Lambda \sim \text{Poisson}(\Lambda)$, then $Y \sim \text{Negative Binomial}(n, p)$.'
     # The substitution y = u^2 copes with a density which is infinite at zero
     lhs: sapply(0:5, \(k) quad(\(u) 2 * u * stats::dpois(k, u^2) * dens1(dist_gamma(size, prob / (1 - prob)), u^2), 0, Inf))
     rhs: dens1(X, 0:5)
   - to: logarithmic
     type: Random sum
-    text: 'If $N \sim \text{Poisson}(-n\log p)$, then the sum of $N$ independent Logarithmic variables with parameter $1 - p$ has a $\text{Negative Binomial}(n, p)$ distribution.'
+    text: 'If $p < 1$ and $N \sim \text{Poisson}(-n\log p)$, then the sum of $N$ independent Logarithmic variables with parameter $1 - p$ has a $\text{Negative Binomial}(n, p)$ distribution.'
     # P(X = 0) and P(X = 1)
     lhs: c(1, -size * log(prob) * dens1(dist_logarithmic(1 - prob), 1)) * dens1(dist_poisson(-size * log(prob)), 0)
     rhs: dens1(X, 0:1)

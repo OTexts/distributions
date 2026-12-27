@@ -28,7 +28,7 @@ facts:
     tex: '\text{Var}(X_i) = np_i(1 - p_i) \text{ and } \text{Cov}(X_i, X_j) = -np_ip_j \text{ for } i \ne j'
     r: size * (diag(prob) - prob %o% prob)
   correlation:
-    tex: '\text{Cor}(X_i, X_j) = -\sqrt{\dfrac{p_ip_j}{(1 - p_i)(1 - p_j)}} \text{ for } i \ne j'
+    tex: '\text{Cor}(X_i, X_j) = -\sqrt{\dfrac{p_ip_j}{(1 - p_i)(1 - p_j)}} \text{ for } i \ne j \text{ and } 0 < p_i, p_j < 1'
     r: with(list(o = prob / (1 - prob)), -sqrt(o %o% o) + diag(1 + o))
   marginal:
     text: '$X_i \sim \text{Binomial}(n, p_i)$. Subsets of the counts are [Multinomial](#merging) once the other categories are merged'

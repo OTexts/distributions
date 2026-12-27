@@ -113,7 +113,7 @@ The conversion from log odds to probabilities is called the softmax function.
 | **distributional** | `dist_multinomial(size, prob)`    | Given                 | Rescaled to add to 1     |
 | Base R             | `dmultinom(x, size, prob)`        | Total of `x`, if omitted | Rescaled to add to 1  |
 | Stan               | `multinomial(theta)`              | Total of the counts   | Must add to 1            |
-| Stan               | `multinomial_logit(gamma)`        | Total of the counts   | Log odds                 |
+| Stan               | `multinomial_logit(gamma)`        | Total of the counts   | Log odds, plus any constant |
 | SciPy              | `multinomial(n, p)`               | Given                 | Last one replaced if they don't add to 1 |
 
 : {tbl-colwidths="[20,34,22,24]"}
