@@ -1,3 +1,405 @@
 # The distributional package {#sec-distributional .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package for R stores probability distributions as vectors, which can be used in the same way as vectors of numbers or dates.
+This chapter describes the functions that apply to every distribution.
+The function that creates each distribution, and its arguments, are in the chapter on that distribution.
+
+## Installing the package {#installing}
+
+This book uses version `{r} as.character(packageVersion("distributional"))` of **distributional**, a development version that differs in several ways from version 0.9.0 on CRAN.
+It can be installed from [R-universe](https://mitchelloharawild.r-universe.dev/distributional).
+
+```r
+install.packages(
+  "distributional",
+  repos = c(
+    "https://mitchelloharawild.r-universe.dev",
+    "https://cloud.r-project.org"
+  )
+)
+```
+
+The editable cells in this book run in the browser, and need nothing to be installed.
+They use the latest development version, which can be newer than the version used for the printed output.
+
+All other R code in the book assumes that the package has been loaded with `library(distributional)`.
+Some distributions also need another package, such as **actuar** for the [Pareto](pareto.qmd) distribution or **mvtnorm** for the [Multivariate Normal](multivariate-normal.qmd).
+
+## Vectors of distributions {#vectors}
+
+The functions that create distributions have names starting with `dist_`.
+Their arguments can be vectors, giving one distribution for each element, and `c()` combines distributions of any type.
+
+```{r}
+#| label: vectors
+
+dist_normal(mu = c(1, 5, 9), sigma = 2)
+dist <- c(dist_normal(10, 2), dist_gamma(3, 1), dist_poisson(4))
+dist
+dist[2]
+```
+
+An argument of length 1 is repeated to match the others, but any other difference in length is an error.
+Each distribution is printed in a short form.
+The Normal distribution shows its variance, although `dist_normal()` takes the standard deviation.
+
+A vector of distributions can be a column of a tibble.
+**dplyr** and **tidyr** functions then work with the distributions in the same way as with any other column.
+
+```{r}
+#| label: tibble
+#| message: false
+
+library(dplyr)
+library(tidyr)
+
+items <- tibble(name = c("A", "B", "C"), dist = dist)
+items |>
+  mutate(
+    mean = mean(dist),
+    sd = sqrt(variance(dist)),
+    above_5 = cdf(dist, 5, tail = "upper")
+  )
+```
+
+## Functions of a distribution {#functions}
+
+@tbl-functions lists the main functions, where `dist` is a vector of distributions.
+The terms are defined in [Describing a distribution](describing.qmd).
+
+| Function                                 | Result                                                                       |
+| :--                                      | :--                                                                          |
+| `density(dist, at)`                      | [Density or probability mass](describing.qmd#density)                        |
+| `cdf(dist, q)`                           | [Cumulative probability](describing.qmd#cdf) $\text{P}(X \le q)$             |
+| `quantile(dist, p)`                      | [Quantiles](describing.qmd#quantiles)                                        |
+| `generate(dist, times)`                  | Simulated values                                                             |
+| `mean(dist)`, `median(dist)`             | [Mean and median](describing.qmd#averages)                                   |
+| `variance(dist)`                         | [Variance](describing.qmd#moments)                                           |
+| `skewness(dist)`, `kurtosis(dist)`       | [Skewness and excess kurtosis](describing.qmd#skewness-kurtosis)             |
+| `covariance(dist)`                       | [Covariance matrix](multivariate.qmd#covariance) of a multivariate distribution, or the variance of a univariate one |
+| `hilo(dist, size)`                       | Interval between quantiles                                                   |
+| `hdr(dist, size)`                        | [Highest density region](describing.qmd#hdr)                                 |
+| `likelihood(dist, sample)`               | Likelihood of a sample                                                       |
+| `log_likelihood(dist, sample)`           | Log-likelihood of a sample                                                   |
+| `support(dist)`                          | [Support](describing.qmd#support)                                            |
+| `parameters(dist)`, `family(dist)`       | Parameters and type of distribution                                          |
+
+: The main functions for distributions. {#tbl-functions}
+
+There is no function for the mode, and `sd()` does not work, so take the square root of the variance.
+Skewness and kurtosis are not available for every distribution, and there is no density for the [Studentised Range](studentised-range.qmd).
+
+With `log = TRUE`, `density()` and `cdf()` return logarithms, and the probabilities given to `quantile()` are logarithms.
+`cdf()` and `quantile()` also take `tail = "upper"`, for probabilities $\text{P}(X > q)$.
+Very small probabilities are lost if they are found by subtraction from 1.
+
+```{r}
+#| label: tail
+
+1 - cdf(dist_normal(0, 1), 10)
+cdf(dist_normal(0, 1), 10, tail = "upper")
+```
+
+### Values and distributions {#values}
+
+The second argument of `density()`, `cdf()` and `quantile()` can take three forms.
+
+- **A single value** is used for every distribution, and the result is a vector.
+- **A vector** is applied as a whole to each distribution.
+  The result is a list, with one element for each distribution.
+- **A list** pairs values with distributions, so its elements must have length 1 or the same length as `dist`.
+  The result is a data frame, with one column for each element of the list.
+
+```{r}
+#| label: values
+
+cdf(dist, 3)
+cdf(dist, c(3, 5))
+cdf(dist, list(paired = c(8, 2, 5), fixed = 3))
+```
+
+Even for a single distribution, the result for a vector is a list, so `[[1]]` is often needed.
+In a tibble, the list becomes a list-column, which `unnest()` expands to one row for each value.
+A list with named elements gives one column for each name.
+
+```{r}
+#| label: columns
+
+items |>
+  mutate(quantile(dist, list(lower = 0.1, upper = 0.9)))
+```
+
+For [multivariate distributions](multivariate.qmd#using), the values are the rows of a matrix.
+
+### Intervals and regions {#intervals}
+
+`hilo()` gives the interval with equal probabilities in the two tails, and `hdr()` gives the smallest region.
+The size is a percentage, 95 by default.
+Several sizes are given as a list, such as `list(80, 95)`.
+
+```{r}
+#| label: intervals
+
+hilo(dist, 80)
+hdr(dist, 80)
+hilo(dist, 80)$lower
+```
+
+For a discrete distribution, the probability of the interval is usually larger than the size requested.
+
+### Simulation {#simulation}
+
+`generate()` returns a list, with a vector of simulated values for each distribution.
+It uses R's random number generator, so `set.seed()` makes the results reproducible.
+
+```{r}
+#| label: simulation
+
+items |>
+  mutate(x = generate(dist, 1000)) |>
+  unnest(x) |>
+  summarise(mean = mean(x), variance = var(x), .by = name)
+```
+
+### Likelihood {#likelihood}
+
+The sample is given in a list, which allows each distribution to have a different sample.
+Here, one sample is compared with all three distributions.
+
+```{r}
+#| label: likelihood
+
+log_likelihood(dist, list(c(2, 3, 6)))
+```
+
+The package has no function for fitting a distribution to data, but `log_likelihood()` can be used to find [maximum likelihood estimates](estimation.qmd#numerical-fitting).
+
+## Arithmetic and comparisons {#arithmetic}
+
+Arithmetic applies to the random variables, not to their densities.
+Adding a constant to a distribution, or multiplying by one, gives the distribution of the shifted or rescaled variable.
+Functions such as `exp()`, `log()` and `sqrt()` give the distribution of the transformed variable.
+The result is a named distribution in a few cases, mainly for Normal and [Lognormal](lognormal.qmd) distributions, and otherwise a [transformed distribution](transformed.qmd), printed as `t()`.
+
+```{r}
+#| label: arithmetic
+
+3 + 2 * dist_normal(10, 2)
+exp(dist_normal(0, 1))
+sqrt(dist_gamma(3, 1))
+```
+
+Distributions are treated as *independent* when they are added or subtracted, or when a vector of distributions is added with `sum()`.
+Even `dist - dist` is the difference between two independent variables with the same distribution, not zero.
+
+```{r}
+#| label: sums
+
+dist_normal(10, 2) - dist_normal(10, 2)
+total <- dist_gamma(3, 1) + dist_exponential(0.5)
+total
+cdf(total, 5)
+```
+
+Comparing distributions with `<`, `<=`, `>` or `>=` gives a [Bernoulli distribution](bernoulli.qmd), with a mean equal to the probability that the comparison is true.
+
+```{r}
+#| label: comparisons
+
+mean(dist > 5)
+mean(dist_gamma(3, 1) > dist_exponential(1))
+```
+
+In contrast, `==` tests whether two distributions have the same type and parameters.
+
+Products and ratios of two distributions usually give an error, but some can be found by [transformation](transformed.qmd).
+
+## Building new distributions {#building}
+
+Other functions create a new distribution from existing ones, and most of the functions in @tbl-functions work with the result.
+
+| Function                                 | Result                                             | Chapter                                    |
+| :--                                      | :--                                                | :--                                        |
+| `dist_transformed()`                     | Distribution of a function of the variable         | [Transformed](transformed.qmd)             |
+| `dist_truncated()`                       | Values restricted to an interval                   | [Truncated](truncated.qmd)                 |
+| `dist_inflated()`                        | Extra probability at one value                     | [Inflated](inflated.qmd)                   |
+| `dist_mixture()`                         | Weighted average of several distributions          | [Mixtures](mixtures.qmd)                   |
+| `dist_convolved()`                       | Sum of independent variables, as with `+`          | [Convolved](convolved.qmd)                 |
+| `dist_sample()`, `dist_quantile()`, `dist_density()`, `dist_cdf()` | Distribution given by data, quantiles, a density or a cdf | [From data](from-data.qmd) |
+
+: Functions that create a distribution from other distributions, or from data. {#tbl-building}
+
+For a distribution with no function of its own, `dist_wrap()` uses functions from another package with names that start with `d`, `p`, `q` and `r`.
+The package must be attached.
+This is the [Log-logistic distribution](log-logistic.qmd) from **actuar**, which has `dllogis()`, `pllogis()`, `qllogis()` and `rllogis()`.
+
+```{r}
+#| label: wrap
+#| message: false
+
+library(actuar)
+
+log_logistic <- dist_wrap(
+  "llogis",
+  shape = 3,
+  scale = 2,
+  package = "actuar"
+)
+hilo(log_logistic, 95)
+mean(log_logistic)
+```
+
+## Plotting {#plotting}
+
+A distribution is plotted by calculating the density or cdf at a grid of values.
+@fig-distributional-density uses a tibble with one row for each distribution, and unnests the results.
+
+```{r}
+#| label: fig-distributional-density
+#| message: false
+#| fig-asp: 0.5
+#| fig-cap: "Densities of three distributions with mean 3, from a tibble with one row for each distribution."
+#| fig-alt: >-
+#|   Density curves for three distributions.
+#|   The Normal curve is symmetric around 3, the Gamma curve is skewed with a peak at 2, and the Exponential curve is highest at 0 and always decreasing.
+
+library(ggplot2)
+
+x <- seq(0, 10, length.out = 401)
+tibble(
+  name = c("Normal", "Gamma", "Exponential"),
+  dist = c(dist_normal(3, 1), dist_gamma(3, 1), dist_exponential(1 / 3))
+) |>
+  mutate(x = list(x), density = density(dist, x[[1]])) |>
+  unnest(c(x, density)) |>
+  ggplot(aes(x, density, colour = name)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(
+    values = c(Normal = "#0072B2", Gamma = "#E69F00", Exponential = "#009E73")
+  ) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
+```
+
+The [**ggdist**](https://mjskay.github.io/ggdist/) package has functions for plotting distributions and intervals, which take a vector of distributions directly.
+In version 3.3.3, these work with **distributional** 0.9.0 from CRAN, but not with the development version used here.
+
+## Missing and invalid values {#missing}
+
+A missing distribution is created by `dist_missing()`, or when `NA` is combined with distributions.
+Most functions return `NA` for a missing distribution, and `is.na()` finds the distributions that are missing.
+
+```{r}
+#| label: missing
+
+with_missing <- c(dist_normal(10, 2), NA)
+with_missing
+mean(with_missing)
+is.na(with_missing)
+```
+
+A distribution with a missing parameter, such as `dist_normal(NA, 1)`, is not itself missing, although its mean is `NA`.
+
+Most functions that create distributions give an error if a parameter is impossible, but a few do not.
+For example, `dist_logistic(0, -1)` is accepted, although a scale cannot be negative, and the densities are then `NaN`.
+
+## Accuracy {#accuracy}
+
+For most named distributions, densities, probabilities and quantiles come from base R or another package, and means and variances from formulas.
+@tbl-accuracy lists the main exceptions.
+
+| Distribution                                | Results                                | Method                                              |
+| :--                                         | :--                                    | :--                                                 |
+| Any that is continuous and not symmetric    | `hdr()`                                | Densities at 512 quantiles, or more if `n` is larger |
+| Transformed                                 | `mean()`, `variance()`                 | [Second-order Taylor series](describing.qmd#moments) |
+| Sum, all counts                             | `density()`, `cdf()`, `quantile()`     | Convolution, exact apart from rounding and far tails |
+| Sum, any continuous                         | `density()`, `cdf()`, `quantile()`     | Convolution on a grid of at least 4096 cells        |
+| Mixture                                     | `quantile()`                           | Numerical search                                    |
+| Truncated or wrapped, continuous            | `mean()`, `variance()`                 | Numerical integration in most cases                 |
+| Truncated or wrapped, discrete              | `mean()`, `variance()`                 | Mean and variance of 1000 quantiles                 |
+
+: The main results that are not found from exact formulas. {#tbl-accuracy}
+
+Some of these can have large errors, usually without a warning.
+
+**Transformed means and variances.** The Taylor series depends only on the function near the mean of the original variable.
+The mean is exact for linear functions, and the error is small for `mean(sqrt(dist_chisq(3)))`, which gives `{r} sprintf("%.3f", mean(sqrt(dist_chisq(3))))` instead of `{r} sprintf("%.3f", sqrt(2) * gamma(2) / gamma(1.5))`.
+But if $X$ is Exponential with rate 1, the mean of $1/X$ is infinite, and the approximation is `{r} mean(1 / dist_exponential(1))`.
+For functions that are always increasing or always decreasing, the quantiles are exact, including the median and `hilo()` intervals.
+
+**Sums of heavy-tailed distributions.** The grid covers all but a very small probability in each tail.
+For distributions such as the [Cauchy](cauchy.qmd), that range is so wide that the cells are too coarse.
+The sum of two standard Cauchy variables is Cauchy with scale 2, and so is less than 2 with probability 0.75.
+
+```{r}
+#| label: cauchy
+
+cdf(dist_cauchy(0, 1) + dist_cauchy(0, 1), 2)
+cdf(dist_cauchy(0, 2), 2)
+```
+
+For any sum, `tail = "upper"` still subtracts from 1, so very small probabilities are lost.
+
+**Numerical integration.** The integral is over the whole support, and can miss a density that is concentrated in a small part of it.
+The mean of this wrapped Normal distribution is 1000, as simulation shows.
+
+```{r}
+#| label: integration
+
+wrapped <- dist_wrap("norm", mean = 1000, sd = 1)
+mean(wrapped)
+mean(generate(wrapped, 1e4)[[1]])
+```
+
+**Symmetric distributions.** For most symmetric distributions that are continuous, `hdr()` returns the same interval as `hilo()`.
+This is wrong if the density is lowest in the middle, as it is for a [Beta](beta.qmd) distribution with both shapes equal to 0.5.
+
+## Comparison with base R {#base-r}
+
+Base R has four functions for each distribution, with names that start with `d`, `p`, `q` and `r`.
+
+| Base R                                  | **distributional**, with `dist <- dist_normal(10, 2)` |
+| :--                                     | :--                                                   |
+| `dnorm(x, 10, 2)`                       | `density(dist, x)`                                    |
+| `pnorm(q, 10, 2)`                       | `cdf(dist, q)`                                        |
+| `pnorm(q, 10, 2, lower.tail = FALSE)`   | `cdf(dist, q, tail = "upper")`                        |
+| `qnorm(p, 10, 2)`                       | `quantile(dist, p)`                                   |
+| `rnorm(n, 10, 2)`                       | `generate(dist, n)`                                   |
+
+: Equivalent functions in base R and distributional. {#tbl-base-r}
+
+The base R functions return a vector.
+In the second column, `generate()` always returns a list, as do the others if `x`, `q` or `p` contains more than one value.
+In base R, the name of the distribution is part of the name of the function, and the parameters are repeated in every call.
+With **distributional**, the same code works for almost any univariate distribution.
+The distributions in this editable example can be replaced by others.
+
+```{ojs}
+//| echo: false
+//| output: false
+
+// Live R cells need Quarto's Observable runtime, which is only included in a
+// page with an ojs cell
+null
+```
+
+```{webr}
+#| echo: true
+dist <- c(dist_normal(10, 2), dist_gamma(3, 1))
+mean(dist)
+variance(dist)
+cdf(dist, 5)
+hilo(dist, 80)
+dist + 1
+mean(dist > 5)
+```
+
+The [help pages](https://pkg.mitchelloharawild.com/distributional/dev/reference/) describe every argument, and [Function index](function-index.qmd) links each function to the chapter where it is explained.

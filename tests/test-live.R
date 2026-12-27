@@ -15,10 +15,13 @@ test_that("live R output has no blank lines at the end", {
 })
 
 # Without the include, a {webr} chunk is shown as plain text, and knitr only warns
-test_that("chapters with live R code register the webr engine", {
+test_that("chapters with live R code have what it needs", {
   chapters <- fs::dir_ls(here::here(), glob = "*.qmd")
   text <- purrr::map(chapters, readLines, warn = FALSE)
   live <- purrr::map_lgl(text, \(x) any(startsWith(x, "```{webr")))
   registered <- purrr::map_lgl(text, \(x) any(grepl("live/_knitr.qmd", x, fixed = TRUE)))
   expect_equal(basename(chapters[live & !registered]), character())
+  # Quarto leaves out the Observable runtime, which live cells need, from a page with no ojs cell
+  ojs <- purrr::map_lgl(text, \(x) any(startsWith(x, "```{ojs")))
+  expect_equal(basename(chapters[live & !ojs]), character())
 })
