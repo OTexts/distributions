@@ -1,0 +1,215 @@
+# See README.md in this folder for the fields
+
+name: Generalised Pareto
+title: Generalised Pareto distribution
+aliases: [GPD]
+part: Univariate continuous
+constructor: dist_gpd
+notation: '\text{GPD}(\mu, \sigma, \xi)'
+parameters:
+  - name: location
+    symbol: '\mu'
+    label: μ
+    title: Location
+    domain: '-\infty < \mu < \infty'
+    type: real
+    range: [0, 5]
+    step: 0.1
+    default: 0
+  - name: scale
+    symbol: '\sigma'
+    label: σ
+    title: Scale
+    domain: '\sigma > 0'
+    range: [0.5, 4]
+    step: 0.1
+    default: 1
+  - name: shape
+    symbol: '\xi'
+    label: ξ
+    title: Shape
+    domain: '-\infty < \xi < \infty'
+    type: real
+    range: [-1.5, 1]
+    step: 0.05
+    default: 0.2
+axes: {xlim: [0, 10], ylim: [0, 1.25]}
+support:
+  tex: 'x \in \begin{cases} [\mu, \infty) & \text{if } \xi \ge 0 \\ [\mu, \mu - \sigma/\xi] & \text{if } \xi < 0 \end{cases}'
+  lower: 0
+  upper: .inf
+facts:
+  density:
+    tex: 'f(x) = \dfrac{1}{\sigma}\left\{ 1 + \dfrac{\xi(x - \mu)}{\sigma} \right\}^{-1/\xi - 1}'
+    when: '\xi \ne 0'
+    note: 'If $\xi = 0$, $f(x) = e^{-(x - \mu)/\sigma}/\sigma$.'
+    r: |
+      {
+        z <- (x - location) / scale
+        (if (shape == 0) exp(-z) else (1 + shape * z)^(-1 / shape - 1)) / scale
+      }
+  cdf:
+    tex: 'F(x) = 1 - \left\{ 1 + \dfrac{\xi(x - \mu)}{\sigma} \right\}^{-1/\xi}'
+    when: '\xi \ne 0'
+    note: 'If $\xi = 0$, $F(x) = 1 - e^{-(x - \mu)/\sigma}$.'
+    r: |
+      {
+        z <- (x - location) / scale
+        1 - (if (shape == 0) exp(-z) else (1 + shape * z)^(-1 / shape))
+      }
+  quantile:
+    tex: 'Q(p) = \mu + \dfrac{\sigma}{\xi}\left\{ (1 - p)^{-\xi} - 1 \right\}'
+    when: '\xi \ne 0'
+    note: 'If $\xi = 0$, $Q(p) = \mu - \sigma\log(1 - p)$.'
+    r: location + scale * (if (shape == 0) -log(1 - p) else ((1 - p)^-shape - 1) / shape)
+  mean:
+    tex: '\mu + \dfrac{\sigma}{1 - \xi}'
+    when: '\xi < 1'
+    note: 'If $\xi \ge 1$, the mean is infinite.'
+    r: location + scale / (1 - shape)
+    r_when: shape < 1
+    r_otherwise: Inf
+  median:
+    tex: '\mu + \dfrac{\sigma(2^\xi - 1)}{\xi}'
+    when: '\xi \ne 0'
+    note: 'If $\xi = 0$, the median is $\mu + \sigma\log 2$.'
+    r: location + scale * (if (shape == 0) log(2) else (2^shape - 1) / shape)
+  mode:
+    tex: '\mu'
+    when: '\xi > -1'
+    note: 'If $\xi = -1$, every value in the support is a mode. If $\xi < -1$, the density increases to the upper limit $\mu - \sigma/\xi$.'
+    r: location
+    r_when: shape > -1
+  variance:
+    tex: '\dfrac{\sigma^2}{(1 - \xi)^2(1 - 2\xi)}'
+    when: '\xi < \frac12'
+    note: 'If $\frac12 \le \xi < 1$, the variance is infinite, and if $\xi \ge 1$, it does not exist.'
+    r: scale^2 / ((1 - shape)^2 * (1 - 2 * shape))
+    r_when: shape < 1 / 2
+    r_otherwise: if (shape < 1) Inf else NaN
+  skewness:
+    tex: '\dfrac{2(1 + \xi)\sqrt{1 - 2\xi}}{1 - 3\xi}'
+    when: '\xi < \frac13'
+    r: 2 * (1 + shape) * sqrt(1 - 2 * shape) / (1 - 3 * shape)
+    r_when: shape < 1 / 3
+  kurtosis:
+    tex: '\dfrac{3(1 - 2\xi)(3 + \xi + 2\xi^2)}{(1 - 3\xi)(1 - 4\xi)} - 3'
+    when: '\xi < \frac14'
+    r: 3 * (1 - 2 * shape) * (3 + shape + 2 * shape^2) / ((1 - 3 * shape) * (1 - 4 * shape)) - 3
+    r_when: shape < 1 / 4
+  entropy:
+    tex: '\log\sigma + \xi + 1'
+    r: log(scale) + shape + 1
+  moment:
+    tex: '\displaystyle\sum_{k=0}^r \binom{r}{k}\,\dfrac{k!\,\mu^{r-k}\sigma^k}{(1 - \xi)(1 - 2\xi)\cdots(1 - k\xi)}'
+    when: 'r\xi < 1'
+    note: 'for $r = 1, 2, \dots$, where the denominator is 1 if $k = 0$'
+    r: sum(sapply(0:r, \(k) choose(r, k) * factorial(k) * location^(r - k) * scale^k / prod(1 - seq_len(k) * shape)))
+    r_when: r * shape < 1
+  cumulant:
+    tex: null
+  mgf:
+    text: 'No closed form in general. $\text{E}[e^{tX}]$ is finite for all $t \le 0$, for $t < 1/\sigma$ if $\xi = 0$, and for all $t$ if $\xi < 0$'
+  cf:
+    text: 'No closed form in general'
+  survival:
+    tex: 'S(x) = \left\{ 1 + \dfrac{\xi(x - \mu)}{\sigma} \right\}^{-1/\xi}'
+    when: '\xi \ne 0'
+    note: 'If $\xi = 0$, $S(x) = e^{-(x - \mu)/\sigma}$.'
+    r: |
+      {
+        z <- (x - location) / scale
+        if (shape == 0) exp(-z) else (1 + shape * z)^(-1 / shape)
+      }
+  hazard:
+    tex: 'h(x) = \dfrac{1}{\sigma + \xi(x - \mu)}'
+    r: 1 / (scale + shape * (x - location))
+related:
+  - to: generalised-pareto
+    name: Generalised Pareto
+    type: Location and scale
+    text: 'If $c > 0$, then $a + cX \sim \text{GPD}(a + c\mu, c\sigma, \xi)$. In particular, $(X - \mu)/\sigma \sim \text{GPD}(0, 1, \xi)$.'
+    lhs: cdf1(X, (x - 3) / 2) # a = 3 and c = 2
+    rhs: cdf1(dist_gpd(3 + 2 * location, 2 * scale, shape), x)
+  - to: generalised-pareto
+    name: Generalised Pareto
+    type: Threshold
+    text: 'If $v$ is a value in the support, and less than any upper limit, then $X \mid X > v \sim \text{GPD}(v, \sigma + \xi(v - \mu), \xi)$.'
+    # v is the 0.3 quantile
+    lhs: (cdf1(X, x[3:4]) - cdf1(X, x[2])) / (1 - cdf1(X, x[2]))
+    rhs: cdf1(dist_gpd(x[2], scale + shape * (x[2] - location), shape), x[3:4])
+  - to: generalised-pareto
+    name: Generalised Pareto
+    type: Minimum
+    text: 'If $X_1,\dots,X_n$ are independent $\text{GPD}(\mu, \sigma, \xi)$ variables, then $\min_i X_i \sim \text{GPD}(\mu, \sigma/n, \xi/n)$.'
+    lhs: 1 - (1 - cdf1(X, x))^5 # n = 5
+    rhs: cdf1(dist_gpd(location, scale / 5, shape / 5), x)
+  - to: exponential
+    type: Special case
+    text: '$\text{GPD}(0, \sigma, 0)$ is $\text{Exponential}(1/\sigma)$.'
+    lhs: cdf1(dist_gpd(0, scale, 0), x)
+    rhs: cdf1(dist_exponential(1 / scale), x)
+  - to: exponential
+    type: Transformation
+    text: 'If $\xi \ne 0$, then $\log\{1 + \xi(X - \mu)/\sigma\}/\xi \sim \text{Exponential}(1)$.'
+    lhs: cdf1(X, x)
+    rhs: cdf1(dist_exponential(1), if (shape == 0) (x - location) / scale else log(1 + shape * (x - location) / scale) / shape)
+  - to: pareto
+    type: Special case
+    text: '$\text{GPD}(0, \sigma, \xi)$ with $\xi > 0$ is $\text{Pareto}(1/\xi, \sigma/\xi)$, the type II distribution. $\text{GPD}(m, \xi m, \xi)$ is the type I distribution with lower limit $m$ and shape $1/\xi$.'
+    lhs: |
+      {
+        s <- abs(shape) + (shape == 0) * 0.5
+        c(cdf1(dist_gpd(0, scale, s), 1:3), cdf1(dist_gpd(2, 2 * s, s), 3:5)) # m = 2
+      }
+    rhs: |
+      {
+        s <- abs(shape) + (shape == 0) * 0.5
+        c(cdf1(dist_pareto(1 / s, scale / s), 1:3), 1 - (3:5 / 2)^(-1 / s))
+      }
+  - to: uniform
+    type: Special case
+    text: '$\text{GPD}(\mu, \sigma, -1)$ is $\text{Uniform}(\mu, \mu + \sigma)$.'
+    lhs: cdf1(dist_gpd(location, scale, -1), location + scale * p)
+    rhs: cdf1(dist_uniform(location, location + scale), location + scale * p)
+  - to: uniform
+    type: Transformation
+    text: 'If $U \sim \text{Uniform}(0, 1)$, then $\mu + \sigma(U^{-\xi} - 1)/\xi \sim \text{GPD}(\mu, \sigma, \xi)$ for $\xi \ne 0$.'
+    lhs: 1 - cdf1(X, location + scale * (if (shape == 0) -log(p) else (p^-shape - 1) / shape))
+    rhs: cdf1(dist_uniform(0, 1), p)
+  - to: beta
+    type: Transformation
+    text: 'If $\xi < 0$, then $-\xi(X - \mu)/\sigma \sim \text{Beta}(1, -1/\xi)$.'
+    lhs: |
+      {
+        s <- abs(shape) + (shape == 0) * 0.5
+        cdf1(dist_gpd(location, scale, -s), location + scale * p / s)
+      }
+    rhs: cdf1(dist_beta(1, 1 / (abs(shape) + (shape == 0) * 0.5)), p)
+  - to: triangular
+    type: Special case
+    text: '$\text{GPD}(\mu, \sigma, -\frac12)$ is Triangular on $(\mu, \mu + 2\sigma)$ with its mode at $\mu$.'
+    lhs: dens1(dist_gpd(location, scale, -1 / 2), location + 2 * scale * p)
+    rhs: (1 - p) / scale
+  - to: gamma
+    type: Mixture
+    text: 'If $B \sim \text{Gamma}(1/\xi, \sigma/\xi)$ with $\xi > 0$, and $Y \mid B \sim \text{Exponential}(B)$, then $\mu + Y \sim \text{GPD}(\mu, \sigma, \xi)$.'
+    lhs: |
+      {
+        s <- abs(shape) + (shape == 0) * 0.5
+        sapply(1:3, \(y) quad(\(b) exp(-b * y) * dgamma(b, 1 / s, scale / s), 0, Inf))
+      }
+    rhs: 1 - cdf1(dist_gpd(location, scale, abs(shape) + (shape == 0) * 0.5), location + 1:3)
+  - to: generalised-extreme-value
+    name: Generalised Extreme Value
+    type: Maximum
+    text: 'If $N \sim \text{Poisson}(\lambda)$, and $X_1,\dots,X_N$ are independent $\text{GPD}(\mu, \sigma, \xi)$ variables with $\xi \ne 0$, the cdf of $\max_i X_i$ agrees above $\mu$ with that of $\text{GEV}(\mu + \sigma(\lambda^\xi - 1)/\xi,\, \sigma\lambda^\xi,\, \xi)$.'
+    lhs: exp(-3 * (1 - cdf1(X, x))) # lambda = 3
+    rhs: cdf1(dist_gev(location + scale * (if (shape == 0) log(3) else (3^shape - 1) / shape), scale * 3^shape, shape), x)
+tests:
+  - {location: 0, scale: 1, shape: 0.2}
+  - {location: 1.5, scale: 0.6, shape: 0}
+  - {location: -2, scale: 1.7, shape: -0.3}
+  - {location: 0.2, scale: 1.5, shape: -1}
+  - {location: 1, scale: 2, shape: -1.5}
+  - {location: 0.5, scale: 1.2, shape: 0.6}

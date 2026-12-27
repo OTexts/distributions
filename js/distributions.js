@@ -865,7 +865,9 @@ export const distributions = {
     // The 0.995 quantile is too far away when the shape is large
     axis(par) {
       const { quantile } = distributions["generalised-extreme-value"];
-      return [quantile(0.001, par), Math.min(quantile(0.9999, par), par.location + 8 * par.scale)];
+      // or the upper limit, when the shape is negative
+      const upper = par.shape < 0 ? par.location - par.scale / par.shape : quantile(0.9999, par);
+      return [quantile(0.001, par), Math.min(upper, par.location + 8 * par.scale)];
     },
   },
   exponential: {
@@ -1014,6 +1016,47 @@ export const distributions = {
     mean: ({ mean }) => mean,
     mode: () => [], // zero, and any peaks of the density
     sd: ({ mean, dispersion, power }) => Math.sqrt(dispersion * mean ** power),
+  },
+  "generalised-pareto": {
+    // log(1 + shape * z) / shape has an Exponential(1) distribution
+    transform(x, { location, scale, shape }) {
+      const z = (x - location) / scale;
+      if (shape === 0) return z;
+      const y = shape * z;
+      // The upper limit may not be exact, because of rounding
+      return y <= -1 + 1e-14 ? Infinity : Math.log1p(y) / shape;
+    },
+    pdf(x, par) {
+      const { location, scale, shape } = par;
+      if (x < location) return 0;
+      const y = distributions["generalised-pareto"].transform(x, par);
+      if (y === Infinity) {
+        if ((shape * (x - location)) / scale < -1 - 1e-14) return 0;
+        return shape < -1 ? Infinity : shape === -1 ? 1 / scale : 0;
+      }
+      return Math.exp(-(1 + shape) * y) / scale;
+    },
+    cdf: (x, par) =>
+      x < par.location ? 0 : -Math.expm1(-distributions["generalised-pareto"].transform(x, par)),
+    survival: (x, par) =>
+      x < par.location ? 1 : Math.exp(-distributions["generalised-pareto"].transform(x, par)),
+    quantile(p, { location, scale, shape }) {
+      const y = -Math.log1p(-p);
+      return location + scale * (shape === 0 ? y : Math.expm1(shape * y) / shape);
+    },
+    mean: ({ location, scale, shape }) => (shape < 1 ? location + scale / (1 - shape) : Infinity),
+    mode: ({ location, scale, shape }) =>
+      shape > -1 ? location : shape === -1 ? [] : location - scale / shape,
+    // NaN where it doesn't exist
+    sd: ({ scale, shape }) =>
+      shape < 0.5 ? scale / ((1 - shape) * Math.sqrt(1 - 2 * shape)) : shape < 1 ? Infinity : NaN,
+    // The 0.995 quantile is too far away when the shape is large
+    axis(par) {
+      const { quantile } = distributions["generalised-pareto"];
+      // or the upper limit, when the shape is negative
+      const upper = par.shape < 0 ? par.location - par.scale / par.shape : quantile(0.9999, par);
+      return [par.location, Math.min(upper, par.location + 8 * par.scale)];
+    },
   },
   uniform: {
     pdf: (x, { min, max }) => (x < min || x > max ? 0 : 1 / (max - min)),

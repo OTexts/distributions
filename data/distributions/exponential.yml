@@ -84,6 +84,12 @@ related:
     text: '$X$ has a Weibull distribution with shape 1 and scale $1/\beta$. If $k > 0$, then $X^{1/k}$ is Weibull with shape $k$ and scale $\beta^{-1/k}$.'
     lhs: c(cdf1(X, x), cdf1(X, x^2)) # k = 2
     rhs: c(cdf1(dist_weibull(1, 1 / rate), x), cdf1(dist_weibull(2, rate^(-1 / 2)), x))
+  - to: generalised-pareto
+    name: Generalised Pareto
+    type: Special case
+    text: '$X \sim \text{GPD}(0, 1/\beta, 0)$, the Generalised Pareto distribution with location 0, scale $1/\beta$ and shape 0.'
+    lhs: cdf1(X, x)
+    rhs: cdf1(dist_gpd(0, 1 / rate, 0), x)
   - to: rayleigh
     type: Transformation
     text: '$\sqrt{X}$ is Rayleigh with scale $1/\sqrt{2\beta}$.'

@@ -1705,6 +1705,52 @@ export function blockMaxima({ Plot, Inputs }) {
   });
 }
 
+// ---- Values above a threshold, approaching a Generalised Pareto distribution ----
+
+export function thresholdExcess({ Plot, Inputs }) {
+  // The parameters of each distribution, and the shape of the limit
+  const types = {
+    Normal: { name: "normal", par: { mu: 0, sigma: 1 }, shape: 0 },
+    "Gamma(3, 1)": { name: "gamma", par: { shape: 3, rate: 1 }, shape: 0 },
+    Cauchy: { name: "cauchy", par: { location: 0, scale: 1 }, shape: 1 },
+    "Student's t, 4 df": { name: "student-t", par: { df: 4, mu: 0, sigma: 1 }, shape: 0.25 },
+    "Beta(2, 3)": { name: "beta", par: { shape1: 2, shape2: 3 }, shape: -1 / 3 },
+  };
+  const type = Inputs.select(Object.keys(types), { label: "Distribution of X" });
+  const below = Inputs.range([0.5, 0.999], { value: 0.9, step: 0.001, label: "P(X ≤ u)" });
+
+  return figure([type, below], (plots, summary) => {
+    const { name, par, shape } = types[type.value];
+    const { pdf, survival, quantile } = distributions[name];
+    const u = quantile(below.value, par);
+    const above = survival(u, par);
+    // The densities are equal at 0
+    const scale = above / pdf(u, par);
+    const exact = (y) => pdf(u + y, par) / above;
+    const limit = (y) => distributions["generalised-pareto"].pdf(y, { location: 0, scale, shape });
+    const xlim = [0, 6 * scale];
+    const { width, height } = plotSize(plots);
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Density of the excess over the threshold",
+        ariaDescription: `Density of X − u, given that X is more than ${format(u)}, and the Generalised Pareto density with scale ${format(scale)} and shape ${format(shape)}`,
+        x: { domain: xlim, label: "Excess X − u" },
+        y: { domain: [0, 1.2 / scale], label: "Density" },
+        marks: [
+          line(Plot, curve(exact, xlim), colours.reference, 1.5),
+          line(Plot, curve(limit, xlim), colours.curve),
+        ],
+      })
+    );
+    summary.replaceChildren(
+      item(lineKey(colours.reference), `Exact, above u = ${format(u)}`),
+      item(lineKey(colours.curve), `GPD(0, ${format(scale)}, ${format(shape)})`)
+    );
+  });
+}
+
 // ---- Repeated random growth, approaching a Lognormal ----
 
 export function growthPaths({ Plot, Inputs }) {

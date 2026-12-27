@@ -1,3 +1,479 @@
 # Generalised Pareto distribution {#sec-generalised-pareto .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("generalised-pareto"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Generalised Pareto distribution (GPD) describes the amounts by which values exceed a high threshold, such as heavy rainfall, large insurance claims and financial losses.
+It has the same role for values above a threshold as the [Generalised Extreme Value distribution](generalised-extreme-value.qmd) has for the largest value in each year, and usually uses more of the data.
+We refer to a Generalised Pareto distribution with location $\mu$, scale $\sigma > 0$ and shape $\xi$ as $\text{GPD}(\mu, \sigma, \xi)$.
+The location is the threshold.
+The [Exponential](exponential.qmd), [Uniform](uniform.qmd) and type II [Pareto](pareto.qmd) distributions are special cases.
+
+## Density
+
+@fig-gpd-density shows the density for any location $\mu$, scale $\sigma$ and shape $\xi$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+location <- 0
+scale <- 1
+shape <- 0.2
+dist <- dist_gpd(location, scale, shape)
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean(dist), median(dist), location)
+)
+ggplot() +
+  geom_vline(
+    aes(xintercept = x, colour = name),
+    data = averages,
+    linewidth = 0.8
+  ) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(1e-3, 10),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  ylim(0, 1.25) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, thresholdExcess} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-gpd-density
+//| echo: false
+//| fig-cap: "Density of the Generalised Pareto distribution, with its mean, median and mode."
+
+explorer({Plot, Inputs}, spec)
+```
+
+The density is $1/\sigma$ at $x = \mu$ for every shape, and the **shape** $\xi$ controls the rest of the density.
+
+- If $\xi > 0$, it decreases, with a heavy right tail.
+- If $\xi = 0$, it decreases exponentially.
+- If $-1 < \xi < 0$, it decreases to zero at an upper limit, $\mu - \sigma/\xi$.
+  It is a straight line when $\xi = -\frac12$.
+- If $\xi = -1$, it is constant, and the distribution is Uniform.
+- If $\xi < -1$, it increases, and is infinite at the upper limit.
+  These distributions are rarely useful.
+
+The **scale** $\sigma$ stretches the density.
+The mean is $\mu + \sigma$ only when $\xi = 0$.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("generalised-pareto")
+```
+:::
+
+## Using distributional
+
+Create a Generalised Pareto distribution with `dist_gpd()`, which has arguments `location`, `scale` and `shape`.
+
+```{r}
+#| label: create
+
+dist_gpd(location = 20, scale = 11, shape = 0.1)
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_gpd(location = 20, scale = 11, shape = 0.1)
+mean(dist)
+1 - cdf(dist, 60)
+quantile(dist, p = c(0.5, 0.9, 0.99))
+generate(dist, 5)
+```
+
+## Parameterisations
+
+As for the Generalised Extreme Value distribution, some authors use $\kappa = -\xi$, including @HoskingWallis1987.
+Many use only two parameters, for the excess $X - \mu$.
+
+| Parameters | Survival function | Conversion |
+| :-- | :-- | :-- |
+| Scale $\sigma$, shape $\kappa$ | $(1 - \kappa x/\sigma)^{1/\kappa}$ | $\mu = 0$, $\xi = -\kappa$ |
+| Pareto type II: scale $s$, shape $\alpha$ | $(1 + x/s)^{-\alpha}$ | $\mu = 0$, $\xi = 1/\alpha$, $\sigma = s/\alpha$ |
+
+| Software | Function | Uses |
+| :-- | :-- | :-- |
+| **distributional** | `dist_gpd(location, scale, shape)` | Shape $\xi$ |
+| **evd** | `dgpd(x, loc, scale, shape)` | Shape $\xi$ |
+| **extRemes** | `devd(x, scale =, shape =, threshold =, type = "GP")` | Shape $\xi$ |
+| **ismev** | `gpd.fit(xdat, threshold)` | Estimates $\sigma$ and $\xi$ |
+| SciPy | `genpareto(c, loc=, scale=)` | Shape $c = \xi$, the opposite sign to SciPy's `genextreme` |
+| MATLAB | `gppdf(x, k, sigma, theta)` | Shape $k = \xi$, and location $\theta$ |
+| Stan | `pareto_type_2(mu, lambda, alpha)` | Only for $\xi > 0$, with $\lambda = \sigma/\xi$ and $\alpha = 1/\xi$ |
+
+The `dgenpareto()` function in **actuar** is for a different distribution with the same name, a scaled [beta prime](beta-prime.qmd) distribution.
+
+## Where it comes from
+
+### Values above a threshold {#threshold}
+
+Suppose the largest of many independent values, each with cdf $F$, has approximately a Generalised Extreme Value distribution, after shifting and scaling.
+Then for a high threshold $u$, the excess $X - u$ given $X > u$ has approximately a Generalised Pareto distribution with location 0 and the same shape $\xi$.
+To see why, let $\text{GEV}(\mu, \sigma, \xi)$ be the approximate distribution of the largest of $n$ values, where $\xi \ne 0$.
+For large $x$, $\log F(x) \approx F(x) - 1$, so
+$$
+  \begin{aligned}
+    1 - F(x) &\approx -\frac{1}{n}\log F(x)^n \\
+             &\approx \frac{1}{n}\left\{ 1 + \frac{\xi(x - \mu)}{\sigma} \right\}^{-1/\xi},
+  \end{aligned}
+$$
+and therefore
+$$
+  \begin{aligned}
+    & \text{P}(X > u + y \mid X > u) \\
+    & \quad = \frac{1 - F(u + y)}{1 - F(u)} \\
+    & \quad \approx \left( 1 + \frac{\xi y}{\sigma_u} \right)^{-1/\xi},
+  \end{aligned}
+$$
+where $\sigma_u = \sigma + \xi(u - \mu)$.
+The scale depends on the threshold, but the shape does not.
+This is the **Pickands–Balkema–de Haan theorem**, which also has a converse: if the excess has such a limit as $u$ approaches the upper end of the support, for a continuous distribution, the largest value has a Generalised Extreme Value limit [@BalkemaDeHaan1974; @Pickands1975].
+The [table of shapes](generalised-extreme-value.qmd#domains) for the largest value therefore applies to excesses too.
+
+@fig-gpd-threshold compares the exact density of the excess with the limiting Generalised Pareto density that has the same value at zero.
+
+```{r}
+#| label: threshold-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+parent <- dist_normal(0, 1)
+u <- quantile(parent, 0.9)
+above <- 1 - cdf(parent, u)
+scale <- above / density(parent, u)[[1]]
+ggplot() +
+  geom_function(
+    aes(colour = "Exact"),
+    fun = \(y) density(parent, u + y)[[1]] / above,
+    n = 401
+  ) +
+  geom_function(
+    aes(colour = "GPD"),
+    fun = \(y) density(dist_gpd(0, scale, 0), y)[[1]],
+    n = 401,
+    linewidth = 1
+  ) +
+  scale_colour_manual(values = c(Exact = "#000000", GPD = "#0072B2")) +
+  xlim(1e-3, 6 * scale) +
+  ylim(0, 1.2 / scale) +
+  labs(x = "Excess X - u", y = "Density", colour = NULL)
+```
+
+```{ojs}
+//| label: fig-gpd-threshold
+//| echo: false
+//| fig-cap: "Density of the excess of $X$ over a threshold $u$ (black), and its Generalised Pareto approximation (blue)."
+
+thresholdExcess({Plot, Inputs})
+```
+
+As for the largest value, the approximation improves very slowly for the [Normal distribution](normal.qmd).
+The hazard of the Normal keeps increasing, while the hazard of its limit, the Exponential, is constant.
+
+### Peaks over threshold {#peaks}
+
+If the times when a value exceeds $u$ are a Poisson process with rate $\lambda$ per year, and the excesses are independent with a Generalised Pareto distribution, the annual maxima above $u$ have a Generalised Extreme Value distribution with the same shape.
+The parameters are given in the [table below](#related-distributions).
+So the **peaks over threshold** method estimates $\lambda$, $\sigma$ and $\xi$ from all the values above $u$, in place of the largest from each year [@DavisonSmith1990].
+
+## Properties
+
+**Threshold stability.** If $X \sim \text{GPD}(\mu, \sigma, \xi)$, the excess over any higher threshold is also Generalised Pareto with shape $\xi$.
+Among continuous distributions, only the Generalised Pareto has excesses whose distributions differ only in their scale.
+The Exponential, for which the scale does not change either, has the [lack of memory property](exponential.qmd#memoryless).
+
+**Mean excess.** If $\xi < 1$, the mean excess over a threshold $v \ge \mu$ in the support is a linear function of $v$:
+$$
+  \text{E}[X - v \mid X > v] = \frac{\sigma + \xi(v - \mu)}{1 - \xi}.
+$$
+It increases if $\xi > 0$, as for the [Pareto](pareto.qmd), and decreases if $\xi < 0$.
+
+**Hazard.** The reciprocal of the hazard function is also linear in $x$.
+The hazard decreases if $\xi > 0$, and increases if $\xi < 0$.
+
+**Moments.** If $\xi > 0$, $\text{E}[X^r]$ is finite only for positive integers $r < 1/\xi$.
+If $\xi \le 0$, all positive integer moments are finite.
+
+**Tails.** If $\xi > 0$, the right tail is a [power law](describing.qmd#tails), with $\text{P}(X > x)$ decreasing in proportion to $x^{-1/\xi}$ for large $x$.
+
+## Related distributions
+
+In this table, $X \sim \text{GPD}(\mu, \sigma, \xi)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("generalised-pareto")
+```
+
+## Estimation {#estimation}
+
+Let $y_1,\dots,y_n$ be the excesses over a chosen threshold $u$, with mean $\bar{y}$ and variance $s^2$.
+General methods are described in [Estimation](estimation.qmd).
+
+**Threshold.** A low threshold gives a poor approximation, and a high one leaves few values.
+Two graphs help with the choice.
+
+- The **mean excess plot** has the average excess over $v$ against $v$.
+  The Generalised Pareto suits thresholds above which the graph is approximately a straight line.
+- The estimates of $\xi$, and of $\sigma_v - \xi v$ where $\sigma_v$ is the scale for threshold $v$, should be nearly constant for all thresholds above a suitable one.
+
+**Maximum likelihood.** The estimates have to be found numerically, as in this function.
+
+```{r}
+#| label: fit-gpd
+
+fit_gpd <- function(y) {
+  minus_log_lik <- function(par) {
+    # Rounding avoids tiny shapes, for which the density is inaccurate
+    dist <- dist_gpd(0, exp(par[1]), round(par[2], 8))
+    -sum(density(dist, y, log = TRUE)[[1]])
+  }
+  par <- optim(
+    c(log(mean(y)), 0.1),
+    minus_log_lik,
+    control = list(reltol = 1e-12)
+  )$par
+  dist_gpd(0, exp(par[1]), par[2])
+}
+```
+
+For a given value of $\tau = \xi/\sigma$, the likelihood is largest when $\xi$ is the average of $\log(1 + \tau y_i)$, so the problem can be reduced to a search over $\tau$ alone.
+As for the [Generalised Extreme Value distribution](generalised-extreme-value.qmd#estimation), the likelihood is unbounded if $\xi < -1$ is allowed.
+An estimate of $\xi$ less than $-1$, which this function can give when $n$ is small, is therefore not a maximum and should not be used.
+The usual large-sample theory applies if $\xi > -\frac12$.
+Then [@Smith1987]
+$$
+  \begin{aligned}
+    \text{Var}(\hat\sigma) &\approx \frac{2\sigma^2(1 + \xi)}{n}, \\
+    \text{Var}(\hat\xi) &\approx \frac{(1 + \xi)^2}{n}.
+  \end{aligned}
+$$
+If $\xi = 0$, the standard error of $\hat\xi$ is therefore 0.1 when $n = 100$, so many excesses are needed to determine the shape.
+
+**Method of moments.** If $\xi < \frac12$, the estimates are
+$$
+  \begin{aligned}
+    \tilde\xi &= \frac12\left( 1 - \frac{\bar{y}^2}{s^2} \right), \\
+    \tilde\sigma &= \frac{\bar{y}}{2}\left( 1 + \frac{\bar{y}^2}{s^2} \right).
+  \end{aligned}
+$$
+The usual large-sample theory applies to these estimates only if $\xi < \frac14$, when the fourth moment is finite.
+In simulations by @HoskingWallis1987, they were more reliable than maximum likelihood estimates unless $n$ was 500 or more.
+
+**Return levels.** If values above $u$ occur $\lambda$ times per year on average, the level exceeded once every $T$ years on average is
+$$
+  x_T = u + \frac{\sigma}{\xi}\left\{ (\lambda T)^\xi - 1 \right\},
+$$
+provided that $\lambda T > 1$ and $\xi \ne 0$.
+If $\xi = 0$, $x_T = u + \sigma\log(\lambda T)$.
+This is slightly different from the [return level of annual maxima](generalised-extreme-value.qmd#return-level), because it allows for years with more than one such value.
+
+## Example: heavy rain in Melbourne
+
+The file [`melbourne_daily_rain.csv`](data/melbourne_daily_rain.csv) contains the rainfall in millimetres on each day from 1981 to 2010 at the Melbourne Regional Office [@GHCN2012; @GHCNdaily].
+
+```{r}
+#| label: rain
+#| message: false
+
+library(dplyr)
+library(readr)
+
+rain <- read_csv("data/melbourne_daily_rain.csv")
+threshold <- 20
+heavy <- rain |>
+  filter(rain > threshold) |>
+  mutate(excess = rain - threshold)
+excess_fit <- fit_gpd(heavy$excess)
+excess_fit
+```
+
+```{r}
+#| label: rain-numbers
+#| include: false
+
+y <- heavy$excess
+n_heavy <- length(y)
+rate <- n_heavy / 30
+par <- unlist(parameters(excess_fit))
+minus_log_lik <- function(par) {
+  -sum(density(dist_gpd(0, exp(par[1]), par[2]), y, log = TRUE)[[1]])
+}
+best <- c(log(par[2]), par[3])
+shape_se <- sqrt(solve(optimHess(best, minus_log_lik))[2, 2])
+# The 100-year level, with an interval from the profile likelihood
+growth <- function(shape) ((100 * rate)^shape - 1) / shape
+level <- threshold + par[2] * growth(par[3])
+excess_lik <- function(x) {
+  profile <- optimize(
+    \(shape) minus_log_lik(c(log((x - threshold) / growth(shape)), shape)),
+    c(-0.45, 0.8),
+    tol = 1e-8
+  )
+  profile$objective - minus_log_lik(best) - qchisq(0.95, 1) / 2
+}
+level_interval <- c(
+  uniroot(excess_lik, c(0.6, 1) * level)$root,
+  uniroot(excess_lik, c(1, 4) * level)$root
+)
+consecutive <- sum(diff(heavy$date) == 1)
+independent <- n_heavy^2 / nrow(rain)
+# Only the largest value from each run of consecutive days
+peaks <- heavy |>
+  mutate(cluster = cumsum(c(TRUE, diff(date) > 1))) |>
+  summarise(excess = max(excess), .by = cluster)
+peaks_par <- unlist(parameters(fit_gpd(peaks$excess)))
+peaks_level <- threshold +
+  peaks_par[2] * ((100 * nrow(peaks) / 30)^peaks_par[3] - 1) / peaks_par[3]
+# The estimate in the chapter on the Generalised Extreme Value distribution
+annual <- read_csv("data/melbourne_max_rain.csv", show_col_types = FALSE)$rain
+annual_par <- optim(
+  c(45, log(14), 0.1),
+  \(par) {
+    annual_dist <- dist_gev(par[1], exp(par[2]), par[3])
+    -sum(density(annual_dist, annual, log = TRUE)[[1]])
+  },
+  control = list(reltol = 1e-12)
+)$par
+annual_level <- quantile(
+  dist_gev(annual_par[1], exp(annual_par[2]), annual_par[3]),
+  1 - 1 / 100
+)
+mean_excess <- function(v) {
+  sapply(v, \(v) mean(rain$rain[rain$rain > v] - v))
+}
+stopifnot(
+  nrow(rain) == 10957,
+  abs(par[3]) < shape_se,
+  # The shape of the mean excess plot
+  all(diff(mean_excess(seq(0, 20, by = 5))) > 0.5),
+  abs(mean_excess(20:38) - 12) < 1.1,
+  sort(heavy$rain, decreasing = TRUE)[2] > 85,
+  sort(heavy$rain, decreasing = TRUE)[3] < 75,
+  abs(level - annual_level) < 2,
+  consecutive > 5 * independent,
+  abs(peaks_level - level) < 5
+)
+```
+
+@fig-gpd-mean-excess is a mean excess plot.
+The average excess increases with the threshold up to about 20 mm, and is then nearly constant until there are few values left.
+So 20 mm is a reasonable threshold, leaving `{r} n_heavy` days, or `{r} sprintf("%.1f", rate)` per year.
+
+```{r}
+#| label: fig-gpd-mean-excess
+#| code-fold: true
+#| fig-asp: 0.55
+#| fig-cap: "Average excess of daily rainfall in Melbourne over each threshold, 1981–2010 (orange). The blue line is the mean excess of the Generalised Pareto distribution fitted to the values above 20 mm."
+#| fig-alt: >-
+#|   Scatterplot of the average excess against thresholds from 0 to 50 mm.
+#|   The points rise from about 4 mm to 12 mm as the threshold increases to 20 mm, and then stay between 11 and 14 mm until the threshold is 45 mm.
+#|   The last few points jump up to about 20 mm.
+#|   The blue line starts at 20 mm and rises slightly, from 12 to 14 mm.
+
+library(ggplot2)
+
+scale <- parameters(excess_fit)$scale
+shape <- parameters(excess_fit)$shape
+tibble(v = 0:50) |>
+  rowwise() |>
+  mutate(excess = mean(rain$rain[rain$rain > v] - v)) |>
+  ggplot(aes(x = v, y = excess)) +
+  geom_function(
+    fun = \(v) (scale + shape * (v - threshold)) / (1 - shape),
+    xlim = c(threshold, 50),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_point(colour = "#E69F00") +
+  ylim(0, NA) +
+  labs(x = "Threshold (mm)", y = "Average excess (mm)")
+```
+
+The estimated shape is $`{r} I(sprintf("%.2f", par[3]))`$, with a standard error of `{r} sprintf("%.2f", shape_se)`.
+The tail is therefore close to Exponential, although a moderately heavy tail is also plausible, and the two largest values in @fig-gpd-tail are above both lines.
+
+```{r}
+#| label: fig-gpd-tail
+#| code-fold: true
+#| fig-asp: 0.55
+#| fig-cap: "Proportion of days with more than 20 mm of rain in Melbourne, 1981–2010, that had more than each amount (orange), on a logarithmic scale. The blue curve is the fitted Generalised Pareto survival function, and the black line is an Exponential survival function with the same mean excess as the data."
+#| fig-alt: >-
+#|   Scatterplot with a logarithmic vertical axis.
+#|   The points fall steadily from 1 at 20 mm to 0.02 at about 70 mm, close to both the blue curve and the black straight line.
+#|   The two lines then separate, with the blue curve higher, and the two largest values, at 89 and 113 mm, are above both.
+
+heavy |>
+  arrange(rain) |>
+  mutate(proportion = 1 - (row_number() - 0.5) / n()) |>
+  ggplot(aes(x = rain, y = proportion)) +
+  geom_function(
+    fun = \(x) exp(-(x - threshold) / mean(heavy$excess)),
+    colour = "#000000"
+  ) +
+  geom_function(
+    fun = \(x) 1 - cdf(excess_fit, x - threshold)[[1]],
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_point(colour = "#E69F00") +
+  scale_y_log10() +
+  labs(x = "Daily rainfall (mm)", y = "Proportion of heavy rain days")
+```
+
+The estimated 100-year return level is `{r} sprintf("%.0f", level)` mm, with a 95% confidence interval from `{r} sprintf("%.0f", level_interval[1])` to `{r} sprintf("%.0f", level_interval[2])` mm.
+This agrees with the estimate of `{r} sprintf("%.0f", annual_level)` mm from the [annual maxima](generalised-extreme-value.qmd#example) of the same station, but the interval is wider, with 30 years of data here and 155 years there.
+
+The calculations assume that the excesses are independent and that the rate is constant.
+However, `{r} consecutive` of the `{r} n_heavy` days followed another day above 20 mm, when only about `{r} round(independent)` would be expected if the days were independent.
+The usual approach to such clusters is to keep only the largest value in each.
+Doing this for runs of consecutive days leaves `{r} nrow(peaks)` values, and gives an estimated return level of `{r} sprintf("%.0f", peaks_level)` mm.
+
+## Notes
+
+- [**Name.**]{#name} The distribution generalises the [Pareto distribution](pareto.qmd#name), named after Vilfredo Pareto, by allowing $\xi \le 0$.
+  @Pickands1975 introduced it for estimating the tail of a distribution.
+- **Other generalisations.** Several other distributions are called generalised Pareto, including the beta prime distribution with a scale, as in **actuar**.
+- **Threshold methods.** Hydrologists were using floods above a threshold, with Exponential excesses, before the general theory was available [@TodorovicZelenhasic1970].
+  @DavisonSmith1990 allowed the parameters to depend on other variables.
+- **Positive shapes.** If the tail is known to be a power law, the [Hill estimator](pareto.qmd#type-i-estimation) of $1/\xi$ is an alternative.
+- **Numerical care.** As for the Generalised Extreme Value distribution, [very small shapes](generalised-extreme-value.qmd#numerical) cause rounding error, but a shape of exactly 0 does not.
+- **Further reading.** @Coles2001 is an introduction to the statistical methods, and @EmbrechtsKluppelbergMikosch1997 cover the theory with applications in insurance and finance.

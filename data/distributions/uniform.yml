@@ -89,6 +89,12 @@ related:
     text: '$\text{Uniform}(0, 1)$ is $\text{Beta}(1, 1)$.'
     lhs: cdf1(X, min + p * (max - min))
     rhs: cdf1(dist_beta(1, 1), p)
+  - to: generalised-pareto
+    name: Generalised Pareto
+    type: Special case
+    text: '$X \sim \text{GPD}(a, b - a, -1)$, the Generalised Pareto distribution with location $a$, scale $b - a$ and shape $-1$.'
+    lhs: cdf1(X, x)
+    rhs: cdf1(dist_gpd(min, max - min, -1), x)
   - to: beta
     type: Order statistic
     text: 'The $k$th smallest of $n$ independent $\text{Uniform}(0, 1)$ variables has a $\text{Beta}(k, n - k + 1)$ distribution.'
