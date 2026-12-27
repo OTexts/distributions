@@ -423,6 +423,7 @@ If all of the extra variation is due to changes in the rate of drowning, the rat
 - **Overdispersion with a known cause.** If the variation is due to predictors that have been measured, such as the year and the corps in the example above, a regression model that includes them is more useful than a single Negative Binomial distribution.
 - **Alternatives.** The [Poisson-Inverse Gaussian distribution](poisson-inverse-gaussian.qmd) has a heavier tail for the same mean and variance.
   If only the zeros are too common, an [inflated distribution](inflated.qmd) may be more suitable.
+- **Several counts.** The [Negative Multinomial distribution](multinomial.qmd#negative-multinomial) extends the Negative Binomial to trials with more than two possible results.
 - **Numerical care.** The probabilities involve $\Gamma(n + x)$, which can overflow if it is calculated directly.
   `density()` avoids this, but the probabilities may still be too small to represent, so work with log probabilities, using `density(dist, x, log = TRUE)`.
 - **Further reading.** @JohnsonKempKotz2005 give a comprehensive account.
