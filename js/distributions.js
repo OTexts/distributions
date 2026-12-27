@@ -304,17 +304,27 @@ function pigValues(x, { mean, shape }) {
 
 // The variance of a standard Weibull variable, divided by the square of its mean:
 // gamma(1 + 2 / shape) / gamma(1 + 1 / shape)^2 - 1. The difference loses accuracy
-// when the shape is large, so use the series for log(gamma(1 + z)) there
+// when the shape is large, so use the series for log(gamma(1 + z)) there. A negative
+// shape gives the same ratio for a Generalised Extreme Value distribution
 function weibullVariation(shape) {
   const z = 1 / shape;
-  if (shape < 100) return Math.expm1(lgamma(1 + 2 * z) - 2 * lgamma(1 + z));
-  const zeta = [Math.PI ** 2 / 6, 1.2020569031595942, Math.PI ** 4 / 90, 1.03692775514337];
+  if (Math.abs(shape) < 100) return Math.expm1(lgamma(1 + 2 * z) - 2 * lgamma(1 + z));
+  const zeta = [Math.PI ** 2 / 6, 1.2020569031595942, Math.PI ** 4 / 90, 1.03692775514337, Math.PI ** 6 / 945];
   return Math.expm1(
     zeta.reduce((sum, c, i) => {
       const k = i + 2;
       return sum + ((-1) ** k * c * (2 ** k - 2) * z ** k) / k;
     }, 0)
   );
+}
+
+// Mean of a standard Generalised Extreme Value distribution, (gamma(1 - shape) - 1) / shape.
+// Near 0 this is calculated from the series for the log gamma function
+function gevMean(shape) {
+  if (shape === 0) return 0.5772156649015329;
+  if (Math.abs(shape) > 0.01) return Math.expm1(lgamma(1 - shape)) / shape;
+  const zeta = [0.5772156649015329, Math.PI ** 2 / 6, 1.2020569031595942, Math.PI ** 4 / 90, 1.03692775514337];
+  return Math.expm1(zeta.reduce((sum, c, i) => sum + (c * shape ** (i + 1)) / (i + 1), 0)) / shape;
 }
 
 // Log density of a Dirichlet distribution, where x adds to 1
@@ -811,6 +821,52 @@ export const distributions = {
     mode: ({ alpha }) => alpha,
     sd: ({ scale }) => (scale * Math.PI) / Math.sqrt(6),
     axis: ({ alpha, scale }) => [alpha - 2.5 * scale, alpha + 6 * scale],
+  },
+  "generalised-extreme-value": {
+    // The Exponential variable t(x) has log t = -log(1 + shape * z) / shape
+    logT(x, { location, scale, shape }) {
+      const z = (x - location) / scale;
+      if (shape === 0) return -z;
+      const y = shape * z;
+      // The limit itself may not be exact, because of rounding
+      return y <= -1 + 1e-14 ? Math.sign(shape) * Infinity : -Math.log1p(y) / shape;
+    },
+    pdf(x, par) {
+      const { scale, shape } = par;
+      const logT = distributions["generalised-extreme-value"].logT(x, par);
+      if (logT === Infinity) return 0; // below the lower limit
+      if (logT === -Infinity) {
+        // At or above the upper limit
+        if ((shape * (x - par.location)) / scale < -1 - 1e-14) return 0;
+        return shape < -1 ? Infinity : shape === -1 ? 1 / scale : 0;
+      }
+      return Math.exp((1 + shape) * logT - Math.exp(logT)) / scale;
+    },
+    cdf: (x, par) => Math.exp(-Math.exp(distributions["generalised-extreme-value"].logT(x, par))),
+    survival: (x, par) =>
+      -Math.expm1(-Math.exp(distributions["generalised-extreme-value"].logT(x, par))),
+    quantile(p, { location, scale, shape }) {
+      const y = -Math.log(-Math.log(p));
+      return location + scale * (shape === 0 ? y : Math.expm1(shape * y) / shape);
+    },
+    mean: ({ location, scale, shape }) =>
+      shape < 1 ? location + scale * gevMean(shape) : Infinity,
+    mode({ location, scale, shape }) {
+      if (shape === 0) return location;
+      if (shape <= -1) return location - scale / shape;
+      return location + (scale * Math.expm1(-shape * Math.log1p(shape))) / shape;
+    },
+    // NaN where it doesn't exist
+    sd({ scale, shape }) {
+      if (shape >= 0.5) return shape < 1 ? Infinity : NaN;
+      if (shape === 0) return (scale * Math.PI) / Math.sqrt(6);
+      return (scale * Math.exp(lgamma(1 - shape)) * Math.sqrt(weibullVariation(-1 / shape))) / Math.abs(shape);
+    },
+    // The 0.995 quantile is too far away when the shape is large
+    axis(par) {
+      const { quantile } = distributions["generalised-extreme-value"];
+      return [quantile(0.001, par), Math.min(quantile(0.9999, par), par.location + 8 * par.scale)];
+    },
   },
   exponential: {
     pdf: (x, { rate }) => (x < 0 ? 0 : rate * Math.exp(-rate * x)),

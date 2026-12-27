@@ -1,0 +1,211 @@
+# See README.md in this folder for the fields
+
+name: Generalised Extreme Value
+title: Generalised Extreme Value distribution
+aliases: [GEV, Fisher–Tippett distribution, von Mises–Jenkinson distribution, Fréchet distribution, Inverse Weibull distribution, Reversed Weibull distribution]
+part: Univariate continuous
+constructor: dist_gev
+notation: '\text{GEV}(\mu, \sigma, \xi)'
+parameters:
+  - name: location
+    symbol: '\mu'
+    label: μ
+    title: Location
+    domain: '-\infty < \mu < \infty'
+    type: real
+    range: [-5, 5]
+    step: 0.1
+    default: 0
+  - name: scale
+    symbol: '\sigma'
+    label: σ
+    title: Scale
+    domain: '\sigma > 0'
+    range: [0.5, 4]
+    step: 0.1
+    default: 1
+  - name: shape
+    symbol: '\xi'
+    label: ξ
+    title: Shape
+    domain: '-\infty < \xi < \infty'
+    type: real
+    range: [-1.5, 1]
+    step: 0.05
+    default: 0.2
+axes: {xlim: [-6, 10], ylim: [0, 1]}
+support:
+  tex: 'x \in \begin{cases} [\mu - \sigma/\xi, \infty) & \text{if } \xi > 0 \\ (-\infty, \infty) & \text{if } \xi = 0 \\ (-\infty, \mu - \sigma/\xi] & \text{if } \xi < 0 \end{cases}'
+  lower: -.inf
+  upper: .inf
+facts:
+  density:
+    tex: 'f(x) = \dfrac{1}{\sigma}\,t(x)^{1 + \xi}\,e^{-t(x)}'
+    note: 'where $t(x) = \{1 + \xi(x - \mu)/\sigma\}^{-1/\xi}$ if $\xi \ne 0$ and $e^{-(x - \mu)/\sigma}$ if $\xi = 0$'
+    r: |
+      {
+        z <- (x - location) / scale
+        t <- if (shape == 0) exp(-z) else (1 + shape * z)^(-1 / shape)
+        t^(1 + shape) * exp(-t) / scale
+      }
+  cdf:
+    tex: 'F(x) = e^{-t(x)}'
+    r: |
+      {
+        z <- (x - location) / scale
+        exp(-if (shape == 0) exp(-z) else (1 + shape * z)^(-1 / shape))
+      }
+  quantile:
+    tex: 'Q(p) = \mu + \dfrac{\sigma}{\xi}\left\{ (-\log p)^{-\xi} - 1 \right\}'
+    when: '\xi \ne 0'
+    note: 'If $\xi = 0$, $Q(p) = \mu - \sigma\log(-\log p)$.'
+    r: location + scale * (if (shape == 0) -log(-log(p)) else ((-log(p))^-shape - 1) / shape)
+  mean:
+    tex: '\mu + \dfrac{\sigma(g_1 - 1)}{\xi}'
+    when: '\xi < 1 \text{ and } \xi \ne 0'
+    note: 'where $g_r = \Gamma(1 - r\xi)$. If $\xi = 0$, the mean is $\mu + \gamma\sigma$, where $\gamma \approx 0.5772$ is Euler''s constant. If $\xi \ge 1$, the mean is infinite.'
+    r: location + scale * (if (shape == 0) -digamma(1) else (gamma(1 - shape) - 1) / shape)
+    r_when: shape < 1
+    r_otherwise: Inf
+  median:
+    tex: '\mu + \dfrac{\sigma}{\xi}\left\{ (\log 2)^{-\xi} - 1 \right\}'
+    when: '\xi \ne 0'
+    note: 'If $\xi = 0$, the median is $\mu - \sigma\log(\log 2)$.'
+    r: location + scale * (if (shape == 0) -log(log(2)) else (log(2)^-shape - 1) / shape)
+  mode:
+    tex: '\mu + \dfrac{\sigma}{\xi}\left\{ (1 + \xi)^{-\xi} - 1 \right\}'
+    when: '\xi \ge -1 \text{ and } \xi \ne 0'
+    note: 'If $\xi = 0$, the mode is $\mu$. If $\xi < -1$, the density increases to the upper limit $\mu - \sigma/\xi$.'
+    r: location + scale * (if (shape == 0) 0 else ((1 + shape)^-shape - 1) / shape)
+    r_when: shape >= -1
+  variance:
+    tex: '\dfrac{\sigma^2(g_2 - g_1^2)}{\xi^2}'
+    when: '\xi < \frac12 \text{ and } \xi \ne 0'
+    note: 'If $\xi = 0$, the variance is $\pi^2\sigma^2/6$. If $\frac12 \le \xi < 1$, the variance is infinite, and if $\xi \ge 1$, it does not exist.'
+    r: scale^2 * (if (shape == 0) pi^2 / 6 else (gamma(1 - 2 * shape) - gamma(1 - shape)^2) / shape^2)
+    r_when: shape < 1 / 2
+    r_otherwise: if (shape < 1) Inf else NaN
+  skewness:
+    tex: '\pm\dfrac{g_3 - 3g_1g_2 + 2g_1^3}{(g_2 - g_1^2)^{3/2}}'
+    when: '\xi < \frac13 \text{ and } \xi \ne 0'
+    note: 'with the sign of $\xi$. If $\xi = 0$, the skewness is about 1.140.'
+    r: |
+      {
+        g <- gamma(1 - 1:3 * shape)
+        if (shape == 0) {
+          12 * sqrt(6) * -psigamma(1, 2) / 2 / pi^3
+        } else {
+          sign(shape) * (g[3] - 3 * g[1] * g[2] + 2 * g[1]^3) / (g[2] - g[1]^2)^1.5
+        }
+      }
+    r_when: shape < 1 / 3
+  kurtosis:
+    tex: '\dfrac{g_4 - 4g_1g_3 + 6g_1^2g_2 - 3g_1^4}{(g_2 - g_1^2)^2} - 3'
+    when: '\xi < \frac14 \text{ and } \xi \ne 0'
+    note: 'If $\xi = 0$, the excess kurtosis is $12/5$.'
+    r: |
+      {
+        g <- gamma(1 - 1:4 * shape)
+        if (shape == 0) {
+          12 / 5
+        } else {
+          (g[4] - 4 * g[1] * g[3] + 6 * g[1]^2 * g[2] - 3 * g[1]^4) / (g[2] - g[1]^2)^2 - 3
+        }
+      }
+    r_when: shape < 1 / 4
+  entropy:
+    tex: '\log\sigma + \gamma(1 + \xi) + 1'
+    r: log(scale) - digamma(1) * (1 + shape) + 1
+  moment:
+    tex: '\displaystyle\sum_{k=0}^r \binom{r}{k}\left( \mu - \dfrac{\sigma}{\xi} \right)^{r-k}\left( \dfrac{\sigma}{\xi} \right)^k g_k'
+    when: '\xi \ne 0 \text{ and } r\xi < 1'
+    note: 'for $r = 1, 2, \dots$. See the [Gumbel distribution](gumbel.qmd#key-facts) for $\xi = 0$.'
+    r: |
+      {
+        k <- 0:r
+        sum(choose(r, k) * (location - scale / shape)^(r - k) * (scale / shape)^k * gamma(1 - k * shape))
+      }
+    r_when: shape != 0 && r * shape < 1
+  cumulant:
+    tex: null
+  mgf:
+    text: 'No closed form in general. $\text{E}[e^{tX}]$ is finite for all $t \le 0$ if $\xi > 0$, for $t < 1/\sigma$ if $\xi = 0$, for all $t$ if $-1 < \xi < 0$, for $t > -1/\sigma$ if $\xi = -1$, and for all $t \ge 0$ if $\xi < -1$'
+  cf:
+    text: 'No closed form in general'
+related:
+  - to: generalised-extreme-value
+    name: Generalised Extreme Value
+    type: Location and scale
+    text: 'If $c > 0$, then $a + cX \sim \text{GEV}(a + c\mu, c\sigma, \xi)$. In particular, $(X - \mu)/\sigma \sim \text{GEV}(0, 1, \xi)$.'
+    lhs: cdf1(X, (x - 3) / 2) # a = 3 and c = 2
+    rhs: cdf1(dist_gev(3 + 2 * location, 2 * scale, shape), x)
+  - to: generalised-extreme-value
+    name: Generalised Extreme Value
+    type: Maximum
+    text: 'If $X_1,\dots,X_n$ are independent $\text{GEV}(\mu, \sigma, \xi)$ variables with $\xi \ne 0$, then $\max_i X_i \sim \text{GEV}(\mu + \sigma(n^\xi - 1)/\xi,\, \sigma n^\xi,\, \xi)$.'
+    # n = 5. For a Gumbel, the location is the limit
+    lhs: cdf1(X, x)^5
+    rhs: cdf1(dist_gev(location + scale * (if (shape == 0) log(5) else (5^shape - 1) / shape), scale * 5^shape, shape), x)
+  - to: gumbel
+    type: Special case
+    text: '$\text{GEV}(\mu, \sigma, 0)$ is $\text{Gumbel}(\mu, \sigma)$.'
+    lhs: cdf1(dist_gev(location, scale, 0), x)
+    rhs: cdf1(dist_gumbel(location, scale), x)
+  - to: gumbel
+    type: Transformation
+    text: 'If $\xi \ne 0$, then $\log\{1 + \xi(X - \mu)/\sigma\}/\xi \sim \text{Gumbel}(0, 1)$.'
+    lhs: cdf1(X, x)
+    rhs: cdf1(dist_gumbel(0, 1), if (shape == 0) (x - location) / scale else log(1 + shape * (x - location) / scale) / shape)
+  - to: weibull
+    type: Transformation
+    text: 'If $\xi < 0$, then $\mu - \sigma/\xi - X \sim \text{Weibull}(-1/\xi, -\sigma/\xi)$. If $\xi > 0$, then $1/(X - \mu + \sigma/\xi) \sim \text{Weibull}(1/\xi, \xi/\sigma)$.'
+    lhs: |
+      {
+        s <- abs(shape) + (shape == 0) * 0.5
+        c(
+          cdf1(dist_gev(location, scale, -s), location + scale / s - 1:3 * scale),
+          cdf1(dist_gev(location, scale, s), location - scale / s + 1:3 * scale)
+        )
+      }
+    rhs: |
+      {
+        s <- abs(shape) + (shape == 0) * 0.5
+        1 - c(
+          cdf1(dist_weibull(1 / s, scale / s), 1:3 * scale),
+          cdf1(dist_weibull(1 / s, s / scale), 1 / (1:3 * scale))
+        )
+      }
+  - to: exponential
+    type: Transformation
+    text: '$t(X) \sim \text{Exponential}(1)$, where $t(x)$ is defined in the key facts.'
+    lhs: cdf1(X, location + scale * (if (shape == 0) -log(1:3) else ((1:3)^-shape - 1) / shape))
+    rhs: 1 - cdf1(dist_exponential(1), 1:3)
+  - to: uniform
+    type: Transformation
+    text: '$e^{-t(X)} \sim \text{Uniform}(0, 1)$. If $U \sim \text{Uniform}(0, 1)$, then $\mu + \sigma\{(-\log U)^{-\xi} - 1\}/\xi \sim \text{GEV}(\mu, \sigma, \xi)$ for $\xi \ne 0$.'
+    lhs: cdf1(X, location + scale * (if (shape == 0) -log(-log(p)) else ((-log(p))^-shape - 1) / shape))
+    rhs: p
+  - to: uniform
+    type: Limit
+    text: 'If $U_1,\dots,U_n$ are independent $\text{Uniform}(0, 1)$ variables, then $n(\max_i U_i - 1)$ converges to $\text{GEV}(-1, 1, -1)$ as $n \to \infty$.'
+    lhs: (1 + log(p) / 1e8)^1e8
+    rhs: cdf1(dist_gev(-1, 1, -1), log(p))
+  - to: pareto
+    type: Limit
+    text: 'If $Y_1,\dots,Y_n$ are independent $\text{Pareto}(\alpha, \sigma)$ variables, of type II, then $n^{-1/\alpha}\max_i Y_i$ converges to $\text{GEV}(\sigma, \sigma/\alpha, 1/\alpha)$ as $n \to \infty$.'
+    lhs: exp(1e12 * log1p(-(1 + 1e6 * c(0.5, 1, 3))^-2)) # alpha = 2, sigma = scale
+    rhs: cdf1(dist_gev(scale, scale / 2, 1 / 2), scale * c(0.5, 1, 3))
+    tolerance: 1.0e-5
+  - to: generalised-pareto
+    name: Generalised Pareto
+    type: Threshold
+    text: 'If $N \sim \text{Poisson}(\lambda)$ values above $u$ are independent $\text{GPD}(u, \tau, \xi)$ variables with $\xi \ne 0$, the cdf of the largest agrees above $u$ with that of $\text{GEV}(u + \tau(\lambda^\xi - 1)/\xi,\, \tau\lambda^\xi,\, \xi)$.'
+    # u = location, tau = scale and lambda = 3
+    lhs: exp(-3 * (1 - cdf1(dist_gpd(location, scale, shape), location + scale * c(0.1, 0.5, 0.8))))
+    rhs: cdf1(dist_gev(location + scale * (if (shape == 0) log(3) else (3^shape - 1) / shape), scale * 3^shape, shape), location + scale * c(0.1, 0.5, 0.8))
+tests:
+  - {location: 0, scale: 1, shape: 0.2}
+  - {location: 1.5, scale: 0.6, shape: 0}
+  - {location: -2, scale: 1.7, shape: -0.3}
+  - {location: 1, scale: 2, shape: -0.8}
+  - {location: 0.5, scale: 1.2, shape: 0.6}

@@ -1,3 +1,438 @@
 # Generalised Extreme Value distribution {#sec-generalised-extreme-value .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("generalised-extreme-value"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Generalised Extreme Value (GEV) distribution describes the largest of many independent values, such as the highest river level or the heaviest daily rainfall in each year.
+It is used to estimate the size of rare events, including those larger than any yet observed.
+We refer to a Generalised Extreme Value distribution with location $\mu$, scale $\sigma > 0$ and shape $\xi$ as $\text{GEV}(\mu, \sigma, \xi)$.
+The [Gumbel](gumbel.qmd) ($\xi = 0$), [Fréchet](#frechet) ($\xi > 0$) and [reversed Weibull](#reversed-weibull) ($\xi < 0$) distributions are special cases, also called types I, II and III.
+The combined family is sometimes called the **Fisher–Tippett** or **von Mises–Jenkinson** distribution.
+
+## Density
+
+@fig-gev-density shows the density for any location $\mu$, scale $\sigma$ and shape $\xi$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+location <- 0
+scale <- 1
+shape <- 0.2
+dist <- dist_gev(location, scale, shape)
+mode <- location + scale * ((1 + shape)^-shape - 1) / shape
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean(dist), median(dist), mode)
+)
+ggplot() +
+  geom_vline(
+    aes(xintercept = x, colour = name),
+    data = averages,
+    linewidth = 0.8
+  ) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(-6, 10),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  ylim(0, 1) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, blockMaxima} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-gev-density
+//| echo: false
+//| fig-cap: "Density of the Generalised Extreme Value distribution, with its mean, median and mode."
+
+explorer({Plot, Inputs}, spec)
+```
+
+The **shape** $\xi$ controls the tails.
+
+- If $\xi > 0$, there is a lower limit at $\mu - \sigma/\xi$, and the right tail is long and heavy.
+- If $\xi = 0$, there are no limits, and the right tail decreases exponentially.
+- If $\xi < 0$, there is an upper limit at $\mu - \sigma/\xi$.
+  The density decreases to zero at this limit if $\xi > -1$, increases to $1/\sigma$ if $\xi = -1$, and is infinite there if $\xi < -1$.
+
+The density is skewed to the right unless $\xi$ is less than about $-0.28$.
+
+The **location** $\mu$ is the mode only when $\xi = 0$, and the mean only when $\xi = -1$.
+For every $\xi$, the probability of a value less than $\mu$ is $e^{-1} \approx 0.368$.
+The **scale** $\sigma$ stretches the density, and is not usually equal to the standard deviation.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("generalised-extreme-value")
+```
+:::
+
+## Using distributional
+
+Create a Generalised Extreme Value distribution with `dist_gev()`, which has arguments `location`, `scale` and `shape`.
+
+```{r}
+#| label: create
+
+dist_gev(location = 40, scale = 14, shape = 0.1)
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_gev(location = 40, scale = 14, shape = 0.1)
+mean(dist)
+support(dist)
+quantile(dist, p = c(0.5, 0.9, 0.99))
+generate(dist, 5)
+```
+
+## Parameterisations
+
+The sign of the shape is the main difference.
+Hydrologists often use $\kappa = -\xi$, following @Jenkinson1955, and so does SciPy.
+A positive value of $\kappa$ then means that there is an upper limit.
+The Fréchet and reversed Weibull distributions are usually written with a positive shape $\alpha$, and a limit $m$ instead of the location.
+
+| Parameters | Distribution function | Conversion |
+| :-- | :-- | :-- |
+| Location $\mu$, scale $\sigma$, shape $\kappa$ | $\exp[-\{1 - \kappa(x - \mu)/\sigma\}^{1/\kappa}]$ | $\xi = -\kappa$ |
+| Fréchet: lower limit $m$, scale $s$, shape $\alpha$ | $\exp[-\{(x - m)/s\}^{-\alpha}]$ for $x > m$ | $\xi = 1/\alpha$, $\sigma = s/\alpha$, $\mu = m + s$ |
+| Reversed Weibull: upper limit $m$, scale $s$, shape $\alpha$ | $\exp[-\{(m - x)/s\}^\alpha]$ for $x < m$ | $\xi = -1/\alpha$, $\sigma = s/\alpha$, $\mu = m - s$ |
+
+| Software | Function | Uses |
+| :-- | :-- | :-- |
+| **distributional** | `dist_gev(location, scale, shape)` | Shape $\xi$ |
+| **evd** | `dgev(x, loc, scale, shape)` | Shape $\xi$; `dfrechet()` has $m$, $s$ and $\alpha$ |
+| **extRemes** | `devd(x, loc, scale, shape)` | Shape $\xi$ |
+| **ismev** | `gev.fit(xdat)` | Estimates $\mu$, $\sigma$ and $\xi$ |
+| MATLAB | `gevpdf(x, k, sigma, mu)` | Shape $k = \xi$ |
+| SciPy | `genextreme(c, loc=, scale=)` | Shape $c = -\xi$ |
+| SciPy | `invweibull(c, loc=, scale=)` | Fréchet, with shape $c = \alpha$ |
+
+## Where it comes from
+
+### The limit for the largest value {#limit-theorem}
+
+Let $M_n$ be the largest of $n$ independent variables with the same cdf $F$.
+Its cdf is $F(x)^n$, but $F$ is rarely known well enough in the tail for this to be useful.
+Instead, suppose that there are constants $a_n > 0$ and $b_n$ for which $(M_n - b_n)/a_n$ converges in distribution, as $n \to \infty$, to a variable that is not a constant.
+Then the limit has a Generalised Extreme Value distribution, whatever $F$ is.
+This is the **Fisher–Tippett–Gnedenko theorem** [@FisherTippett1928; @Gnedenko1943].
+
+The theorem has the same role for maxima as the central limit theorem for sums.
+The values of $a_n$ and $b_n$ affect only the location and scale of the limit, so in practice they are not needed: the location and scale are estimated from the data.
+
+@fig-gev-maxima shows how closely the limit is approached, with the constants chosen so that the limit is $\text{GEV}(0, 1, \xi)$: $b_n$ is the $1 - 1/n$ quantile and $a_n = 1/\{nf(b_n)\}$, where $f$ is the density of each value.
+
+```{r}
+#| label: maxima-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+n <- 10
+parent <- dist_normal(0, 1)
+b <- quantile(parent, 1 - 1 / n)
+a <- 1 / (n * density(parent, b)[[1]])
+exact <- function(z) {
+  x <- b + a * z
+  a * n * density(parent, x)[[1]] * cdf(parent, x)[[1]]^(n - 1)
+}
+ggplot() +
+  geom_function(aes(colour = "Exact"), fun = exact, n = 401) +
+  geom_function(
+    aes(colour = "GEV"),
+    fun = \(z) density(dist_gev(0, 1, 0), z)[[1]],
+    n = 401,
+    linewidth = 1
+  ) +
+  scale_colour_manual(values = c(Exact = "#000000", GEV = "#0072B2")) +
+  xlim(-4, 8) +
+  labs(x = "(Largest value - b) / a", y = "Density", colour = NULL)
+```
+
+```{ojs}
+//| label: fig-gev-maxima
+//| echo: false
+//| fig-cap: "Density of the largest of $n$ independent values (black), after subtracting $b_n$ and dividing by $a_n$, and its Generalised Extreme Value limit (blue)."
+
+blockMaxima({Plot, Inputs})
+```
+
+Convergence is fast for the [Exponential](exponential.qmd) and [Uniform](uniform.qmd) distributions.
+For the [Normal](normal.qmd) it is very slow: even with the best choice of $a_n$ and $b_n$, the largest error in the cdf decreases only in proportion to $1/\log n$ [@Hall1979].
+
+### The shape of the limit {#domains}
+
+The shape depends on the right tail of $F$.
+Let $h(x) = f(x)/\{1 - F(x)\}$ be the [hazard function](describing.qmd#hazard).
+If the derivative of $1/h(x)$ tends to $\xi$ as $x$ approaches its upper limit, which may be infinite, the largest value has a limit with shape $\xi$.
+This is a version of a condition due to Richard von Mises, which is sufficient but not necessary.
+
+| Distribution of each value | Limit | Shape $\xi$ |
+| :-- | :-- | :-- |
+| [Exponential](exponential.qmd), [Gamma](gamma.qmd), [Logistic](logistic.qmd), [Lognormal](lognormal.qmd), [Normal](normal.qmd), [Weibull](weibull.qmd) | Gumbel | $0$ |
+| [Pareto](pareto.qmd) with shape $\alpha$ | Fréchet | $1/\alpha$ |
+| [Student's *t*](student-t.qmd) with $\nu$ degrees of freedom | Fréchet | $1/\nu$ |
+| [Cauchy](cauchy.qmd) | Fréchet | $1$ |
+| [Uniform](uniform.qmd) | Reversed Weibull | $-1$ |
+| [Beta](beta.qmd) with shapes $\alpha$ and $\beta$ | Reversed Weibull | $-1/\beta$ |
+| [Poisson](poisson.qmd), [Geometric](geometric.qmd), [Negative Binomial](negative-binomial.qmd) | None | |
+
+For the discrete distributions in the last row, no choice of $a_n$ and $b_n$ gives a limit that is not a constant.
+
+For the smallest of many values, apply the results to $-X$.
+
+## Properties
+
+**Maximum.** If the largest of $n$ independent variables with the same distribution, for every $n$, has that distribution apart from a change of location and scale, the distribution is called **max-stable**.
+The Generalised Extreme Value distributions are the only max-stable distributions, apart from constants.
+So if annual maxima are GEV and independent, the maxima over ten years are also GEV with the same shape.
+
+**Moments.** If $\xi > 0$, $\text{E}[X^r]$ is finite only for positive integers $r < 1/\xi$.
+If $\xi \le 0$, all positive integer moments are finite.
+
+**Tails.** If $\xi > 0$, the right tail is a [power law](describing.qmd#tails), with $\text{P}(X > x)$ decreasing in proportion to $x^{-1/\xi}$.
+If $\xi = 0$, both tails are light.
+
+[**Return levels.**]{#return-level} The $T$-year **return level** of annual maxima is the $1 - 1/T$ quantile, $x_T = Q(1 - 1/T)$.
+The probability that it is exceeded in any year is $1/T$, so the average time between years when it is exceeded is $T$, called the **return period**.
+If years are independent, the probability of at least one such year in the next $T$ is $1 - (1 - 1/T)^T$, which is about 63% for large $T$.
+A 100-year flood is therefore more likely than not to happen in 100 years, but could happen twice in a decade.
+As $T$ increases, $x_T$ increases like $T^\xi$ if $\xi > 0$, like $\log T$ if $\xi = 0$, and approaches the upper limit if $\xi < 0$.
+
+## Fréchet distribution {#frechet}
+
+A GEV distribution with $\xi > 0$ is a **Fréchet distribution**, also called an **inverse Weibull distribution**, because $1/X$ is [Weibull](weibull.qmd) when the lower limit is zero.
+With lower limit 0, scale $s$ and shape $\alpha$, the cdf is
+$$
+  F(x) = e^{-(x/s)^{-\alpha}}, \qquad x > 0,
+$$
+and $\text{E}[X^r] = s^r\,\Gamma(1 - r/\alpha)$ for $r < \alpha$.
+In R, use `dist_gev(s, s / alpha, 1 / alpha)`.
+
+The Fréchet distribution is the limit for distributions with power-law tails, which are often used for insurance claims and financial losses.
+If the lower limit is 0, the largest of $n$ independent Fréchet variables with the same parameters has the distribution of $n^{1/\alpha}X$.
+
+## Reversed Weibull distribution {#reversed-weibull}
+
+A GEV distribution with $\xi < 0$ is a **reversed Weibull distribution**, because the distance below the upper limit has a [Weibull distribution](weibull.qmd) with shape $\alpha = -1/\xi$.
+It is the limit for distributions such as the [Beta](beta.qmd) that end at a finite upper limit.
+Some authors call this distribution the Weibull, a name that elsewhere means the [distribution for minima](weibull.qmd#weakest-link).
+
+## Related distributions
+
+In this table, $X \sim \text{GEV}(\mu, \sigma, \xi)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("generalised-extreme-value")
+```
+
+## Estimation {#estimation}
+
+Let $x_1,\dots,x_n$ be independent observations, usually the maxima of blocks of data, such as years.
+General methods are described in [Estimation](estimation.qmd).
+
+**Block length.** Longer blocks make the GEV approximation better, but leave fewer maxima.
+A whole number of years also avoids the effect of seasons.
+An alternative is to use [all the values above a threshold](generalised-pareto.qmd#threshold).
+
+**Maximum likelihood.** The estimates have to be found numerically, as in this function.
+
+```{r}
+#| label: fit-gev
+
+fit_gev <- function(x) {
+  minus_log_lik <- function(par) {
+    # Rounding avoids tiny shapes, for which the density is inaccurate
+    dist <- dist_gev(par[1], exp(par[2]), round(par[3], 8))
+    -sum(density(dist, x, log = TRUE)[[1]])
+  }
+  # Moment estimates for a Gumbel, and a small positive shape
+  scale <- sqrt(6) / pi * sd(x)
+  start <- c(mean(x) - 0.577 * scale, log(scale), 0.1)
+  par <- optim(
+    start,
+    minus_log_lik,
+    control = list(reltol = 1e-12)
+  )$par
+  dist_gev(par[1], exp(par[2]), par[3])
+}
+```
+
+The support depends on the parameters, so the [standard theory](estimation.qmd#support-parameter) needs care.
+It applies if $\xi > -\frac12$ [@Smith1985; @BucherSegers2017], which is usually true in practice.
+If $\xi < -1$ is allowed, the [likelihood is unbounded](estimation.qmd#unbounded), because the density is infinite at the upper limit.
+The estimate used is therefore a local maximum with $\xi > -1$.
+
+**Probability-weighted moments.** These estimates are quick to calculate, and @HoskingWallisWood1985 found that they compared favourably with maximum likelihood in small and moderate samples.
+Let $x_{(1)} \le \dots \le x_{(n)}$ be the ordered observations, and
+$$
+  \begin{aligned}
+    b_0 &= \bar{x}, \\
+    b_1 &= \frac{1}{n}\sum_{j=2}^n \frac{j - 1}{n - 1}\,x_{(j)}, \\
+    b_2 &= \frac{1}{n}\sum_{j=3}^n \frac{(j - 1)(j - 2)}{(n - 1)(n - 2)}\,x_{(j)}.
+  \end{aligned}
+$$
+The estimate $\tilde\xi$ is the solution of
+$$
+  \frac{3b_2 - b_0}{2b_1 - b_0} = \frac{3^{\tilde\xi} - 1}{2^{\tilde\xi} - 1},
+$$
+where the right side is $\log 3/\log 2$ if $\tilde\xi = 0$.
+Then
+$$
+  \begin{aligned}
+    \tilde\sigma &= \frac{(2b_1 - b_0)\,\tilde\xi}{\Gamma(1 - \tilde\xi)(2^{\tilde\xi} - 1)}, \\
+    \tilde\mu &= b_0 - \frac{\tilde\sigma\{\Gamma(1 - \tilde\xi) - 1\}}{\tilde\xi}.
+  \end{aligned}
+$$
+The method requires a finite mean, so that $\xi < 1$.
+The same estimates can be calculated from [L-moments](estimation.qmd#moments).
+
+**Return levels.** Estimate $x_T$ by the quantile of the fitted distribution.
+The uncertainty is large and skewed upwards when $T$ is much longer than the record, so a confidence interval from the [profile likelihood](estimation.qmd#confidence-intervals) is better than one that is symmetric about the estimate.
+
+## Example: extreme rainfall in Melbourne {#example}
+
+The file [`melbourne_max_rain.csv`](data/melbourne_max_rain.csv) contains the largest daily rainfall in each year from 1856 to 2010 at the Melbourne Regional Office, in millimetres [@GHCN2012; @GHCNdaily].
+
+```{r}
+#| label: rain
+#| message: false
+
+library(dplyr)
+library(readr)
+
+max_rain <- read_csv("data/melbourne_max_rain.csv") |>
+  arrange(rain) |>
+  mutate(p = (row_number() - 0.5) / n())
+rain_fit <- fit_gev(max_rain$rain)
+rain_fit
+quantile(rain_fit, 1 - 1 / 100)
+```
+
+```{r}
+#| label: rain-numbers
+#| include: false
+
+x <- max_rain$rain
+par <- unlist(parameters(rain_fit))
+minus_log_lik <- function(par) {
+  -sum(density(dist_gev(par[1], exp(par[2]), par[3]), x, log = TRUE)[[1]])
+}
+best <- c(par[1], log(par[2]), par[3])
+shape_se <- sqrt(solve(optimHess(best, minus_log_lik))[3, 3])
+# Profile likelihood interval for a return level
+interval <- function(years) {
+  y <- -log1p(-1 / years)
+  estimate <- quantile(rain_fit, 1 - 1 / years)
+  excess <- function(level) {
+    profile <- optim(
+      best[2:3],
+      \(p) {
+        location <- level - exp(p[1]) * (y^-p[2] - 1) / p[2]
+        minus_log_lik(c(location, p))
+      },
+      control = list(reltol = 1e-12)
+    )
+    profile$value - minus_log_lik(best) - qchisq(0.95, 1) / 2
+  }
+  c(
+    uniroot(excess, c(0.7, 1) * estimate)$root,
+    uniroot(excess, c(1, 3) * estimate)$root
+  )
+}
+interval100 <- interval(100)
+interval1000 <- interval(1000)
+level1000 <- quantile(rain_fit, 1 - 1 / 1000)
+largest <- tail(max_rain, 1)
+largest_period <- 1 / (1 - cdf(rain_fit, largest$rain))
+stopifnot(
+  nrow(max_rain) == 155,
+  abs(par[3]) < shape_se,
+  largest$date == as.Date("2005-02-03"),
+  # Skewed upwards
+  sum(interval100) / 2 > quantile(rain_fit, 0.99)
+)
+```
+
+```{r}
+#| label: fig-gev-return-levels
+#| code-fold: true
+#| fig-asp: 0.6
+#| fig-cap: "Largest daily rainfall in Melbourne in each year, 1856–2010 (orange), against its estimated return period, with the return levels of the fitted Generalised Extreme Value distribution (blue)."
+#| fig-alt: >-
+#|   Scatterplot with a logarithmic horizontal axis from 1 to 500 years.
+#|   The 155 points increase from about 18 mm to 113 mm, and follow the blue curve closely.
+#|   The curve is almost a straight line beyond a return period of 5 years, and reaches about 128 mm at 500 years.
+
+library(ggplot2)
+
+curve <- tibble(
+  period = 10^seq(0.003, log10(500), length.out = 401),
+  rain = quantile(rain_fit, 1 - 1 / period)[[1]]
+)
+ggplot(max_rain, aes(x = 1 / (1 - p), y = rain)) +
+  geom_line(aes(x = period), data = curve, colour = "#0072B2", linewidth = 1) +
+  geom_point(colour = "#E69F00") +
+  scale_x_log10(breaks = c(1, 2, 5, 10, 20, 50, 100, 200, 500)) +
+  labs(x = "Return period (years)", y = "Largest daily rainfall (mm)")
+```
+
+@fig-gev-return-levels is a **return level plot**, with the $i$th smallest of the $n$ observations at the return period $1/(1 - p)$, where $p = (i - 0.5)/n$.
+The distribution fits well.
+The estimated shape is $`{r} I(sprintf("%.2f", par[3]))`$ with a standard error of `{r} sprintf("%.2f", shape_se)`, so a [Gumbel distribution](gumbel.qmd) would also be reasonable.
+
+The estimated 100-year return level is `{r} sprintf("%.0f", quantile(rain_fit, 0.99))` mm, with a 95% confidence interval from `{r} sprintf("%.0f", interval100[1])` to `{r} sprintf("%.0f", interval100[2])` mm.
+The largest value was `{r} sprintf("%.0f", largest$rain)` mm on 3 February 2005, which has an estimated return period of `{r} sprintf("%.0f", largest_period)` years.
+For 1000 years, well beyond the data, the interval is much wider, from `{r} sprintf("%.0f", interval1000[1])` to `{r} sprintf("%.0f", interval1000[2])` mm.
+These calculations assume that the distribution has not changed over the `{r} nrow(max_rain)` years and will not change.
+
+## Notes
+
+- [**Name.**]{#name} The "extreme value" is the largest or smallest of a set, and "generalised" refers to the combination of the three types in one formula.
+  @Jenkinson1955 introduced this formula to meteorologists, and is often given the credit, but the Austrian applied mathematician Richard von Mises (1883–1953) had proposed it in 1936 [@vonMises1936].
+- **Fréchet.** Maurice Fréchet (1878–1973) was a French mathematician, best known for his work on abstract spaces.
+  @Frechet1927 found the limit that has his name a year before @FisherTippett1928 found all three.
+- **The limit theorem.** @FisherTippett1928 identified the three types.
+  Boris Gnedenko (1912–1995), a Soviet mathematician, gave the first complete proof, and found which distributions lead to each type [@Gnedenko1943].
+- [**Numerical care.**]{#numerical} The formulas divide by $\xi$, so rounding error is serious when $\xi$ is close to zero but not equal to it.
+  For example, `variance(dist_gev(0, 1, 1e-8))` gives 2.22 instead of 1.645, and `cdf(dist_gev(0, 1, 1e-17), x)` is 0.368 for any moderate `x`.
+  The density has the same problem, so a numerical search for the maximum likelihood estimates can stop at a tiny shape that is not the maximum, unless the shape is rounded.
+  A shape of exactly 0 is handled correctly, so use 0 instead of very small values.
+- **Further reading.** @Coles2001 is an introduction to the statistical methods, and @deHaanFerreira2006 cover the theory.
+  @KotzNadarajah2000 give a comprehensive account of the distributions.

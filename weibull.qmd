@@ -208,7 +208,7 @@ weakestLink({Plot, Inputs})
 Longer chains are weaker, and have distributions closer to the Weibull.
 If $\alpha = 1$, the links are Exponential and the Weibull is exact.
 @FisherTippett1928 showed that only three types of distribution are possible as limits for the smallest of many independent values, after changing the location and scale.
-The Weibull is one of them, and the others are the distributions of $-X$ when $X$ is [Gumbel](gumbel.qmd) or [Fréchet](generalised-extreme-value.qmd).
+The Weibull is one of them, and the others are the distributions of $-X$ when $X$ is [Gumbel](gumbel.qmd) or [Fréchet](generalised-extreme-value.qmd#frechet).
 
 ## Properties
 

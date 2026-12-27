@@ -1656,6 +1656,55 @@ export function weakestLink({ Plot, Inputs }) {
   });
 }
 
+// ---- The largest of n values, approaching a Generalised Extreme Value distribution ----
+
+export function blockMaxima({ Plot, Inputs }) {
+  // The parameters of each distribution, and the shape of the limit
+  const types = {
+    Normal: { name: "normal", par: { mu: 0, sigma: 1 }, shape: 0 },
+    Exponential: { name: "exponential", par: { rate: 1 }, shape: 0 },
+    Cauchy: { name: "cauchy", par: { location: 0, scale: 1 }, shape: 1 },
+    "Pareto(2, 1)": { name: "pareto", par: { shape: 2, scale: 1 }, shape: 0.5 },
+    "Beta(2, 2)": { name: "beta", par: { shape1: 2, shape2: 2 }, shape: -0.5 },
+    Uniform: { name: "uniform", par: { min: 0, max: 1 }, shape: -1 },
+  };
+  const type = Inputs.select(Object.keys(types), { label: "Distribution of each value" });
+  const size = Inputs.range([2, 500], { value: 10, step: 1, label: "Number of values n" });
+
+  return figure([type, size], (plots, summary) => {
+    const n = size.value;
+    const { name, par, shape } = types[type.value];
+    const { pdf, cdf, quantile } = distributions[name];
+    const gev = distributions["generalised-extreme-value"];
+    // The constants to subtract and divide by
+    const b = quantile(1 - 1 / n, par);
+    const a = 1 / (n * pdf(b, par));
+    const exact = (z) => a * n * pdf(b + a * z, par) * cdf(b + a * z, par) ** (n - 1);
+    const limit = (z) => gev.pdf(z, { location: 0, scale: 1, shape });
+    const xlim = [-4, 8];
+    const curves = [curve(exact, xlim), curve(limit, xlim)];
+    const { width, height } = plotSize(plots);
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Density of the standardised largest value",
+        ariaDescription: `Density of the standardised largest of ${n} ${type.value} values, and the Generalised Extreme Value density with shape ${shape}`,
+        x: { domain: xlim, label: "(Largest value − b) / a" },
+        y: { domain: [0, 1.08 * Math.max(...curves.flat().map((d) => d.y))], label: "Density" },
+        marks: [
+          line(Plot, curves[0], colours.reference, 1.5),
+          line(Plot, curves[1], colours.curve),
+        ],
+      })
+    );
+    summary.replaceChildren(
+      item(lineKey(colours.reference), `Exact, with a = ${format(a)} and b = ${format(b)}`),
+      item(lineKey(colours.curve), `GEV(0, 1, ${format(shape)})`)
+    );
+  });
+}
+
 // ---- Repeated random growth, approaching a Lognormal ----
 
 export function growthPaths({ Plot, Inputs }) {

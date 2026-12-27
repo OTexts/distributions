@@ -126,7 +126,7 @@ related:
     lhs: 1 - cdf1(X, location + scale * sqrt(1 / p - 1)) + cdf1(X, location - scale * sqrt(1 / p - 1))
     rhs: cdf1(dist_beta(1 / 2, 1 / 2), p)
   - to: generalised-extreme-value
-    name: Generalised extreme value
+    name: Generalised Extreme Value
     type: Limit
     text: 'If $M_n$ is the largest of $n$ independent $\text{Cauchy}(\mu, \sigma)$ variables, then $\pi M_n/(n\sigma)$ converges in distribution as $n \to \infty$ to the Fréchet distribution with cdf $e^{-1/x}$ for $x > 0$.'
     lhs: exp(1e9 * log(cdf1(X, 1e9 * scale * c(0.5, 1, 3) / pi)))

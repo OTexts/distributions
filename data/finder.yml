@@ -85,8 +85,9 @@ distributions:
     tails: [light, power]
     uses: [extremes]
     variants:
-      Fréchet: null
-      Reversed Weibull: null
+      Fréchet: frechet
+      Inverse Weibull: frechet
+      Reversed Weibull: reversed-weibull
   g-and-k:
     summary: A transformed Normal variable with separate parameters for skewness and for the weight of the tails.
     shape: [symmetric, right, left]
