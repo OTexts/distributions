@@ -192,6 +192,31 @@ related_distributions <- function(name) {
     knitr::kable(format = "pipe")
 }
 
+# The symbol of a parameter. Without a `symbol`, as for vectors and matrices, it is
+# whatever comes before the relation in the domain
+parameter_symbol <- function(p) {
+  p$symbol %||% sub(" ?(\\\\in|\\\\ge|\\\\le|\\\\text|<|>).*", "", p$domain)
+}
+
+# The notation for every distribution with a data file, for notation.qmd
+notation_table <- function() {
+  distributions <- distribution_data()
+  tibble::tibble(
+    file = names(distributions),
+    name = purrr::map_chr(distributions, "name"),
+    Distribution = chapter_link(file, name),
+    Notation = math(purrr::map_chr(distributions, "notation")),
+    Arguments = purrr::map_chr(distributions, \(d) {
+      toString(purrr::map_chr(d$parameters, \(p) {
+        paste0(math(parameter_symbol(p)), " (`", p$name, "`)")
+      }))
+    })
+  ) |>
+    dplyr::arrange(tolower(name)) |>
+    dplyr::select(Distribution, Notation, Arguments) |>
+    knitr::kable(format = "pipe")
+}
+
 # What the interactive figures need to know, for ojs_define()
 widget_data <- function(name) {
   d <- distribution_data(name)
