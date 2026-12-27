@@ -40,3 +40,41 @@ test_that("results for the log-uniform distribution are correct", {
   expect_equal(sum(digits), 1)
   expect_equal(round(digits[c(1, 9)], 2), c(0.30, 0.05))
 })
+
+test_that("the midrange has the variance given, and is better than the mean if n > 2", {
+  # Var(smallest) + Var(largest) + 2 Cov, for n variables on (0, 1)
+  midrange <- \(n) (2 * n + 2) / ((n + 1)^2 * (n + 2)) / 4
+  n <- 1:20
+  expect_equal(midrange(n), 1 / (2 * (n + 1) * (n + 2)))
+  # Independently, by integrating over the joint density of the two extremes
+  second_moment <- quad(\(y) sapply(y, \(y) {
+    quad(\(x) ((x + y) / 2)^2 * 5 * 4 * (y - x)^3, 0, y)
+  }), 0, 1)
+  expect_equal(second_moment - 1 / 4, midrange(5))
+  expect_equal(midrange(1:2), 1 / (12 * 1:2))
+  expect_true(all(midrange(3:20) < 1 / (12 * 3:20)))
+})
+
+test_that("moment estimators are much less accurate in large samples", {
+  withr::local_seed(1)
+  x <- matrix(runif(50 * 5000), nrow = 50)
+  largest <- apply(x, 2, max)
+  moment <- colMeans(x) + sqrt(3) * apply(x, 2, sd)
+  unbiased <- largest + (largest - apply(x, 2, min)) / 49
+  expect_gt(mean((moment - 1)^2), 5 * mean((unbiased - 1)^2))
+  expect_gt(mean(moment < largest), 0.1)
+})
+
+test_that("a log-uniform variable is equally likely to have each order of magnitude", {
+  X <- exp(dist_uniform(log(1), log(1000)))
+  expect_equal(diff(cdf1(X, 10^(0:3))), rep(1 / 3, 3))
+  # First digits
+  first <- sapply(1:9, \(d) sum(cdf1(X, (d + 1) * 10^(0:2)) - cdf1(X, d * 10^(0:2))))
+  expect_equal(first, log10(1 + 1 / 1:9))
+})
+
+test_that("1 - U is Uniform on (0, 1)", {
+  p <- c(0.1, 0.4, 0.8)
+  U <- dist_uniform(0, 1)
+  expect_equal(1 - cdf1(U, 1 - p), cdf1(U, p))
+})

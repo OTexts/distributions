@@ -81,7 +81,7 @@ facts:
 related:
   - to: uniform
     type: Location and scale
-    text: 'If $c > 0$, then $d + cX \sim \text{Uniform}(d + ca, d + cb)$. In particular, $U = (X - a)/(b - a) \sim \text{Uniform}(0, 1)$.'
+    text: 'If $c > 0$, then $d + cX \sim \text{Uniform}(d + ca, d + cb)$. In particular, $U = (X - a)/(b - a) \sim \text{Uniform}(0, 1)$, and $1 - U$ has the same distribution.'
     lhs: cdf1(X, x)
     rhs: cdf1(dist_uniform(3 + 2 * min, 3 + 2 * max), 3 + 2 * x)
   - to: beta
@@ -110,6 +110,12 @@ related:
     text: 'If $U \sim \text{Uniform}(0, 1)$, then $\tan\{\pi(U - \tfrac12)\} \sim \text{Cauchy}(0, 1)$.'
     lhs: cdf1(X, min + (max - min) * p)
     rhs: cdf1(dist_cauchy(0, 1), tan(pi * (p - 1 / 2)))
+  - to: normal
+    type: Transformation
+    text: 'If $U_1$ and $U_2$ are independent $\text{Uniform}(0, 1)$ variables, then $\sqrt{-2\log U_1}\cos(2\pi U_2) \sim \text{N}(0, 1)$.'
+    # If the cosine is negative, the product is below 1 and 2
+    lhs: sapply(1:2, \(z) 1 / 2 + 2 * quad(\(u) 1 - cdf1(X, min + (max - min) * exp(-(z / cos(2 * pi * u))^2 / 2)), 0, 1 / 4))
+    rhs: cdf1(dist_normal(0, 1), 1:2)
   - to: triangular
     type: Sum
     text: 'If $U_1$ and $U_2$ are independent $\text{Uniform}(0, 1)$ variables, then $U_1 + U_2$ has a Triangular distribution on $(0, 2)$ with mode 1.'

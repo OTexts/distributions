@@ -14,7 +14,7 @@ The Uniform distribution describes a quantity that is equally likely to be anywh
 Uniform variables on $(0, 1)$ are the starting point for simulating random values from every other distribution.
 We refer to a Uniform distribution between $a$ and $b$ as $\text{Uniform}(a, b)$, where $a < b$.
 It is also called the rectangular distribution, after the shape of the density.
-The [Discrete Uniform distribution](discrete-uniform.qmd), such as the result of rolling a fair die, is a different distribution.
+The [Discrete Uniform distribution](discrete-uniform.qmd), which describes the result of rolling a fair die, is a different distribution.
 
 ## Density
 
@@ -192,7 +192,7 @@ The variance of a rounding error is $\delta^2/12$.
 
 ## Properties
 
-**Maximum entropy.** Of all distributions on the interval $[a, b]$, the Uniform has the largest entropy.
+**Maximum entropy.** Of all continuous distributions on the interval $[a, b]$, the Uniform has the largest entropy.
 
 **Conditioning.** If $X \sim \text{Uniform}(a, b)$ is known to be in a smaller interval $(c, d)$, then $X$ is $\text{Uniform}(c, d)$.
 
@@ -211,9 +211,9 @@ The distribution of the average, $S/n$, is called the Bates distribution.
 Joseph Oscar Irwin (1898–1982) was a British statistician, and Philip Hall (1904–1982) was a British mathematician best known for his work on groups.
 They published separate derivations in 1927, but an equivalent formula had been given by Thomas Simpson in 1756, and by Lagrange and Laplace in the 1770s [@HwangChernDuh2020].
 Grace Bates (1914–1996) was an American mathematician.
-Since the Bates distribution only changes the scale of the Irwin–Hall distribution, it is just as old.
+The Bates distribution is a rescaled Irwin–Hall distribution, so the same early work covers both.
 
-**Products.** If $U_1,\dots,U_n$ are independent $\text{Uniform}(0, 1)$ variables, then $-\log\prod_i U_i \sim \text{Gamma}(n, 1)$.
+**Products.** If $U_1,\dots,U_n$ are independent $\text{Uniform}(0, 1)$ variables, then $-\log\prod_i U_i$ has a [Gamma distribution](gamma.qmd) with shape $n$ and rate 1.
 
 **Not an exponential family.** The support depends on the parameters, so the Uniform distribution is not a member of the [exponential family](families.qmd) when either limit is unknown.
 
@@ -224,7 +224,7 @@ $$
   f(x) = \frac{1}{x\log(b/a)}, \qquad a \le x \le b,
 $$
 and mean $(b - a)/\log(b/a)$.
-Values in $(1, 10)$, $(10, 100)$ and $(100, 1000)$ are then equally likely.
+If $a = 1$ and $b = 1000$, for example, values in $(1, 10)$, $(10, 100)$ and $(100, 1000)$ are equally likely.
 The log-uniform is often used to choose settings of a model that could vary over several orders of magnitude.
 Create one by transforming a Uniform distribution.
 
@@ -235,15 +235,15 @@ log_uniform <- exp(dist_uniform(log(1), log(1000)))
 cdf(log_uniform, c(10, 100))
 ```
 
-If $a$ and $b$ are powers of 10, the first significant digit of $X$ is $d$ with probability
+If $a$ and $b$ are integer powers of 10, the first significant digit of $X$ is $d$ with probability
 $$
   \log_{10}\left( 1 + \frac{1}{d} \right), \qquad d = 1,\dots,9,
 $$
 so 30% of values start with 1, and only 5% with 9.
 This is Benford's law, which is close to the distribution of first digits in many collections of numbers that cover several orders of magnitude.
-The law is named after Frank Benford (1883–1948), an American physicist who tested it on 20 sets of data in 1938.
-The astronomer Simon Newcomb (1835–1909) had already published the same formula [@Newcomb1881], after noticing that the first pages of books of logarithms were the most worn.
-@Hill1995 explains why the law arises when values come from a random mixture of distributions.
+The law is named after Frank Benford (1883–1948), an American physicist who tested the formula on 20 sets of data [@Benford1938].
+The astronomer Simon Newcomb (1835–1909) had already published the same probabilities [@Newcomb1881], after noticing that the first pages of books of logarithms were the most worn.
+@Hill1995 shows that the law also arises when values are pooled from many randomly chosen distributions, provided the choice does not favour any particular scale.
 
 ## Related distributions
 
@@ -265,7 +265,7 @@ General methods are described in [Estimation](estimation.qmd).
 
 The maximum likelihood estimates are the extreme values, $\hat{a} = x_{(1)}$ and $\hat{b} = x_{(n)}$.
 These estimates always give an interval that is too short.
-The unbiased estimators
+The minimum-variance unbiased estimators
 $$
   \tilde{a} = x_{(1)} - \frac{x_{(n)} - x_{(1)}}{n - 1}
   \qquad\text{and}\qquad
@@ -275,12 +275,15 @@ extend the interval at each end by the average gap between the ordered observati
 
 The support depends on the parameters, so the [standard large-sample theory](estimation.qmd#support-parameter) does not apply.
 The errors decrease in proportion to $1/n$ rather than $1/\sqrt{n}$.
-Moment estimators, $\bar{x} \pm s\sqrt{3}$, are much less accurate, and can give limits that exclude some of the observations.
+The moment estimators $\bar{x} \pm s\sqrt{3}$, where $s$ is the sample standard deviation, are much less accurate in large samples, and can give limits that exclude some of the observations.
+
+The minimum-variance unbiased estimator of the mean $(a + b)/2$ is the midrange, $(x_{(1)} + x_{(n)})/2$, not $\bar{x}$.
+The variance of the midrange is $(b - a)^2/\{2(n + 1)(n + 2)\}$, which is smaller than the variance of $\bar{x}$, $(b - a)^2/(12n)$, when $n > 2$.
 
 ### Known minimum
 
 If $a = 0$ is known, then $x_{(n)}/b$ has a $\text{Beta}(n, 1)$ distribution.
-An unbiased estimator of $b$ is $(n + 1)x_{(n)}/n$, and the interval from $x_{(n)}$ to $x_{(n)}\alpha^{-1/n}$ contains $b$ with probability $1 - \alpha$.
+The minimum-variance unbiased estimator of $b$ is $(n + 1)x_{(n)}/n$, and the interval from $x_{(n)}$ to $x_{(n)}\alpha^{-1/n}$ contains $b$ with probability $1 - \alpha$.
 The conjugate prior for $b$ is a [Pareto type I distribution](pareto.qmd).
 
 ## Example: times of day of earthquakes
@@ -334,7 +337,7 @@ ggplot(earthquakes, aes(x = hour)) +
 ```
 
 The largest vertical distance between the two is `{r} sprintf("%.3f", test$statistic)`.
-For this many independent Uniform observations, the distance would be less than `{r} sprintf("%.3f", limit)` with probability 0.95, so the data are consistent with a Uniform distribution.
+For this many independent Uniform observations, the distance would be less than `{r} sprintf("%.3f", limit)` with probability about 0.95, so the data are consistent with a Uniform distribution.
 
 ## Notes
 
