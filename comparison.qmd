@@ -1,3 +1,76 @@
 # Comparison tool {#sec-comparison .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+source("R/finder.R")
+source("R/lookup.R")
+distributions <- book_distributions()
+ojs_define(specs = comparison_spec(distributions))
+```
+
+@fig-comparison draws the densities or probability mass functions of any two of the univariate distributions in the book.
+They can have the same [mean and variance](describing.qmd#moments), so that the remaining differences are in shape, such as the skewness and the weight of the tails.
+
+```{r}
+#| label: comparison-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+# A Lognormal distribution with the same mean and variance as a Gamma distribution
+gamma <- dist_gamma(shape = 3, rate = 1)
+sigma2 <- log(1 + variance(gamma) / mean(gamma)^2)
+lognormal <- dist_lognormal(log(mean(gamma)) - sigma2 / 2, sqrt(sigma2))
+
+at <- seq(0, 10, length.out = 401)
+tibble::tibble(
+  x = rep(at, 2),
+  density = c(density(gamma, at)[[1]], density(lognormal, at)[[1]]),
+  Distribution = rep(c("Gamma", "Lognormal"), each = length(at))
+) |>
+  ggplot(aes(x = x, y = density, colour = Distribution)) +
+  geom_line() +
+  labs(x = "x", y = "Density f(x)")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+
+import {comparison} from "./js/lookup.js"
+```
+
+```{ojs}
+//| label: fig-comparison
+//| echo: false
+//| fig-cap: "Two distributions, initially a Gamma and a Lognormal distribution with the same mean and variance. A continuous distribution is shown by its density, and a discrete one by its probabilities, drawn as spikes. The table gives properties of the same distributions."
+
+comparison({Plot, Inputs}, specs)
+```
+
+## Matching the mean and variance {#matching}
+
+When **Match the mean and variance** is ticked, the second distribution is given the mean and variance of the first.
+The sliders for the parameters that are used to do this disappear, and the values are in the line of R code, rounded to four significant figures.
+Any other parameters, such as the degrees of freedom of a [Student's *t* distribution](student-t.qmd), keep their sliders.
+
+A message says when an exact match isn't possible.
+
+- A distribution with one parameter, such as the [Poisson](poisson.qmd), usually matches only the mean.
+- A parameter that must be a whole number, such as the size of a [Binomial distribution](binomial.qmd), usually makes the match approximate.
+- Some values are out of reach. For example, a [Beta distribution](beta.qmd) can't have a mean of 3, and a Binomial distribution always has a variance less than its mean.
+- The mean or variance of the first distribution might be infinite or not exist, as for the [Cauchy distribution](cauchy.qmd).
+
+## Reading the figure {#reading}
+
+The axes change to suit the distributions, and leave out most of a long tail.
+The 1% and 99% quantiles in the table show how far each tail extends.
+
+The height of a density is a probability per unit of $x$, and the height of a spike is a probability.
+The two are comparable when a discrete distribution on the integers is approximated by a continuous one, because the probability of an integer is close to the area under the density over an interval of width one around it.
+
+The [relationship map](relationship-map.qmd) shows which distributions are special cases or limits of others.

@@ -51,6 +51,9 @@ export function parameterInputs(Inputs, spec) {
       validate: (box) => valid(box, p),
     });
     input.noValidate = true; // or Enter would reject values between the steps
+    // The label is only for the box
+    const slider = input.querySelector("input[type=range]");
+    slider.setAttribute("aria-label", input.querySelector("label").textContent);
     const box = input.querySelector("input[type=number]");
     if (p.type === "real") box.removeAttribute("min");
     else box.min = p.type === "power" ? 1 : 0;

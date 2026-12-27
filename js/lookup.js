@@ -116,16 +116,48 @@ function fit(spec, dist, par, target, chosen, deadline) {
     if (!solution || solution.error > 1e-8 || !responds(solution.z)) continue;
     const result = change(solution.z);
     if (parameters.every((p) => (allowed[p.type] ?? allowed.positive)(result[p.name]))) return result;
-    // A count has to be rounded. Then choose the other parameter for the same mean
-    const rounded = { ...result };
-    parameters.forEach((p) => {
-      if (p.type === "count") rounded[p.name] = Math.max(1, Math.round(rounded[p.name]));
-    });
-    const others = chosen.filter((i) => spec.parameters[i].type !== "count");
-    const refitted = others.length === 1 ? fit(spec, dist, rounded, target, others, deadline) : rounded;
-    if (refitted && moments(dist, refitted)) return refitted;
+    if (parameters.some((p) => p.type === "count")) {
+      return wholeNumbers(spec, dist, result, target, chosen, deadline);
+    }
   }
   return null;
+}
+
+// How far a distribution is from a mean and standard deviation, or only from the mean
+function distanceFrom(dist, par, target, onlyMean = false) {
+  const m = par && moments(dist, par);
+  if (!m) return Infinity;
+  return Math.hypot((m.mean - target.mean) / target.sd, onlyMean ? 0 : Math.log(m.sd / target.sd));
+}
+
+// The closest match with whole numbers for the counts, found by rounding them and then
+// moving to a closer neighbour while there is one. If another parameter was also chosen, it
+// gives the same mean. Returns null if nothing is close
+function wholeNumbers(spec, dist, par, target, chosen, deadline) {
+  const counts = chosen.map((i) => spec.parameters[i]).filter((p) => p.type === "count");
+  const others = chosen.filter((i) => spec.parameters[i].type !== "count");
+  const candidate = (values) => {
+    if (values.some((v) => v < 1)) return { distance: Infinity };
+    const rounded = { ...par, ...Object.fromEntries(counts.map((p, i) => [p.name, values[i]])) };
+    const full = others.length === 1 ? fit(spec, dist, rounded, target, others, deadline) : rounded;
+    return { values, par: full, distance: distanceFrom(dist, full, target, chosen.length === 1) };
+  };
+  const steps = counts.reduce((all, _) => all.flatMap((s) => [-1, 0, 1].map((d) => [...s, d])), [[]]);
+  let values = counts.map((p) => Math.max(1, Math.round(par[p.name])));
+  let best = candidate(values);
+  // A few steps are enough, unless the numbers are enormous
+  for (let i = 0; i < 50 && performance.now() < deadline; i++) {
+    const next = steps
+      .map((step) => candidate(values.map((v, i) => v + step[i])))
+      .reduce((a, b) => (b.distance < a.distance ? b : a));
+    if (!(next.distance < best.distance)) break;
+    ({ values } = best = next);
+  }
+  if (!Number.isFinite(best.distance)) return null;
+  const m = moments(dist, best.par);
+  const near = Math.abs(m.mean - target.mean) < 0.25 * Math.max(m.sd, target.sd);
+  const similar = chosen.length === 1 || others.length === 1 || Math.abs(Math.log(m.sd / target.sd)) < 0.25;
+  return near && similar ? best.par : null;
 }
 
 // The parameters of a distribution which match a mean and standard deviation, starting from
@@ -153,8 +185,7 @@ export function matchMoments(spec, par, target) {
   const location = indices.find(isKind("location"));
   const scale = location === undefined ? undefined : indices.find(isKind("scale"));
   if (scale !== undefined) pairs.unshift([location, scale]);
-  // Two parameters if possible, and otherwise one, which only matches the mean
-  for (const chosen of [...pairs, ...indices.map((i) => [i])]) {
+  const match = (chosen) => {
     let result;
     if (scale !== undefined && chosen === pairs[0]) {
       const [a, b] = chosen.map((i) => spec.parameters[i].name);
@@ -163,16 +194,32 @@ export function matchMoments(spec, par, target) {
     } else {
       result = fit(spec, dist, par, target, chosen, deadline);
     }
-    if (result) {
-      const m = moments(dist, result);
-      const close = (a, b) => Math.abs(a - b) < 1e-6 * target.sd;
-      return {
-        par: result,
-        chosen: chosen.map((i) => spec.parameters[i].name),
-        mean: close(m.mean, target.mean),
-        sd: close(m.sd, target.sd),
-      };
+    if (!result) return null;
+    const m = moments(dist, result);
+    const close = (a, b) => Math.abs(a - b) < 1e-6 * target.sd;
+    return {
+      par: result,
+      chosen: chosen.map((i) => spec.parameters[i].name),
+      mean: close(m.mean, target.mean),
+      sd: close(m.sd, target.sd),
+      distance: distanceFrom(dist, result, target, chosen.length === 1),
+    };
+  };
+  // Two parameters if possible, and otherwise one, which only matches the mean. A parameter
+  // which must be a whole number is the last choice, as it can't match the mean exactly
+  const isCount = (i) => spec.parameters[i].type === "count";
+  const singles = [...indices.filter((i) => !isCount(i)), ...indices.filter(isCount)].map((i) => [i]);
+  for (const choices of [pairs, singles]) {
+    let best = null;
+    for (const chosen of choices) {
+      const result = match(chosen);
+      if (!result) continue;
+      if (result.mean && (result.sd || choices === singles)) return result;
+      if (!best || result.distance < best.distance) best = result;
+      // Good enough, unless every parameter is a whole number
+      if (best.mean && !chosen.every(isCount)) break;
     }
+    if (best) return best;
   }
   return null;
 }
@@ -239,16 +286,23 @@ export function comparison({ Plot, Inputs }, specs, defaults = ["gamma", "lognor
       } else {
         const result = matchMoments(second.spec, second.par, target);
         if (!result) {
-          message = `No ${second.spec.label} distribution with a mean of ${format(target.mean)} and a finite variance was found, so the sliders give its parameters.`;
+          const close = second.spec.parameters.some((p) => p.type === "count") ? "close to" : "of";
+          message = `No ${second.spec.label} distribution with a mean ${close} ${format(target.mean)} and a finite variance was found, so the sliders give its parameters.`;
         } else {
           second.par = result.par;
           chosen = result.chosen;
           const names = chosen.join(" and ");
+          const counts = chosen.filter(
+            (name) => second.spec.parameters.find((p) => p.name === name).type === "count"
+          );
+          const whole = `${counts.join(" and ")} must be ${counts.length > 1 ? "whole numbers" : "a whole number"}`;
           message =
             result.mean && result.sd
               ? `The mean and variance are equal, with ${names} chosen to match.`
               : chosen.length === 2
-                ? `The mean and variance are matched as closely as whole numbers allow, with ${names} chosen to match.`
+                ? result.mean
+                  ? `The mean is equal but the variance is not, with ${names} chosen to match, because ${whole}.`
+                  : `The mean and variance are close but not equal, with ${names} chosen to match, because ${whole}.`
                 : `Only the mean is ${result.mean ? "matched" : "close"}, with ${names} chosen to match.`;
         }
       }

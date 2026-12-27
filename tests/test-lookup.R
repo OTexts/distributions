@@ -266,6 +266,44 @@ test_that("distributions are matched on the mean and variance", {
   expect_equal(results$poisson[[1]]$chosen %||% list("lambda"), list("lambda"))
 })
 
+test_that("a parameter that must be a whole number gives the closest match", {
+  skip_if(Sys.which("node") == "", "node is not installed")
+  specs <- comparison_spec(book)
+  names(specs) <- purrr::map_chr(specs, "name")
+  match_to <- function(name, mean, sd) {
+    run_js(
+      paste(
+        "return lookup.matchMoments(input.spec, Object.fromEntries(",
+        "input.spec.parameters.map((p) => [p.name, p.default])), input.target)"
+      ),
+      list(spec = specs[[name]], target = list(mean = mean, sd = sd))
+    )
+  }
+  # The probability gives the mean exactly, even if the variance is out of reach
+  result <- match_to("binomial", 1, 1)
+  expect_true(result$mean)
+  expect_equal(result$par, list(size = 10, prob = 0.1), tolerance = 1e-6)
+  # The best size, from all of those with the same mean
+  target <- c(mean = 1.1972, sd = 0.7881)
+  size <- 2:50
+  sd <- sqrt(target[["mean"]] * (1 - target[["mean"]] / size))
+  result <- match_to("binomial", target[["mean"]], target[["sd"]])
+  expect_equal(result$par$size, size[which.min(abs(log(sd / target[["sd"]])))])
+  expect_true(result$mean)
+  expect_false(result$sd)
+  # Both of the parameters chosen are whole numbers
+  result <- match_to("hypergeometric", 3, sqrt(2.1))
+  dist <- do.call(dist_hypergeometric, result$par)
+  expect_equal(mean(dist), 3, tolerance = 0.01)
+  expect_equal(variance(dist), 2.1, tolerance = 0.01)
+  # The mean alone is better than a pair of whole numbers with the wrong variance
+  expect_equal(match_to("hypergeometric", 0.7, 0.05)$chosen, list("n"))
+  # There is time for the mean alone after a search over enormous numbers
+  expect_true(match_to("hypergeometric", 0.3, 0.001)$mean)
+  # The mean is out of reach
+  expect_null(match_to("hypergeometric", 1e-9, 1e-3))
+})
+
 test_that("the R code gives the initial comparison", {
   gamma <- dist_gamma(3, 1)
   sigma2 <- log(1 + variance(gamma) / mean(gamma)^2)
