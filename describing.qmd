@@ -300,7 +300,7 @@ The standard deviation has the same units as $X$.
 
 The probability of a value at least $k$ standard deviations from the mean is never more than $1/k^2$, for any $k > 0$ and any distribution with a finite, positive variance (**Chebyshev's inequality**).
 The actual probability is usually much smaller: for $k = 2$, the limit is 0.25, but the probability for a [Normal distribution](normal.qmd) is 0.046.
-The inequality is named after the Russian mathematician Pafnuty Chebyshev (1821–1894), who published it in 1867, but his French friend Jules Bienaymé (1796–1878) had done so in 1853 [@HeydeSeneta1972].
+The inequality is named after the Russian mathematician Pafnuty Chebyshev (1821–1894), who published it in 1867, but an equivalent result was implicit in an 1853 paper by his French friend Jules Bienaymé (1796–1878) [@HeydeSeneta1972].
 
 For positive variables, spread is often described relative to the mean by the **coefficient of variation**, $\sigma/\mu$, which has no units.
 
