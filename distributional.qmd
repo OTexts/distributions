@@ -220,6 +220,7 @@ mean(dist_gamma(3, 1) > dist_exponential(1))
 ```
 
 In contrast, `==` tests whether two distributions have the same type and parameters.
+The operators `&`, `|` and `!` combine Bernoulli distributions, but the events are treated as independent, so `dist > 5 & dist < 7` does not give the probability of the interval.
 
 Products and ratios of two distributions usually give an error, but some can be found by [transformation](transformed.qmd).
 

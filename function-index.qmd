@@ -1,3 +1,97 @@
 # Function index {#sec-function-index .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+These tables list the functions in version `{r} as.character(packageVersion("distributional"))` of **distributional**, with links to where they are explained.
+A name with a dotted underline is a link to the help page of the function.
+
+## Continuous distributions {#continuous}
+
+In `dist_normal()`, `mean` and `sd` are other names for `mu` and `sigma`.
+If a function has both `rate` and `scale`, only one of them is needed.
+
+```{r}
+#| label: continuous
+#| echo: false
+
+constructor_table("continuous")
+```
+
+## Discrete distributions {#discrete}
+
+The values of a Categorical distribution can be labels.
+The other distributions are for counts.
+
+```{r}
+#| label: discrete
+#| echo: false
+
+constructor_table("discrete")
+```
+
+## Multivariate distributions {#multivariate}
+
+```{r}
+#| label: multivariate
+#| echo: false
+
+constructor_table("multivariate")
+```
+
+## Building distributions {#building}
+
+Most of these create distributions from other distributions, from data, or from functions in another package.
+
+```{r}
+#| label: building
+#| echo: false
+
+constructor_table("building")
+```
+
+## Functions of a distribution {#functions}
+
+Here, `dist` is a vector of distributions.
+All of these functions except `has_symmetry()` and `variates()` are introduced in [The distributional package](distributional.qmd#functions).
+
+| Function                               | Explained in                                                                                       |
+| :------------------------------------- | :------------------------------------------------------------------------------------------------- |
+| `cdf(dist, q, tail, log)`              | [Distribution function](describing.qmd#cdf), [Values and distributions](distributional.qmd#values) |
+| `covariance(dist)`                     | [Mean, covariance and correlation](multivariate.qmd#covariance)                                    |
+| `density(dist, at, log)`               | [Density and mass functions](describing.qmd#density), [Values and distributions](distributional.qmd#values) |
+| `family(dist)`                         | [Functions of a distribution](distributional.qmd#functions)                                        |
+| `generate(dist, times)`                | [Simulation](distributional.qmd#simulation)                                                        |
+| `has_symmetry(dist)`                   | Whether the distribution is symmetric, judged from its type or a skewness of exactly zero. This can be wrong: the result is `FALSE` for `2 * dist_uniform(0, 1)` and `TRUE` for `dist_student_t(5, ncp = 1)` |
+| `hdr(dist, size, n)`                   | [Highest density regions](describing.qmd#hdr), [Intervals and regions](distributional.qmd#intervals), [Accuracy](distributional.qmd#accuracy) |
+| `hilo(dist, size)`                     | [Intervals and regions](distributional.qmd#intervals)                                              |
+| `kurtosis(dist)`                       | [Skewness and excess kurtosis](describing.qmd#skewness-kurtosis)                                   |
+| `likelihood(dist, sample, log)`        | [Likelihood](distributional.qmd#likelihood)                                                        |
+| `log_likelihood(dist, sample)`         | [Likelihood](distributional.qmd#likelihood), [Numerical fitting](estimation.qmd#numerical-fitting) |
+| `mean(dist)`                           | [Mean, median and mode](describing.qmd#averages), [Accuracy](distributional.qmd#accuracy)          |
+| `median(dist)`                         | [Mean, median and mode](describing.qmd#averages)                                                   |
+| `parameters(dist)`                     | [Functions of a distribution](distributional.qmd#functions)                                        |
+| `quantile(dist, p, tail, log)`         | [Quantile function](describing.qmd#quantiles), [Values and distributions](distributional.qmd#values) |
+| `skewness(dist)`                       | [Skewness and excess kurtosis](describing.qmd#skewness-kurtosis)                                   |
+| `support(dist)`                        | [Random variables and support](describing.qmd#support)                                             |
+| `variance(dist)`                       | [Variance and other moments](describing.qmd#moments), [Accuracy](distributional.qmd#accuracy)      |
+| `variates(dist)`                       | Names of the variables in a multivariate distribution, or `NULL` if they have none. The names are set with `variates(dist) <- value` |
+
+## Operators and tests {#operators}
+
+| Function                               | Explained in                                                                                       |
+| :------------------------------------- | :------------------------------------------------------------------------------------------------- |
+| `c()`, `[`                             | [Vectors of distributions](distributional.qmd#vectors)                                             |
+| `+`, `-`, `sum()`                      | [Arithmetic and comparisons](distributional.qmd#arithmetic), [Sums and convolutions](convolved.qmd) |
+| `*`, `/`, `^`, `exp()`, `log()`, `sqrt()`, `abs()` | [Arithmetic and comparisons](distributional.qmd#arithmetic), [Operators and functions](transformed.qmd#operators) |
+| `<`, `<=`, `>`, `>=`, `==`, `!=`       | [Arithmetic and comparisons](distributional.qmd#arithmetic)                                        |
+| `!`, `&`, `|`                          | "Not", "and" and "or" for Bernoulli distributions, such as `dist > 5`. The events are treated as independent |
+| `is.na()`                              | [Missing and invalid values](distributional.qmd#missing)                                           |
+| `is_distribution(x)`                   | `TRUE` if `x` is a vector of distributions                                                         |
+| `is_hdr(x)`, `is_hilo(x)`              | `TRUE` if `x` is a result of `hdr()` or `hilo()`                                                   |
+
+The equivalent functions in base R, such as `dnorm()`, are in [Comparison with base R](distributional.qmd#base-r).

@@ -47,9 +47,11 @@ colours <- c(
 
 math <- function(x) paste0("$", x, "$")
 
-# Link to a chapter. links.lua removes the link if it hasn't been written
+# Link to a chapter, or to a section such as "describing#cdf". links.lua removes the
+# link if the chapter hasn't been written
 chapter_link <- function(to, name = NULL) {
-  paste0("[", name %||% stringr::str_to_sentence(to), "](", to, ".qmd)")
+  file <- sub("(#|$)", ".qmd\\1", to)
+  paste0("[", name %||% stringr::str_to_sentence(to), "](", file, ")")
 }
 
 # The facts in the order they are always listed. The survival and hazard
@@ -214,6 +216,82 @@ notation_table <- function() {
   ) |>
     dplyr::arrange(tolower(name)) |>
     dplyr::select(Distribution, Notation, Arguments) |>
+    knitr::kable(format = "pipe")
+}
+
+# Chapters, or sections, for functions whose names differ from the chapter's file. A
+# data file with the function as its constructor takes priority. Only for
+# function-index.qmd
+constructor_chapters <- c(
+  dist_cdf = "from-data",
+  dist_degenerate = "special-cases",
+  dist_density = "from-data",
+  dist_gev = "generalised-extreme-value",
+  dist_gh = "g-and-k",
+  dist_gk = "g-and-k",
+  dist_gpd = "generalised-pareto",
+  dist_horseshoe = "mixtures",
+  dist_inverse_exponential = "inverse-gamma",
+  dist_missing = "distributional#missing",
+  dist_mixture = "mixtures",
+  dist_percentile = "from-data",
+  dist_quantile = "from-data",
+  dist_sample = "from-data",
+  dist_studentized_range = "studentised-range",
+  dist_wrap = "distributional#building"
+)
+
+# The heading of a section, or of a chapter without the word "distribution". NULL if
+# the chapter doesn't exist yet
+heading <- function(to) {
+  to <- strsplit(to, "#")[[1]]
+  file <- here::here(paste0(to[1], ".qmd"))
+  if (!file.exists(file)) {
+    return(NULL)
+  }
+  id <- if (length(to) > 1) to[2] else paste0("sec-", to[1])
+  title <- stringr::str_match(readLines(file), paste0("^#+ (.*?) \\{#", id, "[ }]"))[, 2]
+  title <- title[!is.na(title)]
+  if (length(to) > 1) title else sub(" distributions?$", "", title)
+}
+
+# Every function that creates distributions, with its type and where it is explained.
+# A new function is assumed to have a chapter of the same name
+constructors <- function() {
+  distributions <- distribution_data()
+  in_data <- setNames(names(distributions), purrr::map_chr(distributions, "constructor"))
+  parts <- yaml::read_yaml(here::here("_quarto.yml"))$book$chapters |>
+    purrr::keep(is.list) |>
+    purrr::map(\(p) setNames(rep(p$part, length(p$chapters)), p$chapters)) |>
+    unlist()
+  tibble::tibble(
+    name = sort(grep("^dist_", getNamespaceExports("distributional"), value = TRUE)),
+    to = dplyr::coalesce(
+      in_data[name],
+      constructor_chapters[name],
+      gsub("_", "-", sub("^dist_", "", name))
+    ),
+    part = parts[paste0(sub("#.*", "", to), ".qmd")],
+    type = dplyr::case_when(
+      grepl("^Multivariate", part) ~ "multivariate",
+      grepl("continuous", part) ~ "continuous",
+      grepl("discrete", part) ~ "discrete",
+      .default = "building"
+    )
+  )
+}
+
+# One table of function-index.qmd
+constructor_table <- function(type) {
+  rows <- constructors()
+  rows <- rows[rows$type == type, ]
+  tibble::tibble(
+    Function = purrr::map_chr(rows$name, \(f) {
+      arguments <- names(formals(getExportedValue("distributional", f)))
+      paste0("`", f, "(", toString(arguments), ")`")
+    }),
+    `Explained in` = purrr::map_chr(rows$to, \(to) chapter_link(to, heading(to)))
+  ) |>
     knitr::kable(format = "pipe")
 }
 
