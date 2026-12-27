@@ -2159,3 +2159,66 @@ export function fStatistics({ Plot, Inputs }) {
     );
   });
 }
+
+// ---- A zero-inflated Poisson, and a Poisson or Negative Binomial to compare ----
+
+export function zeroInflation({ Plot, Inputs }) {
+  const types = ["Poisson", "Negative Binomial"];
+  const inflation = Inputs.range([0, 0.9], {
+    value: 0.3,
+    step: 0.01,
+    label: "Inflation probability ω",
+  });
+  const rate = Inputs.range([0.5, 12], { value: 4, step: 0.1, label: "Poisson mean λ" });
+  const compare = Inputs.select(types, { label: "Compare with" });
+  const xlim = [0, 25];
+
+  return figure([inflation, rate, compare], (plots, summary) => {
+    const omega = inflation.value;
+    const lambda = rate.value;
+    const poisson = (x) => distributions.poisson.pdf(x, { lambda });
+    const inflated = mass((x) => omega * (x === 0) + (1 - omega) * poisson(x), xlim);
+    const mean = (1 - omega) * lambda;
+    const size = (1 - omega) / omega;
+    const prob = 1 / (1 + omega * lambda);
+    // Without inflation, the limit of the Negative Binomial is the same Poisson
+    const other = mass(
+      compare.value === types[0] || omega === 0
+        ? poisson
+        : (x) => distributions["negative-binomial"].pdf(x, { size, prob }),
+      xlim
+    );
+    const { width, height } = plotSize(plots);
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Zero-inflated Poisson probabilities, and those of another distribution",
+        ariaDescription: `Inflation probability ${omega} and Poisson mean ${lambda}, compared with a ${compare.value} distribution`,
+        x: { domain: xlim, label: "x" },
+        y: {
+          domain: [0, 1.08 * Math.max(...[...inflated, ...other].map((d) => d.y))],
+          label: "Probability f(x)",
+        },
+        marks: [
+          ...spikes(Plot, inflated, colours.curve),
+          Plot.dot(other, {
+            x: "x",
+            y: "y",
+            r: 5,
+            stroke: colours.reference,
+            strokeWidth: 1.5,
+          }),
+        ],
+      })
+    );
+    const key = element("span", "widget-dot");
+    key.style.border = `1.5px solid ${colours.reference}`;
+    summary.replaceChildren(
+      item(dotKey(colours.curve), "Zero-inflated Poisson"),
+      item(key, compare.value),
+      item(`P(X = 0) = ${format(inflated[0].y)} and ${format(other[0].y)}`),
+      item(`Inflated mean ${format(mean)}, variance ${format(mean * (1 + omega * lambda))}`)
+    );
+  });
+}

@@ -537,7 +537,7 @@ Mixing counts with different means gives a variance larger than the mean.
 - [**Overdispersion.**]{#overdispersion} Counts often vary more than a Poisson distribution allows, because the rate is not constant or the events are not independent, as with the [drownings](#prussian-army) above.
   The [Negative Binomial](negative-binomial.qmd) and [Poisson-Inverse Gaussian](poisson-inverse-gaussian.qmd) distributions allow for a rate that varies.
 - [**Extra zeros.**]{#extra-zeros} If zeros are more common than $e^{-\lambda}$, a **zero-inflated Poisson** distribution may be suitable.
-  See [Inflated distributions](inflated.qmd).
+  See [Inflated distributions](inflated.qmd#counts).
 - [**Missing zeros.**]{#missing-zeros} Sometimes zeros cannot be observed, such as when counting the people in each occupied house.
   The **zero-truncated Poisson** distribution has probabilities $f(x)/(1 - e^{-\lambda})$ for $x = 1, 2, \dots$, and mean $\lambda/(1 - e^{-\lambda})$.
   See [Truncated distributions](truncated.qmd).

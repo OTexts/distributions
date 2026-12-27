@@ -1,3 +1,556 @@
 # Inflated distributions {#sec-inflated .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+Inflation adds probability to one value of a distribution, usually zero.
+**Zero-inflated** distributions describe counts with more zeros than a [Poisson](poisson.qmd) or [Negative Binomial](negative-binomial.qmd) distribution allows, and amounts that are often exactly zero, such as daily rainfall or insurance claims.
+
+## Definition {#definition}
+
+Let $Y$ be a variable with the original distribution, called the **base distribution**.
+The inflated variable $X$ is equal to a fixed value $c$ with probability $\omega$, the **inflation probability**, and otherwise has the distribution of $Y$.
+So the distribution of $X$ is a [mixture](mixtures.qmd) of two distributions, one of which puts all its probability on $c$.
+The inflation probability satisfies $0 < \omega < 1$, except where $\omega = 0$ (no inflation) is mentioned.
+
+If $Y$ is discrete with mass function $f_Y(x)$, then $X$ is also discrete, with mass function
+$$
+  f(x) = \begin{cases}
+    \omega + (1 - \omega)f_Y(c) & \text{if } x = c, \\
+    (1 - \omega)f_Y(x)          & \text{if } x \ne c.
+  \end{cases}
+$$
+
+If $Y$ is continuous, then $X$ has a [mixed distribution](describing.qmd#support), with $\text{P}(X = c) = \omega$ and density $(1 - \omega)f_Y(x)$ elsewhere.
+
+## Properties {#properties}
+
+In this table, $Y$ has cdf $F_Y$, quantile function $Q_Y$, mean $\mu_Y$, variance $\sigma_Y^2$, moment generating function $M_Y$, and probability generating function $G_Y$ for counts, where these exist.
+The last column describes how **distributional** finds each property.
+
+| Property of $X$ | Value | In **distributional** |
+| :-- | :---- | :--- |
+| Cdf | $(1 - \omega)F_Y(x)$ if $x < c$, $\omega + (1 - \omega)F_Y(x)$ if $x \ge c$ | Exact |
+| Mean | $\omega c + (1 - \omega)\mu_Y$ | Exact |
+| Variance | $(1 - \omega)\sigma_Y^2 + \omega(1 - \omega)(\mu_Y - c)^2$ | Exact if $c = 0$, otherwise `NA` |
+| $r$th moment about zero | $\omega c^r + (1 - \omega)\text{E}[Y^r]$ | Not available |
+| Moment generating function | $\omega e^{ct} + (1 - \omega)M_Y(t)$ | Not available |
+| Probability generating function | $\omega s^c + (1 - \omega)G_Y(s)$ | Not available |
+| Quantiles | See below | Exact |
+| Highest density region | | Exact for counts, unreliable for mixed distributions |
+| Random values | | Simulated |
+
+"Exact" means that no error is added to the calculations for the base distribution.
+The skewness and kurtosis follow from the [moments about zero](describing.qmd#moments), but are not available either.
+
+**Quantiles.** The cdf jumps by at least $\omega$ at $c$, so many quantiles can be equal to $c$.
+If $Y$ is never negative and $c = 0$, then for $0 < p < 1$,
+$$
+  Q(p) = \begin{cases}
+    0 & \text{if } p \le F(0), \\
+    Q_Y\left(\dfrac{p - \omega}{1 - \omega}\right) & \text{otherwise.}
+  \end{cases}
+$$
+
+**Overdispersion.** If $\mu_Y > 0$, inflation at zero reduces the mean, but increases the ratio of the variance to the mean:
+$$
+  \frac{\text{Var}(X)}{\text{E}[X]} = \frac{\sigma_Y^2}{\mu_Y} + \omega\mu_Y.
+$$
+
+## Using distributional {#using}
+
+`dist_inflated()` takes the base distribution, the inflation probability $\omega$ (`prob`) and the inflated value $c$ (`x`, zero by default).
+
+```{r}
+#| label: create
+
+counts <- dist_inflated(dist_poisson(3), prob = 0.2)
+rainfall <- dist_inflated(dist_gamma(shape = 0.8, rate = 0.25), prob = 0.5)
+c(counts, rainfall)
+```
+
+The inflation probability is not printed, but is given by `parameters()`.
+
+::: {.callout-warning}
+## Density at the inflated value
+
+For a continuous base distribution, `density()` adds $\omega$ to the density $(1 - \omega)f_Y(c)$.
+The result is neither a probability nor a density, and here is infinite:
+
+```{r}
+#| label: density-at-zero
+
+density(rainfall, 0)
+cdf(rainfall, 0)
+```
+
+When the base distribution is positive, use `cdf()` at zero to find $\text{P}(X = 0)$.
+The sum is harmless only if $f_Y(c) = 0$, as for a Gamma distribution with shape greater than 1.
+:::
+
+The same problem affects `log_likelihood()`, so zeros need [separate treatment](#continuous-estimation), and `hdr()`, but not `hilo()`, which uses quantiles.
+
+```{webr}
+#| echo: true
+dist <- dist_inflated(dist_poisson(3), prob = 0.2)
+mean(dist)
+variance(dist)
+density(dist, 0:3)
+quantile(dist, c(0.2, 0.5, 0.9))
+generate(dist, 10)
+```
+
+## Zero-inflated counts {#counts}
+
+The **zero-inflated Poisson** distribution, often called ZIP, has a $\text{Poisson}(\lambda)$ base distribution.
+The **zero-inflated Negative Binomial**, or ZINB, has a Negative Binomial base distribution, with size $n$ and mean $\mu$.
+
+| | Zero-inflated Poisson | Zero-inflated Negative Binomial |
+| :-- | :--- | :--- |
+| $\text{P}(X = 0)$ | $\omega + (1 - \omega)e^{-\lambda}$ | $\omega + (1 - \omega)\left(\frac{n}{n + \mu}\right)^n$ |
+| Mean | $(1 - \omega)\lambda$ | $(1 - \omega)\mu$ |
+| Variance | $(1 - \omega)\lambda(1 + \omega\lambda)$ | $(1 - \omega)\mu(1 + \omega\mu + \mu/n)$ |
+
+A zero-inflated Poisson variable is also a Poisson variable with a random mean, which is either 0 or $\lambda$.
+For the Negative Binomial, the random mean has a [Gamma distribution](gamma.qmd), so both are overdispersed.
+The mean and variance cannot tell them apart: a Negative Binomial distribution with size $(1 - \omega)/\omega$ and mean $(1 - \omega)\lambda$ has the same mean and variance as the zero-inflated Poisson.
+
+@fig-zip compares the zero-inflated Poisson with this Negative Binomial distribution, or with the Poisson distribution before inflation.
+When $\lambda$ is large, the zero-inflated Poisson has one mode at zero and another near $\lambda$.
+
+```{r}
+#| label: zip-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+omega <- 0.3
+lambda <- 4
+x <- 0:25
+zip <- data.frame(
+  x,
+  y = density(dist_inflated(dist_poisson(lambda), prob = omega), x)[[1]]
+)
+poisson <- data.frame(x, y = density(dist_poisson(lambda), x)[[1]])
+# Same mean and variance as the zero-inflated Poisson
+negative_binomial <- data.frame(
+  x,
+  y = density(
+    dist_negative_binomial((1 - omega) / omega, 1 / (1 + omega * lambda)),
+    x
+  )[[1]]
+)
+ggplot(zip, aes(x, y)) +
+  geom_segment(aes(yend = 0), colour = "#0072B2", linewidth = 1) +
+  geom_point(colour = "#0072B2", size = 2) +
+  # Replace poisson with negative_binomial for the other comparison
+  geom_point(data = poisson, shape = 1, size = 3) +
+  labs(x = "x", y = "Probability f(x)")
+```
+
+```{ojs}
+//| echo: false
+
+import {zeroInflation} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-zip
+//| echo: false
+//| fig-cap: >-
+//|   Probabilities of a zero-inflated Poisson distribution (spikes), and of either the Poisson distribution before inflation or the Negative Binomial distribution with the same mean and variance (open circles).
+
+zeroInflation({Plot, Inputs})
+```
+
+## Hurdle models {#hurdle}
+
+A **hurdle model** treats all zeros alike [@Mullahy1986].
+The variable is zero with probability $\theta$, and otherwise has a count distribution $f_Y$ [truncated](truncated.qmd) to positive values:
+$$
+  f(x) = \begin{cases}
+    \theta & \text{if } x = 0, \\
+    (1 - \theta)\dfrac{f_Y(x)}{1 - f_Y(0)} & \text{if } x > 0.
+  \end{cases}
+$$
+In a zero-inflated model, zeros have two sources: the point mass and the base distribution.
+For example, some people have no insurance and cannot claim, while others are insured but happen not to claim.
+
+With the same base distribution, the zero-inflated model is the hurdle model with $\theta = \omega + (1 - \omega)f_Y(0)$.
+So counts alone cannot show whether there are two kinds of zero.
+The differences are that
+
+- a hurdle model can also have fewer zeros than the base distribution, called **zero deflation**, when $\theta < f_Y(0)$; the matching $\omega$ would be negative, which `dist_inflated()` does not allow
+- the two parts of a hurdle model can be estimated separately
+- the models are not equivalent, in general, when the parameters depend on predictors.
+
+@MinAgresti2002 compare the two approaches, and regard zero-inflated models as more natural when part of the population must have a zero.
+
+In **distributional**, a hurdle model is an inflated distribution with a truncated base.
+
+```{r}
+#| label: hurdle
+
+dist_inflated(dist_truncated(dist_poisson(3), lower = 1), prob = 0.4) |>
+  density(0:3)
+```
+
+## Continuous distributions {#continuous}
+
+If the base distribution is continuous and positive, every zero comes from the point mass.
+The zero-inflated and hurdle models are then the same, and $\omega = \text{P}(X = 0)$.
+The [Gamma](gamma.qmd), [Weibull](weibull.qmd) and [Lognormal](lognormal.qmd) distributions are common choices for the positive values.
+A [Tweedie distribution](tweedie.qmd) with power between 1 and 2 is an alternative with a probability at zero of its own.
+
+### The rectified Normal distribution {#rectified}
+
+If $Y \sim \text{N}(\mu, \sigma^2)$, then $X = \max(0, Y)$ has a **rectified Normal** distribution, in which all negative values are replaced by zero.
+This is an inflated distribution whose base is a [Normal distribution](normal.qmd) truncated to positive values, with $\omega = \text{P}(Y \le 0) = \Phi(-\mu/\sigma)$, where $\Phi$ is the standard Normal cdf.
+
+```{r}
+#| label: rectified
+
+dist_rectified_normal <- function(mu, sigma) {
+  normal <- dist_normal(mu, sigma)
+  dist_inflated(dist_truncated(normal, lower = 0), prob = cdf(normal, 0))
+}
+rectified <- dist_rectified_normal(1, 2)
+mean(rectified)
+variance(rectified)
+```
+
+With $z = \mu/\sigma$, and $\phi$ the standard Normal density,
+$$
+  \begin{aligned}
+    \text{E}[X]   & = \mu\Phi(z) + \sigma\phi(z), \\
+    \text{E}[X^2] & = (\mu^2 + \sigma^2)\Phi(z) + \mu\sigma\phi(z).
+  \end{aligned}
+$$
+The $p$ quantile is $\max(0, \mu + \sigma\Phi^{-1}(p))$.
+There is no separate parameter for the zeros: $\mu$ and $\sigma$ determine both the probability of zero and the distribution of the positive values.
+
+**Censoring.** The likelihood is the same as for Normal data that are [left-censored](estimation.qmd#censoring) at zero, but the interpretation differs.
+A censored zero stands for an unknown negative value, and the mean of interest is usually $\mu$.
+A rectified zero is the actual value, such as no spending, and the mean of interest is $\text{E}[X]$.
+The corresponding regression model is the **Tobit model** [@Tobin1958].
+
+## Estimation {#estimation}
+
+Let $x_1,\dots,x_m$ be independent observations with mean $\bar{x}$, of which $m_0$ are zero.
+
+### Zero-inflated Poisson {#zip-estimation}
+
+If the proportion of zeros, $m_0/m$, is more than $e^{-\bar{x}}$, the expected proportion for a Poisson distribution with the same mean, the maximum likelihood estimates satisfy
+$$
+  \begin{aligned}
+    \frac{\hat\lambda}{1 - e^{-\hat\lambda}} & = \frac{m\bar{x}}{m - m_0}, \\
+    \hat\omega                               & = 1 - \frac{\bar{x}}{\hat\lambda}.
+  \end{aligned}
+$$
+The first equation, which has to be solved numerically, matches the mean of the zero-truncated Poisson distribution to the mean of the positive counts.
+The fitted probability of zero is exactly $m_0/m$.
+If zeros are no more common than expected, the estimates are $\hat\omega = 0$ and $\hat\lambda = \bar{x}$, on the [boundary](estimation.qmd#boundary) of the parameter values.
+
+```{r}
+#| label: fit-zip
+
+fit_zip <- function(x) {
+  p0 <- mean(x == 0)
+  if (p0 <= exp(-mean(x))) {
+    return(dist_inflated(dist_poisson(mean(x)), prob = 0))
+  }
+  positive_mean <- mean(x[x > 0])
+  lambda <- uniroot(
+    \(l) l / -expm1(-l) - positive_mean,
+    c(1e-8, positive_mean),
+    tol = 1e-10
+  )$root
+  dist_inflated(dist_poisson(lambda), prob = 1 - mean(x) / lambda)
+}
+```
+
+@Lambert1992 used the expectation–maximisation (EM) algorithm, treating the source of each zero as missing data, for a regression model in which $\lambda$ and $\omega$ depend on predictors.
+
+For the zero-inflated Negative Binomial, the log-likelihood can be maximised [numerically](estimation.qmd#numerical-fitting), but $\hat\omega$ can be zero or poorly determined, because a small size also gives many zeros.
+
+### Continuous base distributions {#continuous-estimation}
+
+For a positive, continuous base distribution, the likelihood separates into two parts, unless $\omega$ depends on the other parameters as in the rectified Normal distribution.
+The estimate $\hat\omega$ is the proportion of zeros, and the other parameters are estimated from the positive values alone.
+The log-likelihood is
+$$
+  \begin{aligned}
+    & m_0\log\omega + (m - m_0)\log(1 - \omega) \\
+    & \quad {} + \sum_{x_i > 0} \log f_Y(x_i).
+  \end{aligned}
+$$
+
+### Testing for inflation {#testing}
+
+The hypothesis $\omega = 0$ is on the boundary, which [halves the p-value](estimation.qmd#boundary) of a likelihood ratio test in large samples when the statistic is positive.
+A score test for the Poisson distribution [@vandenBroek1995] needs only the Poisson estimate of the probability of zero, $p_0 = e^{-\bar{x}}$.
+The statistic
+$$
+  \frac{(m_0 - mp_0)^2}{mp_0(1 - p_0 - \bar{x}p_0)}
+$$
+has approximately a [Chi-squared distribution](chi-squared.qmd) with 1 degree of freedom if there is no inflation.
+Large values can also be due to zero deflation.
+
+A small p-value rejects the Poisson distribution, but does not establish that the zeros are inflated, as the drownings data below show.
+
+## Example: extra zeros or overdispersion {#example}
+
+Two sets of counts have more zeros than a Poisson distribution allows.
+
+- The `nitrofen` data in the **boot** package, which comes with R, are from an experiment on the toxicity of a herbicide to the water flea *Ceriodaphnia dubia* [@BailerOris1994].
+  The counts are the numbers of live offspring in the second brood of each of 50 animals.
+- The numbers of drownings in the Prussian army, for 14 corps in each of 33 years, are used in the [Poisson](poisson.qmd#prussian-army) and [Negative Binomial](negative-binomial.qmd#drownings) chapters.
+
+The function `fit_negative_binomial()` is defined in the [Negative Binomial chapter](negative-binomial.qmd#estimation).
+
+```{r}
+#| label: fit-negative-binomial
+#| include: false
+
+fit_negative_binomial <- function(x) {
+  mu <- mean(x)
+  minus_log_lik <- function(log_size) {
+    size <- exp(log_size)
+    dist <- dist_negative_binomial(size, size / (size + mu))
+    -sum(density(dist, x, log = TRUE)[[1]])
+  }
+  size <- exp(optimize(minus_log_lik, c(-7, 10))$minimum)
+  dist_negative_binomial(size, size / (size + mu))
+}
+```
+
+```{r}
+#| label: count-fits
+#| message: false
+
+library(dplyr)
+library(tidyr)
+
+data(nitrofen, package = "boot")
+data(hkdeaths, package = "Horsekicks")
+
+count_data <- list(Offspring = nitrofen$brood2, Drownings = hkdeaths$drown)
+count_fits <- tibble(data = names(count_data), x = count_data) |>
+  reframe(
+    model = c("Poisson", "Zero-inflated Poisson", "Negative Binomial"),
+    dist = c(
+      dist_poisson(mean(x[[1]])),
+      fit_zip(x[[1]]),
+      fit_negative_binomial(x[[1]])
+    ),
+    parameters = c(1, 2, 2),
+    log_lik = purrr::map_dbl(density(dist, x[[1]], log = TRUE), sum),
+    aic = 2 * parameters - 2 * log_lik,
+    zeros = sum(x[[1]] == 0),
+    expected_zeros = length(x[[1]]) * unlist(density(dist, 0)),
+    .by = data
+  )
+count_fits |> select(data, model, aic, zeros, expected_zeros)
+```
+
+```{r}
+#| label: count-numbers
+#| include: false
+
+aic <- count_fits |>
+  select(data, model, aic) |>
+  pivot_wider(names_from = model, values_from = aic)
+offspring <- filter(count_fits, data == "Offspring")
+drownings <- filter(count_fits, data == "Drownings")
+zip <- \(fits) parameters(fits$dist[2])
+omega <- c(zip(offspring)$p, zip(drownings)$p)
+# Likelihood ratio test of the Poisson against the zero-inflated Poisson
+lr <- 2 * (drownings$log_lik[2] - drownings$log_lik[1])
+p_value <- pchisq(lr, 1, lower.tail = FALSE) / 2
+# The best zero-inflated Negative Binomial, from two starting values
+fit_zinb <- function(x) {
+  minus_log_lik <- function(par) {
+    omega <- plogis(par[1])
+    f <- dnbinom(x, exp(par[2]), mu = exp(par[3]))
+    -sum(log(omega * (x == 0) + (1 - omega) * f))
+  }
+  starts <- list(c(-2, 1, 1), c(-1, 3, 2))
+  fits <- purrr::map(starts, \(start) {
+    optim(start, minus_log_lik, control = list(maxit = 5000, reltol = 1e-12))
+  })
+  best <- fits[[which.min(purrr::map_dbl(fits, "value"))]]
+  c(omega = plogis(best$par[1]), size = exp(best$par[2]), log_lik = -best$value)
+}
+zinb <- purrr::map(count_data, fit_zinb)
+zero_doses <- table(nitrofen$conc[nitrofen$brood2 == 0])
+stopifnot(
+  aic$`Zero-inflated Poisson`[1] < aic$`Negative Binomial`[1] - 50,
+  aic$`Zero-inflated Poisson`[2] > aic$`Negative Binomial`[2] + 50,
+  all(count_fits$zeros > 2 * count_fits$expected_zeros | count_fits$model != "Poisson"),
+  p_value < 1e-4,
+  # Same as the zero-inflated Poisson for the offspring, and the Negative Binomial
+  # for the drownings
+  abs(zinb$Offspring["log_lik"] - offspring$log_lik[2]) < 0.01,
+  zinb$Offspring["size"] > 1e4,
+  abs(zinb$Drownings["log_lik"] - drownings$log_lik[3]) < 0.01,
+  zinb$Drownings["omega"] < 1e-3,
+  identical(names(zero_doses), c("235", "310")),
+  max(nitrofen$conc) == 310
+)
+```
+
+```{r}
+#| label: fig-counts
+#| code-fold: true
+#| fig-asp: 0.55
+#| fig-cap: "Numbers of offspring in the second brood of 50 water fleas, and of drownings in 462 corps-years (bars), with the expected numbers from two fitted distributions (points)."
+#| fig-alt: >-
+#|   Two bar charts of counts with points for the fitted distributions.
+#|   For the drownings, the bars decrease smoothly on both sides of a peak at three, and the Negative Binomial points follow them closely, while the zero-inflated Poisson points are too low at one and two, too high from four to seven, and too low from eight.
+#|   For the offspring, there is a tall bar at zero, only two counts from one to seven, and a second group of bars from eight to fifteen, highest at twelve.
+#|   The zero-inflated Poisson points follow that pattern, but the Negative Binomial points decrease steadily from zero.
+
+library(ggplot2)
+
+observed <- tibble(data = names(count_data), x = count_data) |>
+  unnest(x)
+expected <- count_fits |>
+  filter(model != "Poisson") |>
+  reframe(
+    x = 0:16,
+    y = lengths(count_data)[data] * density(dist, x)[[1]],
+    .by = c(data, model)
+  )
+ggplot(observed, aes(x)) +
+  geom_bar(width = 0.8, fill = "#56B4E9", alpha = 0.6) +
+  geom_point(aes(y = y, colour = model), data = expected) +
+  facet_wrap(vars(data), scales = "free_y") +
+  scale_colour_manual(
+    values = c("Negative Binomial" = "#0072B2", "Zero-inflated Poisson" = "#E69F00")
+  ) +
+  labs(x = "Count", y = "Frequency", colour = "Distribution")
+```
+
+@fig-counts shows that extra zeros can have different explanations.
+
+- **Offspring.** The zero-inflated Poisson distribution is much better than the Negative Binomial, with an estimated inflation probability of `{r} sprintf("%.2f", omega[1])`.
+  Animals either had no offspring or had about `{r} round(mean(nitrofen$brood2[nitrofen$brood2 > 0]))`.
+  All `{r} sum(zero_doses)` zeros were at the two highest concentrations of the herbicide, so a model should include the concentration.
+- **Drownings.** The zero-inflated Poisson distribution has a higher likelihood than the Poisson (the p-value is less than 0.0001), but the Negative Binomial is far better, because large counts are also too common for a Poisson distribution.
+
+The AIC is $-2\ell + 2k$, where $\ell$ is the maximised log-likelihood and $k$ is the number of parameters, so the best model has the smallest value.
+The zero-inflated Negative Binomial does not improve the better fit for either data set.
+
+## Example: daily rainfall {#rain}
+
+The file [`melbourne_daily_rain.csv`](data/melbourne_daily_rain.csv) contains the rainfall in Melbourne, in millimetres, for each day from 1981 to 2010 [@GHCN2012; @GHCNdaily].
+This example uses the winter months of June to August.
+Successive days are [not independent](geometric.qmd#dry-spells), so the likelihoods are used only as a guide.
+
+```{r}
+#| label: rain
+#| message: false
+
+library(lubridate)
+library(readr)
+
+rain <- read_csv("data/melbourne_daily_rain.csv") |>
+  filter(month(date) %in% 6:8) |>
+  pull(rain)
+wet <- rain[rain > 0]
+omega <- mean(rain == 0)
+
+# `base` is a function giving the base distribution for a vector of parameters
+fit_base <- function(base, start) {
+  fit <- optim(start, \(par) -sum(density(base(par), wet, log = TRUE)[[1]]))
+  dist_inflated(base(fit$par), prob = omega)
+}
+rectified_fit <- optim(c(0, 1), \(par) {
+  dist <- dist_normal(par[1], exp(par[2]))
+  -sum(rain == 0) * log(cdf(dist, 0)) - sum(density(dist, wet, log = TRUE)[[1]])
+})$par
+rain_fits <- tibble(
+  model = c("Gamma", "Weibull", "Lognormal", "Rectified Normal"),
+  dist = c(
+    fit_base(\(p) dist_gamma(exp(p[1]), exp(p[2])), c(0, -1)),
+    fit_base(\(p) dist_weibull(exp(p[1]), exp(p[2])), c(0, 1)),
+    fit_base(\(p) dist_lognormal(p[1], exp(p[2])), c(0, 0)),
+    dist_rectified_normal(rectified_fit[1], exp(rectified_fit[2]))
+  ),
+  # The point mass has no effect on the densities of the positive values
+  log_lik = sum(rain == 0) * log(unlist(cdf(dist, 0))) +
+    purrr::map_dbl(density(dist, wet, log = TRUE), sum),
+  days_over_30 = length(rain) * (1 - unlist(cdf(dist, 30)))
+)
+rain_fits |> select(-dist)
+```
+
+```{r}
+#| label: rain-numbers
+#| include: false
+
+over_30 <- sum(rain > 30)
+ratio <- setNames(rain_fits$days_over_30 / over_30, rain_fits$model)
+stopifnot(
+  length(rain) == 30 * 92,
+  which.max(rain_fits$log_lik) == 3,
+  which.min(rain_fits$log_lik) == 4,
+  abs(unlist(cdf(rain_fits$dist, 0)) - omega) < 0.05,
+  ratio["Lognormal"] > 3,
+  ratio["Gamma"] < 0.15,
+  ratio["Weibull"] < 0.35,
+  ratio["Rectified Normal"] < 0.001
+)
+```
+
+There was no rain on `{r} round(100 * omega)`% of the `{r} length(rain)` days, and more than 30 mm on only `{r} over_30`.
+The column `days_over_30` has the expected numbers of days with more than 30 mm.
+
+```{r}
+#| label: fig-rain
+#| code-fold: true
+#| fig-asp: 0.55
+#| fig-cap: "Proportion of winter days in Melbourne with rainfall of at most each amount, 1981–2010, and two fitted cdfs."
+#| fig-alt: >-
+#|   Cdfs of daily rainfall from 0 to 20 millimetres.
+#|   The observed cdf starts with a jump to just over 0.5 at zero, then rises steeply and levels off.
+#|   The inflated Gamma cdf is a little below the observed cdf up to about 5 millimetres and then agrees with it.
+#|   The rectified Normal cdf starts slightly higher, but rises much too slowly, and is well below the observed cdf from about 0.5 to 6 millimetres.
+
+amounts <- seq(0, 20, by = 0.1)
+curves <- rain_fits |>
+  filter(model %in% c("Gamma", "Rectified Normal")) |>
+  reframe(x = amounts, y = cdf(dist, amounts)[[1]], .by = model) |>
+  mutate(model = recode_values(model, "Gamma" ~ "Inflated Gamma", default = model)) |>
+  bind_rows(tibble(model = "Observed", x = amounts, y = ecdf(rain)(amounts + 1e-6)))
+ggplot(curves, aes(x, y, colour = model)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(
+    values = c(
+      "Inflated Gamma" = "#0072B2",
+      Observed = "#56B4E9",
+      "Rectified Normal" = "#E69F00"
+    )
+  ) +
+  labs(x = "Rainfall (mm)", y = "Cumulative probability", colour = NULL)
+```
+
+@fig-rain shows that the rectified Normal distribution fits badly.
+Its probability of no rain is about right, but the positive part of a Normal distribution has the wrong shape.
+The other models have a separate parameter for the zeros, but none of them fits everywhere.
+The Lognormal has the highest likelihood, but gives too many days with more than 30 mm, while the Gamma and Weibull give too few.
+
+## Notes
+
+- [**Name.**]{#name} @Lambert1992 called the distribution the "zero-inflated Poisson", or ZIP, but it is older.
+  According to @Greene1994, @Mullahy1986 used the same model under the name "with zeros", taken from a 1969 book by Johnson and Kotz.
+  The rectified Normal is named after the rectifier, an electrical device that lets current flow in only one direction.
+  The Tobit model is named after James Tobin (1918–2002), an American economist, with an ending that echoes the related probit model.
+- [**Inflation at other values.**]{#other-values} Any value can be inflated, such as one for the number of items in an order, or 100% for a test score.
+  `dist_inflated()` can be applied twice to inflate two values.
+- **Further reading.** @MinAgresti2002 review models for counts and amounts with many zeros.

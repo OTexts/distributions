@@ -369,8 +369,8 @@ These operations all involve limits or unusual values, and are easily confused.
 - [**Inflation**](inflated.qmd) adds probability to a single value.
 
 @fig-rectified compares the first and third.
-A rectified distribution is an inflated truncated distribution.
-A similar combination, a zero-truncated distribution for the positive counts with a separate probability of zero, is called a **hurdle model**.
+A [rectified distribution](inflated.qmd#rectified) is an inflated truncated distribution.
+A similar combination, a zero-truncated distribution for the positive counts with a separate probability of zero, is called a [**hurdle model**](inflated.qmd#hurdle).
 
 ```{r}
 #| label: fig-rectified
