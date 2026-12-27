@@ -37,7 +37,9 @@ test_that("live R code has the packages that its distributions need", {
     dist_inverse_gaussian = "actuar",
     dist_multivariate_normal = "mvtnorm",
     dist_multivariate_t = "mvtnorm",
-    dist_dirichlet = "LaplacesDemon"
+    dist_dirichlet = "LaplacesDemon",
+    dist_gk = "gk",
+    dist_gh = "gk"
   )
   for (chapter in fs::dir_ls(here::here(), glob = "*.qmd")) {
     text <- paste(readLines(chapter, warn = FALSE), collapse = "\n")

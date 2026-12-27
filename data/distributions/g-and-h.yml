@@ -1,0 +1,150 @@
+# See README.md in this folder for the fields. The other distribution in the chapter is in
+# g-and-k.yml
+
+name: g-and-h
+chapter: g-and-k
+aliases: [Generalised g-and-h distribution]
+part: Univariate continuous
+constructor: dist_gh
+notation: '\text{g-and-h}(A, B, g, h)'
+parameters:
+  - name: A
+    symbol: 'A'
+    label: A
+    title: Location
+    domain: '-\infty < A < \infty'
+    type: real
+    range: [-5, 5]
+    step: 0.1
+    default: 0
+  - name: B
+    symbol: 'B'
+    label: B
+    title: Scale
+    domain: 'B > 0'
+    range: [0.5, 5]
+    step: 0.1
+    default: 1
+  - name: g
+    symbol: 'g'
+    label: g
+    title: Skewness
+    domain: '-\infty < g < \infty'
+    type: real
+    range: [-2, 2]
+    step: 0.1
+    default: 0.5
+  - name: h
+    symbol: 'h'
+    label: h
+    title: Tails
+    domain: 'h \ge 0'
+    range: [0, 1]
+    step: 0.05
+    default: 0.2
+axes: {xlim: [-10, 10], ylim: [0, 0.8]}
+support:
+  tex: 'x \in (-\infty, \infty)'
+  lower: -.inf
+  upper: .inf
+# distributional inverts the quantile function numerically, with an error of about 1e-5
+tolerance: 1.0e-4
+facts:
+  density:
+    tex: 'f(x) = \dfrac{\phi(z)}{T\,''(z)}'
+    note: 'where $\phi$ is the standard Normal density and $z$ is the solution of $T(z) = x$, with $T$ and its derivative given [above](#density)'
+    r: |
+      sapply(x, \(x) {
+        z <- uniroot(\(z) A + B * (1 + 0.8 * tanh(g * z / 2)) * z * exp(h * z^2 / 2) - x, c(-1, 1), extendInt = "upX", tol = 1e-12)$root
+        slope <- B * exp(h * z^2 / 2) * ((1 + 0.8 * tanh(g * z / 2)) * (1 + h * z^2) + 0.4 * g * z / cosh(g * z / 2)^2)
+        stats::dnorm(z) / slope
+      })
+  cdf:
+    tex: 'F(x) = \Phi(z)'
+    note: 'where $\Phi$ is the standard Normal cdf and $T(z) = x$'
+    r: |
+      sapply(x, \(x) {
+        z <- uniroot(\(z) A + B * (1 + 0.8 * tanh(g * z / 2)) * z * exp(h * z^2 / 2) - x, c(-1, 1), extendInt = "upX", tol = 1e-12)$root
+        stats::pnorm(z)
+      })
+  quantile:
+    tex: 'Q(p) = A + B\left\{ 1 + c\tanh\left( \tfrac12 gz \right) \right\} z\,e^{hz^2/2}'
+    note: 'where $z = \Phi^{-1}(p)$ and $c = 0.8$'
+    r: '{z <- stats::qnorm(p); A + B * (1 + 0.8 * tanh(g * z / 2)) * z * exp(h * z^2 / 2)}'
+  mean:
+    tex: '\displaystyle\int_{-\infty}^\infty T(z)\phi(z)\,dz'
+    when: 'h < 1'
+    note: Otherwise, the mean does not exist
+    r: 'quad(\(z) (A + B * (1 + 0.8 * tanh(g * z / 2)) * z * exp(h * z^2 / 2)) * stats::dnorm(z), -12 / sqrt(1 - h), 12 / sqrt(1 - h))'
+    r_when: h < 1
+    r_otherwise: NaN
+  median:
+    tex: 'A'
+    r: A
+  mode:
+    tex: 'A'
+    when: 'g = 0'
+    note: Otherwise, there is no closed form
+    r: A
+    r_when: g == 0
+  variance:
+    tex: '\displaystyle\int_{-\infty}^\infty T(z)^2\phi(z)\,dz - \mu^2'
+    when: 'h < \tfrac12'
+    note: 'where $\mu$ is the mean. Infinite if $\frac12 \le h < 1$. Otherwise, the variance does not exist'
+    r: 'quad(\(z) (A + B * (1 + 0.8 * tanh(g * z / 2)) * z * exp(h * z^2 / 2))^2 * stats::dnorm(z), -12 / sqrt(1 - 2 * h), 12 / sqrt(1 - 2 * h)) - quad(\(z) (A + B * (1 + 0.8 * tanh(g * z / 2)) * z * exp(h * z^2 / 2)) * stats::dnorm(z), -12 / sqrt(1 - h), 12 / sqrt(1 - h))^2'
+    r_when: h < 1 / 2
+    r_otherwise: if (h < 1) Inf else NaN
+  skewness:
+    tex: null
+    note: 'and exists only if $h < \frac13$. The skewness is 0 if $g = 0$'
+    r: 'skewness_from(\(r) quad(\(z) ((1 + 0.8 * tanh(g * z / 2)) * z * exp(h * z^2 / 2))^r * stats::dnorm(z), -12 / sqrt(1 - r * h), 12 / sqrt(1 - r * h)))'
+    r_when: h < 1 / 3
+  kurtosis:
+    tex: null
+    note: 'except for [$g = 0$](#symmetric-moments). Finite only if $h < \frac14$'
+    r: 'kurtosis_from(\(r) quad(\(z) ((1 + 0.8 * tanh(g * z / 2)) * z * exp(h * z^2 / 2))^r * stats::dnorm(z), -12 / sqrt(1 - r * h), 12 / sqrt(1 - r * h)))'
+    r_when: h < 1 / 4
+  entropy:
+    tex: null
+  moment:
+    tex: '\displaystyle\int_{-\infty}^\infty T(z)^r\phi(z)\,dz'
+    note: 'for $r = 1, 2, \dots$ with $r < 1/h$'
+    r: 'quad(\(z) (A + B * (1 + 0.8 * tanh(g * z / 2)) * z * exp(h * z^2 / 2))^r * stats::dnorm(z), -12 / sqrt(1 - r * h), 12 / sqrt(1 - r * h))'
+    r_when: r * h < 1
+  cumulant:
+    tex: null
+  mgf:
+    text: 'No closed form. If $h > 0$, $\text{E}[e^{tX}]$ is infinite for all $t \ne 0$'
+  cf:
+    tex: null
+related:
+  - to: g-and-k
+    name: g-and-h
+    type: Location and scale
+    text: 'If $b \ne 0$, then $a + bX \sim \text{g-and-h}(a + bA, \lvert b\rvert B, \pm g, h)$, with the sign of $b$ for $\pm$.'
+    lhs: 1 - cdf1(X, (x - 3) / -2) # a = 3 and b = -2
+    rhs: cdf1(dist_gh(3 - 2 * A, 2 * B, -g, h), x)
+    tolerance: 1.0e-4
+  - to: normal
+    type: Special case
+    text: 'If $g = h = 0$, then $X \sim \text{N}(A, B^2)$.'
+    lhs: quantiles(dist_gh(A, B, 0, 0), p)
+    rhs: quantiles(dist_normal(A, B), p)
+  - to: normal
+    type: Transformation
+    text: '$T(Z) \sim \text{g-and-h}(A, B, g, h)$ if $Z \sim \text{N}(0, 1)$.'
+    lhs: quantiles(X, p)
+    rhs: '{z <- quantiles(dist_normal(0, 1), p); A + B * (1 + 0.8 * tanh(g * z / 2)) * z * exp(h * z^2 / 2)}'
+  - to: g-and-k
+    type: Shared case
+    name: g-and-k
+    text: 'If $h = 0$, then $X \sim \text{g-and-k}(A, B, g, 0)$.'
+    lhs: quantiles(dist_gh(A, B, g, 0), p)
+    rhs: quantiles(dist_gk(A, B, g, 0), p)
+tests:
+  - {A: 0, B: 1, g: 0.5, h: 0.2}
+  - {A: 3, B: 2, g: -1, h: 0.1}
+  - {A: -2, B: 0.7, g: 0, h: 0}
+  - {A: 1, B: 3, g: 0, h: 0.6}
+  - {A: 0, B: 1, g: 1.5, h: 0.3}
+  - {A: 2, B: 1, g: 0.3, h: 1.2}

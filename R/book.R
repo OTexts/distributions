@@ -11,6 +11,8 @@ distribution_data <- function(name = NULL) {
   # YAML such as [0.2, 10] is read as a list, because the types differ
   as_numbers <- function(x) if (is.list(x)) unlist(x) else x
   d <- yaml::read_yaml(here::here("data/distributions", paste0(name, ".yml")))
+  # Two distributions can share a chapter
+  d$chapter <- d$chapter %||% name
   d$parameters <- lapply(d$parameters, \(p) {
     p$range <- as_numbers(p$range)
     p
@@ -189,10 +191,11 @@ key_facts <- function(name) {
 }
 
 related_distributions <- function(name) {
-  related <- distribution_data(name)$related
+  d <- distribution_data(name)
+  related <- d$related
   tibble::tibble(
     Distribution = purrr::map_chr(related, \(r) {
-      if (r$to == name) distribution_data(name)$name else chapter_link(r$to, r$name)
+      if (r$to == d$chapter) r$name %||% d$name else chapter_link(r$to, r$name)
     }),
     Type = purrr::map_chr(related, "type"),
     Relationship = purrr::map_chr(related, "text")
@@ -210,7 +213,7 @@ parameter_symbol <- function(p) {
 notation_table <- function() {
   distributions <- distribution_data()
   tibble::tibble(
-    file = names(distributions),
+    file = purrr::map_chr(distributions, "chapter"),
     name = purrr::map_chr(distributions, "name"),
     Distribution = chapter_link(file, name),
     Notation = math(purrr::map_chr(distributions, "notation")),
@@ -265,7 +268,10 @@ heading <- function(to) {
 # A new function is assumed to have a chapter of the same name
 constructors <- function() {
   distributions <- distribution_data()
-  in_data <- setNames(names(distributions), purrr::map_chr(distributions, "constructor"))
+  in_data <- setNames(
+    purrr::map_chr(distributions, "chapter"),
+    purrr::map_chr(distributions, "constructor")
+  )
   parts <- yaml::read_yaml(here::here("_quarto.yml"))$book$chapters |>
     purrr::keep(is.list) |>
     purrr::map(\(p) setNames(rep(p$part, length(p$chapters)), p$chapters)) |>

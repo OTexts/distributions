@@ -121,6 +121,18 @@ related:
     lhs: cdf1(dist_lognormal(mu, 1e-6), exp(mu) * (1 + 1e-6 * qnorm(p)))
     rhs: p
     tolerance: 1.0e-5
+  - to: g-and-k
+    name: g-and-k
+    type: Transformation
+    text: 'If $Z \sim \text{N}(0, 1)$, then $A + B\{1 + 0.8\tanh(\frac12 gZ)\}Z(1 + Z^2)^k \sim \text{g-and-k}(A, B, g, k)$.'
+    lhs: '{z <- (quantiles(X, p) - mu) / sigma; 3 + 2 * (1 + 0.8 * tanh(0.5 * z / 2)) * z * (1 + z^2)^0.2}'
+    rhs: quantiles(dist_gk(3, 2, 0.5, 0.2), p)
+  - to: g-and-k
+    name: g-and-h
+    type: Transformation
+    text: 'If $Z \sim \text{N}(0, 1)$, then $A + B\{1 + 0.8\tanh(\frac12 gZ)\}Ze^{hZ^2/2} \sim \text{g-and-h}(A, B, g, h)$.'
+    lhs: '{z <- (quantiles(X, p) - mu) / sigma; 3 + 2 * (1 + 0.8 * tanh(0.5 * z / 2)) * z * exp(0.2 * z^2 / 2)}'
+    rhs: quantiles(dist_gh(3, 2, 0.5, 0.2), p)
   - to: uniform
     type: Transformation
     text: '$\Phi\{(X - \mu)/\sigma\} \sim \text{Uniform}(0, 1)$.'

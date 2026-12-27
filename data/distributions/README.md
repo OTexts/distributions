@@ -1,6 +1,7 @@
 # Distribution data
 
 One file per distribution, with the same name as its chapter: `gamma.yml` goes with `gamma.qmd`.
+A chapter on two distributions has a file for each, and the one with another name says which chapter it is in, as in `chapter: g-and-k`.
 Each supplies the key facts table, the interactive figures, the table of related distributions and the tests.
 
 - `facts`: each has `tex` (displayed), and optionally `when` (a condition), `note`, and `r`.

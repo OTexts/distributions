@@ -85,12 +85,21 @@ distributions:
       Fréchet: null
       Reversed Weibull: null
   g-and-k:
-    summary: A transformed Normal variable with separate parameters for skewness and kurtosis.
+    summary: A transformed Normal variable with separate parameters for skewness and for the weight of the tails.
     shape: [symmetric, right, left]
-    tails: [light, heavy] # for the g-and-k. The g-and-h can have power-law tails
+    tails: [light, heavy]
     uses: [measurements, extremes]
     variants:
-      g-and-h: null
+      Tukey lambda: quantile-functions
+      Generalised lambda: quantile-functions
+      Metalog: quantile-functions
+  g-and-h:
+    summary: Similar to the g-and-k, but the tails can be heavy enough for the mean and variance not to exist.
+    shape: [symmetric, right, left]
+    tails: [light, heavy, power] # close to a power law if h > 0, but only exact if h = 1
+    uses: [measurements, extremes]
+    variants:
+      Tukey g-and-h: tukey-g-and-h
 
   # Positive values
   exponential:

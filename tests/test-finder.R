@@ -9,7 +9,8 @@ test_that("every distribution has a complete entry", {
   expect_setequal(names(found), names(entries))
   for (name in names(finder_yaml$distributions)) {
     e <- finder_yaml$distributions[[name]]
-    expect_true(file.exists(here::here(paste0(name, ".qmd"))), label = name)
+    chapter <- entries[[name]]$chapter %||% name
+    expect_true(file.exists(here::here(paste0(chapter, ".qmd"))), label = name)
     expect_in(c("summary", "shape", "tails", "uses"), names(e))
     expect_in(
       names(e),
@@ -24,7 +25,7 @@ test_that("every distribution has a complete entry", {
 
 test_that("variants are covered in the section given", {
   for (name in names(found)) {
-    chapter <- readLines(here::here(paste0(name, ".qmd")))
+    chapter <- readLines(here::here(paste0(entries[[name]]$chapter, ".qmd")))
     # Without links and other markup
     simplify <- \(x) tolower(gsub("\\]\\([^)]*\\)|[[*$^]", "", x))
     text <- simplify(paste(chapter, collapse = "\n"))

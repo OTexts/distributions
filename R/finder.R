@@ -21,7 +21,8 @@ finder_data <- function() {
   extra <- yaml::read_yaml(here::here("data/finder.yml"))$distributions
   d <- distribution_data()
   chapters <- unlist(yaml::read_yaml(here::here("_quarto.yml"))$book$chapters)
-  names <- intersect(tools::file_path_sans_ext(chapters), names(d))
+  position <- match(purrr::map_chr(d, "chapter"), tools::file_path_sans_ext(chapters))
+  names <- names(d)[order(position)]
   missing <- setdiff(names, names(extra))
   if (length(missing) > 0) {
     stop("No entry in data/finder.yml for ", toString(missing))
@@ -133,7 +134,7 @@ finder_list <- function(entries = finder_data()) {
         paste("Other names:", toString(italic_t(without_distribution(e$facts$aliases))))
       },
       if (length(e$variants) > 0) {
-        paste("Also covers:", toString(variant_links(name, e$variants)))
+        paste("Also covers:", toString(variant_links(e$facts$chapter, e$variants)))
       }
     )
     paste0(
@@ -144,7 +145,7 @@ finder_list <- function(entries = finder_data()) {
       "\n\n",
       "::: {.finder-text}\n",
       "**",
-      chapter_link(name, e$facts$name),
+      chapter_link(e$facts$chapter, e$facts$name),
       "**\n\n",
       e$summary,
       "\n\n",
@@ -164,14 +165,14 @@ finder_list <- function(entries = finder_data()) {
 name_index <- function(entries = finder_data()) {
   names <- purrr::imap(entries, \(e, name) {
     aliases <- without_distribution(e$facts$aliases)
-    main <- chapter_link(name, e$facts$name)
+    main <- chapter_link(e$facts$chapter, e$facts$name)
     list(
       name = c(e$facts$name, aliases, names(e$variants)),
       text = c(
         main,
         if (length(aliases) > 0) paste0(italic_t(aliases), ": ", main),
         if (length(e$variants) > 0) {
-          paste0(variant_links(name, e$variants), ": ", e$facts$name)
+          paste0(variant_links(e$facts$chapter, e$variants), ": ", e$facts$name)
         }
       )
     )

@@ -7,10 +7,10 @@ test_that("every distribution with a data file is in the table", {
   expect_length(rows, length(entries))
   for (name in names(entries)) {
     d <- entries[[name]]
-    row <- rows[grepl(paste0("](", name, ".qmd)"), rows, fixed = TRUE)]
+    link <- paste0("[", d$name, "](", d$chapter, ".qmd)")
+    row <- rows[grepl(link, rows, fixed = TRUE)]
     expect_length(row, 1)
     expected <- c(
-      paste0("[", d$name, "]"),
       math(d$notation),
       purrr::map_chr(d$parameters, \(p) {
         paste0(math(parameter_symbol(p)), " (`", p$name, "`)")

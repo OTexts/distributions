@@ -432,6 +432,91 @@ function tweedieTail(x, par, tail) {
   );
 }
 
+// The g-and-h and g-and-k distributions, where x = A + B * T(z) for a standard Normal
+// variable z, and T(z) = {1 + c * tanh(g * z / 2)} * z * H(z). `tail` gives log(H(z))
+// and its derivative, and `finite` is whether the rth moment is finite
+const SKEW = 0.8; // c, which is nearly always fixed
+function transformedNormal({ tail, finite, spread, ...others }) {
+  const transform = (z, par) => {
+    const { log, slope } = tail(z, par);
+    const u = (par.g * z) / 2;
+    const skew = 1 + SKEW * Math.tanh(u);
+    const change = Math.abs(u) > 300 ? 0 : (SKEW * u) / Math.cosh(u) ** 2;
+    const height = Math.exp(log);
+    return { value: skew * z * height, log, factor: skew * (1 + z * slope) + change };
+  };
+  const quantileAt = (z, par) => par.A + par.B * transform(z, par).value;
+  // The density at the point that z gives
+  const density = (z, par) => {
+    const { log, factor } = transform(z, par);
+    return Math.exp((-z * z) / 2 - log) / (Math.sqrt(2 * Math.PI) * par.B * factor);
+  };
+  // The value of z that gives x, by bisection
+  const inverse = (x, par) => {
+    const y = (x - par.A) / par.B;
+    if (y === 0) return 0;
+    const sign = Math.sign(y);
+    const before = (z) => sign * transform(sign * z, par).value < Math.abs(y);
+    let upper = 1;
+    while (before(upper) && upper < 1e3) upper *= 2;
+    let lower = 0;
+    for (let i = 0; i < 200 && upper - lower > 1e-15 * upper; i++) {
+      const middle = (lower + upper) / 2;
+      if (before(middle)) lower = middle;
+      else upper = middle;
+    }
+    return (sign * (lower + upper)) / 2;
+  };
+  // E[T(Z)^r], by the trapezoidal rule
+  const moment = (r, par) => {
+    const limit = 12 * spread(r, par);
+    const n = 20000;
+    let sum = 0;
+    for (let i = -n; i <= n; i++) {
+      const z = (limit * i) / n;
+      const { value } = transform(z, par);
+      if (value !== 0) sum += Math.sign(value) ** r * Math.exp(r * Math.log(Math.abs(value)) - (z * z) / 2);
+    }
+    return (sum * limit) / n / Math.sqrt(2 * Math.PI);
+  };
+  const standard = { mu: 0, sigma: 1 };
+  return {
+    pdf: (x, par) => density(inverse(x, par), par),
+    cdf: (x, par) => distributions.normal.cdf(inverse(x, par), standard),
+    survival: (x, par) => distributions.normal.survival(inverse(x, par), standard),
+    quantile(p, par) {
+      if (p <= 0) return -Infinity;
+      if (p >= 1) return Infinity;
+      return quantileAt(distributions.normal.quantile(p, standard), par);
+    },
+    mean: (par) =>
+      !finite(1, par) ? NaN : par.g === 0 ? par.A : par.A + par.B * moment(1, par),
+    sd(par) {
+      if (!finite(1, par)) return NaN;
+      return finite(2, par) ? par.B * Math.sqrt(moment(2, par) - moment(1, par) ** 2) : Infinity;
+    },
+    // Every local maximum of the density
+    mode(par) {
+      const f = (z) => density(z, par);
+      const step = 0.02 / Math.max(1, Math.abs(par.g));
+      const modes = [];
+      for (let z = -8; z < 8; z += step) {
+        if (!(f(z) > f(z - step) && f(z) >= f(z + step))) continue;
+        let [lower, upper] = [z - step, z + step];
+        for (let i = 0; i < 100; i++) {
+          const third = (upper - lower) / 3;
+          if (f(lower + third) < f(upper - third)) lower += third;
+          else upper -= third;
+        }
+        const mode = (lower + upper) / 2;
+        modes.push(quantileAt(Math.abs(mode) < 1e-6 ? 0 : mode, par));
+      }
+      return modes;
+    },
+    ...others,
+  };
+}
+
 // The range of k standard Normal variables, or the largest of m independent ranges. The
 // cdf and density are found at the points of a grid by the trapezoidal rule, which is
 // very accurate for a smooth function that is negligible at both ends, and interpolated
@@ -618,6 +703,29 @@ export const distributions = {
     sd: ({ scale }) => (scale * Math.PI) / Math.sqrt(3),
     axis: ({ location, scale }) => [location - 7 * scale, location + 7 * scale],
   },
+  "g-and-h": transformedNormal({
+    tail: (z, { h }) => ({ log: (h * z * z) / 2, slope: h * z }),
+    finite: (r, { h }) => r * h < 1,
+    spread: (r, { h }) => 1 / Math.sqrt(1 - r * h),
+    axis: ({ A, B }) => [A - 6 * B, A + 6 * B],
+  }),
+  "g-and-k": transformedNormal({
+    tail: (z, { k }) => ({ log: k * Math.log1p(z * z), slope: (2 * k * z) / (1 + z * z) }),
+    finite: () => true,
+    spread: (r, { k }) => 1 + Math.sqrt(Math.max(0, r * k)) / 4,
+    axis: ({ A, B }) => [A - 6 * B, A + 6 * B],
+    // The quantile function must be increasing, which isn't always so if k is negative
+    valid({ g, k }) {
+      if (k >= 0) return true;
+      if (k <= -0.5) return false;
+      return Array.from({ length: 4001 }, (_, i) => (i - 2000) / 100).every((z) => {
+        const u = (g * z) / 2;
+        const skew = 1 + SKEW * Math.tanh(u);
+        const change = Math.abs(u) > 300 ? 0 : (SKEW * u) / Math.cosh(u) ** 2;
+        return skew * (1 + (2 * k * z * z) / (1 + z * z)) + change > 0;
+      });
+    },
+  }),
   exponential: {
     pdf: (x, { rate }) => (x < 0 ? 0 : rate * Math.exp(-rate * x)),
     cdf: (x, { rate }) => (x < 0 ? 0 : -Math.expm1(-rate * x)),

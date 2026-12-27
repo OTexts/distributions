@@ -148,6 +148,17 @@ quantiles <- function(dist, p) {
 # E[g(X)] by summation for counts, or by integration, split at quantiles to cope
 # with peaks and long tails, plus the contribution of any point mass
 expectation <- function(dist, g, tol = 1e-9) {
+  # The density is approximate and not smooth, so use the transformation of a Normal variable
+  if (family(dist) %in% c("gh", "gk")) {
+    transform <- if (family(dist) == "gh") {
+      \(...) gk:::z2gh(..., type = "generalised")
+    } else {
+      gk:::z2gk
+    }
+    x <- \(z) do.call(transform, c(list(z), parameters(dist)))
+    integrand <- \(z) ifelse(dnorm(z) == 0, 0, g(x(z)) * dnorm(z))
+    return(quad(integrand, -Inf, 0, tol) + quad(integrand, 0, Inf, tol))
+  }
   if (is_discrete(dist)) {
     x <- seq(0, 2 * quantiles(dist, 1 - 1e-12) + 20)
     return(sum(g(x) * dens1(dist, x)))

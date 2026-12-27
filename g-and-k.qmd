@@ -1,3 +1,496 @@
+---
+webr:
+  packages: [distributional, gk]
+  repos:
+    - https://mitchelloharawild.r-universe.dev
+    - https://rconsortium.r-universe.dev
+---
+
 # g-and-h and g-and-k distributions {#sec-g-and-k .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec_k = widget_data("g-and-k"), spec_h = widget_data("g-and-h"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The g-and-h and g-and-k distributions are flexible models for a continuous variable that may be skewed, or have heavier tails than the [Normal distribution](normal.qmd).
+One parameter controls the skewness and another the tails.
+Both distributions are defined by their [quantile functions](describing.qmd#quantiles), which are simple formulas, although their densities are not.
+They have been used for environmental measurements, financial returns and insurance losses [@Prangle2020].
+
+We refer to a g-and-k distribution with location $A$, scale $B > 0$, skewness parameter $g$ and tail parameter $k$ as $\text{g-and-k}(A, B, g, k)$.
+We refer to a g-and-h distribution with location $A$, scale $B > 0$, skewness parameter $g$ and tail parameter $h \ge 0$ as $\text{g-and-h}(A, B, g, h)$.
+The second is also called the **generalised g-and-h distribution**, because it differs from the [original version](#tukey-g-and-h).
+The Tukey lambda, generalised lambda and metalog distributions are [also defined by their quantile functions](#quantile-functions).
+
+## Density
+
+Each distribution is a transformation $X = T(Z)$ of $Z \sim \text{N}(0, 1)$, where
+$$
+  T(z) = \begin{cases}
+    A + B\left\{ 1 + c\tanh\left( \tfrac12 gz \right) \right\} z(1 + z^2)^k & \text{for the g-and-k,} \\
+    A + B\left\{ 1 + c\tanh\left( \tfrac12 gz \right) \right\} z\,e^{hz^2/2} & \text{for the g-and-h,}
+  \end{cases}
+$$
+and $c$ is a constant, almost always 0.8.
+Because $T$ is increasing, the density of $X$ at $x = T(z)$ is $f(x) = \phi(z)/T\,'(z)$, where $\phi$ is the standard Normal density.
+For the g-and-k distribution,
+$$
+  T\,'(z) = B(1 + z^2)^k\left[ \{1 + c\tanh(\tfrac12 gz)\}\frac{1 + (2k + 1)z^2}{1 + z^2} + \frac{cgz}{2\cosh^2(\frac12 gz)} \right],
+$$
+and for the g-and-h distribution,
+$$
+  T\,'(z) = B\,e^{hz^2/2}\left[ \{1 + c\tanh(\tfrac12 gz)\}(1 + hz^2) + \frac{cgz}{2\cosh^2(\frac12 gz)} \right].
+$$
+The equation $T(z) = x$ usually has no closed-form solution, so $z$ is found numerically.
+
+@fig-g-and-k-density shows the density of the g-and-k distribution, and @fig-g-and-h-density the density of the g-and-h.
+
+```{r}
+#| label: density-k-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+dist <- dist_gk(A = 0, B = 1, g = 0.5, k = 0.2)
+x <- seq(-10, 10, by = 0.05)
+fx <- density(dist, x)[[1]]
+ggplot() +
+  geom_vline(xintercept = mean(dist), colour = "#D55E00", linewidth = 0.8) +
+  geom_vline(xintercept = median(dist), colour = "#009E73", linewidth = 0.8) +
+  geom_vline(xintercept = x[which.max(fx)], colour = "#CC79A7", linewidth = 0.8) +
+  geom_line(aes(x = x, y = fx), colour = "#0072B2", linewidth = 1) +
+  labs(x = "x", y = "Density f(x)")
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-g-and-k-density
+//| echo: false
+//| fig-cap: "Density of the g-and-k distribution."
+
+explorer({Plot, Inputs}, spec_k)
+```
+
+```{r}
+#| label: density-h-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+dist <- dist_gh(A = 0, B = 1, g = 0.5, h = 0.2)
+x <- seq(-10, 10, by = 0.05)
+fx <- density(dist, x)[[1]]
+ggplot() +
+  geom_vline(xintercept = mean(dist), colour = "#D55E00", linewidth = 0.8) +
+  geom_vline(xintercept = median(dist), colour = "#009E73", linewidth = 0.8) +
+  geom_vline(xintercept = x[which.max(fx)], colour = "#CC79A7", linewidth = 0.8) +
+  geom_line(aes(x = x, y = fx), colour = "#0072B2", linewidth = 1) +
+  labs(x = "x", y = "Density f(x)")
+```
+
+```{ojs}
+//| label: fig-g-and-h-density
+//| echo: false
+//| fig-cap: "Density of the g-and-h distribution. The mean is not shown if $h \\ge 1$, when it does not exist."
+
+explorer({Plot, Inputs}, spec_h)
+```
+
+- The **location** $A$ is the median.
+- The **scale** $B$ stretches the distribution about $A$, and is the standard deviation if $g$ and the tail parameter are zero.
+- The **skewness parameter** $g$ makes the right tail longer if $g > 0$ and the left tail longer if $g < 0$.
+  The distribution is symmetric if $g = 0$.
+- The **tail parameter**, $k$ or $h$, has little effect near the median.
+  Larger values give heavier tails, and zero gives tails like the Normal.
+  If $k < 0$, the tails of the g-and-k are lighter than the Normal.
+
+## Key facts
+
+For the g-and-k distribution:
+
+::: {.key-facts}
+```{r}
+#| label: key-facts-k
+#| echo: false
+
+key_facts("g-and-k")
+```
+:::
+
+For the g-and-h distribution:
+
+::: {.key-facts}
+```{r}
+#| label: key-facts-h
+#| echo: false
+
+key_facts("g-and-h")
+```
+:::
+
+## Using distributional
+
+The functions are `dist_gk()` and `dist_gh()`, and both need the **gk** package to be installed.
+A fifth argument `c`, equal to 0.8 by default, changes the constant.
+
+```{r}
+#| label: create
+
+dist_gk(A = 0, B = 1, g = 0.5, k = 0.2)
+dist_gh(A = 0, B = 1, g = 0.5, h = 0.2)
+```
+
+The parameters are not checked, so `dist_gk()` also accepts values for which there is [no such distribution](#valid).
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_gk(A = 10, B = 2, g = 0.5, k = 0.2)
+mean(dist)
+cdf(dist, 13)
+quantile(dist, p = c(0.025, 0.5, 0.975))
+hilo(dist, 95)
+generate(dist, 5)
+```
+
+## Parameterisations
+
+The parameters are nearly always those given here, sometimes with $\log B$ in place of $B$.
+With another value of $c$, the same $g$ gives a different skewness.
+
+| Software           | Function                                             | Distribution                          |
+| :--                | :--                                                  | :--                                   |
+| **distributional** | `dist_gk(A, B, g, k, c)`                             | g-and-k                               |
+|                    | `dist_gh(A, B, g, h, c)`                             | g-and-h                               |
+| R package **gk**   | `dgk(x, A, B, g, k, c)`                              | g-and-k                               |
+|                    | `dgh(x, A, B, g, h, c)`                              | g-and-h                               |
+|                    | `dgh(x, A, B, g, h, type = "tukey")`                 | [Tukey g-and-h](#tukey-g-and-h)       |
+
+: {tbl-colwidths="[24,46,30]"}
+
+## Where it comes from
+
+The transformation multiplies $Z$ by one factor for the skewness and another for the tails.
+Both are close to 1 when $Z$ is small, so the centre of the distribution stays close to $\text{N}(A, B^2)$ unless $g$ is large.
+
+- The skewness factor, $1 + c\tanh(\frac12 gz)$, increases from $1 - c$ to $1 + c$ if $g > 0$.
+  With $c = 0.8$, the right tail is stretched by up to 1.8, and the left tail is shrunk to as little as 0.2 of its length.
+- The tail factor, $(1 + z^2)^k$ or $e^{hz^2/2}$, stretches both tails equally.
+
+@fig-transformations shows $T(z)$ for the g-and-k distribution.
+Where a curve is steeper than the line for the Normal distribution, the values are spread out, and where it is flatter, they are closer together.
+
+```{r}
+#| label: fig-transformations
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.5
+#| fig-cap: "The function $T(z)$ for the g-and-k distribution with $A = 0$ and $B = 1$. Left: three values of $g$ when $k = 0$. Right: three values of $k$ when $g = 0$. The black line is the Normal distribution, with $g = k = 0$."
+#| fig-alt: >-
+#|   Two panels of curves through the origin, for z from -3 to 3, each with a straight black line of slope 1.
+#|   On the left, the curves for positive g are above the line on both sides, so they are steeper than the line for positive z and flatter for negative z.
+#|   The curve for negative g is below the line.
+#|   On the right, the curves for positive k bend away from the line in both directions, reaching more than 9 at z = 3 when k = 0.5, and the curve for negative k is flatter than the line.
+
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+library(tidyr)
+
+curves <- expand_grid(
+  bind_rows(
+    tibble(g = c(-0.5, 0.5, 2), k = 0),
+    tibble(g = 0, k = c(-0.2, 0.2, 0.5))
+  ),
+  z = seq(-3, 3, by = 0.02)
+) |>
+  mutate(x = (1 + 0.8 * tanh(g * z / 2)) * z * (1 + z^2)^k)
+
+draw <- function(data, parameter) {
+  ggplot(data, aes(x = z, y = x, colour = factor({{ parameter }}))) +
+    geom_abline() +
+    geom_line(linewidth = 1) +
+    labs(x = "z", y = "T(z)")
+}
+(draw(filter(curves, k == 0), g) + labs(colour = "g")) +
+  (draw(filter(curves, g == 0), k) + labs(colour = "k"))
+```
+
+## Properties
+
+[**Valid parameters.**]{#valid} The function $T$ must be increasing to be a quantile function.
+If $c$ is between 0 and about 0.83, this is true of both distributions for every $g$ if the tail parameter is at least 0 [@Prangle2020], which is why $c = 0.8$ is the usual choice.
+If $h < 0$ or $k < -\frac12$, $T(z)$ is not increasing for large $\lvert z\rvert$.
+For $-\frac12 < k < 0$, whether $T$ is increasing depends on $g$ too.
+When $c = 0.8$, @Prangle2020 suggests $k \ge -0.045 - 0.01g^2$ as a safe rule, although some smaller values are valid, including every $k > -\frac12$ if $g = 0$.
+
+[**Tails.**]{#tails} In the upper tail of the g-and-k distribution, $x - A$ is close to a multiple of $z^{2k+1}$, so
+$$
+  \log\text{P}(X > x) \approx -\tfrac12\left\{ \frac{x}{B(1 + c\,\text{sign}\,g)} \right\}^{2/(2k+1)}
+$$
+for large $x$.
+The tails are like those of the [Exponential distribution](exponential.qmd) if $k = \frac12$, and heavier for larger $k$, but all the moments are finite.
+If $h > 0$, the tails of the g-and-h distribution are close to a [power law](describing.qmd#tails), with $\text{P}(X > x)$ equal to $x^{-1/h}$ times a slowly varying function of $x$, and $\text{E}\lvert X\rvert^r$ is finite only if $r < 1/h$.
+
+[**Moments of the symmetric versions.**]{#symmetric-moments} If $g = 0$, the mean and the skewness of the g-and-h distribution are $A$ and 0, where they exist, and
+$$
+  \text{Var}(X) = \frac{B^2}{(1 - 2h)^{3/2}},
+  \qquad
+  \text{excess kurtosis} = \frac{3(1 - 2h)^3}{(1 - 4h)^{5/2}} - 3,
+$$
+for $h < \frac12$ and $h < \frac14$ respectively.
+The variance of the g-and-k distribution when $g = 0$ is $4B^2$ if $k = \frac12$, and $22B^2$ if $k = 1$.
+
+[**Quantiles.**]{#quantile-ratios} Let $z_p = \Phi^{-1}(p)$, where $\Phi$ is the standard Normal cdf.
+For any $p > \frac12$, the quantiles of both distributions satisfy
+$$
+  \frac{Q(p) + Q(1 - p) - 2Q(\frac12)}{Q(p) - Q(1 - p)} = c\tanh\left( \tfrac12 gz_p \right).
+$$
+The left side is a measure of skewness, and does not depend on $A$, $B$ or the tail parameter.
+Its size is less than $c = 0.8$, which limits the skewness.
+
+**Shape.** The density has more than one peak for some parameters.
+If $g = 0$ and $-\frac12 < k < -\frac16$, the g-and-k density has two equal peaks, one on each side of $A$.
+If $\lvert g\rvert$ is large and the tail parameter is close to 0, the density has a tall, narrow peak near $A$, because the smallest value of $T\,'(z)$ is close to 0 when $c = 0.8$.
+
+**Simulation.** Because $X = T(Z)$, simulating values is much faster than calculating the density.
+For this reason, the distributions are often used to test methods of inference based on simulation.
+
+## Other quantile functions {#quantile-functions}
+
+Any increasing function $Q$ on $(0, 1)$ is the quantile function of a distribution, with density $f\{Q(p)\} = 1/Q'(p)$ if $Q$ is differentiable and $Q'(p) > 0$.
+None of the families in this section is in **distributional**.
+
+[**Tukey g-and-h.**]{#tukey-g-and-h} The original g-and-h distribution, proposed by Tukey, uses a different skewness factor:
+$$
+  X = A + B\,\frac{e^{gZ} - 1}{g}\,e^{hZ^2/2}, \qquad Z \sim \text{N}(0, 1),
+$$
+for $g \ne 0$, with $X = A + BZe^{hZ^2/2}$ if $g = 0$.
+If $h = 0$ and $g > 0$, then $X$ has a [Lognormal distribution](lognormal.qmd) moved to start at $A - B/g$.
+Papers and software do not always say which version is meant, and the same value of $g$ gives different distributions in the two versions.
+
+**Tukey lambda.** This symmetric family [@HastingsMostellerTukeyWinsor1947; @Tukey1962] has quantile function
+$$
+  Q(p) = \frac{p^\lambda - (1 - p)^\lambda}{\lambda}
+$$
+if $\lambda \ne 0$, and $Q(p) = \log\{p/(1 - p)\}$ if $\lambda = 0$, which is the standard [Logistic distribution](logistic.qmd).
+@fig-tukey-lambda shows six examples.
+
+- If $\lambda < 0$, the tails follow a power law, and $\text{E}\lvert X\rvert^r$ is finite only if $r < -1/\lambda$.
+- If $\lambda > 0$, the values are between $-1/\lambda$ and $1/\lambda$.
+- If $\lambda = 0.14$, the distribution is close to $\text{N}(0, 2.11)$.
+- If $\lambda = 1$ or $\lambda = 2$, the distribution is [Uniform](uniform.qmd).
+  Between these values, the density is lowest in the middle.
+
+```{r}
+#| label: fig-tukey-lambda
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.6
+#| fig-cap: "Density of the Tukey lambda distribution for six values of $\\lambda$."
+#| fig-alt: >-
+#|   Six panels of symmetric densities.
+#|   For lambda of -0.5, 0 and 0.14 the density is bell-shaped, with tails that become lighter as lambda increases.
+#|   For lambda of 1 it is flat between -1 and 1.
+#|   For lambda of 1.5 it is U-shaped between -0.67 and 0.67.
+#|   For lambda of 4 it has a tall rounded peak between -0.25 and 0.25, and does not fall to zero at the ends.
+
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+
+expand_grid(
+  lambda = c(-0.5, 0, 0.14, 1, 1.5, 4),
+  p = plogis(seq(-20, 20, by = 0.05))
+) |>
+  mutate(
+    x = if_else(lambda == 0, qlogis(p), (p^lambda - (1 - p)^lambda) / lambda),
+    density = 1 / (p^(lambda - 1) + (1 - p)^(lambda - 1))
+  ) |>
+  filter(abs(x) <= 6) |>
+  ggplot(aes(x = x, y = density)) +
+  geom_line(colour = "#0072B2", linewidth = 1) +
+  expand_limits(y = 0) +
+  facet_wrap(vars(lambda), scales = "free", labeller = label_bquote(lambda == .(lambda))) +
+  labs(x = "x", y = "Density f(x)")
+```
+
+**Generalised lambda.** The Tukey lambda distribution can be made skewed in several ways.
+@RambergSchmeiser1974 used
+$$
+  Q(p) = \lambda_1 + \frac{p^{\lambda_3} - (1 - p)^{\lambda_4}}{\lambda_2},
+$$
+which is not an increasing function for every choice of the parameters.
+@FreimerKolliaMudholkarLin1988 changed this to
+$$
+  Q(p) = \lambda_1 + \frac{1}{\lambda_2}\left\{ \frac{p^{\lambda_3} - 1}{\lambda_3} - \frac{(1 - p)^{\lambda_4} - 1}{\lambda_4} \right\},
+$$
+which is increasing for every $\lambda_3$ and $\lambda_4$ if $\lambda_2 > 0$, with logarithms replacing the powers when $\lambda_3 = 0$ or $\lambda_4 = 0$.
+
+**Metalog.** The quantile function of the metalog distribution [@Keelin2016] is a [Logistic](logistic.qmd) quantile function with extra terms.
+Let $\ell = \log\{p/(1 - p)\}$. With four terms,
+$$
+  Q(p) = a_1 + a_2\ell + a_3(p - \tfrac12)\ell + a_4(p - \tfrac12),
+$$
+and more terms use higher powers of $p - \frac12$.
+The coefficients can be estimated by linear regression, because $Q(p)$ is linear in them, but the result is not always an increasing function.
+If $\log(X - a)$ or $\log\{(X - a)/(b - X)\}$ has a metalog distribution, the values of $X$ are in $(a, \infty)$ or $(a, b)$.
+
+## Related distributions
+
+In this table, $X \sim \text{g-and-k}(A, B, g, k)$.
+
+```{r}
+#| label: related-k
+#| echo: false
+
+related_distributions("g-and-k")
+```
+
+In this table, $X \sim \text{g-and-h}(A, B, g, h)$.
+
+```{r}
+#| label: related-h
+#| echo: false
+
+related_distributions("g-and-h")
+```
+
+## Estimation {#estimation}
+
+General methods are described in [Estimation](estimation.qmd).
+
+**Matching quantiles.** The four parameters can be chosen to make the quantiles of the distribution close to those of the sample.
+This function minimises the sum of squared differences between the 1%, 2%, ..., 99% quantiles.
+
+```{r}
+#| label: fit-gk
+
+fit_gk <- function(x) {
+  p <- 1:99 / 100
+  sample <- quantile(x, p, names = FALSE)
+  make_dist <- \(par) dist_gk(par[1], exp(par[2]), par[3], par[4])
+  fit <- optim(
+    c(median(x), log(mad(x)), 0, 0),
+    \(par) sum((sample - quantile(make_dist(par), p)[[1]])^2),
+    control = list(maxit = 5000, reltol = 1e-12)
+  )
+  stopifnot(fit$convergence == 0)
+  make_dist(fit$par)
+}
+```
+
+**Maximum likelihood.** The log-likelihood of independent observations $x_1,\dots,x_n$ is $\sum_i \{\log\phi(z_i) - \log T\,'(z_i)\}$, where $T(z_i) = x_i$.
+It can be [maximised numerically](estimation.qmd#numerical-fitting), but every evaluation needs the solution of $n$ equations.
+@RaynerMacGillivray2002 study the estimates for both distributions.
+
+**Bayesian inference.** Approximate Bayesian computation avoids the likelihood by simulating data for many values of the parameters, and keeping the values for which the simulated and observed data are similar [@Prangle2020].
+
+## Example: tree rings
+
+The `treering` data in R are the normalised widths of the growth rings of bristlecone pines at Methuselah Walk in California, with one value for each of `{r} format(length(treering), big.mark = ",")` years from about 6000 BC to 1979.
+They have no units, and their mean is close to 1.
+The distribution is skewed to the left, because of the narrow rings from years with poor growth.
+
+```{r}
+#| label: rings
+
+width <- as.numeric(treering)
+fits <- c(
+  Normal = dist_normal(mean(width), sd(width)),
+  "g-and-k" = fit_gk(width)
+)
+fits["g-and-k"]
+```
+
+```{r}
+#| label: ring-numbers
+#| include: false
+
+low <- c(mean(width < 0.4), cdf(fits, 0.4))
+skewness <- mean((width - mean(width))^3) / mean((width - mean(width))^2)^1.5
+fitted <- parameters(fits[2])
+bottom <- quantile(fits[2], 0.001)
+stopifnot(
+  length(width) == 7980,
+  abs(mean(width) - 1) < 0.01,
+  tsp(treering)[1:2] == c(-6000, 1979),
+  skewness < -0.5,
+  fitted$g < 0,
+  fitted$k > 0,
+  # The g-and-k is much closer to the observed proportion of narrow rings
+  abs(low[3] - low[1]) < abs(low[2] - low[1]) / 3,
+  # ... but gives probability to negative widths
+  min(width) >= 0,
+  bottom < 0,
+  cdf(fits[2], 0) > 0.001,
+  cdf(fits[2], 0) < 0.01,
+  # The rings of successive years are correlated
+  acf(width, plot = FALSE)$acf[2] > 0.2
+)
+```
+
+@fig-rings compares the two fitted densities with the data.
+
+```{r}
+#| label: fig-rings
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.6
+#| fig-cap: "Histogram of the ring widths, with the fitted g-and-k density (blue) and Normal density (black)."
+#| fig-alt: >-
+#|   A histogram of ring widths from 0 to 1.9, with its peak near 1.1 and a longer tail on the left.
+#|   The blue g-and-k curve follows the bars closely.
+#|   The black Normal curve has a lower peak, further to the left, and is above the bars on both sides of the peak.
+
+library(ggplot2)
+
+ggplot() +
+  geom_histogram(
+    aes(x = width, y = after_stat(density)),
+    binwidth = 0.05,
+    boundary = 0,
+    fill = "#56B4E9",
+    alpha = 0.6
+  ) +
+  geom_function(fun = \(x) density(fits[1], x)[[1]], xlim = c(-0.2, 2.2), n = 401) +
+  geom_function(
+    fun = \(x) density(fits[2], x)[[1]],
+    xlim = c(-0.2, 2.2),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  labs(x = "Ring width", y = "Density")
+```
+
+The proportion of rings with a width less than 0.4 is `{r} sprintf("%.1f", 100 * low[1])`%, which compares with `{r} sprintf("%.1f", 100 * low[3])`% for the g-and-k distribution and `{r} sprintf("%.1f", 100 * low[2])`% for the Normal.
+A width cannot be negative, but the fitted g-and-k distribution has probability `{r} sprintf("%.3f", cdf(fits[2], 0))` below zero.
+The widths of successive rings are correlated, so the distribution describes the whole period, not the next year given the last.
+
+## Notes
+
+- [**Name.**]{#name} The letters are the names of the parameters.
+  The American statistician John Tukey (1915–2000) proposed the original g-and-h distribution in 1977 [@Prangle2020].
+  The first use of the g-and-k and generalised g-and-h distributions was by @HaynesMacGillivrayMengersen1997.
+  "Metalog" is short for "metalogistic".
+- **Numerical care.** The **gk** package solves $T(z) = x$ with an error of up to about $10^{-5}$, so `cdf()` and `density()` have similar errors, and are slow for long vectors.
+  In the current version of **distributional**, `mean()` and `variance()` of a g-and-h distribution can be `NA` even if they are finite, such as the variance when $h = 0.4$.
+  In contrast, `mean(dist_gh(0, 1, 0, 1.2))` is 0, although the mean does not exist.
+- **Further reading.** @Prangle2020 describes the **gk** package and the properties of the two distributions.
+  @Keelin2016 gives a detailed account of the metalog distribution.
