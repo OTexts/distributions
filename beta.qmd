@@ -116,6 +116,7 @@ generate(dist, 5)
 ```
 
 To describe a quantity between $a$ and $b$, rescale a Beta distribution.
+The result is called a four-parameter Beta distribution.
 
 ```{r}
 #| label: rescale
@@ -128,7 +129,7 @@ mean(rescaled)
 
 ## Parameterisations
 
-Several alternatives use the mean in place of one of the shapes.
+Three alternatives use the mean or the mode.
 
 | Parameters                                | Conversion to shapes                                                   | Mean   | Variance                 |
 | :--                                       | :--                                                                    | :--    | :--                      |
@@ -138,7 +139,7 @@ Several alternatives use the mean in place of one of the shapes.
 
 The precision is $\kappa = \alpha + \beta$, and is also called the concentration or the prior sample size.
 The mean and precision are used in Beta regression, where the logit of the mean is a linear function of the predictors [@FerrariCribariNeto2004].
-The standard deviation cannot be chosen freely: it must be less than $\sqrt{\mu(1 - \mu)}$.
+The standard deviation must be less than $\sqrt{\mu(1 - \mu)}$.
 
 | Software           | Function                                  | Uses                 |
 | :--                | :--                                       | :--                  |
@@ -155,7 +156,7 @@ The standard deviation cannot be chosen freely: it must be less than $\sqrt{\mu(
 
 Suppose $Y_1$ and $Y_2$ are independent waiting times with [Gamma distributions](gamma.qmd) that have shapes $\alpha$ and $\beta$, and the same rate.
 Then the first time as a proportion of the total, $Y_1/(Y_1 + Y_2)$, has a $\text{Beta}(\alpha, \beta)$ distribution.
-This is the usual way to simulate Beta variables.
+This gives a simple way to simulate Beta variables.
 With more than two parts, the proportions have a [Dirichlet distribution](dirichlet.qmd).
 
 ### Ordered values {#order-statistics}
@@ -212,9 +213,14 @@ Dividing by $\delta$ gives the density, which is $\text{Beta}(k, n - k + 1)$ bec
 
 Let $p$ be the unknown probability of success in independent trials.
 If the prior distribution of $p$ is $\text{Beta}(a, b)$, then after $x$ successes and $y$ failures, the posterior is $\text{Beta}(a + x, b + y)$.
-The prior therefore has the same effect as $a$ successes and $b$ failures that have already been seen.
-Three choices are often used when little is known about $p$: the Uniform prior $\text{Beta}(1, 1)$, the Jeffreys prior $\text{Beta}(\frac12, \frac12)$ [@Jeffreys1946], and the improper limit $\text{Beta}(0, 0)$, for which the posterior mean is the observed proportion.
+The Beta distribution is therefore the [conjugate prior](estimation.qmd#bayesian) for the probability in a [Bernoulli](bernoulli.qmd), [Binomial](binomial.qmd), [Geometric](geometric.qmd) or [Negative Binomial](negative-binomial.qmd) distribution.
+The prior has the same effect as $a$ successes and $b$ failures that have already been seen.
+
+Three choices are often used when little is known about $p$: the Uniform prior $\text{Beta}(1, 1)$, the Jeffreys prior $\text{Beta}(\frac12, \frac12)$ [@Jeffreys1946], and the Haldane prior $\text{Beta}(0, 0)$.
+With the Uniform prior, the posterior mean is $(x + 1)/(x + y + 2)$, which is known as the rule of succession.
+The Haldane prior is improper, with density proportional to $1/\{p(1 - p)\}$, and the posterior mean is the observed proportion if $x$ and $y$ are both positive.
 Harold Jeffreys (1891–1989) was an English geophysicist and statistician, whose general rule for choosing a prior gives $\text{Beta}(\frac12, \frac12)$ for a probability.
+J. B. S. Haldane (1892–1964) was a British-born geneticist.
 
 ```{r}
 #| label: update
@@ -260,10 +266,12 @@ The natural parameters are $\alpha - 1$ and $\beta - 1$, and the sufficient stat
 - **PERT distribution.** This is a Beta distribution rescaled to the interval from $a$ to $b$, and used to describe expert opinion about the duration of a task.
   With most likely value $m$, the shapes are $1 + 4(m - a)/(b - a)$ and $1 + 4(b - m)/(b - a)$, giving a mean of $(a + 4m + b)/6$.
   This approximation to the mean comes from the Program Evaluation and Review Technique (PERT) for planning projects [@Malcolm1959].
-- **Noncentral Beta distribution.** If the Chi-squared variable in the numerator of $Y_1/(Y_1 + Y_2)$ is noncentral, the ratio has a noncentral Beta distribution, which is used to find the power of F tests.
+- **Noncentral Beta distribution.** If $Y_1$ has a noncentral [Chi-squared distribution](chi-squared.qmd), and $Y_2$ is independent with a Chi-squared distribution, then $Y_1/(Y_1 + Y_2)$ has a noncentral Beta distribution.
+  The noncentral Beta distribution is used to find the power of F tests.
 - **Logit-Normal distribution.** If $\log\{X/(1 - X)\}$ is [Normal](normal.qmd), $X$ has a logit-Normal distribution.
-  The shapes are similar to those of the Beta, but the density is always zero at 0 and 1, and the mean has no closed form.
-- **Continuous Bernoulli distribution.** The density is proportional to $\lambda^x(1 - \lambda)^{1-x}$ for $0 \le x \le 1$, and is used in neural networks for data scaled to this interval [@LoaizaGanem2019].
+  The shapes are similar to those of the Beta, but the density is always zero at 0 and 1, and the mean has no closed form in general.
+- **Continuous Bernoulli distribution.** The density is proportional to $\lambda^x(1 - \lambda)^{1-x}$ for $0 \le x \le 1$, where $0 < \lambda < 1$.
+  This distribution is used in neural networks for data scaled to this interval [@LoaizaGanem2019].
 
 ## Related distributions
 
@@ -399,7 +407,9 @@ The fitted probability that more than 60% of the rain falls in the cooler half i
 
 - [**Name.**]{#name} The distribution is named after the beta function $\text{B}(\alpha, \beta)$ in its density.
   The Italian statistician Corrado Gini (1884–1965) used the name in 1911.
-  The distribution was already known as Type I, from the family of curves defined by @Pearson1895.
+  Thomas Bayes (c. 1701–1761), an English minister, had already found the distribution as the posterior for an unknown probability, in an essay published after his death [@Bayes1763].
+  An older name is Type I, from the family of curves defined by @Pearson1895.
+  Another name is the Beta distribution of the first kind, where the second kind is the [Beta prime distribution](beta-prime.qmd).
 - [**Zeros and ones.**]{#zeros} The Beta distribution gives no probability to 0 or 1.
   If the data include these values, model them separately with an [inflated distribution](inflated.qmd).
 - **Proportions from counts.** For a proportion of successes in a known number of trials, use the [Binomial](binomial.qmd) or [Beta-Binomial](beta-binomial.qmd) distribution, not a Beta distribution for the ratio.

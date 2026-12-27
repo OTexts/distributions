@@ -60,3 +60,48 @@ test_that("parameterisations and special cases are correct", {
   })
   expect_equal(product, pbeta(x, 2, 4.5), tolerance = 1e-6)
 })
+
+test_that("the Beta distribution is a conjugate prior for a probability", {
+  p <- c(0.1, 0.4, 0.9)
+  # Prior Beta(2, 3), with 7 successes and 3 failures
+  posterior <- function(likelihood) {
+    joint <- \(p) likelihood(p) * dbeta(p, 2, 3)
+    joint(p) / quad(joint, 0, 1)
+  }
+  expected <- dens1(dist_beta(2 + 7, 3 + 3), p)
+  expect_equal(posterior(\(p) p^7 * (1 - p)^3), expected)
+  expect_equal(posterior(\(p) dbinom(7, 10, p)), expected)
+  expect_equal(posterior(\(p) dnbinom(3, 7, p)), expected)
+  # One geometric observation of 3 failures
+  expect_equal(posterior(\(p) dgeom(3, p)), dens1(dist_beta(3, 6), p))
+  # The posterior mean for the Uniform and Haldane priors
+  mean_of <- function(prior) {
+    f <- \(p) prior(p) * dbinom(7, 10, p)
+    quad(\(p) p * f(p), 0, 1) / quad(f, 0, 1)
+  }
+  expect_equal(mean_of(\(p) 1), (7 + 1) / (7 + 3 + 2))
+  expect_equal(mean_of(\(p) 1 / (p * (1 - p))), 7 / 10)
+})
+
+test_that("other claims about the shapes are correct", {
+  # Mode and precision, using the density
+  shapes <- 1 + c(0.2, 0.8) * (9 - 2)
+  mode <- optimize(\(x) dbeta(x, shapes[1], shapes[2]), 0:1, maximum = TRUE)$maximum
+  expect_equal(mode, 0.2, tolerance = 1e-3)
+  expect_equal(variance(dist_beta(shapes[1], shapes[2])), prod(shapes) / (81 * 10))
+  # The table of shapes, from the sign of the slope of the density
+  x <- seq(0.001, 0.999, by = 0.001)
+  slopes <- \(a, b) unique(sign(diff(dbeta(x, a, b))))
+  expect_equal(slopes(2.5, 1.5), c(1, -1))
+  expect_equal(slopes(0.5, 0.7), c(-1, 1))
+  for (b in c(1, 1.5, 3)) {
+    expect_equal(slopes(0.5, b), -1)
+    expect_equal(slopes(b, 0.5), 1)
+  }
+  expect_equal(slopes(1, 2.5), -1)
+  expect_equal(slopes(2.5, 1), 1)
+  expect_equal(c(dbeta(0, 1, 2.5), dbeta(1, 2.5, 1)), c(2.5, 2.5))
+  # Any continuous distribution at its kth smallest value: k = 2 and n = 5
+  u <- c(0.1, 0.4, 0.9)
+  expect_equal(1 - pbinom(1, 5, pexp(qexp(u))), pbeta(u, 2, 4))
+})

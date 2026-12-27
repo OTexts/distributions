@@ -2,6 +2,7 @@
 
 name: Beta
 title: Beta distribution
+aliases: [Beta distribution of the first kind]
 part: Univariate continuous
 constructor: dist_beta
 notation: '\text{Beta}(\alpha, \beta)'
@@ -133,6 +134,12 @@ related:
     type: Limit
     text: 'As $\alpha$ and $\beta$ increase with $\alpha/\beta$ fixed, $(X - \mu)/\sigma$ converges to $\text{N}(0, 1)$, where $\mu$ and $\sigma$ are the mean and standard deviation of $X$.'
     lhs: cdf1(dist_beta(1e8 * shape1, 1e8 * shape2), shape1 / (shape1 + shape2) + qnorm(p) * sqrt(shape1 * shape2 / 1e8 / (shape1 + shape2)^3))
+    rhs: p
+    tolerance: 1.0e-3
+  - to: gamma
+    type: Limit
+    text: 'As $\beta \to \infty$ with $\alpha$ fixed, $\beta X$ converges to $\text{Gamma}(\alpha, 1)$.'
+    lhs: cdf1(dist_beta(shape1, 1e8), quantiles(dist_gamma(shape1, 1), p) / 1e8)
     rhs: p
     tolerance: 1.0e-3
 tests:
