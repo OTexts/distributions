@@ -274,7 +274,7 @@ If the cdf is equal to 0.5 over an interval, any value in that interval divides 
 The mean and median are never more than one standard deviation apart [@HotellingSolomons1932].
 
 A **mode** is a value where the density or mass function has its maximum.
-There can be more than one mode: every point in the support of a [Uniform distribution](uniform.qmd) is a mode, and a [Poisson distribution](poisson.qmd) has two modes (one integer apart) if its mean is an integer.
+There can be more than one mode: every point in the support of a [Uniform distribution](uniform.qmd) is a mode, and a [Poisson distribution](poisson.qmd) with integer mean $\lambda$ has two modes, $\lambda - 1$ and $\lambda$.
 A distribution with several separate peaks is called multimodal, even if the peaks have different heights.
 
 The median of a symmetric distribution is at the centre of symmetry.
