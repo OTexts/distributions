@@ -1,3 +1,422 @@
 # Geometric distribution {#sec-geometric .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("geometric"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Geometric distribution describes the number of failures before the first success, in a sequence of independent trials that all have the same probability of success.
+Examples are the number of rolls of a die before the first six, and the number of inspected items that pass before the first defective one.
+It is also used for the lengths of spells, such as runs of dry days, when the chance of a spell ending does not depend on how long it has lasted.
+We refer to a Geometric distribution with probability $0 < p \le 1$ as $\text{Geometric}(p)$.
+Some authors use the same name for the [number of trials](#trials-or-failures), including the success.
+
+## Probability mass function
+
+@fig-geometric-mass shows the probability of each count for any probability $p$.
+
+```{r}
+#| label: mass-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+dist <- dist_geometric(0.3)
+mass <- data.frame(x = 0:quantile(dist, 0.995))
+mass$probability <- density(dist, mass$x)[[1]]
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean(dist), median(dist), 0),
+  y = -c(0.05, 0.1, 0.15) * max(mass$probability)
+)
+ggplot(mass, aes(x)) +
+  geom_segment(
+    aes(xend = x, y = 0, yend = probability),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_point(aes(y = probability), colour = "#0072B2", size = 2) +
+  geom_point(aes(y = y, colour = name), data = averages, size = 2.5) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  labs(x = "x", y = "Probability f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, geometricLimit} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-geometric-mass
+//| echo: false
+//| fig-cap: "Probability mass function of the Geometric distribution, with its mean, median and mode marked below the axis."
+
+explorer({Plot, Inputs}, spec)
+```
+
+The **probability** $p$ is the only parameter.
+Zero is always the most likely value, with probability $p$, and each later probability is $1 - p$ times the one before.
+Smaller values of $p$ give larger and more variable counts.
+If $p = 1$, the count is always zero.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("geometric")
+```
+:::
+
+## Using distributional
+
+Create a Geometric distribution with `dist_geometric()`, which has one argument, `prob`.
+The count is the number of failures, not the number of trials.
+For a distribution with mean $\mu$, use a probability of $1/(1 + \mu)$.
+
+```{r}
+#| label: create
+
+dist_geometric(prob = 0.3)
+mean(dist_geometric(prob = 1 / (1 + 4)))
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_geometric(prob = 0.3)
+mean(dist)
+cdf(dist, 5)
+quantile(dist, p = c(0.25, 0.5, 0.75))
+generate(dist, 10)
+```
+
+## Parameterisations {#parameterisations}
+
+### Counting trials or failures {#trials-or-failures}
+
+There are two versions of the Geometric distribution, and both are widely used.
+If $X$ is the number of failures before the first success, the number of trials is $Y = X + 1$, because the success is counted too.
+In this book, $\text{Geometric}(p)$ is always the distribution of the number of failures.
+
+|                    | Failures $X$              | Trials $Y = X + 1$         |
+| :--                | :--                       | :--                        |
+| Smallest value     | 0                         | 1                          |
+| Probability        | $p(1 - p)^x$              | $p(1 - p)^{y-1}$           |
+| Mean               | $(1 - p)/p$               | $1/p$                      |
+| Variance           | $(1 - p)/p^2$             | $(1 - p)/p^2$              |
+| Exceeds $k$ with probability | $(1 - p)^{k+1}$ | $(1 - p)^k$                |
+| Estimate of $p$    | $1/(1 + \bar{x})$         | $1/\bar{y}$                |
+
+The skewness, kurtosis and entropy are also the same for both.
+To find which version is being used, check whether zero is allowed, or whether the mean is $1/p$.
+For a fair die, for example, the first six takes 6 rolls on average, 5 of which are not sixes.
+
+In **distributional**, add 1 to obtain the distribution of the number of trials.
+
+```{r}
+#| label: trials
+
+trials <- dist_geometric(prob = 1 / 6) + 1
+mean(trials)
+cdf(trials, 4)
+```
+
+| Software           | Function                                 | Counts   |
+| :--                | :--                                      | :--      |
+| **distributional** | `dist_geometric(prob)`                   | Failures |
+| Base R             | `dgeom(x, prob)`                         | Failures |
+| MATLAB             | `geopdf(x, p)`                           | Failures |
+| Julia              | `Geometric(p)`                           | Failures |
+| Excel              | `NEGBINOM.DIST(x, 1, p, cumulative)`     | Failures |
+| Stan               | `neg_binomial(1, p / (1 - p))`           | Failures |
+| SciPy              | `geom(p)`                                | Trials   |
+| NumPy              | `Generator.geometric(p)`                 | Trials   |
+
+: {tbl-colwidths="[24,58,18]"}
+
+Excel and Stan have no Geometric distribution, so the [Negative Binomial](negative-binomial.qmd) with size 1 is used instead.
+
+### Other parameters
+
+Some authors use the probability of a failure, $q = 1 - p$, or the mean $\mu$, which gives
+$$
+  \begin{aligned}
+    f(x)          & = \frac{1}{1 + \mu}\left( \frac{\mu}{1 + \mu} \right)^x \\
+    \text{Var}(X) & = \mu + \mu^2.
+  \end{aligned}
+$$
+
+## Where it comes from
+
+### Failures before the first success
+
+If the first success is at trial $x + 1$, there are $x$ failures, each with probability $1 - p$, followed by a success with probability $p$.
+The trials are independent, so $f(x) = (1 - p)^xp$.
+There are at least $x$ failures if and only if the first $x$ trials all fail, and therefore $\text{P}(X \ge x) = (1 - p)^x$.
+The number of failures between one success and the next has the same distribution.
+This process is simulated in @fig-negative-binomial-trials of the Negative Binomial chapter, by setting the number of successes to 1.
+
+### Frequent trials with rare successes
+
+Suppose there are $m$ trials in each unit of time, and each has probability $\beta/m$ of success.
+As $m$ increases, the time until the first success converges to an [Exponential distribution](exponential.qmd) with rate $\beta$, because the probability of no success up to time $x > 0$ is
+$$
+  \left( 1 - \frac{\beta}{m} \right)^{\lfloor mx \rfloor} \to e^{-\beta x}.
+$$
+@fig-geometric-limit shows this for $\beta = 1$.
+Each bar covers the interval between one trial and the next, and its area is the probability that the first success occurs at the end of that interval.
+
+```{r}
+#| label: limit-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+m <- 4 # trials per unit of time
+failures <- 0:(5 * m - 1)
+probability <- density(dist_geometric(1 / m), failures)[[1]]
+ggplot() +
+  geom_col(
+    aes(x = (failures + 0.5) / m, y = m * probability),
+    width = 1 / m,
+    fill = "#56B4E9",
+    alpha = 0.6
+  ) +
+  geom_function(
+    fun = \(x) density(dist_exponential(1), x)[[1]],
+    xlim = c(0, 5),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  labs(x = "Time", y = "Density")
+```
+
+```{ojs}
+//| label: fig-geometric-limit
+//| echo: false
+//| fig-cap: "Geometric probabilities for the time of the first success (areas of the bars), when the expected number of successes per unit of time is 1, with the Exponential density with rate 1 (line)."
+
+geometricLimit({Plot, Inputs})
+```
+
+## Properties
+
+**Lack of memory.** After $s$ failures, the number of further failures has the same distribution as at the start:
+$$
+  \text{P}(X \ge s + x \mid X \ge s) = \text{P}(X \ge x),
+$$
+for $s, x = 0, 1, 2, \dots$ and $p < 1$.
+A long run of failures does not make a success more likely.
+Of all distributions on $0, 1, 2, \dots$, only the Geometric has this property.
+Setting $s = 1$ gives $\text{P}(X \ge x + 1) = \text{P}(X \ge 1)\,\text{P}(X \ge x)$, and so $\text{P}(X \ge x) = \text{P}(X \ge 1)^x$.
+The property does not hold with strict inequalities, because $\text{P}(X > s + x \mid X > s)$ equals $\text{P}(X \ge x)$, not $\text{P}(X > x)$.
+For the number of trials $Y$, $\text{P}(Y > s + x \mid Y > s) = \text{P}(Y > x)$.
+
+**Constant hazard.** The [hazard](describing.qmd#hazard) of a discrete distribution is $\text{P}(X = x \mid X \ge x)$, which is equal to $p$ for every possible value $x$.
+
+**Variance greater than the mean.** If $p < 1$, the ratio of variance to mean is $1/p$, which is more than 1.
+
+**Minimum.** If $X_1,\dots,X_n$ are independent and $X_i \sim \text{Geometric}(p_i)$, then $\min_i X_i \sim \text{Geometric}(p)$ with $p = 1 - \prod_i(1 - p_i)$, the probability of at least one success when all $n$ sequences have a trial at the same time.
+
+**Collecting a complete set.** In the **coupon collector's problem**, each trial gives one of $c$ types of object, all equally likely.
+When $i$ types have been found, the next trial gives a new one with probability $(c - i)/c$, so the number of trials until the next new type has mean $c/(c - i)$.
+Adding these means for $i = 0,\dots,c - 1$, the expected number of trials needed to find every type is
+$$
+  c\left( 1 + \frac12 + \dots + \frac1c \right).
+$$
+It takes 14.7 rolls of a fair die, on average, to see all six faces.
+
+**Maximum entropy.** Of all distributions on $0, 1, 2, \dots$ with a given mean, the Geometric has the largest [entropy](describing.qmd#entropy).
+The [Exponential](exponential.qmd) has the same property among continuous distributions on $(0, \infty)$.
+
+**Exponential family.** The log probability is $\log p + x\log(1 - p)$, so for $p < 1$ the Geometric distribution is a member of the [exponential family](families.qmd), with natural parameter $\log(1 - p)$ and sufficient statistic $x$.
+
+## Related distributions
+
+In this table, $X \sim \text{Geometric}(p)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("geometric")
+```
+
+## Estimation {#estimation}
+
+Let $x_1,\dots,x_n$ be independent observations with total $t = \sum x_i$ and mean $\bar{x}$.
+General methods are described in [Estimation](estimation.qmd).
+
+### Maximum likelihood
+
+The maximum likelihood estimate is
+$$
+  \hat{p} = \frac{n}{n + t} = \frac{1}{1 + \bar{x}},
+$$
+which is also the moment estimate.
+There are $n$ successes in $n + t$ trials, so $\hat{p}$ is the proportion of successes.
+Its standard error is approximately $\hat{p}\sqrt{(1 - \hat{p})/n}$.
+If $p < 1$, the estimator is biased upwards, by approximately $p(1 - p)/n$.
+If $n > 1$, $(n - 1)/(n + t - 1)$ is an unbiased estimate.
+
+If some sequences stop before a success, let $d$ be the number that end with a success, and $t$ the number of failures in all of them.
+The estimate is then $d/(d + t)$.
+
+### Confidence interval
+
+The total has a $\text{Negative Binomial}(n, p)$ distribution, which gives an interval that contains $p$ with probability at least $1 - \alpha$.
+The limits of the $100(1 - \alpha)$% interval are quantiles of [Beta distributions](beta.qmd):
+
+- the $\alpha/2$ quantile of $\text{Beta}(n, t + 1)$
+- the $1 - \alpha/2$ quantile of $\text{Beta}(n, t)$, or 1 if $t = 0$.
+
+### Bayesian inference
+
+The [Beta distribution](beta.qmd) is the [conjugate prior](estimation.qmd#bayesian).
+If the prior for $p$ is $\text{Beta}(a, b)$, the posterior is $\text{Beta}(a + n, b + t)$.
+
+## Example: dry spells in Melbourne {#dry-spells}
+
+The file [`melbourne_daily_rain.csv`](data/melbourne_daily_rain.csv) contains the rainfall in Melbourne, in millimetres, for each day from 1981 to 2010.
+The data are from the same station as in the [Gamma chapter](gamma.qmd), and were also obtained from the Global Historical Climatology Network [@GHCN2012; @GHCNdaily].
+This example uses the winter months of June to August.
+
+```{r}
+#| label: rain-days
+#| message: false
+
+library(dplyr)
+library(lubridate)
+library(readr)
+
+daily <- read_csv("data/melbourne_daily_rain.csv") |>
+  mutate(rainy = rain > 0, rainy_yesterday = lag(rainy))
+winter <- daily |>
+  filter(month(date) %in% 6:8) |>
+  summarise(days = n(), rainy = mean(rainy), .by = rainy_yesterday)
+winter
+```
+
+```{r}
+#| label: rain-days-numbers
+#| include: false
+
+after_rain <- winter$rainy[winter$rainy_yesterday]
+after_dry <- winter$rainy[!winter$rainy_yesterday]
+stopifnot(nrow(winter) == 2, after_rain > 1.5 * after_dry)
+```
+
+Rain fell on `{r} sprintf("%.1f", 100 * after_rain)`% of the days that followed a rainy day, but only on `{r} sprintf("%.1f", 100 * after_dry)`% of those that followed a dry day.
+The days are not independent trials, so the number of dry days between successive rainy days does not have a Geometric distribution.
+
+However, if the chance of rain depends only on whether it rained the day before, each day after the first dry one is a trial with the same probability of ending the spell.
+The number of *further* dry days, which is the length of the spell less one, then has a Geometric distribution.
+@GabrielNeumann1962 showed that a model of this kind fits the dry spells in Tel Aviv.
+Only the Melbourne spells that started in winter are included below.
+The chance of rain varies through the year, so one Geometric distribution does not fit the spells from all seasons combined.
+
+```{r}
+#| label: dry-spells
+
+spells <- daily |>
+  mutate(spell = consecutive_id(rainy)) |>
+  filter(!rainy) |>
+  summarise(start = min(date), further = n() - 1, .by = spell) |>
+  filter(month(start) %in% 6:8)
+spell_fit <- spells |>
+  summarise(
+    n = n(),
+    mean = mean(further),
+    variance = var(further),
+    p = 1 / (1 + mean),
+    fitted_variance = (1 - p) / p^2
+  )
+spell_fit
+```
+
+```{r}
+#| label: dry-spell-numbers
+#| include: false
+
+n <- spell_fit$n
+total <- sum(spells$further)
+interval <- c(
+  quantile(dist_beta(n, total + 1), 0.025),
+  quantile(dist_beta(n, total), 0.975)
+)
+# Chi-squared tests of fit, with spells of 8 or more further days combined
+test_fit <- function(x) {
+  p <- 1 / (1 + mean(x))
+  expected <- length(x) * c(dgeom(0:7, p), pgeom(7, p, lower.tail = FALSE))
+  observed <- table(factor(pmin(x, 8), 0:8))
+  pchisq(sum((observed - expected)^2 / expected), 7, lower.tail = FALSE)
+}
+all_seasons <- daily |>
+  mutate(spell = consecutive_id(rainy)) |>
+  filter(!rainy) |>
+  count(spell)
+# After at least three further dry days
+later <- spells$further[spells$further >= 3] - 3
+stopifnot(
+  test_fit(spells$further) > 0.2,
+  test_fit(all_seasons$n - 1) < 0.05,
+  abs(spell_fit$variance / spell_fit$fitted_variance - 1) < 0.1,
+  abs(mean(later) / spell_fit$mean - 1) < 0.1
+)
+```
+
+@fig-dry-spells shows that the fitted Geometric distribution is close to the data, and the sample variance is close to the variance of the fitted distribution.
+The estimated probability that a dry spell ends on any given day is `{r} sprintf("%.3f", spell_fit$p)`, with a 95% confidence interval from `{r} sprintf("%.3f", interval[1])` to `{r} sprintf("%.3f", interval[2])`.
+The mean length of a dry spell, including the first day, is $1/\hat{p} = `{r} I(sprintf("%.1f", 1 / spell_fit$p))`$ days.
+
+```{r}
+#| label: fig-dry-spells
+#| code-fold: true
+#| fig-asp: 0.55
+#| fig-cap: "Number of winter dry spells in Melbourne with each number of further dry days after the first, 1981–2010 (bars), and the expected numbers from the fitted Geometric distribution (points)."
+#| fig-alt: >-
+#|   Bar chart of the number of dry spells against the number of further dry days, from 0 to 18.
+#|   The bars fall from 184 spells with no further dry days, by about a third each time at first, to five spells or fewer for every count above seven.
+#|   The points are close to the tops of the bars.
+
+library(ggplot2)
+
+expected <- tibble(
+  further = 0:18,
+  spells = nrow(spells) * density(dist_geometric(spell_fit$p), further)[[1]]
+)
+ggplot(spells, aes(x = further)) +
+  geom_bar(width = 0.8, fill = "#56B4E9", alpha = 0.6) +
+  geom_point(aes(y = spells), data = expected, colour = "#0072B2", size = 2) +
+  labs(x = "Further dry days", y = "Dry spells")
+```
+
+The lack of memory can also be checked.
+Of the `{r} n` spells, `{r} length(later)` had at least three further dry days, and these lasted another `{r} sprintf("%.2f", mean(later))` days on average, compared with a mean of `{r} sprintf("%.2f", spell_fit$mean)` for all the spells.
+
+## Notes
+
+- [**Name.**]{#name} The probabilities $p, p(1 - p), p(1 - p)^2, \dots$ form a geometric sequence.
+  The name appeared in the textbook by @Feller1950, but the probabilities are much older.
+  In a letter to Blaise Pascal in 1654, Pierre de Fermat, a French lawyer and mathematician, considered a player who undertakes to throw a six with one die in eight throws.
+  He found that the first four throws are worth $\frac16$, $\frac5{36}$, $\frac{25}{216}$ and $\frac{125}{1296}$ of the stake, which are the probabilities of the first six on each throw [the letter is translated in @Smith1929, pp. 546–547].
+- **Varying probabilities.** If $p < 1$ varies from one sequence to another, the counts have a mixture of Geometric distributions, with a hazard that decreases because the sequences with a high probability of success tend to end first.
+  @WeinbergGladen1986 used the [Beta-Geometric distribution](beta-binomial.qmd) in studies of fertility, where the probability of conceiving in a menstrual cycle varies between couples.
+- **Simulation.** If $U \sim \text{Uniform}(0, 1)$ and $p < 1$, then $\lfloor \log U/\log(1 - p) \rfloor \sim \text{Geometric}(p)$, which avoids simulating the trials one at a time.
+- **Further reading.** @JohnsonKempKotz2005 give a comprehensive account.

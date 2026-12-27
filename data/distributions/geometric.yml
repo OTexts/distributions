@@ -1,0 +1,148 @@
+# See README.md in this folder for the fields
+
+name: Geometric
+title: Geometric distribution
+aliases: []
+part: Univariate discrete
+constructor: dist_geometric
+notation: '\text{Geometric}(p)'
+parameters:
+  - name: prob
+    symbol: 'p'
+    label: p
+    title: Probability
+    domain: '0 < p \le 1'
+    type: probability
+    range: [0.05, 1]
+    step: 0.01
+    default: 0.3
+support:
+  tex: 'x \in \{0, 1, 2, \dots\}'
+facts:
+  mass:
+    tex: 'f(x) = p(1 - p)^x'
+    r: prob * (1 - prob)^x
+  cdf:
+    tex: 'F(x) = 1 - (1 - p)^{\lfloor x \rfloor + 1}'
+    when: 'x \ge 0'
+    r: 1 - (1 - prob)^(floor(x) + 1)
+  quantile:
+    tex: 'Q(u) = \left\lceil \dfrac{\log(1 - u)}{\log(1 - p)} \right\rceil - 1'
+    when: '0 < u < 1 \text{ and } p < 1'
+    r: ceiling(log(1 - p) / log(1 - prob)) - 1
+  mean:
+    tex: '\dfrac{1 - p}{p}'
+    r: (1 - prob) / prob
+  median:
+    tex: '\left\lceil \dfrac{-\log 2}{\log(1 - p)} \right\rceil - 1'
+    when: 'p < 1'
+    note: 'If ${-\log 2/\log(1 - p)}$ is an integer, that integer is also a median.'
+    r: ceiling(-log(2) / log(1 - prob)) - 1
+  mode:
+    tex: '0'
+    r: 0
+  variance:
+    tex: '\dfrac{1 - p}{p^2}'
+    r: (1 - prob) / prob^2
+  skewness:
+    tex: '\dfrac{2 - p}{\sqrt{1 - p}}'
+    when: 'p < 1'
+    r: (2 - prob) / sqrt(1 - prob)
+  kurtosis:
+    tex: '6 + \dfrac{p^2}{1 - p}'
+    when: 'p < 1'
+    r: 6 + prob^2 / (1 - prob)
+  entropy:
+    tex: '-\log p - \dfrac{1 - p}{p}\log(1 - p)'
+    when: 'p < 1'
+    r: -log(prob) - (1 - prob) / prob * log(1 - prob)
+  moment:
+    tex: '\displaystyle\sum_{k=0}^r S(r, k)\,k!\left( \dfrac{1 - p}{p} \right)^k'
+    note: 'for $r = 1, 2, \dots$, where $S(r, k)$ is a [Stirling number of the second kind](poisson.qmd#stirling)'
+    r: sum(sapply(0:r, \(k) sum((-1)^(k - 0:k) * choose(k, 0:k) * (0:k)^r) * ((1 - prob) / prob)^k))
+  cumulant:
+    tex: '\kappa_1 = \dfrac{q}{1 - q} \text{ and } \kappa_{r+1} = q\,\dfrac{d\kappa_r}{dq}'
+    note: 'where $q = 1 - p$'
+    r: c((1 - prob) / prob, (1 - prob) / prob^2, (1 - prob) * (2 - prob) / prob^3, (1 - prob) * (6 - 6 * prob + prob^2) / prob^4)[r]
+  mgf:
+    tex: 'M(t) = \dfrac{p}{1 - (1 - p)e^t}'
+    when: '(1 - p)e^t < 1'
+    r: prob / (1 - (1 - prob) * exp(t))
+    r_t: -log(1 - prob) / 3
+  cf:
+    tex: '\varphi(t) = \dfrac{p}{1 - (1 - p)e^{it}}'
+    r: prob / (1 - (1 - prob) * exp(1i * t))
+    r_t: 0.7
+  pgf:
+    tex: 'G(s) = \dfrac{p}{1 - (1 - p)s}'
+    when: '(1 - p)\lvert s \rvert < 1'
+    r: prob / (1 - (1 - prob) * s)
+    r_s: 0.6
+  survival:
+    tex: 'S(x) = (1 - p)^{\lfloor x \rfloor + 1}'
+    when: 'x \ge 0'
+    r: (1 - prob)^(floor(x) + 1)
+related:
+  - to: bernoulli
+    type: Repeated trials
+    text: '$X$ is the number of independent $\text{Bernoulli}(p)$ trials equal to 0 before the first equal to 1.'
+    lhs: dens1(X, 0:5)
+    rhs: dens1(dist_bernoulli(prob), 0)^(0:5) * dens1(dist_bernoulli(prob), 1)
+  - to: negative-binomial
+    name: Negative Binomial
+    type: Special case
+    text: '$X \sim \text{Negative Binomial}(1, p)$.'
+    lhs: dens1(X, 0:5)
+    rhs: dens1(dist_negative_binomial(1, prob), 0:5)
+  - to: negative-binomial
+    name: Negative Binomial
+    type: Sum
+    text: 'If $X_1,\dots,X_n$ are independent $\text{Geometric}(p)$ variables, then $\sum_i X_i \sim \text{Negative Binomial}(n, p)$.'
+    # With n = 2
+    lhs: sapply(0:8, \(z) sum(dens1(X, 0:z) * dens1(X, z - 0:z)))
+    rhs: dens1(dist_negative_binomial(2, prob), 0:8)
+  - to: geometric
+    type: Minimum
+    text: 'If $Y \sim \text{Geometric}(p_2)$ is independent of $X$, then $\min(X, Y) \sim \text{Geometric}\{1 - (1 - p)(1 - p_2)\}$.'
+    lhs: 1 - (1 - cdf1(X, 0:8)) * (1 - cdf1(dist_geometric(0.15), 0:8))
+    rhs: cdf1(dist_geometric(1 - (1 - prob) * 0.85), 0:8)
+  - to: discrete-uniform
+    name: Discrete Uniform
+    type: Conditional
+    text: 'If $Y \sim \text{Geometric}(p)$ is independent of $X$, and $p < 1$, then $X \mid X + Y = k$ is equally likely to be any of the values $0, 1, \dots, k$.'
+    # With k = 5
+    lhs: dens1(X, 0:5) * dens1(X, 5:0) / dens1(dist_negative_binomial(2, prob), 5)
+    rhs: rep(1 / 6, 6)
+  - to: exponential
+    type: Rounding
+    text: 'If $Y \sim \text{Exponential}(\beta)$, then $\lfloor Y \rfloor \sim \text{Geometric}(1 - e^{-\beta})$.'
+    lhs: cdf1(dist_exponential(-log(1 - prob)), 1:5) - cdf1(dist_exponential(-log(1 - prob)), 0:4)
+    rhs: dens1(X, 0:4)
+  - to: exponential
+    type: Limit
+    text: 'As $p \to 0$, $pX$ converges to $\text{Exponential}(1)$.'
+    lhs: cdf1(dist_geometric(1e-8), 1:4 * 1e8)
+    rhs: cdf1(dist_exponential(1), 1:4)
+    tolerance: 1.0e-4
+  - to: poisson
+    type: Mixture
+    text: 'If $\Lambda \sim \text{Exponential}(\beta)$ and $Y \mid \Lambda \sim \text{Poisson}(\Lambda)$, then $Y \sim \text{Geometric}\{\beta/(1 + \beta)\}$.'
+    lhs: sapply(0:5, \(k) quad(\(l) stats::dpois(k, l) * dens1(dist_exponential(prob / (1 - prob)), l), 0, Inf))
+    rhs: dens1(X, 0:5)
+  - to: beta-binomial
+    name: Beta-Geometric
+    type: Mixture
+    text: 'If $P \sim \text{Beta}(a, b)$ and $Y \mid P \sim \text{Geometric}(P)$, then $Y$ has a Beta-Geometric distribution, with $\text{P}(Y = y) = \text{B}(a + 1, b + y)/\text{B}(a, b)$, where $\text{B}(a, b)$ is the beta function.'
+    # With a = 2 and b = 1.5
+    lhs: sapply(0:5, \(k) quad(\(u) dgeom(k, u) * dens1(dist_beta(2, 1.5), u), 0, 1))
+    rhs: beta(3, 1.5 + 0:5) / beta(2, 1.5)
+  - to: laplace
+    type: Difference
+    text: 'If $Y \sim \text{Geometric}(p)$ is independent of $X$, then $\text{P}(X - Y = d) = \dfrac{p}{2 - p}(1 - p)^{\lvert d \rvert}$ for any integer $d$, which is a discrete version of the Laplace distribution.'
+    lhs: sapply(-3:3, \(d) sum(dens1(X, pmax(0, d) + 0:2000) * dens1(X, pmax(0, -d) + 0:2000)))
+    rhs: prob / (2 - prob) * (1 - prob)^abs(-3:3)
+tests:
+  - {prob: 0.05}
+  - {prob: 0.3}
+  - {prob: 0.5}
+  - {prob: 0.85}

@@ -1330,3 +1330,48 @@ export function multinomialMass({ Plot, Inputs }) {
     );
   });
 }
+
+// ---- Geometric distributions approaching an Exponential ----
+
+export function geometricLimit({ Plot, Inputs }) {
+  const { pdf } = distributions.geometric;
+  const trials = Inputs.range([2, 40], { value: 4, step: 1, label: "Trials per unit of time" });
+  const xlim = [0, 5];
+
+  return figure([trials], (plots, summary) => {
+    const m = trials.value;
+    const prob = 1 / m;
+    // The first success is at trial k + 1, between times k / m and (k + 1) / m
+    const bars = Array.from({ length: xlim[1] * m }, (_, k) => ({
+      x1: k / m,
+      x2: (k + 1) / m,
+      y: m * pdf(k, { prob }),
+    }));
+    const { width, height } = plotSize(plots);
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Geometric probabilities as a histogram, and an Exponential density",
+        ariaDescription: `${m} trials per unit of time, each with probability ${format(prob)}`,
+        x: { domain: xlim, label: "Time" },
+        y: { domain: [0, 1.05], label: "Density" },
+        marks: [
+          Plot.rect(bars, {
+            x1: "x1",
+            x2: "x2",
+            y1: 0,
+            y2: "y",
+            fill: colours.area,
+            fillOpacity: 0.6,
+          }),
+          line(Plot, curve((x) => Math.exp(-x), xlim), colours.curve),
+        ],
+      })
+    );
+    summary.replaceChildren(
+      item(`Geometric with probability 1/${m}`),
+      item(lineKey(colours.curve), "Exponential with rate 1")
+    );
+  });
+}

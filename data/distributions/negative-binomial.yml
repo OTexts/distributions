@@ -78,6 +78,7 @@ facts:
     r_t: 0.7
   pgf:
     tex: 'G(s) = \left\{ \dfrac{p}{1 - (1 - p)s} \right\}^n'
+    when: '(1 - p)\lvert s \rvert < 1'
     r: (prob / (1 - (1 - prob) * s))^size
     r_s: 0.6
 related:

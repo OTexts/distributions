@@ -186,6 +186,11 @@ const countModes = (m) => {
     : Math.floor(m);
 };
 
+// P(X >= x) and P(X < x) for the number of failures before a success. When x is 0,
+// the logarithm must not be used, because it is infinite if prob is 1
+const geometricUpper = (x, prob) => (x === 0 ? 1 : Math.exp(x * Math.log1p(-prob)));
+const geometricLower = (x, prob) => (x === 0 ? 0 : -Math.expm1(x * Math.log1p(-prob)));
+
 // For each distribution, functions of its parameters, which are given as an
 // object named by the arguments of the distributional constructor. Those with
 // a restriction on their parameters jointly have valid(), and those which don't
@@ -315,6 +320,17 @@ export const distributions = {
     sd: ({ size, prob }) => Math.sqrt(size * prob * (1 - prob)),
     // All possible values, unless there are too many
     axis: ({ size }) => (size <= 30 ? [0, size] : undefined),
+  },
+  geometric: {
+    // Counts failures. The probability of at least x failures is (1 - prob)^x
+    pdf: (x, { prob }) =>
+      x < 0 || !Number.isInteger(x) ? 0 : prob * geometricUpper(x, prob),
+    cdf: (x, { prob }) => (x < 0 ? 0 : geometricLower(Math.floor(x) + 1, prob)),
+    survival: (x, { prob }) => (x < 0 ? 1 : geometricUpper(Math.floor(x) + 1, prob)),
+    quantile: (p, par) => countQuantile((x) => distributions.geometric.cdf(x, par), p),
+    mean: ({ prob }) => (1 - prob) / prob,
+    mode: () => 0,
+    sd: ({ prob }) => Math.sqrt(1 - prob) / prob,
   },
   "negative-binomial": {
     pdf(x, { size, prob }) {
