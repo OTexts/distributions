@@ -136,6 +136,12 @@ related:
     text: 'The characteristic function of $\text{Laplace}(0, \sigma)$ is proportional to the density of $\text{Cauchy}(0, 1/\sigma)$, and the characteristic function of $\text{Cauchy}(0, 1/\sigma)$ is proportional to the density of $\text{Laplace}(0, \sigma)$.'
     lhs: c(sapply(1:3, \(t) 2 * quad(\(y) cos(t * y) * dens1(dist_laplace(0, sigma), y), 0, 40 * sigma)), exp(-abs(x) / sigma))
     rhs: c(pi / sigma * dens1(dist_cauchy(0, 1 / sigma), 1:3), 2 * sigma * dens1(dist_laplace(0, sigma), x))
+  - to: logistic
+    type: Sum
+    text: 'If $Y_1, Y_2, \dots$ are independent, and $Y_j \sim \text{Laplace}(0, \sigma/j)$, then $\mu + \sum_{j=1}^\infty Y_j \sim \text{Logistic}(\mu, \sigma)$.'
+    # The logarithms of the characteristic functions, at t = p / sigma, with the end of the sum approximated
+    lhs: rowSums(sapply(1:200, \(j) -log1p((p / j)^2))) - p^2 / 200.5
+    rhs: log(pi * p / sinh(pi * p))
   - to: generalised-normal
     name: Generalised Normal
     type: Special case

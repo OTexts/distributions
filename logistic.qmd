@@ -1,3 +1,432 @@
 # Logistic distribution {#sec-logistic .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("logistic"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Logistic distribution is symmetric and bell-shaped like the [Normal](normal.qmd), but extreme values are more common.
+The density, cdf and quantile function all have simple formulas, and the cdf is the S-shaped **logistic function**, $1/(1 + e^{-z})$.
+The main use of the distribution is in models for binary variables, especially logistic regression.
+We refer to a Logistic distribution with location $\mu$ and scale $\sigma > 0$ as $\text{Logistic}(\mu, \sigma)$.
+The **standard** Logistic distribution is $\text{Logistic}(0, 1)$.
+Another name is the sech-squared distribution, because the density is proportional to the square of a hyperbolic secant.
+
+## Density
+
+@fig-logistic-density shows the density for any location $\mu$ and scale $\sigma$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+dist <- dist_logistic(location = 0, scale = 1)
+ggplot() +
+  # The mean, median and mode are all equal
+  geom_vline(xintercept = mean(dist), colour = "#D55E00", linewidth = 0.8) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(-10, 10),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  labs(x = "x", y = "Density f(x)")
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, binaryThreshold} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-logistic-density
+//| echo: false
+//| fig-cap: "Density of the Logistic distribution. The mean, median and mode are equal."
+
+explorer({Plot, Inputs}, spec)
+```
+
+- The **location** $\mu$ is the centre of symmetry.
+- The **scale** $\sigma$ stretches the distribution, but is not the standard deviation, which is $\pi\sigma/\sqrt3 \approx 1.814\,\sigma$.
+  The height of the peak is $1/(4\sigma)$.
+
+The table compares the probability of a value more than $k$ standard deviations from the mean for the Logistic and [Normal](normal.qmd) distributions.
+
+| $k$      |     1 |      2 |      3 |       4 |          5 |
+| :--      |   --: |    --: |    --: |     --: |        --: |
+| Logistic | 0.280 | 0.0518 | 0.0086 |  0.0014 |     0.0002 |
+| Normal   | 0.317 | 0.0455 | 0.0027 | 0.00006 | 0.0000006 |
+
+: {tbl-colwidths="[20,16,16,16,16,16]"}
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("logistic")
+```
+:::
+
+## Using distributional
+
+Create a Logistic distribution with `dist_logistic()`.
+The second argument is the scale $\sigma$, not the standard deviation.
+
+```{r}
+#| label: create
+
+dist <- dist_logistic(location = 10, scale = 2)
+dist
+c(sd = sqrt(variance(dist)))
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_logistic(location = 10, scale = 2)
+variance(dist)
+cdf(dist, 13)
+quantile(dist, p = c(0.025, 0.5, 0.975))
+hilo(dist, 95)
+generate(dist, 5)
+```
+
+## Parameterisations
+
+The scale can be replaced by the standard deviation or by the reciprocal of the scale.
+In logistic regression with one predictor $x$, the probability $1/\{1 + e^{-(a + bx)}\}$ is the cdf of a Logistic distribution if $b > 0$, so the intercept and slope are also parameters.
+
+| Parameters                             | Location $\mu$ | Scale $\sigma$   | Variance          |
+| :--                                    | :--            | :--              | :--               |
+| Mean $\mu$, standard deviation $\omega$ | $\mu$          | $\omega\sqrt3/\pi$ | $\omega^2$      |
+| Mean $\mu$, reciprocal scale $\tau$    | $\mu$          | $1/\tau$         | $\pi^2/(3\tau^2)$ |
+| Intercept $a$, slope $b > 0$           | $-a/b$         | $1/b$            | $\pi^2/(3b^2)$    |
+
+| Software           | Function                         | Second parameter |
+| :--                | :--                              | :--              |
+| **distributional** | `dist_logistic(location, scale)` | Scale            |
+| Base R             | `dlogis(x, location, scale)`     | Scale            |
+| Stan               | `logistic(mu, sigma)`            | Scale            |
+| JAGS               | `dlogis(mu, tau)`                | Reciprocal scale |
+| SciPy              | `logistic(loc, scale)`           | Scale            |
+
+Excel has no function for the Logistic distribution.
+
+## Where it comes from
+
+**Binary variables.** Suppose that $Y = 1$ when an unobserved variable $X$ is above zero, and $Y = 0$ otherwise.
+If $X \sim \text{Logistic}(\eta, 1)$, then $Y$ has a [Bernoulli](bernoulli.qmd) distribution with
+$$
+  \begin{aligned}
+    p = \text{P}(X > 0)                    & = \frac{1}{1 + e^{-\eta}}, \\
+    \log\left( \frac{p}{1 - p} \right) & = \eta.
+  \end{aligned}
+$$
+**Logistic regression** is the case where $\eta$ is a linear function of the predictors.
+In **probit regression**, $X$ is [Normal](normal.qmd) instead, with $p = \Phi(\eta)$.
+@fig-logistic-binary shows $p$ as an area under the density of $X$, and as a function of $\eta$.
+
+```{r}
+#| label: binary-code
+#| code-fold: true
+#| message: false
+#| output: false
+
+library(ggplot2)
+library(patchwork)
+
+eta <- 1
+unobserved <- dist_logistic(eta, 1)
+density_plot <- ggplot() +
+  stat_function(
+    fun = \(x) density(unobserved, x)[[1]],
+    geom = "area",
+    xlim = c(0, 10),
+    n = 401,
+    fill = "#56B4E9"
+  ) +
+  geom_function(
+    fun = \(x) density(unobserved, x)[[1]],
+    xlim = c(-10, 10),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_vline(xintercept = 0) +
+  labs(x = "x", y = "Density of X")
+
+probability_plot <- ggplot() +
+  annotate(
+    "segment",
+    x = eta,
+    y = 0,
+    yend = cdf(dist_logistic(0, 1), eta),
+    colour = "#56B4E9",
+    linewidth = 1.5
+  ) +
+  geom_function(
+    fun = \(eta) cdf(dist_logistic(0, 1), eta)[[1]],
+    xlim = c(-10, 10),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  labs(x = "Location η", y = "P(Y = 1)")
+
+density_plot / probability_plot
+```
+
+```{ojs}
+//| label: fig-logistic-binary
+//| echo: false
+//| fig-cap: "Top: density of the unobserved variable $X$ with location $\\eta$. The shaded area is the probability that $X > 0$, and so $Y = 1$. Bottom: the same probability as a function of $\\eta$."
+
+binaryThreshold({Plot, Inputs})
+```
+
+**Choices.** If the values of two options to a person are $v_1$ and $v_2$ plus independent [Gumbel](gumbel.qmd) variables with scale $\sigma$, the difference between the values has a $\text{Logistic}(v_1 - v_2, \sigma)$ distribution.
+A person who takes the option with the larger value chooses the first option with probability $1/\{1 + e^{-(v_1 - v_2)/\sigma}\}$.
+
+**Growth.** The cdf satisfies $F'(x) = F(x)\{1 - F(x)\}/\sigma$.
+This is the differential equation for a population that grows at a rate proportional to both its current size and the remaining room for growth, so the logistic function is also used as a **growth curve**.
+
+::: {.callout-note collapse="true"}
+## Derivation from Exponential variables
+
+If $Y_1$ and $Y_2$ are independent [Exponential](exponential.qmd) variables with rate 1, then
+$$
+  \begin{aligned}
+    \text{P}\{\log(Y_1/Y_2) \le z\}
+      & = \text{P}(Y_1 \le e^zY_2)                          \\
+      & = \int_0^\infty (1 - e^{-e^zy})\,e^{-y}\,dy         \\
+      & = 1 - \frac{1}{1 + e^z} = \frac{1}{1 + e^{-z}}.
+  \end{aligned}
+$$
+Because $-\log Y_1$ and $-\log Y_2$ have standard [Gumbel](gumbel.qmd) distributions, the difference between two independent standard Gumbel variables is also Logistic.
+:::
+
+## Properties
+
+**Shape.** The points of inflection of the density are at $\mu \pm \sigma\log(2 + \sqrt3) \approx \mu \pm 1.317\,\sigma$.
+The mean absolute deviation is $\text{E}\lvert X - \mu\rvert = 2\sigma\log 2$.
+
+**Tails.** The tails are [light](describing.qmd#tails), and decrease like those of a [Laplace distribution](laplace.qmd).
+For large $x$, $\text{P}(X > x) \approx e^{-(x - \mu)/\sigma}$.
+The hazard is $F(x)/\sigma$, which increases from 0 towards $1/\sigma$.
+
+**Odds.** The odds that $X > x$ are
+$$
+  \frac{1 - F(x)}{F(x)} = e^{-(x - \mu)/\sigma}.
+$$
+Increasing $\mu$ by $\delta$ therefore multiplies the odds by $e^{\delta/\sigma}$, whatever the value of $x$.
+Proportional odds models for ordered categories use this property.
+
+**Closeness to other distributions.** If a Logistic and a [Normal](normal.qmd) distribution have the same mean and variance, their cdfs differ by at most 0.023.
+The largest difference between the cdf of $\text{Logistic}(0, 1)$ and $\Phi(z/1.702)$ is even smaller, less than 0.01.
+[Student's *t* distribution](student-t.qmd) with 9 degrees of freedom has the same excess kurtosis as the Logistic, and with equal means and variances the largest difference between the two cdfs is 0.005.
+
+**Sums.** The sum of two independent Logistic variables is never Logistic, because the excess kurtosis of the sum is less than $\frac65$.
+However, the Logistic distribution is infinitely divisible, because a Logistic variable is a sum of independent [Laplace](laplace.qmd) variables, which are infinitely divisible.
+
+## Generalised and half versions {#variations}
+
+[**Generalised Logistic.**]{#generalised} If $Y$ has a [Beta](beta.qmd) distribution, $\text{Beta}(\alpha, \beta)$, then $Z = \log\{Y/(1 - Y)\}$ has density
+$$
+  f(z) = \frac{1}{\text{B}(\alpha, \beta)}\,
+         \frac{e^{-\beta z}}{(1 + e^{-z})^{\alpha + \beta}},
+$$
+where $\text{B}$ is the [beta function](special-functions.qmd).
+The mean is $\psi(\alpha) - \psi(\beta)$ and the variance is $\psi'(\alpha) + \psi'(\beta)$, where $\psi$ is the digamma function and $\psi'$ the trigamma function.
+The shape $\alpha$ controls the left tail and $\beta$ the right tail, with larger values giving lighter tails, as in @fig-generalised-logistic.
+In samples of size $n$ from $\text{Logistic}(0, 1)$, the $r$th smallest value has this distribution with $\alpha = r$ and $\beta = n - r + 1$.
+
+```{r}
+#| label: fig-generalised-logistic
+#| code-fold: true
+#| fig-asp: 0.55
+#| fig-cap: "Densities of generalised Logistic distributions. The case α = β = 1 is the standard Logistic distribution."
+#| fig-alt: >-
+#|   Four densities.
+#|   Three are symmetric about zero, with α = β.
+#|   The lowest and widest has α = β = 0.5, the standard Logistic is higher, and the highest and narrowest has α = β = 3.
+#|   The fourth, with α = 3 and β = 1, has its peak near z = 1 and a longer tail on the right.
+
+library(ggplot2)
+
+shapes <- data.frame(alpha = c(0.5, 1, 3, 3), beta = c(0.5, 1, 3, 1))
+purrr::pmap(shapes, \(alpha, beta) {
+  z <- seq(-8, 8, length.out = 401)
+  y <- plogis(z)
+  data.frame(
+    z,
+    # The density of a transformed Beta variable
+    density = density(dist_beta(alpha, beta), y)[[1]] * y * (1 - y),
+    shapes = paste0("α = ", alpha, ", β = ", beta)
+  )
+}) |>
+  purrr::list_rbind() |>
+  ggplot(aes(z, density, colour = shapes)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "z", y = "Density", colour = NULL)
+```
+
+Special cases are often numbered [@JohnsonKotzBalakrishnan1995].
+Type I has $\beta = 1$ and cdf $(1 + e^{-z})^{-\alpha}$, Type II has $\alpha = 1$, Type III has $\alpha = \beta$, and Type IV is the general form.
+Other distributions with the same name are not special cases, including one used in hydrology.
+
+[**Hyperbolic secant.**]{#hyperbolic-secant} A generalised Logistic variable with $\alpha = \beta = \frac12$, divided by $\pi$, has the hyperbolic secant distribution, with density
+$$
+  \begin{aligned}
+    f(x) & = \tfrac12\,\text{sech}\left( \frac{\pi x}{2} \right) \\
+         & = \frac{1}{e^{\pi x/2} + e^{-\pi x/2}}.
+  \end{aligned}
+$$
+The mean is 0, the variance is 1 and the excess kurtosis is 2.
+The characteristic function, $\text{sech}(t)$, has the same form as the density.
+If $C$ has a standard [Cauchy](cauchy.qmd) distribution, then $\frac{2}{\pi}\log\lvert C\rvert$ has this distribution.
+@Ding2014 gives three situations in which the hyperbolic secant distribution arises.
+
+[**Half-Logistic.**]{#half-logistic} If $X \sim \text{Logistic}(0, \sigma)$, then $\lvert X\rvert$ has a half-Logistic distribution, with cdf $\tanh\{x/(2\sigma)\}$ for $x \ge 0$, mean $2\sigma\log 2$ and variance $\sigma^2(\pi^2/3 - 4\log^2 2)$.
+Create one by truncating a Logistic distribution at zero.
+
+```{r}
+#| label: half-logistic
+
+half_logistic <- dist_truncated(dist_logistic(0, 2), lower = 0)
+mean(half_logistic)
+```
+
+## Related distributions
+
+In this table, $X \sim \text{Logistic}(\mu, \sigma)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("logistic")
+```
+
+## Estimation {#estimation}
+
+Let $x_1,\dots,x_n$ be independent observations from $\text{Logistic}(\mu, \sigma)$, with mean $\bar{x}$ and standard deviation $s$.
+General methods are described in [Estimation](estimation.qmd).
+
+**Moment estimators.** Matching the mean and standard deviation gives $\hat\mu = \bar{x}$ and $\hat\sigma = s\sqrt3/\pi$.
+
+**Maximum likelihood.** With $z_i = (x_i - \hat\mu)/\hat\sigma$, the estimates satisfy
+$$
+  \begin{aligned}
+    \sum_{i=1}^n \frac{1}{1 + e^{-z_i}}           & = \frac{n}{2}, \\
+    \sum_{i=1}^n z_i\,\frac{1 - e^{-z_i}}{1 + e^{-z_i}} & = n.
+  \end{aligned}
+$$
+The equations have no explicit solution, but are easily solved [numerically](estimation.qmd#numerical-fitting) starting from the moment estimates.
+If the observations are not all equal, there is exactly one solution, because the log-likelihood is a strictly concave function of $1/\sigma$ and $\mu/\sigma$.
+
+The [Fisher information](estimation.qmd#fisher-information) matrix for $(\mu, \sigma)$ from one observation is diagonal, with elements $1/(3\sigma^2)$ and $(3 + \pi^2)/(9\sigma^2)$.
+In large samples, the standard errors of the maximum likelihood estimates are therefore approximately $\sigma\sqrt{3/n} \approx 1.732\,\sigma/\sqrt{n}$ for $\hat\mu$, and $3\sigma/\sqrt{(3 + \pi^2)n} \approx 0.836\,\sigma/\sqrt{n}$ for $\hat\sigma$.
+
+**Other estimators of location.** The variance of $\bar{x}$ is $\pi^2\sigma^2/(3n)$, 10% more than the large-sample variance of the maximum likelihood estimator, and the large-sample variance of the median is 33% more.
+The **Hodges–Lehmann estimator** [@HodgesLehmann1963] is the median of all the averages of two observations, and has the same large-sample variance as the maximum likelihood estimator.
+The estimator is named after the American statisticians Joseph Hodges (1922–2000) and Erich Lehmann (1917–2009).
+
+## Example: age at first menstruation
+
+The `menarche` data in the **MASS** package come from a study of girls in Warsaw in 1965 [@MilicerSzczotka1966].
+For each of 25 groups of girls, the data give the average age, the number of girls, and the number who had started to menstruate.
+The age at which a girl started, $X$, is not in the data.
+
+The probability that a girl of age $x$ has started is $\text{P}(X \le x) = F(x)$.
+If $X \sim \text{Logistic}(\mu, \sigma)$, then the log odds of $F(x)$ are $(x - \mu)/\sigma$, a linear function of $x$, so logistic regression gives the maximum likelihood estimates of $\mu$ and $\sigma$.
+
+```{r}
+#| label: menarche-fit
+
+menarche <- MASS::menarche
+fit <- glm(
+  cbind(Menarche, Total - Menarche) ~ Age,
+  family = binomial(),
+  data = menarche
+)
+b <- unname(coef(fit))
+age <- dist_logistic(location = -b[1] / b[2], scale = 1 / b[2])
+age
+```
+
+```{r}
+#| label: menarche-numbers
+#| include: false
+
+middle <- hilo(age, 90)
+probit <- update(fit, family = binomial("probit"))
+stopifnot(
+  sum(menarche$Total) == 3918,
+  nrow(menarche) == 25,
+  abs(fitted(fit) - menarche$Menarche / menarche$Total) < 0.07,
+  # The Logistic distribution fits well, and so does the Normal
+  pchisq(deviance(fit), df.residual(fit), lower.tail = FALSE) > 0.2,
+  pchisq(deviance(probit), df.residual(probit), lower.tail = FALSE) > 0.2,
+  abs(fitted(fit) - fitted(probit)) < 0.025,
+  coef(fit)[2] / coef(probit)[2] > 1.6,
+  coef(fit)[2] / coef(probit)[2] < 1.8
+)
+```
+
+The estimated mean age is `{r} sprintf("%.1f", mean(age))` years, with a standard deviation of `{r} sprintf("%.1f", sqrt(variance(age)))` years, and an estimated 90% of girls start between the ages of `{r} sprintf("%.1f", middle$lower)` and `{r} sprintf("%.1f", middle$upper)`.
+@fig-menarche shows that the fitted cdf is close to the proportions in all the groups.
+
+```{r}
+#| label: fig-menarche
+#| code-fold: true
+#| fig-asp: 0.55
+#| fig-cap: "Proportion of girls who had started to menstruate in each of 25 age groups (orange points, with areas proportional to the number of girls), and the cdf of the fitted Logistic distribution (blue line)."
+#| fig-alt: >-
+#|   Scatterplot of the proportion against age, with an S-shaped curve.
+#|   The proportions are zero up to age 10.6, rise steeply through one half at age 13, and are close to one from age 15.
+#|   The curve passes close to all the points.
+
+library(ggplot2)
+
+ggplot(menarche, aes(x = Age)) +
+  geom_function(
+    fun = \(x) cdf(age, x)[[1]],
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_point(aes(y = Menarche / Total, size = Total), colour = "#E69F00") +
+  scale_size_area() +
+  labs(x = "Age (years)", y = "Proportion", size = "Girls")
+```
+
+Probit regression, which assumes that $X$ is [Normal](normal.qmd), gives almost the same curve.
+The fitted probabilities differ by less than 0.025 in every group, and both distributions fit the data well.
+
+## Notes
+
+- [**Name.**]{#name} The distribution is named after its cdf.
+  The Belgian mathematician Pierre François Verhulst (1804–1849) used the curve in 1838 to describe the growth of populations, and called it *logistique* in a later paper [@Verhulst1845], without explaining why [@Cramer2002].
+  The American statistician Joseph Berkson (1899–1982) proposed the logistic function in place of the [Normal](normal.qmd) cdf for the analysis of biological assays, and invented the word **logit** for the log odds [@Berkson1944].
+- **Scale and standard deviation.** A common mistake is to use the standard deviation of the data as $\sigma$, which gives a distribution that is 81% too wide.
+- **Coefficients.** Coefficients from logistic regression are usually about 1.6 to 1.8 times those from probit regression on the same data, because the logistic function is close to $\Phi(z/1.7)$.
+- [**Numerical care.**]{#numerical-care} For $x$ more than about $37\sigma$ above $\mu$, `1 - cdf(dist, x)` is rounded to zero.
+  By symmetry, the same probability is `cdf(dist, 2 * mu - x)`, which is accurate.
+  In other software, calculate the cdf as $1/(1 + e^{-z})$, because $e^z/(1 + e^z)$ overflows for large $z$.
+- **Similar names.** A [Log-logistic](log-logistic.qmd) variable is the exponential of a Logistic variable, but a [logit-Normal](beta.qmd) variable, also called logistic-normal, is the logistic function of a Normal variable.
+- **Further reading.** @JohnsonKotzBalakrishnan1995 give a comprehensive account.

@@ -142,6 +142,11 @@ related:
     lhs: cdf1(dist_beta(shape1, 1e8), quantiles(dist_gamma(shape1, 1), p) / 1e8)
     rhs: p
     tolerance: 1.0e-3
+  - to: logistic
+    type: Transformation
+    text: '$\log\{X/(1 - X)\}$ has a [generalised Logistic](logistic.qmd#generalised) distribution, which is $\text{Logistic}(0, 1)$ if $\alpha = \beta = 1$.'
+    lhs: c(cdf1(X, 1 / (1 + exp(2:-2))), cdf1(dist_beta(1, 1), 1 / (1 + exp(2:-2))))
+    rhs: c(sapply(-2:2, \(z) quad(\(y) exp(-shape2 * y - (shape1 + shape2) * log1p(exp(-y))) / beta(shape1, shape2), -Inf, z)), cdf1(dist_logistic(0, 1), -2:2))
 tests:
   - {shape1: 1, shape2: 1}
   - {shape1: 0.5, shape2: 0.7}

@@ -1,0 +1,122 @@
+# See README.md in this folder for the fields
+
+name: Logistic
+title: Logistic distribution
+aliases: [Sech-squared distribution]
+part: Univariate continuous
+constructor: dist_logistic
+notation: '\text{Logistic}(\mu, \sigma)'
+parameters:
+  - name: location
+    symbol: '\mu'
+    label: μ
+    title: Location
+    domain: '-\infty < \mu < \infty'
+    type: real
+    range: [-5, 5]
+    step: 0.1
+    default: 0
+  - name: scale
+    symbol: '\sigma'
+    label: σ
+    title: Scale
+    domain: '\sigma > 0'
+    range: [0.5, 4]
+    step: 0.1
+    default: 1
+axes: {xlim: [-10, 10], ylim: [0, 0.5]}
+support:
+  tex: 'x \in (-\infty, \infty)'
+  lower: -.inf
+  upper: .inf
+facts:
+  density:
+    tex: 'f(x) = \dfrac{e^{-(x - \mu)/\sigma}}{\sigma\left\{ 1 + e^{-(x - \mu)/\sigma} \right\}^2} = \dfrac{1}{4\sigma}\,\text{sech}^2\left( \dfrac{x - \mu}{2\sigma} \right)'
+    r: 1 / (4 * scale * cosh((x - location) / (2 * scale))^2)
+  cdf:
+    tex: 'F(x) = \dfrac{1}{1 + e^{-(x - \mu)/\sigma}}'
+    r: 1 / (1 + exp(-(x - location) / scale))
+  quantile:
+    tex: 'Q(p) = \mu + \sigma\log\left( \dfrac{p}{1 - p} \right)'
+    r: location + scale * log(p / (1 - p))
+  mean:
+    tex: '\mu'
+    r: location
+  median:
+    tex: '\mu'
+    r: location
+  mode:
+    tex: '\mu'
+    r: location
+  variance:
+    tex: '\dfrac{\pi^2\sigma^2}{3}'
+    r: pi^2 * scale^2 / 3
+  skewness:
+    tex: '0'
+    r: 0
+  kurtosis:
+    tex: '\dfrac65'
+    r: 6 / 5
+  entropy:
+    tex: '\log\sigma + 2'
+    r: log(scale) + 2
+  moment:
+    tex: '\displaystyle\sum_{k=0}^{\lfloor r/2 \rfloor} \binom{r}{2k}\,\mu^{r-2k}(\pi\sigma)^{2k}\,\lvert(2^{2k} - 2)B_{2k}\rvert'
+    note: 'for $r = 1, 2, \dots$, where $B_0 = 1$, $B_2 = \frac16$, $B_4 = -\frac1{30}, \dots$ are Bernoulli numbers'
+    r: sum(sapply(0:floor(r / 2), \(k) choose(r, 2 * k) * location^(r - 2 * k) * (pi * scale)^(2 * k) * abs((2^(2 * k) - 2) * c(1, 1 / 6, -1 / 30)[k + 1])))
+  cumulant:
+    tex: '\mu \text{ if } r = 1,\quad \dfrac{(2\pi\sigma)^r\,\lvert B_r\rvert}{r} \text{ if } r \text{ is even},\quad 0 \text{ if } r = 3, 5, \dots'
+    r: c(location, (2 * pi * scale)^2 / 6 / 2, 0, (2 * pi * scale)^4 / 30 / 4)[r]
+  mgf:
+    tex: 'M(t) = e^{\mu t}\,\dfrac{\pi\sigma t}{\sin(\pi\sigma t)}'
+    note: 'for $0 < \lvert t\rvert < 1/\sigma$, and infinite if $\lvert t\rvert \ge 1/\sigma$'
+    r: exp(location * t) * pi * scale * t / sin(pi * scale * t)
+    r_t: 0.4 / scale
+  cf:
+    tex: '\varphi(t) = e^{i\mu t}\,\dfrac{\pi\sigma t}{\sinh(\pi\sigma t)}'
+    note: 'for $t \ne 0$'
+    r: exp(1i * location * t) * pi * scale * t / sinh(pi * scale * t)
+    r_t: 0.7
+related:
+  - to: logistic
+    type: Location and scale
+    text: 'If $c \ne 0$, then $a + cX \sim \text{Logistic}(a + c\mu, \lvert c\rvert\sigma)$. In particular, $Z = (X - \mu)/\sigma \sim \text{Logistic}(0, 1)$.'
+    lhs: 1 - cdf1(X, (x - 3) / -2) # a = 3 and c = -2
+    rhs: cdf1(dist_logistic(3 - 2 * location, 2 * scale), x)
+  - to: uniform
+    type: Transformation
+    text: 'If $U \sim \text{Uniform}(0, 1)$, then $\mu + \sigma\log\{U/(1 - U)\} \sim \text{Logistic}(\mu, \sigma)$.'
+    lhs: cdf1(X, location + scale * log(p / (1 - p)))
+    rhs: cdf1(dist_uniform(0, 1), p)
+  - to: exponential
+    type: Ratio
+    text: 'If $Y_1$ and $Y_2$ are independent $\text{Exponential}(\beta)$ variables, then $\mu + \sigma\log(Y_1/Y_2) \sim \text{Logistic}(\mu, \sigma)$.'
+    lhs: cdf1(X, x)
+    rhs: sapply(exp((x - location) / scale), \(w) quad(\(y) cdf1(dist_exponential(1.5), w * y) * dens1(dist_exponential(1.5), y), 0, Inf))
+  - to: gumbel
+    type: Difference
+    text: 'If $Y_1$ and $Y_2$ are independent, and $Y_i$ has a Gumbel distribution with location $\mu_i$ and scale $\sigma$, then $Y_1 - Y_2 \sim \text{Logistic}(\mu_1 - \mu_2, \sigma)$.'
+    # With means of location + 1 and 1
+    lhs: cdf1(X, x)
+    rhs: sapply(x, \(z) quad(\(y) cdf1(dist_gumbel(location + 1, scale), z + y) * dens1(dist_gumbel(1, scale), y), -Inf, Inf))
+  - to: laplace
+    type: Sum
+    text: 'If $Y_1, Y_2, \dots$ are independent, and $Y_j \sim \text{Laplace}(0, \sigma/j)$, then $\mu + \sum_{j=1}^\infty Y_j \sim \text{Logistic}(\mu, \sigma)$.'
+    # The logarithms of the characteristic functions, at t = p / scale, with the end of the sum approximated
+    lhs: log(pi * p / sinh(pi * p))
+    rhs: sapply(p, \(t) sum(log(sapply(1:200, \(j) 2 * quad(\(y) cos(t / scale * y) * dens1(dist_laplace(0, scale / j), y), 0, 60 * scale / j)))) - t^2 / 200.5)
+  - to: log-logistic
+    name: Log-logistic
+    type: Transformation
+    text: '$e^X$ has a Log-logistic distribution with scale $e^\mu$ and shape $1/\sigma$, which is a [Burr](burr.qmd) distribution.'
+    lhs: cdf1(X, x)
+    rhs: cdf1(dist_burr(1, 1 / scale, scale = exp(location)), exp(x))
+  - to: bernoulli
+    type: Threshold
+    text: 'The indicator of $X > 0$ has a $\text{Bernoulli}(p)$ distribution with $\log\{p/(1 - p)\} = \mu/\sigma$.'
+    lhs: 1 - cdf1(X, 0)
+    rhs: mean(dist_bernoulli(1 / (1 + exp(-location / scale))))
+tests:
+  - {location: 0, scale: 1}
+  - {location: 1.5, scale: 0.6}
+  - {location: -2, scale: 1.7}

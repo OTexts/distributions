@@ -1652,3 +1652,55 @@ export function cauchyAverages({ Plot, Inputs }) {
     );
   });
 }
+
+// ---- A binary variable from an unobserved Logistic or Normal variable ----
+
+export function binaryThreshold({ Plot, Inputs }) {
+  const types = {
+    Logistic: {
+      pdf: (x, eta) => distributions.logistic.pdf(x, { location: eta, scale: 1 }),
+      cdf: (eta) => distributions.logistic.cdf(eta, { location: 0, scale: 1 }),
+    },
+    Normal: {
+      pdf: (x, eta) => dnorm(x - eta),
+      cdf: (eta) => distributions.normal.cdf(eta, { mu: 0, sigma: 1 }),
+    },
+  };
+  const type = Inputs.select(Object.keys(types), { label: "Distribution of X" });
+  const location = Inputs.range([-5, 5], { value: 1, step: 0.1, label: "Location η" });
+  const xlim = [-10, 10];
+
+  return figure([type, location], (plots, summary) => {
+    const { pdf, cdf } = types[type.value];
+    const eta = location.value;
+    const probability = cdf(eta);
+    const { width, height } = plotSize(plots);
+    const density = (x) => pdf(x, eta);
+    const panel = (options) => themedPlot(Plot, { width, height: 0.8 * height, ...options });
+    plots.replaceChildren(
+      panel({
+        ariaLabel: "Density of X, with the area above zero shaded",
+        x: { domain: xlim, label: "x" },
+        y: { domain: [0, 0.45], label: "Density of X" },
+        marks: [
+          Plot.areaY(curve(density, [0, xlim[1]]), { x: "x", y: "y", fill: colours.area }),
+          line(Plot, curve(density, xlim), colours.curve),
+          Plot.ruleX([0], { stroke: colours.reference }),
+        ],
+      }),
+      panel({
+        ariaLabel: "Probability that Y is 1, for each location",
+        x: { domain: xlim, label: "Location η" },
+        y: { domain: [0, 1], label: "P(Y = 1)" },
+        marks: [
+          Plot.ruleX([eta], { y1: 0, y2: probability, stroke: colours.area, strokeWidth: 4 }),
+          line(Plot, curve(cdf, xlim), colours.curve),
+        ],
+      })
+    );
+    summary.replaceChildren(
+      item(`Area above zero = P(Y = 1) = ${probability.toFixed(3)}`),
+      item(`Log odds ${format(Math.log(probability / (1 - probability)))}`)
+    );
+  });
+}

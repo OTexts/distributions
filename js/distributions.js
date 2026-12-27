@@ -291,6 +291,24 @@ export const distributions = {
     sd: () => NaN,
     axis: ({ location, scale }) => [location - 6 * scale, location + 6 * scale],
   },
+  logistic: {
+    // Symmetric in z, and zero rather than NaN when z is very large
+    pdf(x, { location, scale }) {
+      const z = (x - location) / scale;
+      return 1 / (scale * (Math.exp(z / 2) + Math.exp(-z / 2)) ** 2);
+    },
+    cdf: (x, { location, scale }) => 1 / (1 + Math.exp((location - x) / scale)),
+    survival: (x, { location, scale }) => 1 / (1 + Math.exp((x - location) / scale)),
+    quantile(p, { location, scale }) {
+      if (p <= 0) return -Infinity;
+      if (p >= 1) return Infinity;
+      return location + scale * Math.log(p / (1 - p));
+    },
+    mean: ({ location }) => location,
+    mode: ({ location }) => location,
+    sd: ({ scale }) => (scale * Math.PI) / Math.sqrt(3),
+    axis: ({ location, scale }) => [location - 7 * scale, location + 7 * scale],
+  },
   exponential: {
     pdf: (x, { rate }) => (x < 0 ? 0 : rate * Math.exp(-rate * x)),
     cdf: (x, { rate }) => (x < 0 ? 0 : -Math.expm1(-rate * x)),
