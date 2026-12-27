@@ -1,3 +1,60 @@
 # Distribution finder {#sec-finder .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+source("R/finder.R")
+entries <- finder_data()
+ojs_define(spec = finder_spec(entries))
+```
+
+This page lists the distributions in the book, with a sketch of each one.
+The filters keep those that can have the chosen property, for at least some values of their parameters, and the search box also finds distributions by their other names.
+For help with finding a distribution for a set of data, see [Choosing and checking a distribution](choosing.qmd).
+
+```{ojs}
+//| echo: false
+//| output: false
+
+import {finder} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: finder
+//| echo: false
+
+finder({Inputs}, spec)
+```
+
+::: {.finder-list}
+
+```{r}
+#| label: list
+#| echo: false
+
+finder_list(entries)
+```
+
+:::
+
+The [tails](describing.qmd#tails) are light, heavy or a power law, which is one kind of heavy tail.
+If the two tails differ, the heavier is given.
+Each argument of the constructor counts as one parameter, including vectors and matrices.
+For a [multivariate distribution](multivariate.qmd), the shape and the tails are those of the [marginal distributions](multivariate.qmd#marginal), and the sketch shows random points for the first two variables.
+
+## Index of names {#index}
+
+Names without a chapter of their own are followed by the chapter that covers them.
+
+::: {.name-index}
+
+```{r}
+#| label: index
+#| echo: false
+
+name_index(entries)
+```
+
+:::

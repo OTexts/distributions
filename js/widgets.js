@@ -2416,3 +2416,85 @@ export function dirichletDensity({ Plot, Inputs }) {
     );
   });
 }
+
+// Lower case, without accents, punctuation or the word "distribution", and with one
+// spelling of generalised and noncentral, for the search in finder()
+const simplify = (text) =>
+  text
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/['’.*]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\bdistributions?\b/g, "")
+    .replace(/iz(e|a)/g, "is$1")
+    .replace(/\bnon /g, "non")
+    .replace(/ +/g, " ")
+    .trim();
+
+// How well a distribution matches the words typed: 0 if it doesn't, 1 if the words
+// are in its description, 2 if they are in one of its names, 3 if they start a name,
+// and 4 if they are a whole name
+export function finderRank({ names, text }, query) {
+  const words = simplify(query);
+  if (!words) return 1;
+  const known = names.map(simplify);
+  if (known.includes(words)) return 4;
+  if (known.some((name) => name.startsWith(words))) return 3;
+  if (known.some((name) => name.includes(words))) return 2;
+  const all = ` ${known.join(" ")} ${simplify(text)}`;
+  return words.split(" ").every((word) => all.includes(` ${word}`)) ? 1 : 0;
+}
+
+// Filters and a search box for the list of distributions in the page (R/finder.R),
+// which is complete without them
+export function finder({ Inputs }, { items, filters }) {
+  const search = Inputs.text({
+    label: "Search",
+    placeholder: "Name or use",
+    spellcheck: false,
+  });
+  const selects = filters.map(({ label, options }) =>
+    Inputs.select(new Map([["Any", null], ...Object.entries(options).map(([k, v]) => [v, k])]), {
+      label,
+    })
+  );
+  const status = element("p", "finder-status");
+  status.setAttribute("role", "status");
+  const reset = element("button", null, "Clear");
+  reset.type = "button";
+  const controls = element("div", "widget-controls finder-controls", search, ...selects);
+  const root = element("div", "widget", controls, element("div", "finder-summary", status, reset));
+
+  const update = () => {
+    const ranked = items
+      .map((item) => ({
+        node: document.getElementById(item.id),
+        rank: filters.every(
+          ({ key }, i) => selects[i].value === null || item[key].includes(selects[i].value)
+        )
+          ? finderRank(item, search.value)
+          : 0,
+      }))
+      // Best matches first, and otherwise in the order of the book
+      .sort((a, b) => b.rank - a.rank);
+    for (const { node, rank } of ranked) {
+      node.hidden = rank === 0;
+      node.parentNode.append(node);
+    }
+    const count = ranked.filter(({ rank }) => rank > 0).length;
+    status.textContent =
+      count === 0
+        ? "No distributions match"
+        : `${count} of ${items.length} distributions`;
+  };
+  root.addEventListener("input", update);
+  reset.addEventListener("click", () => {
+    search.value = "";
+    for (const select of selects) select.value = null;
+    update();
+    search.querySelector("input").focus();
+  });
+  update();
+  return root;
+}

@@ -1,0 +1,314 @@
+# What the distribution finder (finder.qmd) needs to know that isn't in
+# data/distributions. The page shows the entries which have a file there, and ignores
+# the others. tests/test-finder.R checks each entry against distributional.
+#
+# - summary: one line, saying what the distribution describes.
+# - shape: every shape the density or mass function can have (symmetric, right or left,
+#   for the direction of the skewness), depending on the parameters.
+# - tails: every kind of tail it can have (light, heavy or power), as defined in
+#   describing.qmd#tails. If the two tails differ, give the heavier.
+#   For a multivariate distribution, shape and tails describe the marginal distributions.
+# - uses: from the list below.
+# - variants: other distributions covered in the chapter, with the section, or null for
+#   the whole chapter. Aliases in data/distributions don't need to be repeated.
+# - support: only if it can't be worked out. One of the names in finder_supports (R/finder.R).
+# - sketch: R code for the distribution to draw, if the default parameters don't suit.
+
+uses:
+  measurements: Measurements and errors
+  amounts: Sizes and amounts
+  times: Waiting times and lifetimes
+  extremes: Data with extreme values
+  proportions: Proportions
+  counts: Counts
+  categories: Outcomes in categories
+  tests: Tests and confidence intervals
+  priors: Prior distributions
+
+distributions:
+  # Real line
+  normal:
+    summary: Bell-shaped, for quantities that vary symmetrically about an average, and averages of many independent variables.
+    shape: [symmetric]
+    tails: [light]
+    uses: [measurements, tests, priors]
+    variants:
+      Half-Normal: variations
+      Folded Normal: variations
+      Truncated Normal: variations
+      Exponentially modified Gaussian: variations
+  student-t:
+    summary: Bell-shaped like the Normal, but extreme values are more common; tests of a mean when the variance is unknown.
+    shape: [symmetric]
+    tails: [power]
+    uses: [measurements, extremes, tests]
+    variants:
+      Noncentral t: noncentral
+      Generalised Cauchy: variations
+  cauchy:
+    summary: Bell-shaped, with tails so heavy that there is no mean or variance.
+    shape: [symmetric]
+    tails: [power]
+    uses: [extremes, priors]
+    variants:
+      Half-Cauchy: half-cauchy
+      Voigt: voigt
+      Slash: slash
+  laplace:
+    summary: Differences and errors that are usually close to zero but occasionally large, with a sharp peak in the density.
+    shape: [symmetric]
+    tails: [light]
+    uses: [measurements, extremes, priors]
+    variants:
+      Asymmetric Laplace: asymmetric
+  logistic:
+    summary: Bell-shaped, with a simple cdf that is used in models for binary variables.
+    shape: [symmetric]
+    tails: [light]
+    uses: [categories]
+    variants:
+      Generalised Logistic: generalised
+      Hyperbolic secant: hyperbolic-secant
+      Half-Logistic: half-logistic
+  gumbel:
+    summary: The largest of many independent values from distributions such as the Normal, Gamma and Lognormal.
+    shape: [right]
+    tails: [light]
+    uses: [extremes]
+  generalised-extreme-value:
+    summary: The largest of many independent values, combining the Gumbel, Fréchet and reversed Weibull distributions.
+    support: real # the limit on one side depends on the parameters
+    shape: [right, left]
+    tails: [light, power]
+    uses: [extremes]
+    variants:
+      Fréchet: null
+      Reversed Weibull: null
+  g-and-k:
+    summary: A transformed Normal variable with separate parameters for skewness and kurtosis.
+    shape: [symmetric, right, left]
+    tails: [light, heavy] # for the g-and-k. The g-and-h can have power-law tails
+    uses: [measurements, extremes]
+    variants:
+      g-and-h: null
+
+  # Positive values
+  exponential:
+    summary: The time until an event, when the time already spent waiting makes no difference.
+    shape: [right]
+    tails: [light]
+    uses: [times]
+    variants:
+      Shifted Exponential: null
+  gamma:
+    summary: Skewed positive quantities such as waiting times, rainfall totals and insurance claims.
+    shape: [right]
+    tails: [light]
+    uses: [amounts, times, priors]
+    variants:
+      Pearson type III: name
+  chi-squared:
+    summary: The sum of squares of independent standard Normal variables, used in tests of variances and goodness of fit.
+    shape: [right]
+    tails: [light]
+    uses: [tests]
+    variants:
+      Noncentral Chi-squared: noncentral
+      Chi: chi
+      Maxwell: maxwell
+      Maxwell–Boltzmann: maxwell
+  f:
+    summary: The ratio of two independent estimates of the same variance, used in the analysis of variance.
+    shape: [right]
+    tails: [power]
+    uses: [tests]
+    variants:
+      Noncentral F: noncentral
+      Hotelling's T²: hotelling
+      Fisher's z: fisher-z
+  weibull:
+    summary: Lifetimes with a risk of failure that can rise or fall with age, strengths of materials, and wind speeds.
+    shape: [right, left]
+    tails: [light, heavy]
+    uses: [amounts, times]
+    variants:
+      Three-parameter Weibull: three-parameter
+      Bi-Weibull: bi-weibull
+      Poly-Weibull: bi-weibull
+      Rayleigh: rayleigh
+  lognormal:
+    summary: Positive quantities whose logarithms are Normal, such as incomes, prices and concentrations.
+    shape: [right]
+    tails: [heavy]
+    uses: [amounts, times]
+    variants:
+      Shifted Lognormal: null
+  pareto:
+    summary: Quantities whose largest values are far larger than most of the others, such as incomes, insurance claims and city sizes.
+    shape: [right]
+    tails: [power]
+    uses: [amounts, extremes]
+  generalised-pareto:
+    summary: The amounts by which values exceed a high threshold.
+    support: positive
+    shape: [symmetric, right, left] # it is Uniform when the shape is -1
+    tails: [light, power]
+    uses: [amounts, extremes]
+  inverse-gamma:
+    summary: The reciprocal of a Gamma variable, used as a prior distribution for a variance.
+    shape: [right]
+    tails: [power]
+    uses: [priors]
+    variants:
+      Scaled inverse chi-squared: null
+      Inverse exponential: null
+  inverse-gaussian:
+    summary: The time taken by Brownian motion with drift to reach a given level.
+    shape: [right]
+    tails: [light]
+    uses: [amounts, times]
+    variants:
+      Wald: null
+      Generalised inverse Gaussian: null
+  burr:
+    summary: Incomes, insurance claims and lifetimes, with separate parameters for small and large values.
+    shape: [right, left]
+    tails: [power]
+    uses: [amounts, times, extremes]
+    variants:
+      Singh–Maddala: null
+      Dagum: null
+      Log-logistic: null
+  tweedie:
+    summary: Totals which are often exactly zero, such as daily rainfall or the insurance claims on a policy.
+    support: positive
+    shape: [right]
+    tails: [light]
+    uses: [amounts]
+    variants:
+      Compound Poisson–Gamma: null
+  studentised-range:
+    summary: The range of several sample means divided by their standard error, used to compare many pairs of means.
+    support: positive
+    shape: [right]
+    tails: [power]
+    uses: [tests]
+
+  # Bounded intervals
+  uniform:
+    summary: A quantity that is equally likely to be anywhere between two limits.
+    shape: [symmetric]
+    tails: [light]
+    uses: [measurements, priors]
+    variants:
+      Irwin–Hall: null
+      Bates: null
+      Log-uniform: log-uniform
+      Benford's law: log-uniform
+  beta:
+    summary: Quantities between 0 and 1, such as proportions and unknown probabilities.
+    shape: [symmetric, right, left]
+    tails: [light]
+    uses: [proportions, priors]
+    variants:
+      Arcsine: variations
+      Power function: variations
+      PERT: variations
+      Noncentral Beta: variations
+      Logit-Normal: variations
+      Continuous Bernoulli: variations
+
+  # Univariate discrete
+  bernoulli:
+    summary: A single trial with two possible outcomes.
+    shape: [symmetric, right, left]
+    tails: [light]
+    uses: [categories]
+    variants:
+      Two-point: null
+  binomial:
+    summary: The number of successes in a fixed number of independent trials with the same probability of success.
+    shape: [symmetric, right, left]
+    tails: [light]
+    uses: [counts]
+    variants:
+      Poisson binomial: poisson-binomial
+  categorical:
+    summary: A single trial with several possible outcomes.
+    support: finite
+    shape: [] # the categories usually have no order
+    tails: []
+    uses: [categories]
+    sketch: 'dist_categorical(list(c(0.2, 0.45, 0.25, 0.1)))'
+  hypergeometric:
+    summary: The number of successes in a sample taken without replacement from a finite population.
+    shape: [symmetric, right, left]
+    tails: [light]
+    uses: [counts, tests]
+    variants:
+      Negative Hypergeometric: negative-hypergeometric
+      Noncentral Hypergeometric: noncentral
+      Wallenius' distribution: noncentral
+  geometric:
+    summary: The number of failures before the first success in independent trials.
+    shape: [right]
+    tails: [light]
+    uses: [counts, times]
+  negative-binomial:
+    summary: Counts that vary more than a Poisson distribution allows, and the number of failures before a given number of successes.
+    shape: [right]
+    tails: [light]
+    uses: [counts]
+  poisson:
+    summary: The number of events in a fixed time or region, when they occur independently at a constant average rate.
+    shape: [right]
+    tails: [light]
+    uses: [counts]
+    variants:
+      Zero-inflated Poisson: extra-zeros
+      Zero-truncated Poisson: missing-zeros
+      Compound Poisson: null
+  logarithmic:
+    summary: Counts starting at 1, such as the number of individuals caught of each species.
+    shape: [right]
+    tails: [light]
+    uses: [counts]
+  poisson-inverse-gaussian:
+    summary: Poisson counts whose means vary according to an Inverse Gaussian distribution.
+    shape: [right]
+    tails: [light]
+    uses: [counts]
+
+  # Multivariate
+  multivariate-normal:
+    summary: Several Normal variables that are related to each other linearly.
+    shape: [symmetric]
+    tails: [light]
+    uses: [measurements, priors]
+    variants:
+      Bivariate Normal: null
+      Matrix Normal: null
+    sketch: 'dist_multivariate_normal(list(c(0, 0)), list(matrix(c(1, 0.7, 0.7, 1), 2)))'
+  multivariate-t:
+    summary: Several related variables with symmetric distributions, when extreme values are more common than the Normal allows.
+    shape: [symmetric]
+    tails: [power]
+    uses: [measurements, extremes]
+    sketch: 'dist_multivariate_t(df = 3, mu = list(c(0, 0)), sigma = list(matrix(c(1, 0.7, 0.7, 1), 2)))'
+  dirichlet:
+    summary: Several proportions that add to 1.
+    shape: [symmetric, right, left]
+    tails: [light]
+    uses: [proportions, priors]
+    variants:
+      Generalised Dirichlet: extensions
+      Logistic-Normal: extensions
+    sketch: 'dist_dirichlet(list(c(2, 3, 4)))'
+  multinomial:
+    summary: The numbers of results in each of several categories, in a fixed number of independent trials.
+    shape: [symmetric, right, left]
+    tails: [light]
+    uses: [counts, categories]
+    variants:
+      Negative Multinomial: null
+    sketch: 'dist_multinomial(8, list(c(0.3, 0.5, 0.2)))'

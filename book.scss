@@ -115,3 +115,80 @@ nav#quarto-sidebar .menu-text {
     }
   }
 }
+
+// Distribution finder (R/finder.R and finder() in js/widgets.js)
+.widget .finder-controls {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+
+  // Labels beside the inputs on phones too
+  form {
+    --label-width: 6rem;
+    flex-wrap: nowrap;
+  }
+
+  label {
+    flex: none;
+    width: var(--label-width);
+  }
+}
+
+.finder-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  p {
+    margin: 0;
+  }
+}
+
+.finder-item {
+  display: flex;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid #ccc;
+
+  &[hidden] {
+    display: none;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.finder-sketch {
+  flex: none;
+  width: 7.5rem;
+  height: 3.75rem;
+
+  @media (max-width: 575px) {
+    width: 4.5rem;
+    height: 2.25rem;
+  }
+}
+
+.finder-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.finder-properties,
+.finder-others {
+  font-family: "Fira Sans", sans-serif;
+  font-size: 0.85rem;
+}
+
+.finder-list {
+  margin-bottom: 1.5rem;
+}
+
+.name-index ul {
+  columns: 16rem;
+  padding-left: 1.2rem;
+
+  li {
+    break-inside: avoid;
+  }
+}
