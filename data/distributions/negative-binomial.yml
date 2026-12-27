@@ -117,6 +117,11 @@ related:
     # P(X = 0) and P(X = 1)
     lhs: c(1, -size * log(prob) * dens1(dist_logarithmic(1 - prob), 1)) * dens1(dist_poisson(-size * log(prob)), 0)
     rhs: dens1(X, 0:1)
+  - to: logarithmic
+    type: Limit
+    text: 'As $n \to 0$ with $p < 1$ fixed, the distribution of $X$, given that $X > 0$, converges to $\text{Logarithmic}(1 - p)$.'
+    lhs: dens1(dist_negative_binomial(1e-8, prob), 1:5) / (1 - prob^1e-8)
+    rhs: dens1(dist_logarithmic(1 - prob), 1:5)
   - to: binomial
     type: Repeated trials
     text: 'If $n$ is an integer and $Y \sim \text{Binomial}(m, p)$, then $\text{P}(X \le m - n) = \text{P}(Y \ge n)$ for $m \ge n$.'

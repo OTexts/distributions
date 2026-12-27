@@ -29,6 +29,7 @@ test_that("chapters with live R code have what it needs", {
 # Some distributions need another package, which is loaded only if the page asks for it
 test_that("live R code has the packages that its distributions need", {
   needs <- c(
+    dist_logarithmic = "actuar",
     dist_pareto = "actuar",
     dist_burr = "actuar",
     dist_tweedie = "tweedieDistr",

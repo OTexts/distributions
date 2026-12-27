@@ -180,6 +180,26 @@ expectation <- function(dist, g, tol = 1e-9) {
   sum(integrals) + if (mass > 0) mass * g(lower) else 0
 }
 
+# Run the R code in one chunk of a chapter, to test a function defined there
+source_chunk <- function(chapter, label, envir = parent.frame()) {
+  code <- readLines(here::here(paste0(chapter, ".qmd")))
+  start <- which(code == paste("#| label:", label))
+  end <- start - 1 + which(code[start:length(code)] == "```")[1]
+  eval(parse(text = code[start:(end - 1)]), envir)
+}
+
+# Values from the JavaScript for one distribution
+evaluate_js <- function(name, parameters, x, p = 0.5) {
+  input <- list(list(name = name, parameters = parameters, x = I(x), p = I(p)))
+  output <- system2(
+    "node",
+    here::here("tests/evaluate.mjs"),
+    input = jsonlite::toJSON(input, auto_unbox = TRUE, digits = NA),
+    stdout = TRUE
+  )
+  jsonlite::fromJSON(output, simplifyDataFrame = FALSE)[[1]]
+}
+
 entries <- distribution_data()
 # Distributions of labels have no numerical quantiles or moments, so their facts are
 # tested in their own files

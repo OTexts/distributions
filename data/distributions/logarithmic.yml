@@ -1,0 +1,109 @@
+# See README.md in this folder for the fields
+
+name: Logarithmic
+title: Logarithmic distribution
+aliases: [logarithmic series distribution, log-series distribution]
+part: Univariate discrete
+constructor: dist_logarithmic
+notation: '\text{Logarithmic}(p)'
+parameters:
+  - name: prob
+    symbol: 'p'
+    label: p
+    title: Probability
+    domain: '0 < p < 1'
+    type: probability
+    range: [0.01, 0.99]
+    step: 0.01
+    default: 0.8
+valid: prob < 1
+support:
+  tex: 'x \in \{1, 2, 3, \dots\}'
+facts:
+  mass:
+    tex: 'f(x) = \dfrac{-1}{\log(1 - p)}\,\dfrac{p^x}{x}'
+    r: -prob^x / (x * log(1 - prob))
+  cdf:
+    tex: 'F(x) = \dfrac{-1}{\log(1 - p)}\displaystyle\sum_{k=1}^{\lfloor x \rfloor} \dfrac{p^k}{k}'
+    when: 'x \ge 1'
+    r: sapply(floor(x), \(n) sum(prob^(1:n) / 1:n)) / -log(1 - prob)
+  quantile:
+    tex: null
+  mean:
+    tex: '\dfrac{-p}{(1 - p)\log(1 - p)}'
+    r: -prob / ((1 - prob) * log(1 - prob))
+  median:
+    tex: null
+  mode:
+    tex: '1'
+    r: '1'
+  variance:
+    tex: '\dfrac{ap(1 - ap)}{(1 - p)^2}'
+    note: 'where $a = -1/\log(1 - p)$'
+    r: -prob * (prob + log(1 - prob)) / ((1 - prob) * log(1 - prob))^2
+  skewness:
+    tex: '\dfrac{1 + p - 3ap + 2a^2p^2}{(1 - ap)\sqrt{ap(1 - ap)}}'
+    note: 'where $a = -1/\log(1 - p)$'
+    r: (\(b) (1 + prob - 3 * b + 2 * b^2) / ((1 - b) * sqrt(b * (1 - b))))(-prob / log(1 - prob))
+  kurtosis:
+    tex: '\dfrac{1 + 4p + p^2 - 4ap(1 + p) + 6a^2p^2 - 3a^3p^3}{ap(1 - ap)^2} - 3'
+    note: 'where $a = -1/\log(1 - p)$'
+    r: (\(b) (1 + 4 * prob + prob^2 - 4 * b * (1 + prob) + 6 * b^2 - 3 * b^3) / (b * (1 - b)^2) - 3)(-prob / log(1 - prob))
+  entropy:
+    tex: null
+  moment:
+    tex: '\dfrac{-1}{\log(1 - p)}\displaystyle\sum_{k=1}^r S(r, k)\,(k - 1)!\left( \dfrac{p}{1 - p} \right)^k'
+    note: 'for $r = 1, 2, \dots$, where $S(r, k)$ is a [Stirling number of the second kind](poisson.qmd#stirling)'
+    r: sum(sapply(1:r, \(k) sum((-1)^(k - 0:k) * choose(k, 0:k) * (0:k)^r) / factorial(k) * factorial(k - 1) * (prob / (1 - prob))^k)) / -log(1 - prob)
+  cumulant:
+    tex: '\kappa_1 = \dfrac{-p}{(1 - p)\log(1 - p)} \text{ and } \kappa_{r+1} = p\,\dfrac{d\kappa_r}{dp}'
+    r: (\(b, q) c(b / q, b * (1 - b) / q^2, b * (1 + prob - 3 * b + 2 * b^2) / q^3, b * (1 + 4 * prob + prob^2 - 4 * b * (1 + prob) + 6 * b^2 - 3 * b^3 - 3 * b * (1 - b)^2) / q^4)[r])(-prob / log(1 - prob), 1 - prob)
+  mgf:
+    tex: 'M(t) = \dfrac{\log(1 - pe^t)}{\log(1 - p)}'
+    when: 't < -\log p'
+    r: log(1 - prob * exp(t)) / log(1 - prob)
+    r_t: -log(prob) / 3
+  cf:
+    tex: '\varphi(t) = \dfrac{\log(1 - pe^{it})}{\log(1 - p)}'
+    r: log(1 - prob * exp(1i * t)) / log(1 - prob)
+    r_t: 0.7
+  pgf:
+    tex: 'G(s) = \dfrac{\log(1 - ps)}{\log(1 - p)}'
+    when: 'p\lvert s \rvert < 1'
+    r: log(1 - prob * s) / log(1 - prob)
+    r_s: 0.6
+related:
+  - to: negative-binomial
+    name: Negative Binomial
+    type: Limit
+    text: 'If $Y \sim \text{Negative Binomial}(n, 1 - p)$, then as $n \to 0$, the distribution of $Y$, given that $Y > 0$, converges to that of $X$.'
+    lhs: dens1(dist_negative_binomial(1e-8, 1 - prob), 1:5) / (1 - (1 - prob)^1e-8)
+    rhs: dens1(X, 1:5)
+  - to: negative-binomial
+    name: Negative Binomial
+    type: Random sum
+    text: 'If $N \sim \text{Poisson}(\lambda)$ and $n = -\lambda/\log(1 - p)$, then the sum of $N$ independent $\text{Logarithmic}(p)$ variables, which is 0 if $N = 0$, has a $\text{Negative Binomial}(n, 1 - p)$ distribution.'
+    # By the probability generating function, with lambda = 1.5 and s = 0.6
+    lhs: exp(1.5 * (sum(0.6^(1:2000) * dens1(X, 1:2000)) - 1))
+    rhs: sum(0.6^(0:2000) * dens1(dist_negative_binomial(-1.5 / log(1 - prob), 1 - prob), 0:2000))
+  - to: geometric
+    type: Size-biased
+    text: 'If $Y$ has probabilities proportional to $xf(x)$, then ${Y - 1} \sim \text{Geometric}(1 - p)$, counting failures.'
+    lhs: 1:5 * dens1(X, 1:5) / mean(X)
+    rhs: dens1(dist_geometric(1 - prob), 0:4)
+  - to: geometric
+    type: Mixture
+    text: 'If $U \sim \text{Uniform}(0, 1)$ and $Y \mid U \sim \text{Geometric}({(1 - p)^U})$, counting failures, then $Y + 1 \sim \text{Logarithmic}(p)$.'
+    lhs: sapply(0:4, \(k) quad(\(u) (1 - prob)^u * (1 - (1 - prob)^u)^k, 0, 1))
+    rhs: dens1(X, 1:5)
+  - to: logarithmic
+    type: Thinning
+    text: 'If $X$ items are each kept independently with probability $r$, then the number kept, given that at least one is, has a $\text{Logarithmic}(rp/(1 - p + rp))$ distribution.'
+    # With r = 0.3
+    lhs: (\(g) g[-1] / (1 - g[1]))(sapply(0:5, \(k) sum(dens1(X, 1:2000) * stats::dbinom(k, 1:2000, 0.3))))
+    rhs: dens1(dist_logarithmic(0.3 * prob / (1 - prob + 0.3 * prob)), 1:5)
+tests:
+  - {prob: 0.1}
+  - {prob: 0.4}
+  - {prob: 0.8}
+  - {prob: 0.95}

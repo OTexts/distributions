@@ -1,3 +1,419 @@
+---
+webr:
+  packages: [distributional, actuar]
+  repos:
+    - https://mitchelloharawild.r-universe.dev
+    - https://rconsortium.r-universe.dev
+---
+
 # Logarithmic distribution {#sec-logarithmic .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("logarithmic"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Logarithmic distribution describes counts that start at 1, where small counts are the most common but a few are very large.
+Examples are the number of individuals of each species in a sample of insects, and the number of items bought by each customer who buys at least one.
+Species that were not seen, and customers who bought nothing, are not counted.
+We refer to a Logarithmic distribution with parameter $0 < p < 1$ as $\text{Logarithmic}(p)$.
+Other names are the logarithmic series distribution and the log-series distribution.
+
+## Probability mass function
+
+@fig-logarithmic-mass shows the probability of each count for any value of $p$.
+
+```{r}
+#| label: mass-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+prob <- 0.8
+dist <- dist_logarithmic(prob)
+mass <- data.frame(x = 1:quantile(dist, 0.995))
+mass$probability <- density(dist, mass$x)[[1]]
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean(dist), median(dist), 1),
+  y = -c(0.05, 0.1, 0.15) * max(mass$probability)
+)
+ggplot(mass, aes(x)) +
+  geom_segment(
+    aes(xend = x, y = 0, yend = probability),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_point(aes(y = probability), colour = "#0072B2", size = 2) +
+  geom_point(aes(y = y, colour = name), data = averages, size = 2.5) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  labs(x = "x", y = "Probability f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, logarithmicLimit} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-logarithmic-mass
+//| echo: false
+//| fig-cap: "Probability mass function of the Logarithmic distribution, with its mean, median and mode marked below the axis."
+
+explorer({Plot, Inputs}, spec)
+```
+
+The parameter $p$ controls the location, spread and shape together.
+
+- The probabilities always decrease, so the most likely count is 1.
+- As $p \to 0$, all of the probability moves to 1.
+- As $p \to 1$, the mean, variance and median all increase without limit.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("logarithmic")
+```
+:::
+
+## Using distributional
+
+Create a Logarithmic distribution with `dist_logarithmic()`, which has one argument, `prob`.
+
+```{r}
+#| label: create
+
+dist_logarithmic(prob = 0.8)
+density(dist_logarithmic(prob = 0.8), 0:3)
+```
+
+There is no argument for the mean.
+A value of $p$ that gives a required mean can be found numerically, as in [Estimation](#estimation).
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_logarithmic(prob = 0.8)
+mean(dist)
+cdf(dist, 5)
+quantile(dist, p = c(0.25, 0.5, 0.75))
+generate(dist, 10)
+```
+
+## Parameterisations {#parameterisations}
+
+Most books and software use $p$, although the symbol varies.
+In the related [Negative Binomial distribution](negative-binomial.qmd), $p$ is the probability of a success, and corresponds to $1 - p$ here.
+
+| Parameters                                                       | Conversion                               | Mean                   |
+| :--                                                              | :--                                      | :--                    |
+| Odds $\psi = p/(1 - p)$                                          | $p = \psi/(1 + \psi)$                    | $\psi/\log(1 + \psi)$  |
+| Index of diversity $\alpha$, with $N$ individuals in the sample  | $p = N/(N + \alpha)$                     | $(N/\alpha)/\log(1 + N/\alpha)$ |
+
+When the mean is large, $p$ is close to 1 and hardly changes, so @Chatfield1969 recommended using $\psi$.
+The [index of diversity](#diversity) is used in ecology.
+
+| Software           | Function                      | Uses        |
+| :--                | :--                           | :--         |
+| **distributional** | `dist_logarithmic(prob)`      | $p$         |
+| **actuar**         | `dlogarithmic(x, prob)`       | $p$         |
+| **extraDistr**     | `dlgser(x, theta)`            | $p$         |
+| **gamlss.dist**    | `dLG(x, mu)`                  | $p$, not the mean |
+| SciPy              | `logser(p)`                   | $p$         |
+
+## Where it comes from
+
+### Counts of individuals from many species {#species}
+
+Suppose that the number of individuals of each species in a sample has a [Poisson distribution](poisson.qmd), with a mean that varies between species according to a [Gamma distribution](gamma.qmd).
+The counts then have a [Negative Binomial distribution](negative-binomial.qmd#mixture) with some size $n$, but species with a count of zero are not observed, so the zeros have to be [removed](truncated.qmd).
+If there are many species, and most are very rare, $n$ is close to 0, and nearly all of the species are missing from the sample.
+As $n \to 0$, the distribution of the counts of species that are seen approaches a Logarithmic distribution [@FisherCorbetWilliams1943, pp. 54–55].
+
+@fig-logarithmic-limit shows this limit for a Negative Binomial distribution with probability $1 - p$.
+
+```{r}
+#| label: limit-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+n <- 1
+p <- 0.8
+x <- 1:15
+negative_binomial <- dist_negative_binomial(n, 1 - p)
+probabilities <- data.frame(
+  x,
+  truncated = density(negative_binomial, x)[[1]] /
+    (1 - density(negative_binomial, 0)),
+  logarithmic = density(dist_logarithmic(p), x)[[1]]
+)
+ggplot(probabilities, aes(x)) +
+  geom_segment(
+    aes(xend = x, y = 0, yend = truncated),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_point(aes(y = truncated), colour = "#0072B2", size = 2) +
+  geom_point(aes(y = logarithmic), colour = "#000000", shape = 1, size = 3) +
+  labs(x = "x", y = "Probability f(x)")
+```
+
+```{ojs}
+//| label: fig-logarithmic-limit
+//| echo: false
+//| fig-cap: "Negative Binomial distribution with size $n$ and probability $1 - p$, after removing the zeros (blue), and the $\\text{Logarithmic}(p)$ distribution (black circles)."
+
+logarithmicLimit({Plot, Inputs})
+```
+
+The Logarithmic distribution has only one parameter, and can therefore replace a Negative Binomial distribution when the zeros are missing and the size is small.
+@Chatfield1986 describes its use for the numbers of purchases made by the customers who buy a product.
+
+::: {.callout-note collapse="true"}
+## Derivation of the limit
+
+Let $Y \sim \text{Negative Binomial}(n, 1 - p)$.
+For $x = 1, 2, \dots$,
+$$
+  \text{P}(Y = x \mid Y > 0) = \frac{\Gamma(n + x)}{\Gamma(n)\,x!}\,\frac{(1 - p)^n p^x}{1 - (1 - p)^n}
+                             = \frac{\Gamma(n + x)}{\Gamma(n + 1)\,x!}\,(1 - p)^n p^x\,\frac{n}{1 - (1 - p)^n}.
+$$
+As $n \to 0$, the first factor approaches $(x - 1)!/x! = 1/x$, $(1 - p)^n$ approaches 1, and the last factor approaches $-1/\log(1 - p)$.
+The limit is therefore $-p^x/\{x\log(1 - p)\}$, the Logarithmic probability.
+:::
+
+### Counts in clusters {#clusters}
+
+Suppose that clusters occur as a [Poisson process](poisson.qmd#poisson-process), and that the numbers in each cluster are independent with the same Logarithmic distribution.
+The total count then has a [Negative Binomial distribution](negative-binomial.qmd), as shown in the table of [related distributions](#related-distributions).
+
+## Properties
+
+**Successive probabilities.** Each probability is a multiple of the one before:
+$$
+  f(x) = \frac{(x - 1)p}{x}\,f(x - 1), \qquad x = 2, 3, \dots
+$$
+The ratio approaches $p$ for large $x$, so the tail is similar to that of a [Geometric distribution](geometric.qmd) with probability of success $1 - p$.
+
+**Variance and mean.** The ratio of the variance to the mean $\mu$ is $1/(1 - p) - \mu$.
+The variance is less than the mean if $p < 1 - 1/e \approx 0.632$, and greater if $p > 1 - 1/e$.
+
+**Median.** When $p$ is close to 1, the median is approximately $e^{-\gamma}/\sqrt{1 - p} \approx 0.56/\sqrt{1 - p}$, where $\gamma \approx 0.5772$ is Euler's constant [@JohnsonKempKotz2005, p. 307].
+The mean is then much larger.
+If $p = 0.9999$, for example, the median is `{r} quantile(dist_logarithmic(0.9999), 0.5)` and the mean is `{r} round(mean(dist_logarithmic(0.9999)))`.
+
+**Doubling the count.** When $p$ is close to 1, the probability of a count from $x$ to $2x - 1$ is about $-\log 2/\log(1 - p)$, as long as $x$ is large but much smaller than $1/(1 - p)$.
+Counts of 10 to 19 are therefore about as common as counts of 100 to 199, as with a [log-uniform distribution](uniform.qmd#log-uniform).
+
+**Thinning.** Suppose that each individual in a sample is kept with probability $r$, independently of the others.
+Among the species that still have at least one individual, the numbers of individuals have a Logarithmic distribution, with the odds $p/(1 - p)$ multiplied by $r$.
+Samples of different sizes from the same population can therefore all have Logarithmic distributions, with a larger $p$ for a larger sample.
+
+**Choosing an individual at random.** If an individual is chosen at random from a large sample, instead of a species, the number of others of the same species has approximately a $\text{Geometric}(1 - p)$ distribution, with mean $p/(1 - p)$.
+
+**Factorial moments.** For $r = 1, 2, \dots$,
+$$
+  \text{E}[X(X - 1)\cdots(X - r + 1)] = \frac{-(r - 1)!}{\log(1 - p)}\left( \frac{p}{1 - p} \right)^r.
+$$
+
+**Exponential family.** The Logarithmic distribution is a member of the [exponential family](families.qmd#exponential-family), with natural parameter $\log p$ and sufficient statistic $x$.
+It is also a [power series distribution](families.qmd#power-series), based on the series
+$$
+  -\log(1 - p) = p + \frac{p^2}{2} + \frac{p^3}{3} + \cdots.
+$$
+
+## Related distributions
+
+In this table, $X \sim \text{Logarithmic}(p)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("logarithmic")
+```
+
+## Estimation {#estimation}
+
+Let $x_1,\dots,x_m$ be independent observations with mean $\bar{x}$.
+General methods are described in [Estimation](estimation.qmd).
+
+### Maximum likelihood
+
+The maximum likelihood estimate is also the moment estimate, and makes the mean of the distribution equal to $\bar{x}$.
+With $\hat\psi = \hat{p}/(1 - \hat{p})$, it solves
+$$
+  \frac{\hat\psi}{\log(1 + \hat\psi)} = \bar{x},
+$$
+which has one positive solution if $\bar{x} > 1$, but has to be solved numerically, as in this function.
+
+```{r}
+#| label: fit-logarithmic
+
+fit_logarithmic <- function(x) {
+  equation <- function(log_odds) {
+    odds <- exp(log_odds)
+    log(odds / log1p(odds)) - log(mean(x))
+  }
+  log_odds <- uniroot(equation, c(-15, 30), tol = 1e-9)$root
+  dist_logarithmic(plogis(log_odds))
+}
+```
+
+If every observation is 1, the likelihood increases as $p \to 0$, so there is [no estimate](estimation.qmd#no-estimate) with $0 < p < 1$.
+In large samples, the variance of $\hat{p}$ is approximately $p^2/(m\sigma^2)$, where $\sigma^2$ is the variance of the distribution.
+
+### A simple estimate
+
+If $f_1$ is the proportion of observations equal to 1, then $1 - f_1/\bar{x}$ is an estimate of $p$ that needs no iteration.
+It is based on the result that $1 - f(1)/\mu = p$.
+The estimate is almost as accurate as the maximum likelihood estimate when $p$ is small, but not when $p$ is close to 1.
+In large samples, the ratio of the variances of the maximum likelihood estimate and the simple one is 0.98 when $p = 0.1$, and 0.74 when $p = 0.9$ [@JohnsonKempKotz2005, p. 313].
+
+## Example: moths in a light trap {#moths}
+
+A light trap at Rothamsted Experimental Station in England caught 15,609 moths of 240 species in the four years 1933–1936.
+Only the families in which nearly all of the moths could be identified are included.
+The numbers of each species are given by @FisherCorbetWilliams1943 [pp. 45–46], who introduced the distribution for these data and for collections of butterflies.
+Almost half of the species were caught 10 times or fewer, including 35 that were caught only once, while the most common was caught 2349 times.
+
+```{r}
+#| label: moths
+#| message: false
+
+library(dplyr)
+
+# The number of species caught 1, 2, ..., 49 times
+# fmt: skip
+species <- c(
+  35, 11, 15, 14, 10, 11, 5, 6, 4, 4, 2, 2, 5, 2, 4, 3, 3, 3, 3,
+  4, 1, 3, 3, 1, 3, 1, 1, 3, 2, 0, 0, 1, 0, 2, 0, 3, 2, 0, 0, 0,
+  0, 0, 2, 2, 1, 0, 0, 0, 3
+)
+# The numbers caught of the more common species
+# fmt: skip
+common <- c(
+  51, 51, 51, 51, 52, 53, 54, 54, 57, 58, 58, 60, 60, 60, 61, 64,
+  67, 73, 76, 76, 78, 84, 89, 96, 99, 109, 112, 120, 122, 129,
+  135, 141, 148, 149, 151, 154, 177, 181, 187, 190, 199, 211, 221,
+  226, 235, 239, 244, 246, 282, 305, 306, 333, 464, 560, 572, 589,
+  604, 743, 823, 2349
+)
+moths <- tibble(caught = c(rep(1:49, species), common))
+moth_fit <- moths |>
+  summarise(
+    species = n(),
+    individuals = sum(caught),
+    mean = mean(caught),
+    fit = fit_logarithmic(caught),
+    prob = parameters(fit)$p
+  )
+moth_fit |> select(-fit)
+```
+
+```{r}
+#| label: moth-numbers
+#| include: false
+
+p <- moth_fit$prob
+alpha <- moth_fit$individuals * (1 - p) / p
+stopifnot(
+  moth_fit$species == 240,
+  moth_fit$individuals == 15609,
+  sum(moths$caught == 1) == 35,
+  abs(mean(moths$caught <= 10) - 0.48) < 0.01,
+  max(moths$caught) == 2349
+)
+```
+
+The estimate is $\hat{p} = `{r} I(sprintf("%.4f", p))`$.
+In @fig-moths, the counts are grouped by doubling, because they cover such a wide range.
+
+```{r}
+#| label: fig-moths
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.55
+#| fig-cap: "Numbers of species of moths, grouped by the number of individuals caught (bars), with the expected numbers from the fitted Logarithmic distribution (points)."
+#| fig-alt: >-
+#|   Bar chart of the number of species in 12 groups, from 1 individual to 2048 or more, with each group twice as wide as the one before.
+#|   The bars are between 26 and 40 species for the first six groups, then fall to 19 or fewer from 64 individuals.
+#|   The points fall slowly from 40 to 25 over the first six groups, then more quickly to nearly zero.
+#|   Most of the bars are within 10 species of the points.
+
+library(ggplot2)
+
+lower <- 2^(0:11)
+upper <- 2 * lower - 1
+labels <- if_else(lower == 1, "1", paste0(lower, "–", upper))
+grouped <- tibble(
+  group = factor(labels, levels = labels),
+  observed = tabulate(findInterval(moths$caught, lower), nbins = 12),
+  expected = moth_fit$species * diff(c(0, cdf(moth_fit$fit, upper)[[1]]))
+)
+ggplot(grouped, aes(x = group)) +
+  geom_col(aes(y = observed), width = 0.8, fill = "#56B4E9", alpha = 0.6) +
+  geom_point(aes(y = expected), colour = "#0072B2", size = 2) +
+  scale_x_discrete(guide = guide_axis(angle = 45)) +
+  labs(x = "Individuals caught", y = "Species")
+```
+
+```{r}
+#| label: moth-checks
+#| include: false
+
+# The claims in the text and alt text
+stopifnot(
+  all(grouped$observed[1:6] >= 26, grouped$observed[1:6] <= 40),
+  all(grouped$observed[7:12] <= 19),
+  sum(abs(grouped$observed - grouped$expected) < 10) >= 11,
+  which.max(grouped$observed) == 3
+)
+```
+
+With only one parameter, the distribution describes the numbers of both the rarest and the most common species, apart from some irregular variation.
+There were 35 species caught once, compared with an expected number of `{r} sprintf("%.1f", grouped$expected[1])`.
+
+### Index of diversity {#diversity}
+
+For a sample of $N$ individuals from $S$ species, the **index of diversity** is
+$$
+  \alpha = \frac{N(1 - \hat{p})}{\hat{p}}.
+$$
+Fisher derived this parameter, and Williams proposed the name [@FisherCorbetWilliams1943, p. 49].
+As $\hat{p}$ makes the mean of the distribution equal to $N/S$, the number of species is
+$$
+  S = \alpha\log\left( 1 + \frac{N}{\alpha} \right).
+$$
+From the thinning property, a larger sample from the same population has a larger $p$ but about the same $\alpha$, which can therefore be compared between samples of different sizes.
+For the moths, $\alpha = `{r} I(sprintf("%.1f", alpha))`$.
+Doubling a large sample adds about $\alpha\log 2$ species, or `{r} round(alpha * log(2))` more in this example.
+
+## Notes
+
+- [**Name.**]{#name} The probabilities are proportional to the terms of the power series for $-\log(1 - p)$, given above.
+  The British statistician Ronald Fisher (1890–1962) derived the distribution to describe the numbers of butterflies and moths collected by the entomologists A. Steven Corbet and C. B. Williams [@FisherCorbetWilliams1943].
+  He compared its connection to the logarithm with that of the Negative Binomial distribution to the binomial expansion.
+  Terms of the series had been used by R. Lüders in 1934, in a derivation of the Negative Binomial distribution [@JohnsonKempKotz2005, p. 303].
+- **Another meaning.** In work on floating-point arithmetic, the name has been used for a continuous distribution that gives [Benford's law](uniform.qmd#log-uniform) for the leading digits of numbers [@JohnsonKempKotz2005, p. 303].
+- **Including zeros.** If zeros can be observed, the Logarithmic distribution can be used for the positive counts in a [hurdle model](inflated.qmd#hurdle).
+- [**Numerical care.**]{#numerical-care} The largest counts can be extremely large when $p$ is close to 1, so a sum over the possible values, such as for the entropy, may need a very large number of terms.
+  In the current version of **distributional**, `cdf()` is wrong between integers: `cdf(dist, 1.5)` gives $F(2)$ instead of $F(1)$.
+- **Further reading.** @JohnsonKempKotz2005 give a comprehensive account.

@@ -1194,6 +1194,54 @@ export const negativeBinomialTrials = (libraries) =>
     mean: "n(1 − p)/p",
   });
 
+// ---- Zero-truncated Negative Binomials approaching a Logarithmic ----
+
+export function logarithmicLimit({ Plot, Inputs }) {
+  const { pdf } = distributions["negative-binomial"];
+  const size = Inputs.range([0.01, 3], { value: 1, step: 0.01, label: "Size n" });
+  const prob = Inputs.range([0.1, 0.95], { value: 0.8, step: 0.01, label: "Probability p" });
+  const xlim = [1, 15];
+
+  return figure([size, prob], (plots, summary) => {
+    const n = size.value;
+    const p = prob.value;
+    const zero = (1 - p) ** n;
+    const truncated = mass((x) => pdf(x, { size: n, prob: 1 - p }) / (1 - zero), xlim);
+    const limit = mass((x) => distributions.logarithmic.pdf(x, { prob: p }), xlim);
+    const { width, height } = plotSize(plots);
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Zero-truncated Negative Binomial and Logarithmic probabilities",
+        ariaDescription: `Negative Binomial with size ${n} and probability ${format(1 - p)}, without zeros, and Logarithmic with probability ${p}`,
+        x: { domain: xlim, label: "x" },
+        y: {
+          domain: [0, 1.08 * Math.max(...[...truncated, ...limit].map((d) => d.y))],
+          label: "Probability f(x)",
+        },
+        marks: [
+          ...spikes(Plot, truncated, colours.curve),
+          Plot.dot(limit, {
+            x: "x",
+            y: "y",
+            r: 5,
+            stroke: colours.reference,
+            strokeWidth: 1.5,
+          }),
+        ],
+      })
+    );
+    const key = element("span", "widget-dot");
+    key.style.border = `1.5px solid ${colours.reference}`;
+    summary.replaceChildren(
+      item(dotKey(colours.curve), `Negative Binomial(${n}, ${format(1 - p)}) without zeros`),
+      item(key, `Logarithmic(${p})`),
+      item(`P(X = 0) before truncation ${format(zero)}`)
+    );
+  });
+}
+
 // ---- Bivariate Normal distributions ----
 
 const LEVELS = [0.5, 0.9, 0.99];

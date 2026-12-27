@@ -229,6 +229,54 @@ const countModes = (m) => {
 const geometricUpper = (x, prob) => (x === 0 ? 1 : Math.exp(x * Math.log1p(-prob)));
 const geometricLower = (x, prob) => (x === 0 ? 0 : -Math.expm1(x * Math.log1p(-prob)));
 
+// The sum of prob^k / k for k > x, relative to the sum for all k >= 1. When x is large
+// enough this is an incomplete beta function, found from its continued fraction.
+// Otherwise subtract the sum for k <= x, which is H_x minus a short series in 1 - prob,
+// where H_x is a harmonic number
+function logarithmicTails(x, prob) {
+  if (prob === 0) return { lower: 1, upper: 0 };
+  const total = -Math.log1p(-prob);
+  const q = 1 - prob;
+  if (x * q > 1) {
+    const upper = betaUpperZero(prob, x + 1) / total;
+    return { lower: 1 - upper, upper };
+  }
+  let sum;
+  if (x < 1000) {
+    sum = 0;
+    for (let k = x; k >= 1; k--) sum += prob ** k / k;
+  } else {
+    sum = Math.log(x) + 0.5772156649015329 + 1 / (2 * x) - 1 / (12 * x * x);
+    let term = -1; // (-1)^(j + 1) * choose(x, j) * q^j
+    for (let j = 1; j < 100 && Math.abs(term) > 1e-17; j++) {
+      term *= (-(x - j + 1) * q) / j;
+      sum -= term / j;
+    }
+  }
+  return { lower: sum / total, upper: 1 - sum / total };
+}
+
+// The integral of t^(a - 1) / (1 - t) from 0 to x, for x < (a + 1) / (a + 2). It is a
+// continued fraction in the same way as betaTails(), with b = 0
+function betaUpperZero(x, a) {
+  let c = 1;
+  let d = 1 / (1 - (a * x) / (a + 1));
+  let h = d;
+  for (let m = 1; m < 1e5; m++) {
+    const even = (-m * m * x) / ((a + 2 * m - 1) * (a + 2 * m));
+    const odd = (-(a + m) * (a + m) * x) / ((a + 2 * m) * (a + 2 * m + 1));
+    let delta;
+    for (const term of [even, odd]) {
+      d = 1 / (1 + term * d);
+      c = 1 + term / c;
+      delta = c * d;
+      h *= delta;
+    }
+    if (Math.abs(delta - 1) < 1e-15) break;
+  }
+  return (Math.exp(a * Math.log(x)) * h) / a;
+}
+
 // The variance of a standard Weibull variable, divided by the square of its mean:
 // gamma(1 + 2 / shape) / gamma(1 + 1 / shape)^2 - 1. The difference loses accuracy
 // when the shape is large, so use the series for log(gamma(1 + z)) there
@@ -1011,6 +1059,33 @@ export const distributions = {
       return countModes(m);
     },
     sd: ({ size, prob }) => Math.sqrt(size * (1 - prob)) / prob,
+  },
+  logarithmic: {
+    valid: ({ prob }) => prob < 1,
+    pdf(x, { prob }) {
+      if (x < 1 || !Number.isInteger(x)) return 0;
+      if (prob === 0) return x === 1 ? 1 : 0;
+      return prob ** x / (-x * Math.log1p(-prob));
+    },
+    cdf: (x, { prob }) => (x < 1 ? 0 : logarithmicTails(Math.floor(x), prob).lower),
+    survival: (x, { prob }) => (x < 1 ? 1 : logarithmicTails(Math.floor(x), prob).upper),
+    quantile: (p, par) =>
+      Math.max(1, countQuantile((x) => distributions.logarithmic.cdf(x, par), p)),
+    mean: ({ prob }) => (prob === 0 ? 1 : prob / (prob - 1) / Math.log1p(-prob)),
+    mode: () => 1,
+    sd({ prob }) {
+      if (prob === 0) return 0;
+      const total = -Math.log1p(-prob);
+      // total - prob loses accuracy when prob is small, so use its series
+      let excess = total - prob;
+      if (prob < 0.01) {
+        excess = 0;
+        for (let k = 9; k >= 2; k--) excess += prob ** k / k;
+      }
+      return Math.sqrt(prob * excess) / (total * (1 - prob));
+    },
+    // The support starts at 1, not 0
+    axis: (par) => [1, Math.max(2, distributions.logarithmic.quantile(0.995, par))],
   },
   gamma: {
     pdf(x, { shape, rate }) {
