@@ -12,6 +12,7 @@ source("before-each-chapter.R")
 The Multinomial distribution describes the numbers of results in each of several categories, in a fixed number of independent trials, such as the numbers of voters who choose each party in a random sample, or the numbers of 1s, 2s, …, 6s in a set of rolls of a die.
 It extends the [Binomial distribution](binomial.qmd) to more than two categories.
 We refer to a Multinomial distribution with $n$ trials and probabilities $\boldsymbol{p} = (p_1,\dots,p_k)$ as $\text{Multinomial}(n, \boldsymbol{p})$.
+It is called the Trinomial distribution when $k = 3$.
 
 ## Probability mass function
 
@@ -113,7 +114,7 @@ The conversion from log odds to probabilities is called the softmax function.
 | Base R             | `dmultinom(x, size, prob)`        | Total of `x`, if omitted | Rescaled to add to 1  |
 | Stan               | `multinomial(theta)`              | Total of the counts   | Must add to 1            |
 | Stan               | `multinomial_logit(gamma)`        | Total of the counts   | Log odds                 |
-| SciPy              | `multinomial(n, p)`               | Given                 | Must add to 1            |
+| SciPy              | `multinomial(n, p)`               | Given                 | Last one replaced if they don't add to 1 |
 
 : {tbl-colwidths="[20,34,22,24]"}
 
@@ -179,9 +180,9 @@ which is larger than for independent counts, because of the negative covariance.
 This result gives the margin of error for the lead of one candidate over another in an opinion poll.
 
 **Singular covariance matrix.** The counts add to $n$, so the covariance matrix has no inverse.
-Leave out one of the categories if an inverse is needed.
+If every $p_i > 0$, leaving out one of the categories gives a matrix that has an inverse.
 
-**Exponential family.** When $n$ is known, the Multinomial distribution is a member of the [exponential family](families.qmd), with the log odds $\log(p_i/p_k)$, for $i = 1,\dots,k - 1$, as natural parameters and the counts $x_1,\dots,x_{k-1}$ as sufficient statistics.
+**Exponential family.** When $n$ is known and every $p_i > 0$, the Multinomial distribution is a member of the [exponential family](families.qmd), with the log odds $\log(p_i/p_k)$, for $i = 1,\dots,k - 1$, as natural parameters and the counts $x_1,\dots,x_{k-1}$ as sufficient statistics.
 
 ## Related distributions
 
@@ -293,5 +294,6 @@ If the theory is correct, `{r} round(100 * p_value)`% of experiments of this siz
   The French mathematician Pierre Rémond de Montmort (1678–1719) obtained the distribution when studying games of dice [@Sheynin2017].
 - **Overdispersion.** Counts often vary more than the Multinomial allows, because the probabilities differ from one group of trials to another.
   The [Dirichlet-Multinomial distribution](dirichlet-multinomial.qmd) allows for this variation.
-- **Numerical care.** For large $n$, the multinomial coefficient can overflow, so work with log probabilities, using `density(dist, x, log = TRUE)`.
+- **Numerical care.** For large $n$, the multinomial coefficient can overflow if it is calculated directly.
+  `density()` avoids this, but the probabilities may still be too small to represent, so work with log probabilities, using `density(dist, x, log = TRUE)`.
 - **Further reading.** @JohnsonKotzBalakrishnan1997 give a comprehensive account.

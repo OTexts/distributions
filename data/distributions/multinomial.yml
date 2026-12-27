@@ -2,6 +2,7 @@
 
 name: Multinomial
 title: Multinomial distribution
+aliases: [Trinomial distribution]
 part: Multivariate discrete
 multivariate: true
 constructor: dist_multinomial
@@ -39,8 +40,7 @@ facts:
     tex: 'M(\boldsymbol{t}) = \left( \sum_{i=1}^k p_ie^{t_i} \right)^n'
     r: sum(prob * exp(t))^size
   cf:
-    tex: '\varphi(\boldsymbol{t}) = \left( \sum_{i=1}^k p_ie^{it_i} \right)^n'
-    note: 'where the $i$ multiplying $t_i$ is $\sqrt{-1}$'
+    tex: '\varphi(\boldsymbol{t}) = \left( \sum_{j=1}^k p_je^{it_j} \right)^n'
     r: sum(prob * exp(1i * t))^size
   pgf:
     tex: 'G(\boldsymbol{s}) = \left( \sum_{i=1}^k p_is_i \right)^n'
