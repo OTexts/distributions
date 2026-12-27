@@ -1,3 +1,429 @@
 # Laplace distribution {#sec-laplace .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("laplace"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Laplace distribution is symmetric, with a sharp peak and heavier tails than the [Normal](normal.qmd).
+It describes differences and errors that are usually close to zero but occasionally large.
+If the errors in a regression have a Laplace distribution, the maximum likelihood estimates minimise the sum of the absolute errors, rather than the squared errors.
+We refer to a Laplace distribution with location $\mu$ and scale $\sigma > 0$ as $\text{Laplace}(\mu, \sigma)$.
+Other names are the [double exponential distribution](#name), the bilateral exponential distribution and the two-tailed exponential distribution.
+
+## Density
+
+@fig-laplace-density shows the density for any location $\mu$ and scale $\sigma$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+dist <- dist_laplace(mu = 0, sigma = 1)
+ggplot() +
+  # The mean, median and mode are all equal
+  geom_vline(xintercept = mean(dist), colour = "#D55E00", linewidth = 0.8) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(-10, 10),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  labs(x = "x", y = "Density f(x)")
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-laplace-density
+//| echo: false
+//| fig-cap: "Density of the Laplace distribution. The mean, median and mode are equal."
+
+explorer({Plot, Inputs}, spec)
+```
+
+- The **location** $\mu$ is the centre of symmetry, where the density has a corner.
+  Each side has the shape of an [Exponential](exponential.qmd) density.
+- The **scale** $\sigma$ is the average distance from $\mu$, not the standard deviation, which is $\sigma\sqrt2$.
+  The height of the peak is $1/(2\sigma)$.
+
+The table gives the probability of a value more than $k$ standard deviations from the mean.
+For the Laplace distribution, this is $e^{-k\sqrt2}$.
+
+| $k$     |     1 |     2 |      3 |       4 |          5 |
+| :--     |   --: |   --: |    --: |     --: |        --: |
+| Laplace | 0.243 | 0.059 | 0.0144 |  0.0035 |    0.00085 |
+| Normal  | 0.317 | 0.046 | 0.0027 | 0.00006 | 0.0000006 |
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("laplace")
+```
+:::
+
+## Using distributional
+
+Create a Laplace distribution with `dist_laplace()`.
+Both arguments must be given.
+
+```{r}
+#| label: create
+
+dist_laplace(mu = 10, sigma = 2)
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_laplace(mu = 10, sigma = 2)
+variance(dist)
+cdf(dist, 13)
+quantile(dist, p = c(0.025, 0.5, 0.975))
+hilo(dist, 95)
+generate(dist, 5)
+```
+
+## Parameterisations
+
+The location is always one of the parameters, but the scale can be replaced by a rate or the standard deviation.
+
+| Parameters                               | Conversion to scale $\sigma$ | Mean  | Variance    |
+| :--                                      | :--                          | :--   | :--         |
+| Location $\mu$, rate $\beta$             | $\sigma = 1/\beta$           | $\mu$ | $2/\beta^2$ |
+| Mean $\mu$, standard deviation $\omega$  | $\sigma = \omega/\sqrt2$     | $\mu$ | $\omega^2$  |
+
+| Software           | Function                       | Second parameter |
+| :--                | :--                            | :--              |
+| **distributional** | `dist_laplace(mu, sigma)`      | Scale            |
+| Stan               | `double_exponential(mu, sigma)` | Scale            |
+| JAGS               | `ddexp(mu, tau)`               | Rate             |
+| SciPy              | `laplace(loc, scale)`          | Scale            |
+
+Base R and Excel have no functions for the Laplace distribution.
+
+## Where it comes from
+
+**Difference of two waiting times.** If $Y_1$ and $Y_2$ are independent $\text{Exponential}(\beta)$ variables, then for $x \ge 0$, the density of $Y_1 - Y_2$ is
+$$
+  \int_0^\infty \beta e^{-\beta(x + y)}\,\beta e^{-\beta y}\,dy
+  = \tfrac12\beta e^{-\beta x}.
+$$
+The density is symmetric about zero, so $Y_1 - Y_2 \sim \text{Laplace}(0, 1/\beta)$.
+
+**Random variance.** A Normal variable whose variance has an Exponential distribution is a Laplace variable, as shown in the table of [related distributions](#related-distributions).
+For example, the position of a Brownian motion that starts at zero has a Laplace distribution after an independent Exponential time.
+Mixing small and large variances gives both the sharp peak and the heavy tails.
+
+**Random number of terms.** Let $Y_1, Y_2, \dots$ be independent variables with the same distribution, with mean zero and finite variance $\omega^2 > 0$, and let $N$ be the number of trials up to and including the first success, when each trial has probability $p$ of success.
+If $N$ is independent of the $Y_i$, then $\sqrt{p}\,\sum_{i=1}^N Y_i$ converges to $\text{Laplace}(0, \omega/\sqrt2)$ as $p \to 0$.
+This is the equivalent of the [central limit theorem](normal.qmd#where-it-comes-from) for a [Geometric](geometric.qmd) number of terms.
+
+::: {.callout-note collapse="true"}
+## Derivation of the limit
+
+Let $\varphi$ be the characteristic function of $Y_i$.
+Averaging over $N$, which equals $n$ with probability $p(1 - p)^{n-1}$, the characteristic function of the scaled sum is
+$$
+  \sum_{n=1}^\infty p(1 - p)^{n-1}\varphi(\sqrt{p}\,t)^n
+  = \frac{p\,\varphi(\sqrt{p}\,t)}{1 - (1 - p)\varphi(\sqrt{p}\,t)}.
+$$
+For small $p$, $\varphi(\sqrt{p}\,t) \approx 1 - \frac12 p\,\omega^2t^2$, so the denominator is approximately $p(1 + \frac12\omega^2t^2)$.
+The limit is therefore $1/(1 + \frac12\omega^2t^2)$, which is the characteristic function of $\text{Laplace}(0, \omega/\sqrt2)$.
+:::
+
+## Properties
+
+**Distance from the centre.** Because $\lvert X - \mu\rvert$ is Exponential with mean $\sigma$, $\text{P}(\lvert X - \mu\rvert > c) = e^{-c/\sigma}$ for $c \ge 0$.
+The quartiles are $\mu \pm \sigma\log 2$.
+
+**Tails.** The tails are [exponential](describing.qmd#tails), which is heavier than the Normal but lighter than [Student's *t*](student-t.qmd).
+Beyond $\mu$, the distribution [lacks memory](exponential.qmd#memoryless): if $c \ge \mu$ and $y \ge 0$, then $\text{P}(X > c + y \mid X > c) = e^{-y/\sigma}$.
+
+**Central moments.** The odd central moments are zero, and $\text{E}[(X - \mu)^r] = r!\,\sigma^r$ for $r = 2, 4, 6, \dots$
+
+**Sums.** The sum of two independent Laplace variables does not have a Laplace distribution.
+However, the distribution is infinitely divisible: for any positive integer $n$, $X$ has the same distribution as the sum of $n$ independent variables $\mu/n + G_1 - G_2$, where $G_1$ and $G_2$ are independent $\text{Gamma}(1/n, 1/\sigma)$ variables.
+
+**Maximum entropy.** Of all continuous distributions on the real line with the same value of $\text{E}\lvert X - \mu\rvert$, for a given $\mu$, the Laplace distribution with location $\mu$ has the largest entropy.
+
+**Exponential family.** The Laplace distribution is a member of the [exponential family](families.qmd) if $\mu$ is known, with sufficient statistic $\lvert x - \mu\rvert$, but not if $\mu$ is unknown.
+
+## Asymmetric Laplace distribution {#asymmetric}
+
+The two sides of the density can have different rates.
+The **asymmetric Laplace distribution** with location $\mu$, scale $\sigma$ and $0 < \tau < 1$ has density
+$$
+  f(x) = \begin{cases}
+    h\,e^{-(1 - \tau)(\mu - x)/\sigma} & \text{if } x \le \mu, \\
+    h\,e^{-\tau(x - \mu)/\sigma}       & \text{if } x > \mu,
+  \end{cases}
+$$
+where $h = \tau(1 - \tau)/\sigma$ is the height of the peak.
+The location is the mode, and also the $\tau$ quantile, because $\text{P}(X \le \mu) = \tau$.
+@fig-laplace-asymmetric shows that the distribution is skewed to the right if $\tau < \frac12$, and to the left if $\tau > \frac12$.
+If $\tau = \frac12$, the distribution is $\text{Laplace}(\mu, 2\sigma)$.
+
+```{r}
+#| label: fig-laplace-asymmetric
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.5
+#| fig-cap: "Densities of asymmetric Laplace distributions with $\\mu = 0$ and variance 1."
+#| fig-alt: >-
+#|   Three density curves, each with a sharp peak at zero.
+#|   For tau = 0.2, the density falls quickly to the left of zero and slowly to the right.
+#|   For tau = 0.5, the density is symmetric.
+#|   For tau = 0.8, the density is the mirror image of the curve for tau = 0.2.
+
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+
+expand_grid(tau = c(0.2, 0.5, 0.8), x = seq(-5, 5, by = 0.01)) |>
+  mutate(
+    sigma = tau * (1 - tau) / sqrt(1 - 2 * tau + 2 * tau^2),
+    density = tau * (1 - tau) / sigma * exp(-x * (tau - (x <= 0)) / sigma)
+  ) |>
+  ggplot(aes(x = x, y = density, colour = factor(tau))) +
+  geom_line(linewidth = 1) +
+  labs(x = "x", y = "Density f(x)", colour = "τ")
+```
+
+If $X$ has this distribution, then
+$$
+  \begin{aligned}
+    \text{E}[X]   & = \mu + \frac{(1 - 2\tau)\,\sigma}{\tau(1 - \tau)}, \\
+    \text{Var}(X) & = \frac{(1 - 2\tau + 2\tau^2)\,\sigma^2}{\tau^2(1 - \tau)^2}.
+  \end{aligned}
+$$
+The variable $\mu + Y_1 - Y_2$ has the same distribution, where $Y_1 \sim \text{Exponential}(\tau/\sigma)$ and $Y_2 \sim \text{Exponential}\{(1 - \tau)/\sigma\}$ are independent.
+There is no constructor in **distributional**, but the distribution is a [mixture](mixtures.qmd) of the two sides.
+
+```{r}
+#| label: asymmetric-laplace
+
+asymmetric_laplace <- function(mu, sigma, tau) {
+  dist_mixture(
+    mu - dist_exponential((1 - tau) / sigma),
+    mu + dist_exponential(tau / sigma),
+    weights = c(tau, 1 - tau)
+  )
+}
+dist <- asymmetric_laplace(mu = 10, sigma = 2, tau = 0.2)
+mean(dist)
+variance(dist)
+cdf(dist, 10)
+```
+
+The asymmetric Laplace distribution is used in **quantile regression**.
+For independent observations $x_1,\dots,x_n$ and a fixed $\tau$, the likelihood is largest when $\mu$ is a sample $\tau$ quantile, so letting $\mu$ depend on predictors gives estimates of conditional quantiles.
+Bayesian quantile regression uses this likelihood even when the data do not have an asymmetric Laplace distribution [@YuMoyeed2001].
+
+Other parameterisations are also common.
+Stan's `skew_double_exponential(mu, sigma, tau)` has a scale of $2\sigma$, so that $\tau = \frac12$ gives a Laplace distribution with the same scale.
+SciPy's `laplace_asymmetric(kappa, loc, scale)` has $\kappa = \sqrt{\tau/(1 - \tau)}$ and a scale of $\sigma/\sqrt{\tau(1 - \tau)}$.
+
+## Related distributions
+
+In this table, $X \sim \text{Laplace}(\mu, \sigma)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("laplace")
+```
+
+## Estimation {#estimation}
+
+Let $x_1,\dots,x_n$ be independent observations from $\text{Laplace}(\mu, \sigma)$.
+General methods are described in [Estimation](estimation.qmd).
+
+### Maximum likelihood estimators {#maximum-likelihood}
+
+The log-likelihood is
+$$
+  \ell(\mu, \sigma) = -n\log(2\sigma) - \frac{1}{\sigma}\sum_{i=1}^n \lvert x_i - \mu\rvert.
+$$
+For any $\sigma$, the maximum is where the sum of absolute deviations is smallest, which is at the sample median [@Keynes1911].
+The estimators are therefore
+$$
+  \begin{aligned}
+    \hat\mu    & = \text{median}(x_1,\dots,x_n), \\
+    \hat\sigma & = \frac{1}{n}\sum_{i=1}^n \lvert x_i - \hat\mu\rvert.
+  \end{aligned}
+$$
+As a function of $\mu$, the log-likelihood consists of straight lines that join at the observations, as shown in @fig-laplace-likelihood.
+If $n$ is even, every value between the two middle observations is a maximum likelihood estimate, and their average is the usual choice.
+
+```{r}
+#| label: fig-laplace-likelihood
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.45
+#| fig-cap: "Log-likelihood of $\\mu$ when $\\sigma = 1$, for samples of 4 and 5 observations (orange points). The maximum likelihood estimates are green."
+#| fig-alt: >-
+#|   Two panels, each with a line made of straight segments that change slope at the observations.
+#|   With four observations, 1, 3, 7 and 8, the line is flat at its highest level between 3 and 7.
+#|   With five observations, 1, 3, 4, 7 and 8, the line has a single highest point at 4.
+
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+
+samples <- list("n = 4" = c(1, 3, 7, 8), "n = 5" = c(1, 3, 4, 7, 8))
+observations <- tibble(sample = names(samples), x = samples) |> unnest(x)
+likelihoods <- expand_grid(sample = names(samples), mu = seq(0, 9, by = 0.05)) |>
+  rowwise() |>
+  mutate(loglik = log_likelihood(dist_laplace(mu, 1), samples[sample])) |>
+  group_by(sample)
+estimates <- likelihoods |> filter(loglik > max(loglik) - 1e-8)
+
+ggplot(likelihoods, aes(x = mu, y = loglik)) +
+  geom_line(colour = "#0072B2", linewidth = 1) +
+  geom_point(data = estimates, colour = "#009E73", size = 2) +
+  geom_point(data = observations, aes(x = x, y = -27), colour = "#E69F00", size = 2) +
+  facet_wrap(vars(sample)) +
+  labs(x = "μ", y = "Log-likelihood")
+```
+
+The [Fisher information](estimation.qmd#fisher-information) from one observation is $1/\sigma^2$ for both $\mu$ and $\sigma$, with zero for the pair.
+So the standard errors of $\hat\mu$ and $\hat\sigma$ in large samples are both approximately $\sigma/\sqrt{n}$, although the usual proof does not apply because the density has a corner.
+
+In a regression with independent Laplace errors, the maximum likelihood estimates of the coefficients minimise the sum of the absolute residuals.
+This method is called **least absolute deviations**, and is less affected by outliers than least squares.
+
+### Moment estimators
+
+Matching the mean $\bar{x}$ and variance $s^2$ of the sample gives $\hat\mu = \bar{x}$ and $\hat\sigma = s/\sqrt2$.
+In large samples, the variance of $\bar{x}$ is twice that of the median, and the variance of $s/\sqrt2$ is 1.25 times that of the maximum likelihood estimator.
+
+### Bayesian inference
+
+If $\mu$ is known, the [Inverse Gamma distribution](inverse-gamma.qmd) is a conjugate prior for $\sigma$.
+With prior density proportional to $\sigma^{-a-1}e^{-b/\sigma}$, the posterior distribution has the same form, with $a$ and $b$ replaced by $a + n$ and $b + \sum_i \lvert x_i - \mu\rvert$.
+
+The Laplace distribution is also used as a prior for regression coefficients.
+If the errors are independent $\text{N}(0, \omega^2)$ variables, and the coefficients $\theta_1,\dots,\theta_m$ have independent $\text{Laplace}(0, \sigma)$ priors, the mode of the posterior distribution minimises
+$$
+  \sum_{i=1}^n e_i^2 + \frac{2\omega^2}{\sigma}\sum_{j=1}^m \lvert\theta_j\rvert,
+$$
+where $e_i$ is the $i$th residual.
+This is the **lasso** estimate [@ParkCasella2008], in which some coefficients can be exactly zero.
+
+## Example: chloride in gilgai soil {#example}
+
+Gilgais are shallow depressions in otherwise flat land, which are common in parts of Australia.
+@Webster1977 studied soil samples from a straight line across gilgai country in New South Wales, taken every 4 metres at 365 locations.
+The measurements are in the `gilgais` data from the **MASS** package [@VenablesRipley2002], which is installed with R.
+This example uses the chloride content 80–90 cm below the surface, and the logarithm of the ratio of each measurement to the one before.
+
+```{r}
+#| label: gilgais
+
+change <- diff(log(MASS::gilgais$c80))
+centre <- median(change)
+fits <- c(
+  Laplace = dist_laplace(centre, mean(abs(change - centre))),
+  Normal = dist_normal(mean(change), sd(change))
+)
+fits
+log_likelihood(fits, list(change))
+```
+
+```{r}
+#| label: gilgai-numbers
+#| include: false
+
+n <- length(change)
+excess <- mean((change - mean(change))^4) / mean((change - mean(change))^2)^2 - 3
+limit <- 3 * sd(change)
+outside <- sum(abs(change - mean(change)) > limit)
+expected <- n * (cdf(fits, mean(change) - limit) + 1 - cdf(fits, mean(change) + limit))
+stopifnot(
+  n == 364,
+  # The Laplace distribution fits much better
+  diff(log_likelihood(fits, list(change))) < -25,
+  abs(excess - 3) < 0.1,
+  abs(outside - expected[1]) < 1.5,
+  outside > 4 * expected[2],
+  # The largest fall is much further from the centre than the largest rise
+  max(abs(change)) == -min(change),
+  # Neighbouring changes are weakly correlated
+  acf(change, lag.max = 2, plot = FALSE)$acf[2:3] < 0,
+  acf(change, lag.max = 2, plot = FALSE)$acf[2:3] > -0.25
+)
+```
+
+@fig-gilgais shows the changes with the two fitted densities.
+Most changes are small, but some are very large, and the Laplace distribution describes both better than the Normal.
+The excess kurtosis of the changes is `{r} sprintf("%.2f", excess)`, compared with 3 for the Laplace distribution and 0 for the Normal.
+There are `{r} outside` changes more than three standard deviations from the mean, where the Laplace distribution predicts `{r} round(expected[1])` and the Normal `{r} round(expected[2])`.
+
+```{r}
+#| label: fig-gilgais
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.55
+#| fig-cap: "Changes in the logarithm of chloride content between neighbouring soil samples, with the fitted Laplace density (blue) and Normal density (black)."
+#| fig-alt: >-
+#|   Histogram of the changes, which range from about -3.8 to 2.8, with a tall narrow peak near zero and long thin tails.
+#|   The Laplace density follows the peak and the tails.
+#|   The Normal density is too low near zero, too high at distances of about 1 from zero, and close to zero beyond 2.5 where there are still some changes.
+
+library(ggplot2)
+
+ggplot() +
+  geom_histogram(
+    aes(x = change, y = after_stat(density)),
+    binwidth = 0.25,
+    boundary = 0,
+    fill = "#56B4E9",
+    alpha = 0.6
+  ) +
+  geom_function(fun = \(x) density(fits[2], x)[[1]], n = 801) +
+  geom_function(
+    fun = \(x) density(fits[1], x)[[1]],
+    n = 801,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  labs(x = "Change in log chloride content", y = "Density")
+```
+
+Neighbouring changes have a measurement in common, so the changes are not independent.
+The estimates are still reasonable, but standard errors calculated as if the changes were independent would be only approximate.
+
+## Notes
+
+- [**Name.**]{#name} The distribution is named after the French mathematician and astronomer Pierre-Simon Laplace (1749–1827), who proposed this model for errors of observation in 1774 [@Laplace1986].
+  His later work used the [Normal distribution](normal.qmd) instead [@Keynes1911].
+  The two distributions have therefore been called Laplace's first and second laws of error.
+  The British statistician Ronald Fisher (1890–1962) called the Laplace density the "double exponential curve" [@Fisher1920].
+  The name double exponential is also used for the [Gumbel distribution](gumbel.qmd), whose cdf contains an exponential function of an exponential function.
+- **Privacy.** Statistics are sometimes published with added Laplace noise, to protect the people in the data.
+  If changing one person's data changes the statistic by at most $\Delta$, and the scale of the noise is $\Delta/\varepsilon$, where $\varepsilon > 0$, then the density of the published value changes by a factor of at most $e^\varepsilon$.
+  This property is called **differential privacy** [@DworkMcSherryNissimSmith2017].
+- [**Numerical care.**]{#numerical-care} For $x$ more than about $37\sigma$ above $\mu$, `1 - cdf(dist, x)` is rounded to zero.
+  By symmetry, the same probability is `cdf(dist, 2 * mu - x)`, which is accurate.
+- **Further reading.** @KotzKozubowskiPodgorski2001 is a book on the Laplace distribution, including asymmetric and multivariate versions.

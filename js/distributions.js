@@ -240,6 +240,23 @@ export const distributions = {
       df > 2 ? sigma * Math.sqrt(df / (df - 2)) : df > 1 ? Infinity : NaN,
     axis: ({ mu, sigma }) => [mu - 6 * sigma, mu + 6 * sigma],
   },
+  laplace: {
+    pdf: (x, { mu, sigma }) => Math.exp(-Math.abs(x - mu) / sigma) / (2 * sigma),
+    cdf(x, { mu, sigma }) {
+      const tail = Math.exp(-Math.abs(x - mu) / sigma) / 2;
+      return x < mu ? tail : 1 - tail;
+    },
+    survival(x, { mu, sigma }) {
+      const tail = Math.exp(-Math.abs(x - mu) / sigma) / 2;
+      return x < mu ? 1 - tail : tail;
+    },
+    quantile: (p, { mu, sigma }) =>
+      p <= 0.5 ? mu + sigma * Math.log(2 * p) : mu - sigma * Math.log(2 * (1 - p)),
+    mean: ({ mu }) => mu,
+    mode: ({ mu }) => mu,
+    sd: ({ sigma }) => sigma * Math.SQRT2,
+    axis: ({ mu, sigma }) => [mu - 6 * sigma, mu + 6 * sigma],
+  },
   exponential: {
     pdf: (x, { rate }) => (x < 0 ? 0 : rate * Math.exp(-rate * x)),
     cdf: (x, { rate }) => (x < 0 ? 0 : -Math.expm1(-rate * x)),

@@ -1,0 +1,148 @@
+# See README.md in this folder for the fields
+
+name: Laplace
+title: Laplace distribution
+aliases: [Double exponential distribution, Bilateral exponential distribution, Two-tailed exponential distribution]
+part: Univariate continuous
+constructor: dist_laplace
+notation: '\text{Laplace}(\mu, \sigma)'
+parameters:
+  - name: mu
+    symbol: '\mu'
+    label: μ
+    title: Location
+    domain: '-\infty < \mu < \infty'
+    type: real
+    range: [-5, 5]
+    step: 0.1
+    default: 0
+  - name: sigma
+    symbol: '\sigma'
+    label: σ
+    title: Scale
+    domain: '\sigma > 0'
+    range: [0.5, 5]
+    step: 0.1
+    default: 1
+axes: {xlim: [-10, 10], ylim: [0, 1]}
+support:
+  tex: 'x \in (-\infty, \infty)'
+  lower: -.inf
+  upper: .inf
+facts:
+  density:
+    tex: 'f(x) = \dfrac{1}{2\sigma} \exp\left( -\dfrac{\lvert x - \mu\rvert}{\sigma} \right)'
+    r: exp(-abs(x - mu) / sigma) / (2 * sigma)
+  cdf:
+    tex: 'F(x) = \begin{cases} \frac12 e^{(x - \mu)/\sigma} & \text{if } x \le \mu \\ 1 - \frac12 e^{-(x - \mu)/\sigma} & \text{if } x > \mu \end{cases}'
+    r: ifelse(x <= mu, exp((x - mu) / sigma) / 2, 1 - exp(-(x - mu) / sigma) / 2)
+  quantile:
+    tex: 'Q(p) = \begin{cases} \mu + \sigma\log(2p) & \text{if } p \le \frac12 \\ \mu - \sigma\log\{2(1 - p)\} & \text{if } p > \frac12 \end{cases}'
+    r: ifelse(p <= 1 / 2, mu + sigma * log(2 * p), mu - sigma * log(2 * (1 - p)))
+  mean:
+    tex: '\mu'
+    r: mu
+  median:
+    tex: '\mu'
+    r: mu
+  mode:
+    tex: '\mu'
+    r: mu
+  variance:
+    tex: '2\sigma^2'
+    r: 2 * sigma^2
+  skewness:
+    tex: '0'
+    r: 0
+  kurtosis:
+    tex: '3'
+    r: 3
+  entropy:
+    tex: '1 + \log(2\sigma)'
+    r: 1 + log(2 * sigma)
+  moment:
+    tex: '\displaystyle\sum_{k=0}^{\lfloor r/2 \rfloor} \dfrac{r!}{(r - 2k)!}\,\mu^{r-2k}\sigma^{2k}'
+    note: 'for $r = 1, 2, \dots$'
+    r: sum(sapply(0:floor(r / 2), \(k) factorial(r) / factorial(r - 2 * k) * mu^(r - 2 * k) * sigma^(2 * k)))
+  cumulant:
+    tex: '\begin{cases} \mu & \text{if } r = 1 \\ 2(r - 1)!\,\sigma^r & \text{if } r = 2, 4, 6, \dots \\ 0 & \text{if } r = 3, 5, 7, \dots \end{cases}'
+    r: if (r == 1) mu else if (r %% 2 == 0) 2 * factorial(r - 1) * sigma^r else 0
+  mgf:
+    tex: 'M(t) = \dfrac{e^{\mu t}}{1 - \sigma^2t^2}'
+    when: '\lvert t\rvert < 1/\sigma'
+    r: exp(mu * t) / (1 - sigma^2 * t^2)
+    r_t: 1 / (3 * sigma)
+  cf:
+    tex: '\varphi(t) = \dfrac{e^{i\mu t}}{1 + \sigma^2t^2}'
+    r: exp(1i * mu * t) / (1 + sigma^2 * t^2)
+    r_t: 0.7
+related:
+  - to: laplace
+    type: Location and scale
+    text: 'If $c \ne 0$, then $a + cX \sim \text{Laplace}(a + c\mu, \lvert c\rvert\sigma)$. In particular, $(X - \mu)/\sigma \sim \text{Laplace}(0, 1)$.'
+    lhs: 1 - cdf1(X, (x - 3) / -2) # a = 3 and c = -2
+    rhs: cdf1(dist_laplace(3 - 2 * mu, 2 * sigma), x)
+  - to: exponential
+    type: Absolute value
+    text: '$\lvert X - \mu\rvert \sim \text{Exponential}(1/\sigma)$.'
+    lhs: sapply(1:4, \(z) diff(cdf1(X, mu + c(-z, z))))
+    rhs: cdf1(dist_exponential(1 / sigma), 1:4)
+  - to: exponential
+    type: Difference
+    text: 'If $Y_1$ and $Y_2$ are independent $\text{Exponential}(\beta)$ variables, then $Y_1 - Y_2 \sim \text{Laplace}(0, 1/\beta)$.'
+    lhs: sapply(x, \(z) quad(\(y) cdf1(dist_exponential(1 / sigma), z + y) * dens1(dist_exponential(1 / sigma), y), max(0, -z), Inf))
+    rhs: cdf1(dist_laplace(0, sigma), x)
+  - to: bernoulli
+    type: Random sign
+    text: 'If $Y \sim \text{Exponential}(\beta)$ and $B \sim \text{Bernoulli}(\tfrac12)$ are independent, then $(2B - 1)Y \sim \text{Laplace}(0, 1/\beta)$.'
+    lhs: (cdf1(dist_exponential(1 / sigma), x) + 1 - cdf1(dist_exponential(1 / sigma), -x)) / 2
+    rhs: cdf1(dist_laplace(0, sigma), x)
+  - to: normal
+    type: Mixture
+    text: 'If $V \sim \text{Exponential}(1)$ and $Y \mid V \sim \text{N}(\mu, 2\sigma^2V)$, then $Y \sim \text{Laplace}(\mu, \sigma)$.'
+    lhs: cdf1(X, x)
+    rhs: sapply(x, \(z) quad(\(v) stats::pnorm(z, mu, sigma * sqrt(2 * v)) * exp(-v), 0, Inf))
+  - to: normal
+    type: Products
+    text: 'If $Z_1,\dots,Z_4$ are independent $\text{N}(0, 1)$ variables, then $Z_1Z_2 + Z_3Z_4 \sim \text{Laplace}(0, 1)$.'
+    # Given Z2 and Z4, the sum is Normal with variance Z2^2 + Z4^2, which is Chi-squared
+    lhs: cdf1(X, mu + sigma * -1:3)
+    rhs: sapply(-1:3, \(z) quad(\(v) stats::pnorm(z, 0, sqrt(v)) * dens1(dist_chisq(2), v), 0, Inf))
+  - to: uniform
+    type: Log ratio
+    text: 'If $U_1$ and $U_2$ are independent $\text{Uniform}(0, 1)$ variables, then $\log(U_1/U_2) \sim \text{Laplace}(0, 1)$.'
+    lhs: cdf1(X, mu + sigma * -1:3)
+    rhs: sapply(-1:3, \(z) quad(\(u) pmin(1, u * exp(z)), 0, min(1, exp(-z))) + max(0, 1 - exp(-z)))
+  - to: gamma
+    type: Sum
+    text: 'If $X_1,\dots,X_n$ are independent $\text{Laplace}(\mu, \sigma)$ variables, then $\sum_i \lvert X_i - \mu\rvert \sim \text{Gamma}(n, 1/\sigma)$.'
+    # n = 2
+    lhs: sapply(1:4, \(z) quad(\(y) (cdf1(X, mu + z - y) - cdf1(X, mu - z + y)) * 2 * dens1(X, mu + y), 0, z))
+    rhs: cdf1(dist_gamma(2, 1 / sigma), 1:4)
+  - to: chi-squared
+    type: Sum
+    text: 'If $X_1,\dots,X_n$ are independent $\text{Laplace}(\mu, \sigma)$ variables, then $\frac{2}{\sigma}\sum_i \lvert X_i - \mu\rvert \sim \chi^2_{2n}$.'
+    # n = 2
+    lhs: sapply(1:4 * sigma / 2, \(z) quad(\(y) (cdf1(X, mu + z - y) - cdf1(X, mu - z + y)) * 2 * dens1(X, mu + y), 0, z))
+    rhs: cdf1(dist_chisq(4), 1:4)
+  - to: f
+    name: F
+    type: Ratio
+    text: 'If $X_1$ and $X_2$ are independent $\text{Laplace}(\mu, \sigma)$ variables, then $\lvert X_1 - \mu\rvert/\lvert X_2 - \mu\rvert \sim \text{F}(2, 2)$.'
+    lhs: sapply(1:4, \(z) quad(\(y) (cdf1(X, mu + z * y) - cdf1(X, mu - z * y)) * 2 * dens1(X, mu + y), 0, Inf))
+    rhs: cdf1(dist_f(2, 2), 1:4)
+  - to: cauchy
+    type: Characteristic function
+    text: 'The characteristic function of $\text{Laplace}(0, \sigma)$ is proportional to the density of $\text{Cauchy}(0, 1/\sigma)$, and the characteristic function of $\text{Cauchy}(0, 1/\sigma)$ is proportional to the density of $\text{Laplace}(0, \sigma)$.'
+    lhs: c(sapply(1:3, \(t) 2 * quad(\(y) cos(t * y) * dens1(dist_laplace(0, sigma), y), 0, 40 * sigma)), exp(-abs(x) / sigma))
+    rhs: c(pi / sigma * dens1(dist_cauchy(0, 1 / sigma), 1:3), 2 * sigma * dens1(dist_laplace(0, sigma), x))
+  - to: generalised-normal
+    name: Generalised Normal
+    type: Special case
+    text: '$X$ has a Generalised Normal distribution with density proportional to $\exp(-\lvert x - \mu\rvert^k/\sigma^k)$, where $k = 1$.'
+    lhs: dens1(X, x)
+    rhs: exp(-abs(x - mu) / sigma) / (2 * sigma * gamma(1 + 1 / 1))
+tests:
+  - {mu: 0, sigma: 1}
+  - {mu: 1.5, sigma: 0.6}
+  - {mu: -2, sigma: 1.7}
