@@ -190,8 +190,24 @@ $$
 $$
 where the **kernel** $K$ is a density that is symmetric about zero, and $h > 0$ is the **bandwidth**.
 The method was introduced by @Rosenblatt1956 and @Parzen1962.
-With the standard Normal density as the kernel, which is the default in R, the estimate is a [mixture](mixtures.qmd) of $n$ Normal distributions with equal weights, where component $i$ is $\text{N}(x_i, h^2)$.
+With the standard Normal density as the kernel, the estimate is a [mixture](mixtures.qmd) of $n$ Normal distributions with equal weights, where component $i$ is $\text{N}(x_i, h^2)$.
 Its mean is the sample mean, and its variance is $h^2$ more than the variance of the empirical distribution.
+
+The `dist_kde()` function in the **weird** package calculates the estimate from a sample, with a Normal kernel, and returns a distribution.
+
+```{r}
+#| label: kernel-distribution
+#| message: false
+
+library(weird)
+
+smooth <- dist_kde(eruptions, method = "plugin")
+smooth
+cdf(smooth, 3)
+hdr(smooth, 50)
+```
+
+All the properties of the result agree with the estimated density, whereas `dist_sample()` uses a density estimate only for `density()`, and for `hdr()` unless the data are stored as integers.
 
 The choice of bandwidth matters much more than the choice of kernel.
 @fig-kernel shows the effect of the bandwidth.
@@ -202,12 +218,14 @@ The choice of bandwidth matters much more than the choice of kernel.
 #| output: false
 
 library(ggplot2)
+library(weird)
 
-estimate <- density(faithful$eruptions, bw = "nrd0")
+estimate <- dist_kde(faithful$eruptions)
 ggplot(faithful, aes(x = eruptions)) +
-  geom_line(
-    aes(x = x, y = y),
-    data = data.frame(x = estimate$x, y = estimate$y),
+  geom_function(
+    fun = \(x) density(estimate, x)[[1]],
+    xlim = c(0.9, 5.8),
+    n = 401,
     colour = "#0072B2",
     linewidth = 1
   ) +
@@ -225,8 +243,8 @@ ojs_define(
     label = "Length of eruption (minutes)",
     range = c(0.02, 1),
     bandwidths = list(
-      default = round(bw.nrd0(faithful$eruptions), 3),
-      "Sheather–Jones" = round(bw.SJ(faithful$eruptions), 3)
+      default = round(weird::kde_bandwidth(faithful$eruptions), 3),
+      "plug-in" = round(weird::kde_bandwidth(faithful$eruptions, "plugin"), 3)
     )
   )
 )
@@ -235,43 +253,44 @@ ojs_define(
 ```{ojs}
 //| label: fig-kernel
 //| echo: false
-//| fig-cap: "Kernel density estimate for the lengths of Old Faithful eruptions, with a Normal kernel. The lines on the axis are the observations. The buttons give the default bandwidth in R, and the bandwidth of Sheather and Jones."
+//| fig-cap: "Kernel density estimate for the lengths of Old Faithful eruptions, with a Normal kernel. The lines on the axis are the observations. The buttons give the default and plug-in bandwidths of `dist_kde()`."
 
 kernelDensity({Plot, Inputs}, geyser)
 ```
 
 - A small bandwidth follows individual observations, and gives many false peaks.
 - A large bandwidth hides real features, and makes the peaks too low and wide.
-- The default in R is $0.9\min(\text{SD}, \text{IQR}/1.34)\,n^{-1/5}$, where SD is the standard deviation and IQR is the interquartile range [@Silverman1986].
-  This rule often gives too large a bandwidth when there are several peaks.
-- The method of @SheatherJones1991 is usually better, and is recommended in R's own documentation.
+- The default for `dist_kde()` is the **robust normal reference rule**, $1.059\,Q_n n^{-1/5}$, where $Q_n$ is an estimate of the standard deviation that is not affected by a few extreme values [@RousseeuwCroux1993].
+  Apart from the use of $Q_n$, this is the best bandwidth for a large sample from a Normal distribution, so it is often too large when there are several peaks.
+- The **plug-in** bandwidth of @SheatherJones1991 is usually better in that case, and is given by `method = "plugin"`.
 
-Use the `bw` argument to change the bandwidth.
+A bandwidth can also be given as the argument `h`, and `kde_bandwidth()` returns the bandwidth for each method.
 
 ```{r}
 #| label: bandwidth
 
-density(dist, 3)
-density(dist, 3, bw = "SJ")
+kde_bandwidth(eruptions)
+kde_bandwidth(eruptions, method = "plugin")
 ```
 
-An estimate from `density()` can also be made into a distribution, using `dist_density()`.
-All the properties of the result agree with the estimated density, whereas `dist_sample()` uses the density estimate only for `density()`, and for `hdr()` unless the data are stored as integers.
-
-```{r}
-#| label: kernel-distribution
-
-estimate <- density(eruptions, bw = "SJ")
-smooth <- dist_density(list(estimate$x), list(estimate$y))
-smooth
-hdr(smooth, 50)
-```
-
-The same function can be used for any density calculated at a grid of points, such as a [posterior density](estimation.qmd#bayesian).
-The density is assumed to be zero outside the grid, and is rescaled if its integral is not 1, with a warning if the difference is more than 1%.
+The `density()` function in R, which is also used for the result of `dist_sample()`, has a different default, $0.9\min(\text{SD}, \text{IQR}/1.34)\,n^{-1/5}$, where SD is the standard deviation and IQR is the interquartile range [@Silverman1986].
+Use `bw = "SJ"` for the plug-in bandwidth.
 
 **Limits.** If the data have a lower limit, such as zero, the estimate gives some probability to values below the limit.
-One solution for positive data is to estimate the density of $\log X$, and then transform the result with `exp()`.
+One solution for positive data is to estimate the density of $\log X$, and then transform the result, using `exp(dist_kde(log(x)))`.
+
+### Densities on a grid {#density}
+
+Use `dist_density()` for a density that has been calculated at a grid of points, such as a [posterior density](estimation.qmd#bayesian).
+
+```{r}
+#| label: density-grid
+
+triangular <- dist_density(list(c(0, 1, 2)), list(c(0, 1, 0)))
+quantile(triangular, 0.9)
+```
+
+The density is assumed to be zero outside the grid, and is rescaled if its integral is not 1, with a warning if the difference is more than 1%.
 
 ## Quantiles and cumulative probabilities {#quantiles}
 

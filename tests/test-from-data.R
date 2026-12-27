@@ -48,19 +48,26 @@ test_that("a kernel density estimate is a mixture of Normal distributions", {
   h <- 0.7
   at <- c(1, 3, 8)
   mixture <- sapply(at, \(a) mean(dnorm(a, x, h)))
-  estimate <- density(x, bw = h, n = 4096, cut = 8)
-  expect_equal(approx(estimate$x, estimate$y, at)$y, mixture, tolerance = 1e-3)
-  smooth <- dist_density(list(estimate$x), list(estimate$y))
-  expect_equal(mean(smooth), mean(x), tolerance = 1e-4)
-  expect_equal(variance(smooth), mean((x - mean(x))^2) + h^2, tolerance = 1e-3)
-  e <- faithful$eruptions
-  rule <- 0.9 * min(sd(e), IQR(e) / 1.34) * length(e)^(-1 / 5)
-  expect_equal(bw.nrd0(e), rule)
+  smooth <- weird::dist_kde(x, h = h)
+  expect_equal(dens1(smooth, at), mixture, tolerance = 1e-3)
+  expect_equal(mean(smooth), mean(x))
+  expect_equal(variance(smooth), mean((x - mean(x))^2) + h^2)
   # Exponentiating an estimate for the logarithms leaves nothing below zero
-  logs <- density(log(x))
-  back <- exp(dist_density(list(logs$x), list(logs$y)))
-  expect_equal(cdf(back, 0), 0)
-  expect_equal(cdf(back, 3), cdf(dist_density(list(logs$x), list(logs$y)), log(3)))
+  logs <- weird::dist_kde(log(x), h = h)
+  expect_equal(cdf(exp(logs), 0), 0)
+  expect_equal(cdf(exp(logs), 3), cdf(logs, log(3)))
+})
+
+test_that("the bandwidths are those described", {
+  e <- faithful$eruptions
+  n <- length(e)
+  expect_equal(weird::kde_bandwidth(e, "plugin"), bw.SJ(e))
+  expect_equal(
+    weird::kde_bandwidth(e),
+    1.059 * robustbase::Qn(e) * n^(-1 / 5),
+    tolerance = 1e-3
+  )
+  expect_equal(bw.nrd0(e), 0.9 * min(sd(e), IQR(e) / 1.34) * n^(-1 / 5))
 })
 
 test_that("dist_density() interpolates and rescales", {

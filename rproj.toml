@@ -22,6 +22,7 @@ rmarkdown = "*"
 stringr = "*"
 tibble = "*"
 tidyr = "*"
+weird = { git = "https://github.com/robjhyndman/weird.git" }
 yaml = "*"
 # Needed by distributional, but only for some distributions
 actuar = "*"
