@@ -352,7 +352,7 @@ ggplot(coverage, aes(x = p, y = coverage)) +
   labs(x = "p", y = "Coverage")
 ```
 
-When $n$ is small, @Brown2001 recommend the Wilson interval, or a Bayesian interval with a [Jeffreys prior](beta.qmd#updating).
+When $n$ is 40 or less, @Brown2001 recommend the Wilson interval, or a Bayesian interval with a [Jeffreys prior](beta.qmd#updating).
 For larger $n$, they recommend the simpler **Agresti–Coull** interval, which is the Wald interval after adding $z^2/2$ successes and $z^2/2$ failures to the data.
 The name comes from Alan Agresti and Brent Coull, who proposed the interval in 1998 [@AgrestiCoull1998].
 
