@@ -199,5 +199,6 @@ The [Fisher information](estimation.qmd#fisher-information) about $p$ from one t
   In older books, "Bernoulli distribution" often means the [Binomial distribution](binomial.qmd).
 - **Dependent trials.** For two Bernoulli variables, zero correlation implies independence, which is not true in general.
   For three or more, even independence of every pair does not imply that they are all independent.
+  The joint distribution of $k$ Bernoulli variables is called a **multivariate Bernoulli** distribution, with a probability for each of the $2^k$ possible sets of results [@JohnsonKotzBalakrishnan1997, p. 105].
 - **More than two outcomes.** The [Categorical distribution](categorical.qmd) describes a trial with several possible outcomes.
 - **Further reading.** @JohnsonKempKotz2005 cover the Bernoulli distribution with the Binomial.
