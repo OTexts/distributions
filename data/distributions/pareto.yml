@@ -1,0 +1,172 @@
+# See README.md in this folder for the fields
+
+name: Pareto
+title: Pareto distribution
+aliases: [Pareto type II distribution, Lomax distribution, Pareto type I distribution]
+part: Univariate continuous
+constructor: dist_pareto
+notation: '\text{Pareto}(\alpha, \sigma)'
+parameters:
+  - name: shape
+    symbol: '\alpha'
+    label: α
+    domain: '\alpha > 0'
+    range: [0.5, 10]
+    step: 0.1
+    default: 3
+  - name: scale
+    symbol: '\sigma'
+    label: σ
+    domain: '\sigma > 0'
+    range: [0.5, 5]
+    step: 0.1
+    default: 2
+axes: {xlim: [0, 8], ylim: [0, 2]}
+support:
+  tex: 'x \in [0, \infty)'
+  lower: 0
+  upper: .inf
+facts:
+  density:
+    tex: 'f(x) = \dfrac{\alpha}{\sigma}\left( 1 + \dfrac{x}{\sigma} \right)^{-(\alpha + 1)}'
+    r: shape / scale * (1 + x / scale)^(-(shape + 1))
+  cdf:
+    tex: 'F(x) = 1 - \left( 1 + \dfrac{x}{\sigma} \right)^{-\alpha}'
+    r: 1 - (1 + x / scale)^(-shape)
+  quantile:
+    tex: 'Q(p) = \sigma\left\{ (1 - p)^{-1/\alpha} - 1 \right\}'
+    r: scale * ((1 - p)^(-1 / shape) - 1)
+  mean:
+    tex: '\dfrac{\sigma}{\alpha - 1}'
+    when: '\alpha > 1'
+    note: Otherwise, the mean is infinite
+    r: scale / (shape - 1)
+    r_when: shape > 1
+  median:
+    tex: '\sigma\left( 2^{1/\alpha} - 1 \right)'
+    r: scale * (2^(1 / shape) - 1)
+  mode:
+    tex: '0'
+    r: 0
+  variance:
+    tex: '\dfrac{\alpha\sigma^2}{(\alpha - 1)^2(\alpha - 2)}'
+    when: '\alpha > 2'
+    note: Infinite if $1 < \alpha \le 2$. Otherwise, the variance does not exist
+    r: shape * scale^2 / ((shape - 1)^2 * (shape - 2))
+    r_when: shape > 2
+  skewness:
+    tex: '\dfrac{2(\alpha + 1)}{\alpha - 3}\sqrt{\dfrac{\alpha - 2}{\alpha}}'
+    when: '\alpha > 3'
+    note: Infinite if $2 < \alpha \le 3$. Otherwise, the skewness does not exist
+    r: 2 * (shape + 1) / (shape - 3) * sqrt((shape - 2) / shape)
+    r_when: shape > 3
+  kurtosis:
+    tex: '\dfrac{6(\alpha^3 + \alpha^2 - 6\alpha - 2)}{\alpha(\alpha - 3)(\alpha - 4)}'
+    when: '\alpha > 4'
+    note: Infinite if $2 < \alpha \le 4$. Otherwise, the kurtosis does not exist
+    r: 6 * (shape^3 + shape^2 - 6 * shape - 2) / (shape * (shape - 3) * (shape - 4))
+    r_when: shape > 4
+  entropy:
+    tex: '1 + \dfrac{1}{\alpha} + \log\dfrac{\sigma}{\alpha}'
+    r: 1 + 1 / shape + log(scale / shape)
+  moment:
+    tex: '\sigma^r\,\dfrac{\Gamma(\alpha - r)\,\Gamma(r + 1)}{\Gamma(\alpha)}'
+    when: '-1 < r < \alpha'
+    note: Otherwise, the moment is infinite
+    r: scale^r * gamma(shape - r) * gamma(r + 1) / gamma(shape)
+    r_when: r < shape
+  cumulant:
+    tex: null
+    note: 'and exists only if $r < \alpha$'
+  mgf:
+    text: 'Does not exist. $\text{E}[e^{tX}]$ is infinite for all $t > 0$'
+  cf:
+    tex: '\varphi(t) = \alpha z^\alpha e^z\,\Gamma(-\alpha, z)'
+    note: 'for $t \ne 0$, where $z = -i\sigma t$ and $\Gamma(a, z) = \int_z^\infty u^{a - 1}e^{-u}du$ is the upper incomplete gamma function'
+    # Integrate along u = z + v for v > 0
+    r: |
+      z <- -1i * scale * t
+      part <- \(f) quad(\(v) f((z + v)^(-shape - 1)) * exp(-v), 0, Inf)
+      shape * z^shape * complex(real = part(Re), imaginary = part(Im))
+    r_t: 0.7
+  survival:
+    tex: 'S(x) = \left( 1 + \dfrac{x}{\sigma} \right)^{-\alpha}'
+    r: (1 + x / scale)^(-shape)
+  hazard:
+    tex: 'h(x) = \dfrac{\alpha}{\sigma + x}'
+    r: shape / (scale + x)
+related:
+  - to: pareto
+    type: Scaling
+    text: 'If $c > 0$, then $cX \sim \text{Pareto}(\alpha, c\sigma)$.'
+    lhs: cdf1(X, x / 2.5)
+    rhs: cdf1(dist_pareto(shape, 2.5 * scale), x)
+  - to: pareto
+    type: Minimum
+    text: 'If $Y \sim \text{Pareto}(\alpha_2, \sigma)$ is independent of $X$, then $\min(X, Y) \sim \text{Pareto}(\alpha + \alpha_2, \sigma)$.'
+    lhs: 1 - (1 - cdf1(X, x)) * (1 - cdf1(dist_pareto(1.5, scale), x))
+    rhs: cdf1(dist_pareto(shape + 1.5, scale), x)
+  - to: exponential
+    type: Transformation
+    text: '$\log(1 + X/\sigma) \sim \text{Exponential}(\alpha)$.'
+    lhs: cdf1(X, scale * expm1(x))
+    rhs: cdf1(dist_exponential(shape), x)
+  - to: exponential
+    type: Limit
+    text: '$\text{Pareto}(\alpha, \alpha/\beta)$ converges to $\text{Exponential}(\beta)$ as $\alpha \to \infty$ with $\beta$ fixed.'
+    lhs: cdf1(dist_pareto(1e8, 1e8 / 1.5), x)
+    rhs: cdf1(dist_exponential(1.5), x)
+  - to: gamma
+    type: Mixture
+    text: 'If $B \sim \text{Gamma}(\alpha, \sigma)$ and $Y \mid B \sim \text{Exponential}(B)$, then $Y \sim \text{Pareto}(\alpha, \sigma)$.'
+    lhs: sapply(x, \(z) quad(\(u) 2 * u * exp(-u^2 * z) * dens1(dist_gamma(shape, scale), u^2), 0, Inf)) # B = u^2
+    rhs: 1 - cdf1(X, x)
+  - to: gamma
+    type: Ratio
+    text: 'If $V \sim \text{Exponential}(1)$ and $W \sim \text{Gamma}(\alpha, 1)$ are independent, then $\sigma V/W \sim \text{Pareto}(\alpha, \sigma)$.'
+    lhs: sapply(x, \(z) quad(\(u) 2 * u * exp(-u^2 * z / scale) * dens1(dist_gamma(shape, 1), u^2), 0, Inf)) # W = u^2
+    rhs: 1 - cdf1(X, x)
+  - to: generalised-pareto
+    name: Generalised Pareto
+    type: Special case
+    text: '$X$ has a Generalised Pareto distribution with location 0, scale $\sigma/\alpha$ and shape $1/\alpha$.'
+    lhs: cdf1(X, x)
+    rhs: cdf1(dist_gpd(0, scale / shape, 1 / shape), x)
+  - to: burr
+    type: Special case
+    text: '$X$ has a Burr distribution with shape parameters $\alpha$ and 1, and scale $\sigma$.'
+    lhs: cdf1(X, x)
+    rhs: cdf1(dist_burr(shape, 1, scale = scale), x)
+  - to: beta-prime
+    name: Beta prime
+    type: Special case
+    text: '$X/\sigma \sim \text{Beta}''(1, \alpha)$.'
+    lhs: cdf1(X, scale * x)
+    rhs: cdf1(dist_beta(1, shape), x / (1 + x)) # as in the Beta chapter
+  - to: beta
+    type: Transformation
+    text: '$\sigma/(\sigma + X) \sim \text{Beta}(\alpha, 1)$.'
+    lhs: 1 - cdf1(X, scale / p - scale)
+    rhs: cdf1(dist_beta(shape, 1), p)
+  - to: uniform
+    type: Transformation
+    text: '$(1 + X/\sigma)^{-\alpha} \sim \text{Uniform}(0, 1)$.'
+    lhs: 1 - cdf1(X, scale * (p^(-1 / shape) - 1))
+    rhs: cdf1(dist_uniform(0, 1), p)
+  - to: f
+    name: F
+    type: Scaling
+    text: '$\alpha X/\sigma \sim \text{F}(2, 2\alpha)$.'
+    lhs: cdf1(X, scale * x / shape)
+    rhs: cdf1(dist_f(2, 2 * shape), x)
+  - to: logistic
+    type: Transformation
+    text: 'If $\alpha = 1$, then $\log X$ has a Logistic distribution with location $\log\sigma$ and scale 1.'
+    lhs: cdf1(dist_pareto(1, scale), x)
+    rhs: cdf1(dist_logistic(log(scale), 1), log(x))
+tests:
+  - {shape: 5.5, scale: 1}
+  - {shape: 9, scale: 3.2}
+  - {shape: 3.4, scale: 0.6}
+  - {shape: 1.7, scale: 1.8}
+  - {shape: 1.5, scale: 0.4}

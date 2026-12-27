@@ -1,3 +1,454 @@
 # Pareto distribution {#sec-pareto .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("pareto"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Pareto distribution describes positive quantities whose largest values are far larger than most of the others, such as incomes, insurance claims, and the sizes of cities and computer files.
+Its tail decreases as a power of $x$, so very large values are much more likely than for an [Exponential](exponential.qmd) or [Gamma](gamma.qmd) distribution.
+
+Two versions are both called the Pareto distribution.
+This chapter uses the one in **distributional**, which starts at 0 and is also known as the **Pareto type II** or **Lomax** distribution.
+The classical version, **type I**, starts at a positive minimum, and is the same distribution moved to the right.
+[Its formulas](#type-i) are given in a separate section.
+We refer to a Pareto distribution with shape $\alpha > 0$ and scale $\sigma > 0$, starting at 0, as $\text{Pareto}(\alpha, \sigma)$.
+
+## Density
+
+@fig-pareto-density shows the density for any shape $\alpha$ and scale $\sigma$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+dist <- dist_pareto(shape = 3, scale = 2)
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean(dist), median(dist), 0)
+)
+ggplot() +
+  geom_vline(
+    aes(xintercept = x, colour = name),
+    data = averages,
+    linewidth = 0.8
+  ) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(0, 8),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  coord_cartesian(ylim = c(0, 2)) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-pareto-density
+//| echo: false
+//| fig-cap: "Density of the Pareto distribution, with its median and mode, and its mean if $\\alpha > 1$."
+
+explorer({Plot, Inputs}, spec)
+```
+
+- The **shape** $\alpha$ is also called the **tail index**.
+  A smaller value gives a heavier tail.
+  The mean is infinite if $\alpha \le 1$, and is much larger than the median if $\alpha$ is only a little larger than 1.
+- The **scale** $\sigma$ stretches the distribution.
+
+The density starts at $\alpha/\sigma$, its highest value, and always decreases.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("pareto")
+```
+:::
+
+## Using distributional
+
+Create a Pareto distribution with `dist_pareto()`.
+The support starts at 0, whatever the scale.
+
+```{r}
+#| label: create
+
+dist_pareto(shape = 3, scale = 2)
+support(dist_pareto(shape = 3, scale = 2))
+```
+
+For a type I distribution, add the scale, which becomes the minimum.
+This one has minimum 2 and shape 3.
+
+```{r}
+#| label: shifted
+
+type1 <- dist_pareto(shape = 3, scale = 2) + 2
+support(type1)
+mean(type1)
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_pareto(shape = 3, scale = 2)
+median(dist)
+cdf(dist, 5)
+quantile(dist, p = c(0.5, 0.9, 0.99))
+generate(dist, 5)
+```
+
+## Parameterisations
+
+The shape and scale can be replaced by the parameters of the [Generalised Pareto distribution](generalised-pareto.qmd), or by the mean and the shape.
+
+| Parameters                               | Conversion                              | Mean                 | Variance                                 |
+| :--                                      | :--                                     | :--                  | :--                                      |
+| Shape $\xi > 0$, scale $\psi$            | $\alpha = 1/\xi$, $\sigma = \psi/\xi$   | $\dfrac{\psi}{1 - \xi}$ | $\dfrac{\psi^2}{(1 - \xi)^2(1 - 2\xi)}$ |
+| Shape $\alpha > 1$, mean $\mu$           | $\sigma = \mu(\alpha - 1)$              | $\mu$                | $\dfrac{\alpha\mu^2}{\alpha - 2}$        |
+
+The first mean is finite if $\xi < 1$, and the variances are finite if $\xi < \frac12$ and $\alpha > 2$.
+
+Software differs in which type it calls "Pareto".
+
+| Software           | Type I                      | Type II                                    |
+| :--                | :--                         | :--                                        |
+| **distributional** | None                        | `dist_pareto(shape, scale)`                |
+| **actuar**         | `dpareto1(x, shape, min)`   | `dpareto(x, shape, scale)`                 |
+| Stan               | `pareto(y_min, alpha)`      | `pareto_type_2(mu, lambda, alpha)`         |
+| SciPy              | `pareto(b, scale=)`         | `lomax(c, scale=)`                         |
+| NumPy              | None                        | `Generator.pareto(a)`, with scale 1        |
+
+In Stan, `mu` is the start of the distribution, and `lambda` is the scale.
+
+## Where it comes from
+
+If the lifetimes of a group of items are Exponential, but the items have different rates, the lifetime of a randomly chosen item has a [mixture distribution](mixtures.qmd).
+When the rates have a [Gamma](gamma.qmd) distribution with shape $\alpha$ and rate $\sigma$, the mixture is $\text{Pareto}(\alpha, \sigma)$.
+The survival function is the average of the Exponential survival functions,
+$$
+  \begin{aligned}
+    S(x) &= \int_0^\infty e^{-bx}\,
+            \frac{\sigma^\alpha b^{\alpha - 1}e^{-\sigma b}}{\Gamma(\alpha)}\,db \\
+         &= \left( \frac{\sigma}{\sigma + x} \right)^\alpha,
+  \end{aligned}
+$$
+because the integral is the [moment generating function](gamma.qmd#key-facts) of the Gamma distribution at $-x$.
+@Harris1968 used this argument for service times in a queue.
+
+On the logarithmic scale of @fig-pareto-mixture, each Exponential survival function is a straight line.
+The average is dominated by the largest values, so for large $x$ it depends mainly on the few items with the smallest rates.
+These items make the tail heavy.
+
+```{r}
+#| label: fig-pareto-mixture
+#| code-fold: true
+#| fig-asp: 0.6
+#| fig-cap: >-
+#|   Survival functions of Exponential distributions (orange) whose rates are nine equally spaced quantiles of a Gamma(3, 2) distribution, and of the Pareto(3, 2) distribution (blue), which is the average over the whole Gamma distribution.
+#| fig-alt: >-
+#|   Survival functions with a logarithmic vertical axis.
+#|   Nine orange straight lines fall from 1 at different slopes.
+#|   A blue curve starts among the steeper lines, then flattens, crossing the others until only the least steep line is near it at x = 15.
+
+library(ggplot2)
+
+x <- seq(0, 15, length.out = 301)
+rates <- quantile(dist_gamma(3, 2), (1:9 - 0.5) / 9)[[1]]
+items <- tidyr::expand_grid(rate = rates, x = x) |>
+  dplyr::mutate(survival = exp(-rate * x))
+pareto <- data.frame(x, survival = 1 - cdf(dist_pareto(3, 2), x)[[1]])
+ggplot(items, aes(x, survival)) +
+  geom_line(aes(group = rate), colour = "#E69F00") +
+  geom_line(data = pareto, colour = "#0072B2", linewidth = 1) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(1e-4, 1)) +
+  labs(x = "x", y = "Survival S(x)")
+```
+
+## Properties
+
+**Power-law tail.** For large $x$, $S(x) \approx (x/\sigma)^{-\alpha}$, so doubling a large $x$ divides $S(x)$ by about $2^\alpha$.
+The tail is described as a [power law](describing.qmd#tails), and moments of order $\alpha$ or more are infinite.
+If $\alpha \le 1$, the mean of $n$ independent values tends to infinity as $n$ increases.
+If $\alpha < 2$, the variance is not finite, the usual [central limit theorem](normal.qmd#where-it-comes-from) does not apply, and sums have an approximate [Stable](stable.qmd) distribution instead of a Normal.
+
+[**Remaining lifetime.**]{#residual-life} If $X$ is the lifetime of an item that has survived to age $s$, then
+$$
+  \begin{aligned}
+    \text{P}(X - s &> x \mid X > s) \\
+      &= \left( \frac{\sigma + s + x}{\sigma + s} \right)^{-\alpha} \\
+      &= \left( 1 + \frac{x}{\sigma + s} \right)^{-\alpha}.
+  \end{aligned}
+$$
+The remaining lifetime is $\text{Pareto}(\alpha, \sigma + s)$, with mean $(\sigma + s)/(\alpha - 1)$ if $\alpha > 1$.
+The longer the item has lasted, the longer it is expected to last, and the [hazard](describing.qmd#hazard) always decreases.
+For an Exponential distribution, the remaining lifetime [does not depend on the age](exponential.qmd#memoryless).
+
+**Largest value.** The largest of $n$ independent $\text{Pareto}(\alpha, \sigma)$ variables, divided by $\sigma n^{1/\alpha}$, converges to a Fréchet distribution as $n \to \infty$, with cdf $\exp(-x^{-\alpha})$ for $x > 0$.
+This is a type of [Generalised Extreme Value distribution](generalised-extreme-value.qmd).
+
+[**Inequality.**]{#gini} The **Gini coefficient** of a positive variable is half the mean absolute difference between two independent values, divided by the mean.
+A value of 0 means that all are equal, and a value near 1 means that a few have nearly everything.
+For a Pareto distribution with $\alpha > 1$, the coefficient is $\alpha/(2\alpha - 1)$, which decreases from 1 towards the Exponential value of $\frac12$ as $\alpha$ increases.
+
+## Type I: a positive minimum {#type-i}
+
+If $X \sim \text{Pareto}(\alpha, m)$, then $Y = m + X$ has a Pareto type I distribution with shape $\alpha$ and minimum $m > 0$.
+The scale of $X$ and the minimum of $Y$ are the same number, which makes the formulas simpler.
+
+| Type I             | Formula                                                             | Condition         |
+| :--                | :--                                                                 | :--               |
+| Density            | $\dfrac{\alpha m^\alpha}{y^{\alpha + 1}}$                           | $y \ge m$         |
+| Cdf                | $1 - \left( \dfrac{m}{y} \right)^\alpha$                            | $y \ge m$         |
+| Quantile function  | $m(1 - p)^{-1/\alpha}$                                              |                   |
+| Mean               | $\dfrac{\alpha m}{\alpha - 1}$                                      | $\alpha > 1$      |
+| Median             | $2^{1/\alpha}m$                                                     |                   |
+| Mode               | $m$                                                                 |                   |
+| Variance           | $\dfrac{\alpha m^2}{(\alpha - 1)^2(\alpha - 2)}$                    | $\alpha > 2$      |
+| $r$th moment       | $\dfrac{\alpha m^r}{\alpha - r}$                                    | $r < \alpha$      |
+| Hazard             | $\dfrac{\alpha}{y}$                                                 | $y \ge m$         |
+| Gini coefficient   | $\dfrac{1}{2\alpha - 1}$                                            | $\alpha > 1$      |
+
+: {tbl-colwidths="[30,45,25]"}
+
+The variance, skewness, kurtosis and entropy are the same as for type II, because adding a constant does not change them.
+More generally, a type II distribution can start at any value $\mu$, with $S(y) = \{1 + (y - \mu)/\sigma\}^{-\alpha}$ for $y \ge \mu$.
+Type I is the case $\mu = \sigma$.
+
+**Straight line.** For type I, $\log S(y) = \alpha\log m - \alpha\log y$, so a graph of $S(y)$ against $y$ with logarithmic scales is a straight line with slope $-\alpha$, as in @fig-pareto-types.
+A type II distribution has the same tail, but a curve near the start.
+
+```{r}
+#| label: fig-pareto-types
+#| code-fold: true
+#| fig-asp: 0.6
+#| fig-cap: >-
+#|   Survival functions with logarithmic scales on both axes.
+#|   Both Pareto distributions have shape 1.5 and scale 1, and the Exponential distribution has the same mean as the type II.
+#| fig-alt: >-
+#|   Three survival functions.
+#|   The type I Pareto is 1 up to x = 1, then falls in a straight line.
+#|   The type II Pareto falls gradually from the start, below the type I, and approaches the same line for large x.
+#|   The Exponential is above the type II up to about x = 6, then falls almost vertically.
+
+library(ggplot2)
+
+x <- 10^seq(-1.5, 3, length.out = 401)
+type2 <- dist_pareto(shape = 1.5, scale = 1)
+dists <- c(
+  "Pareto type I" = type2 + 1,
+  "Pareto type II" = type2,
+  "Exponential" = dist_exponential(1 / mean(type2))
+)
+purrr::imap(cdf(dists, x), \(p, i) {
+  data.frame(x, survival = 1 - p, name = names(dists)[i])
+}) |>
+  purrr::list_rbind() |>
+  dplyr::filter(survival > 1e-6) |>
+  ggplot(aes(x, survival, colour = name)) +
+  geom_line(linewidth = 1) +
+  scale_x_log10(labels = scales::label_comma(drop0trailing = TRUE)) +
+  scale_y_log10() +
+  scale_colour_manual(
+    values = c(
+      "Pareto type I" = "#E69F00",
+      "Pareto type II" = "#0072B2",
+      "Exponential" = "#000000"
+    ),
+    breaks = names(dists)
+  ) +
+  coord_cartesian(ylim = c(1e-5, 1)) +
+  labs(x = "x", y = "Survival S(x)", colour = NULL)
+```
+
+**No typical size.** If $t \ge m$, the values of $Y$ greater than $t$ also have a Pareto type I distribution, with minimum $t$ and the same shape, so the distribution looks the same at every scale.
+
+[**The 80–20 rule.**]{#eighty-twenty} If incomes are Pareto type I with $\alpha > 1$, the people with the highest incomes, a proportion $p$ of the population, receive a proportion $p^{1 - 1/\alpha}$ of the total.
+So 20% of people receive 80% of the income if $\alpha = \log 5/\log 4 \approx 1.16$, and a smaller proportion of the income if $\alpha$ is larger.
+
+## Related distributions
+
+In this table, $X \sim \text{Pareto}(\alpha, \sigma)$.
+For a type I variable $Y$ with minimum $m$, replace $X$ by $Y - m$ and $\sigma$ by $m$.
+In particular, $\log(Y/m) \sim \text{Exponential}(\alpha)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("pareto")
+```
+
+## Estimation {#estimation}
+
+General methods are described in [Estimation](estimation.qmd).
+Let $x_1,\dots,x_n$ be independent observations with mean $\bar{x}$ and variance $s^2$.
+
+### Maximum likelihood {#maximum-likelihood}
+
+For a given scale, the shape that maximises the likelihood is
+$$
+  \hat\alpha(\sigma) = \frac{n}{\sum_{i=1}^n \log(1 + x_i/\sigma)}.
+$$
+With this value for the shape, only $\sigma$ has to be found [numerically](estimation.qmd#numerical-fitting).
+In large samples, the standard errors are approximately
+$$
+  \begin{aligned}
+    \text{se}(\hat\alpha) &\approx \frac{\alpha(\alpha + 1)}{\sqrt{n}}, \\
+    \text{se}(\hat\sigma) &\approx \frac{\sigma(\alpha + 1)}{\sqrt{n}}\sqrt{\frac{\alpha + 2}{\alpha}}.
+  \end{aligned}
+$$
+If $\sigma$ is known, the standard error of $\hat\alpha$ is only about $\alpha/\sqrt{n}$.
+
+The likelihood has a maximum at finite values if the coefficient of variation of the sample, with divisor $n$ in the variance, is more than 1 [@delCastilloDaoudi2009].
+Otherwise, there [may be no finite estimate](estimation.qmd#no-estimate), because the likelihood can keep increasing as $\alpha$ and $\sigma$ increase together and the distribution approaches an Exponential.
+
+### Method of moments
+
+The coefficient of variation of a Pareto distribution is $\sqrt{\alpha/(\alpha - 2)}$ if $\alpha > 2$, which is always more than 1.
+If $s > \bar{x}$, the moment estimators are $\tilde\alpha = 2s^2/(s^2 - \bar{x}^2)$ and $\tilde\sigma = (\tilde\alpha - 1)\bar{x}$.
+Whatever the data, $\tilde\alpha > 2$, so these estimators should not be used for data with a heavy tail.
+
+### Type I {#type-i-estimation}
+
+For observations $y_1,\dots,y_n$ from a type I distribution with known minimum $m$, the maximum likelihood estimator is $\hat\alpha = n/\sum\log(y_i/m)$.
+The sum has a $\text{Gamma}(n, \alpha)$ distribution, so
+$$
+  \left( \frac{\hat\alpha\,\chi^2_{2n,a/2}}{2n},\; \frac{\hat\alpha\,\chi^2_{2n,1-a/2}}{2n} \right)
+$$
+contains $\alpha$ with probability exactly $1 - a$, where $\chi^2_{2n,p}$ is the $p$ quantile of a [Chi-squared distribution](chi-squared.qmd) with $2n$ degrees of freedom.
+If $m$ is unknown, its estimate is the smallest observation, which replaces $m$ in $\hat\alpha$.
+The [standard theory](estimation.qmd#support-parameter) does not apply to $\hat{m}$, which has a Pareto type I distribution with shape $n\alpha$ and minimum $m$.
+
+The same estimator can be used for any distribution with a power-law tail, by keeping only the observations above a high threshold and using the threshold as $m$ [@Hill1975].
+
+### Bayesian inference
+
+If $\sigma$ is known and the prior for $\alpha$ is $\text{Gamma}(a, b)$, the posterior is $\text{Gamma}(a + n,\, b + \sum\log(1 + x_i/\sigma))$.
+For type I, replace $1 + x_i/\sigma$ by $y_i/m$.
+The type I distribution is itself a conjugate prior, for the upper limit of a [Uniform distribution](uniform.qmd) that starts at 0.
+
+## Example: areas of islands and continents
+
+The `islands` data in R contain the areas of all landmasses larger than 10,000 square miles, in thousands of square miles.
+The minimum of 10 is known, so a type I distribution with $m = 10$ has only the shape to be estimated.
+
+```{r}
+#| label: islands
+#| message: false
+
+library(dplyr)
+
+areas <- tibble(area = as.numeric(islands))
+fit <- areas |>
+  summarise(
+    n = n(),
+    median = median(area),
+    mean = mean(area),
+    shape = n / sum(log(area / 10))
+  )
+fit
+fitted <- dist_pareto(shape = fit$shape, scale = 10) + 10
+```
+
+```{r}
+#| label: island-numbers
+#| include: false
+
+x <- areas$area - 10
+limits <- fit$shape * qchisq(c(0.025, 0.975), 2 * fit$n) / (2 * fit$n)
+# Both parameters of the type II distribution, given the minimum
+profile <- function(sigma) {
+  alpha <- length(x) / sum(log1p(x / sigma))
+  log_likelihood(dist_pareto(alpha, sigma), list(x))
+}
+scale <- optimise(profile, c(1, 100), maximum = TRUE)$maximum
+too_big <- fit$n * (1 - cdf(fitted, sum(areas$area)))
+stopifnot(
+  min(areas$area) > 10,
+  limits[2] < 1,
+  abs(scale - 10) < 3,
+  max(abs(ecdf(areas$area)(areas$area) - cdf(fitted, areas$area)[[1]])) < 0.11,
+  too_big > 0.5 && too_big < 1,
+  # The continents have the seven largest areas
+  sum(7:1 / fit$n > 1 - cdf(fitted, tail(sort(areas$area), 7))[[1]]) == 6
+)
+```
+
+The estimated shape is `{r} sprintf("%.2f", fit$shape)`, with a 95% confidence interval from `{r} sprintf("%.2f", limits[1])` to `{r} sprintf("%.2f", limits[2])`.
+@fig-islands shows the proportion of landmasses larger than each area.
+Most of the islands are close to the straight line of the fitted distribution.
+Six of the seven continents are larger than expected.
+
+```{r}
+#| label: fig-islands
+#| code-fold: true
+#| fig-asp: 0.6
+#| fig-cap: "Proportion of the landmasses with at least each area (points), and the survival function of the fitted Pareto type I distribution (line). Both axes are logarithmic."
+#| fig-alt: >-
+#|   Scatterplot with logarithmic axes.
+#|   48 points fall from the top left, near an area of 12 thousand square miles, to the bottom right, near 17 million.
+#|   Those below 400 thousand square miles follow the straight line closely.
+#|   The next seven are above the line, and the largest is below.
+
+library(ggplot2)
+
+areas |>
+  mutate(proportion = rank(-area, ties.method = "max") / n()) |>
+  ggplot(aes(area, proportion)) +
+  geom_function(
+    fun = \(x) 1 - cdf(fitted, x)[[1]],
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_point(size = 2) +
+  scale_x_log10(labels = scales::label_comma()) +
+  scale_y_log10() +
+  labs(x = "Area (thousands of square miles)", y = "Proportion at least this large")
+```
+
+If both parameters of a type II distribution are estimated after subtracting 10 from the areas, the estimated scale is `{r} sprintf("%.1f", scale)`, close to the value of 10 for a type I distribution.
+Because the shape is less than 1, the fitted distribution has an infinite mean, although the area of the Earth is finite.
+Of `{r} fit$n` landmasses, the model expects `{r} sprintf("%.1f", too_big)` to be larger than all of these landmasses put together, so it should not be used for larger areas than those observed.
+@Mandelbrot1975 discusses the distribution of island areas, and relates it to the irregularity of coastlines.
+
+A straight line on such a graph does not show that the distribution is Pareto.
+@ClausetShaliziNewman2009 could rule out a [Lognormal distribution](lognormal.qmd) for only one of the 24 data sets they studied, and show that fitting the line by least squares can give poor estimates of the shape.
+
+## Notes
+
+- [**Name.**]{#name} Vilfredo Pareto (1848–1923) was an Italian economist and sociologist.
+  He plotted the number of people with incomes above $x$ on logarithmic scales, using tax records from several countries, and found lines that were nearly straight, with similar slopes [@Pareto1897, pp. 304–306].
+  This is type I.
+  He also proposed replacing $x$ by $x + a$, for the distribution of wealth, so the more general version is his too.
+  Type II with a minimum of 0 is named after K. S. Lomax, who used it for the lifetimes of businesses, because he expected their hazard to decrease [@Lomax1954].
+- **Large shapes.** In version `{r} packageVersion("distributional")` of **distributional**, the mean and variance are wrong or missing if the shape is more than about 170, because the gamma functions used to calculate them overflow.
+  The formulas in [Key facts](#key-facts) are accurate.
+- **Types III and IV.** The other types raise $(x - \mu)/\sigma$ to a power.
+  When $\mu = 0$, type IV is a [Burr distribution](burr.qmd).
+- **Further reading.** @Arnold2015 gives a comprehensive account of all these types.

@@ -116,6 +116,11 @@ related:
     text: 'The indicator of $X > 0$ has a $\text{Bernoulli}(p)$ distribution with $\log\{p/(1 - p)\} = \mu/\sigma$.'
     lhs: 1 - cdf1(X, 0)
     rhs: mean(dist_bernoulli(1 / (1 + exp(-location / scale))))
+  - to: pareto
+    type: Transformation
+    text: 'If $Y \sim \text{Pareto}(1, \sigma)$, the type II distribution, then $\log Y \sim \text{Logistic}(\log\sigma, 1)$.'
+    lhs: cdf1(dist_pareto(1, scale), exp(-2:2))
+    rhs: cdf1(dist_logistic(log(scale), 1), -2:2)
 tests:
   - {location: 0, scale: 1}
   - {location: 1.5, scale: 0.6}

@@ -168,6 +168,11 @@ related:
     lhs: cdf1(dist_gamma(1e8, rate), 1e8 / rate * (1 + qnorm(p) / 1e4))
     rhs: p
     tolerance: 1.0e-4
+  - to: pareto
+    type: Mixture
+    text: 'If $Y \mid X \sim \text{Exponential}(X)$, then $Y \sim \text{Pareto}(\alpha, \beta)$, the type II distribution.'
+    lhs: sapply(1:4, \(z) quad(\(b) (1 - exp(-b * z)) * dens1(X, b), 0, Inf))
+    rhs: cdf1(dist_pareto(shape, rate), 1:4)
 tests:
   - {shape: 0.5, rate: 1}
   - {shape: 1, rate: 2}

@@ -335,6 +335,27 @@ export const distributions = {
     axis: ({ mu, sigma }) =>
       sigma < 0.2 ? undefined : [0, Math.exp(Math.min(mu + Math.min(2.6 * sigma, 3), 200))],
   },
+  pareto: {
+    // The type II distribution (Lomax), which starts at 0
+    pdf: (x, { shape, scale }) =>
+      x < 0 ? 0 : (shape / scale) * Math.exp(-(shape + 1) * Math.log1p(x / scale)),
+    cdf: (x, { shape, scale }) => (x < 0 ? 0 : -Math.expm1(-shape * Math.log1p(x / scale))),
+    survival: (x, { shape, scale }) => (x < 0 ? 1 : Math.exp(-shape * Math.log1p(x / scale))),
+    quantile: (p, { shape, scale }) => scale * Math.expm1(-Math.log1p(-p) / shape),
+    mean: ({ shape, scale }) => (shape > 1 ? scale / (shape - 1) : Infinity),
+    mode: () => 0,
+    // NaN where it doesn't exist
+    sd: ({ shape, scale }) =>
+      shape > 2
+        ? (scale / (shape - 1)) * Math.sqrt(shape / (shape - 2))
+        : shape > 1 ? Infinity : NaN,
+    // The 0.995 quantile is too far away when the shape is small
+    axis(par) {
+      const { quantile } = distributions.pareto;
+      const limit = Math.max(8 * par.scale, 2 * quantile(0.5, par));
+      return [0, Math.min(quantile(0.995, par), limit)];
+    },
+  },
   uniform: {
     pdf: (x, { min, max }) => (x < min || x > max ? 0 : 1 / (max - min)),
     cdf: (x, { min, max }) => Math.min(1, Math.max(0, (x - min) / (max - min))),
