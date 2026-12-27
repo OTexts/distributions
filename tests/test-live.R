@@ -36,6 +36,7 @@ test_that("live R code has the packages that its distributions need", {
     dist_inverse_exponential = "actuar",
     dist_inverse_gamma = "actuar",
     dist_inverse_gaussian = "actuar",
+    dist_poisson_inverse_gaussian = "actuar",
     dist_multivariate_normal = "mvtnorm",
     dist_multivariate_t = "mvtnorm",
     dist_dirichlet = "LaplacesDemon",

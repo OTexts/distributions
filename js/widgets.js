@@ -1242,6 +1242,72 @@ export function logarithmicLimit({ Plot, Inputs }) {
   });
 }
 
+// ---- Poisson counts with Inverse Gaussian or Gamma means ----
+
+export function poissonMixtures({ Plot, Inputs }) {
+  const pig = distributions["poisson-inverse-gaussian"];
+  const nb = distributions["negative-binomial"];
+  const mean = Inputs.range([0.5, 20], { value: 5, step: 0.1, label: "Mean μ" });
+  const ratio = Inputs.range([1.5, 20], { value: 5, step: 0.1, label: "Variance / mean" });
+
+  return figure([mean, ratio], (plots, summary) => {
+    const mu = mean.value;
+    // Both distributions have variance mu + mu^2 / size
+    const size = mu / (ratio.value - 1);
+    const shape = mu * size;
+    const pigPar = { mean: mu, shape };
+    const nbPar = { size, prob: 1 / ratio.value };
+    const inverseGaussian = (x) =>
+      Math.sqrt(shape / (2 * Math.PI * x ** 3)) *
+      Math.exp((-shape * (x - mu) ** 2) / (2 * mu * mu * x));
+    const xlim = [0, pig.quantile(0.9999, pigPar)];
+    const { width, height } = plotSize(plots);
+    const density = curve(inverseGaussian, xlim);
+    const logs = (f) => mass((x) => Math.log10(f(x)), xlim);
+    const points = [
+      { values: logs((x) => pig.pdf(x, pigPar)), colour: colours.curve },
+      { values: logs((x) => nb.pdf(x, nbPar)), colour: colours.event },
+    ];
+    const heights = points.flatMap((d) => d.values.map((v) => v.y));
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height: 0.7 * height,
+        ariaLabel: "Densities of the Poisson mean",
+        ariaDescription: `Inverse Gaussian and Gamma densities with mean ${mu} and variance ${format(mu * (ratio.value - 1))}`,
+        x: { domain: xlim, label: "Poisson mean" },
+        y: { domain: [0, 1.3 * Math.max(...density.map((d) => d.y))], label: "Density" },
+        marks: [
+          line(Plot, density, colours.curve),
+          line(
+            Plot,
+            curve((x) => distributions.gamma.pdf(x, { shape: size, rate: size / mu }), xlim),
+            colours.event
+          ),
+        ],
+      }),
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Logarithms of the probabilities of the counts",
+        ariaDescription: `Poisson-Inverse Gaussian and Negative Binomial with mean ${mu} and variance ${format(mu * ratio.value)}`,
+        x: { domain: xlim, label: "x" },
+        y: { domain: [Math.min(...heights), Math.max(...heights)], label: "log₁₀ f(x)" },
+        marks: points.map(({ values, colour }) =>
+          Plot.dot(values, { x: "x", y: "y", fill: colour, r: 3, clip: true })
+        ),
+      })
+    );
+    summary.replaceChildren(
+      item(
+        dotKey(colours.curve),
+        `Poisson-Inverse Gaussian, P(X = 0) = ${format(pig.pdf(0, pigPar))}`
+      ),
+      item(dotKey(colours.event), `Negative Binomial, P(X = 0) = ${format(nb.pdf(0, nbPar))}`)
+    );
+  });
+}
+
 // ---- Bivariate Normal distributions ----
 
 const LEVELS = [0.5, 0.9, 0.99];

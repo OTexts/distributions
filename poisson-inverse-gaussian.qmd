@@ -1,3 +1,457 @@
+---
+webr:
+  packages: [distributional, actuar]
+  repos:
+    - https://mitchelloharawild.r-universe.dev
+    - https://rconsortium.r-universe.dev
+---
+
 # Poisson-Inverse Gaussian distribution {#sec-poisson-inverse-gaussian .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("poisson-inverse-gaussian"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Poisson-Inverse Gaussian distribution describes counts that vary more than a [Poisson distribution](poisson.qmd) allows, and in which very large counts occasionally occur.
+It is used for the numbers of insurance claims from different customers, and for the numbers of individuals of different species.
+Each count has a Poisson distribution, with a mean that varies between counts according to an [Inverse Gaussian distribution](inverse-gaussian.qmd).
+We refer to a Poisson-Inverse Gaussian distribution with mean $\mu > 0$ and shape $\lambda > 0$ as $\text{Poisson-Inverse Gaussian}(\mu, \lambda)$.
+Other names are the PIG distribution and the Inverse Gaussian–Poisson distribution.
+
+## Probability mass function
+
+@fig-pig-mass shows the probability of each count for any mean $\mu$ and shape $\lambda$.
+
+```{r}
+#| label: mass-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+mean <- 5
+shape <- 5
+dist <- dist_poisson_inverse_gaussian(mean, shape)
+mass <- data.frame(x = 0:quantile(dist, 0.995))
+mass$probability <- density(dist, mass$x)[[1]]
+modes <- mass$x[dplyr::near(mass$probability, max(mass$probability))]
+averages <- data.frame(
+  name = c("Mean", "Median", rep("Mode", length(modes))),
+  x = c(mean(dist), median(dist), modes),
+  y = -c(0.05, 0.1, rep(0.15, length(modes))) * max(mass$probability)
+)
+ggplot(mass, aes(x)) +
+  geom_segment(
+    aes(xend = x, y = 0, yend = probability),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_point(aes(y = probability), colour = "#0072B2", size = 2) +
+  geom_point(aes(y = y, colour = name), data = averages, size = 2.5) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  labs(x = "x", y = "Probability f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, poissonMixtures} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-pig-mass
+//| echo: false
+//| fig-cap: "Probability mass function of the Poisson-Inverse Gaussian distribution, with its mean, median and mode marked below the axis."
+
+explorer({Plot, Inputs}, spec)
+```
+
+- The **shape** $\lambda$ controls the extra variation.
+  Large values of $\lambda$ give a distribution close to $\text{Poisson}(\mu)$.
+  Small values give more zeros and a longer tail for the same mean.
+- The **mean** $\mu$ controls the location, but also affects the spread and shape, because the variance is a cubic function of $\mu$ when $\lambda$ is fixed.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("poisson-inverse-gaussian")
+```
+:::
+
+## Using distributional
+
+Create a Poisson-Inverse Gaussian distribution with `dist_poisson_inverse_gaussian()`.
+The arguments are those of `dist_inverse_gaussian()`, the distribution of the Poisson mean.
+
+```{r}
+#| label: create
+
+dist_poisson_inverse_gaussian(mean = 5, shape = 5)
+```
+
+There is no argument for the variance, so convert a mean and variance to a shape.
+
+```{r}
+#| label: create-variance
+
+mu <- 5
+sigma2 <- 30
+dist <- dist_poisson_inverse_gaussian(mu, mu^3 / (sigma2 - mu))
+mean(dist)
+variance(dist)
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_poisson_inverse_gaussian(mean = 5, shape = 5)
+variance(dist)
+cdf(dist, 5)
+quantile(dist, p = c(0.25, 0.5, 0.75))
+generate(dist, 10)
+```
+
+## Parameterisations {#parameterisations}
+
+The software listed below uses the mean, with one of several parameters for the variation.
+
+| Parameters                                          | Conversion                                                              | Variance             |
+| :--                                                 | :--                                                                     | :--                  |
+| Mean $\mu$, dispersion $\tau$                       | $\lambda = \mu/\tau$                                                    | $\mu + \tau\mu^2$    |
+| Mean $\mu$, reciprocal $\phi$ of the shape          | $\lambda = 1/\phi$                                                      | $\mu + \phi\mu^3$    |
+| $\omega > 0$ and $0 < \theta < 1$                   | $\mu = \dfrac{\omega\theta}{2\sqrt{1 - \theta}}$, $\lambda = \dfrac{\omega^2\theta}{2}$ | $\mu + \dfrac{\mu\theta}{2(1 - \theta)}$ |
+
+: {tbl-colwidths="[36,38,26]"}
+
+The mean and dispersion are used in regression models [@DeanLawlessWillmot1989], where the dispersion is the same for all observations, and the shape is not.
+The [Negative Binomial distribution](negative-binomial.qmd#parameterisations) has the same variance function, $\mu + \tau\mu^2$, when its size is $1/\tau$.
+The third pair is used by @JohnsonKempKotz2005 [p. 485], who write $\alpha$ for the $\omega$ in the mass function above.
+
+| Software           | Function                                                  | Uses                          |
+| :--                | :--                                                       | :--                           |
+| **distributional** | `dist_poisson_inverse_gaussian(mean, shape)`              | Mean and shape                |
+| **actuar**         | `dpoisinvgauss(x, mean, shape, dispersion)`               | Mean and shape, or mean and $\phi$ |
+| **gamlss.dist**    | `dPIG(x, mu, sigma)`                                      | Mean and $\tau$               |
+
+: {tbl-colwidths="[20,50,30]"}
+
+## Where it comes from
+
+### Poisson counts with a varying mean {#mixture}
+
+Suppose each count has a [Poisson distribution](poisson.qmd), but the mean varies from one count to the next according to an [Inverse Gaussian distribution](inverse-gaussian.qmd) with mean $\mu$ and shape $\lambda$.
+The counts then have a $\text{Poisson-Inverse Gaussian}(\mu, \lambda)$ distribution [@Holla1967].
+The variance has two parts:
+$$
+  \text{Var}(X) = \mu + \frac{\mu^3}{\lambda},
+$$
+where $\mu$ is the Poisson variation, and $\mu^3/\lambda$ is the variance of the Inverse Gaussian distribution.
+
+If the mean varies according to a [Gamma distribution](gamma.qmd) instead, the counts have a [Negative Binomial distribution](negative-binomial.qmd#mixture).
+@fig-pig-mixtures compares the two when they have the same mean and variance.
+The top panel shows the distributions of the Poisson mean, and the bottom panel shows the logarithms of the probabilities of the counts.
+
+```{r}
+#| label: mixtures-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+library(patchwork)
+
+mu <- 5
+ratio <- 5 # variance divided by mean
+size <- mu / (ratio - 1)
+types <- c("Poisson-Inverse Gaussian", "Negative Binomial")
+means <- c(dist_inverse_gaussian(mu, mu * size), dist_gamma(size, size / mu))
+counts <- c(
+  dist_poisson_inverse_gaussian(mu, mu * size),
+  dist_negative_binomial(size, 1 / ratio)
+)
+upper <- quantile(counts[1], 0.9999)
+curves <- expand.grid(x = seq(0.01, upper, length.out = 400), type = types)
+curves$density <- unlist(density(means, unique(curves$x)))
+probabilities <- expand.grid(x = 0:upper, type = types)
+probabilities$log10 <- log10(unlist(density(counts, 0:upper)))
+colours <- setNames(c("#0072B2", "#E69F00"), types)
+
+top <- ggplot(curves, aes(x, density, colour = type)) +
+  geom_line(linewidth = 1, show.legend = FALSE) +
+  coord_cartesian(
+    ylim = c(0, 1.3 * max(curves$density[curves$type == types[1]]))
+  ) +
+  scale_colour_manual(values = colours) +
+  labs(x = "Poisson mean", y = "Density")
+bottom <- ggplot(probabilities, aes(x, log10, colour = type)) +
+  geom_point() +
+  scale_colour_manual(values = colours) +
+  labs(x = "x", y = expression(log[10] ~ f(x)), colour = NULL)
+top / bottom + plot_layout(heights = c(2, 3))
+```
+
+```{ojs}
+//| label: fig-pig-mixtures
+//| echo: false
+//| fig-cap: "Top: the Inverse Gaussian (blue) and Gamma (orange) densities of the Poisson mean. Bottom: the resulting Poisson-Inverse Gaussian (blue) and Negative Binomial (orange) probabilities, on a log scale. Both counts have the same mean and variance."
+
+poissonMixtures({Plot, Inputs})
+```
+
+The Inverse Gaussian density has less probability close to zero than the Gamma density, and a heavier tail.
+The Poisson-Inverse Gaussian distribution therefore has fewer zeros than the Negative Binomial, and more very large counts.
+
+::: {.callout-note collapse="true"}
+## Derivation of the mass function
+
+Let $\Lambda \sim \text{Inverse Gaussian}(\mu, \lambda)$ and $X \mid \Lambda \sim \text{Poisson}(\Lambda)$.
+Then
+$$
+  \begin{aligned}
+    f(x) & = \int_0^\infty \frac{y^xe^{-y}}{x!}\sqrt{\frac{\lambda}{2\pi y^3}}\exp\left\{ -\frac{\lambda(y - \mu)^2}{2\mu^2y} \right\}\,dy \\
+         & = \sqrt{\frac{\lambda}{2\pi}}\,\frac{e^{\lambda/\mu}}{x!}\int_0^\infty y^{x - 3/2}\exp\left\{ -\frac{\omega^2}{2\lambda}y - \frac{\lambda}{2y} \right\}\,dy,
+  \end{aligned}
+$$
+where $\omega^2 = 2\lambda + \lambda^2/\mu^2$.
+The integral is $2(\lambda/\omega)^{x - 1/2}K_{x - 1/2}(\omega)$, from a standard result for the modified Bessel function $K_\nu$, which gives the mass function in the key facts.
+:::
+
+### Counts in clusters {#clusters}
+
+The distribution also arises when clusters occur as a [Poisson process](poisson.qmd#poisson-process), and the numbers in each cluster are independent with probabilities
+$$
+  \frac{1}{1 - \sqrt{1 - \theta}}\,\frac{\Gamma(k - \frac12)}{2\sqrt{\pi}\,k!}\,\theta^k, \qquad k = 1, 2, \dots,
+$$
+where $\theta = 2\mu^2/(2\mu^2 + \lambda)$.
+The mean number of clusters is $\omega(1 - \sqrt{1 - \theta})$, and the total count is $\text{Poisson-Inverse Gaussian}(\mu, \lambda)$.
+For a [Negative Binomial](negative-binomial.qmd) total, the numbers in each cluster have a [Logarithmic distribution](logarithmic.qmd) instead.
+
+## Properties
+
+**Successive probabilities.** The first two probabilities are
+$$
+  f(0) = \exp\left( \frac{\lambda}{\mu} - \omega \right)
+  \qquad\text{and}\qquad
+  f(1) = \frac{\lambda}{\omega}\,f(0),
+$$
+and the others are given by the recurrence
+$$
+  f(x) = \theta\left( 1 - \frac{3}{2x} \right) f(x - 1) + \frac{\lambda^2}{\omega^2x(x - 1)}\,f(x - 2), \qquad x = 2, 3, \dots,
+$$
+where $\omega = \sqrt{2\lambda + \lambda^2/\mu^2}$ and $\theta = 2\mu^2/(2\mu^2 + \lambda)$.
+
+**Shape.** The distribution has a single peak, because the Inverse Gaussian density does [@Holgate1970].
+It is always skewed to the right, and has larger skewness and kurtosis than the Negative Binomial distribution with the same mean and variance.
+
+**Tail.** For large $x$, the ratio $f(x)/f(x - 1)$ approaches $\theta$, so the probabilities decrease approximately geometrically.
+For the Negative Binomial distribution with the same mean and variance, the ratio approaches the smaller value $\mu^2/(\mu^2 + \lambda)$.
+
+**Sums.** The sum of independent Poisson-Inverse Gaussian variables with means $\mu_i$ and shapes $\lambda_i$ has the same type of distribution if $\lambda_i/\mu_i^2$ is the same for all of them.
+The means are then added, and so are the values of $\sqrt{\lambda_i}$.
+Consequently, for any positive integer $n$, the sum of $n$ independent $\text{Poisson-Inverse Gaussian}(\mu/n, \lambda/n^2)$ variables has the same distribution as $X$, so the distribution is infinitely divisible.
+
+**Updating the Poisson mean.** Let $\Lambda$ be the Poisson mean for one individual, whose count is $x$.
+The expected value of $\Lambda$ given this count is
+$$
+  \text{E}[\Lambda \mid X = x] = \frac{(x + 1)f(x + 1)}{f(x)}.
+$$ {#eq-pig-update}
+This is also the expected value of another count from the same individual.
+The equation is known as Robbins' formula, and holds whatever the distribution of $\Lambda$, if $f$ is the mass function of the resulting mixture [@EfronHastie2016, p. 77].
+For the Poisson-Inverse Gaussian, the distribution of $\Lambda$ given $X = x$ is [Generalised Inverse Gaussian](inverse-gaussian.qmd#generalised).
+
+**Exponential family.** If $\omega$ is known, the Poisson-Inverse Gaussian distribution is a member of the [exponential family](families.qmd#exponential-family), with natural parameter $\log(\lambda/\omega)$ and sufficient statistic $x$.
+
+## Related distributions
+
+In this table, $X \sim \text{Poisson-Inverse Gaussian}(\mu, \lambda)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("poisson-inverse-gaussian")
+```
+
+## Estimation {#estimation}
+
+Let $x_1,\dots,x_n$ be independent observations with mean $\bar{x}$ and variance $s^2$.
+General methods are described in [Estimation](estimation.qmd).
+
+### Moment estimators
+
+Matching the mean and variance gives
+$$
+  \hat\mu = \bar{x} \qquad\text{and}\qquad \hat\lambda = \frac{\bar{x}^3}{s^2 - \bar{x}}.
+$$
+If $s^2 \le \bar{x}$, the data are not overdispersed, and there is no estimate of the shape.
+When $\theta$ is close to 1, so that the tail is long, the moment estimators can be much less accurate than maximum likelihood [@JohnsonKempKotz2005, p. 485].
+
+### Maximum likelihood estimators
+
+The maximum likelihood estimate of the mean is also $\hat\mu = \bar{x}$.
+The estimate of the shape maximises the log-likelihood with $\mu$ replaced by $\bar{x}$, which has to be done numerically, as in this function.
+
+```{r}
+#| label: fit-pig
+
+fit_poisson_inverse_gaussian <- function(x) {
+  mu <- mean(x)
+  minus_log_lik <- function(log_shape) {
+    dist <- dist_poisson_inverse_gaussian(mu, exp(log_shape))
+    -sum(density(dist, x, log = TRUE)[[1]])
+  }
+  limits <- 2 * log(mu) + c(-7, 10)
+  log_shape <- optimize(minus_log_lik, limits)$minimum
+  dist_poisson_inverse_gaussian(mu, exp(log_shape))
+}
+```
+
+The variance of $\hat\mu$ is $(\mu + \mu^3/\lambda)/n$.
+If a Poisson distribution has a higher likelihood than every Poisson-Inverse Gaussian distribution, there is no estimate of the shape [@DeanLawlessWillmot1989, p. 174], and the function returns a shape near the upper limit of its search.
+
+## Example: car insurance claims {#claims}
+
+The numbers of claims on 119,853 car insurance policies in Switzerland in 1961 are given by @NikoloulopoulosKarlis2008, from an earlier paper by Michel Denuit.
+Most policies had no claims, but the numbers of claims vary more than for a Poisson distribution, as expected if some drivers are more likely than others to have accidents.
+
+```{r}
+#| label: claims
+#| message: false
+
+library(dplyr)
+
+claims <- tibble(
+  claims = 0:6,
+  policies = c(103704, 14075, 1766, 255, 45, 6, 2)
+)
+claims_fit <- claims |>
+  reframe(x = rep(claims, policies)) |>
+  summarise(
+    mean = mean(x),
+    variance = var(x),
+    fit = fit_poisson_inverse_gaussian(x)
+  )
+claims_fit
+```
+
+The next table compares the numbers of policies with those expected from this distribution, and from the Negative Binomial distribution also fitted by maximum likelihood.
+
+```{r}
+#| label: claims-expected
+
+mu <- claims_fit$mean
+nb <- function(size) dist_negative_binomial(size, size / (size + mu))
+minus_log_lik <- function(log_size) {
+  log_f <- density(nb(exp(log_size)), claims$claims, log = TRUE)[[1]]
+  -sum(claims$policies * log_f)
+}
+size <- exp(optimize(minus_log_lik, c(-7, 10))$minimum)
+n <- sum(claims$policies)
+expected <- claims |>
+  mutate(
+    poisson_ig = n * density(claims_fit$fit, claims)[[1]],
+    neg_binomial = n * density(nb(size), claims)[[1]]
+  )
+knitr::kable(
+  expected,
+  digits = 1,
+  col.names = c(
+    "Claims",
+    "Policies",
+    "Poisson-Inverse Gaussian",
+    "Negative Binomial"
+  )
+)
+```
+
+```{r}
+#| label: claims-checks
+#| include: false
+
+# Pearson's statistic, with 5 or more claims combined
+chi_squared <- function(e) {
+  pool <- \(x) c(x[1:5], sum(claims$policies) - sum(x[1:5]))
+  sum((pool(claims$policies) - pool(e))^2 / pool(e))
+}
+p_values <- pchisq(
+  c(chi_squared(expected$poisson_ig), chi_squared(expected$neg_binomial)),
+  df = 3,
+  lower.tail = FALSE
+)
+stopifnot(
+  sum(claims$policies) == 119853,
+  p_values[1] > 0.5,
+  p_values[2] < 0.01,
+  expected$neg_binomial[5:7] < claims$policies[5:7],
+  expected$neg_binomial[5:7] < expected$poisson_ig[5:7]
+)
+```
+
+The Poisson-Inverse Gaussian distribution fits closely for every number of claims.
+The Negative Binomial distribution gives too few policies with four or more claims.
+
+An insurer can use @eq-pig-update to estimate the mean number of claims in a year for policies with a given number of claims last year, if the mean for each policy does not change.
+In @fig-claims-update, the black circles replace $f(x)$ by the proportion of policies with $x$ claims, which does not depend on the choice of distribution [@EfronHastie2016, pp. 75–78].
+
+```{r}
+#| label: fig-claims-update
+#| code-fold: true
+#| fig-asp: 0.55
+#| fig-cap: "Expected number of claims in a year for policies with each number of claims in the previous year, from the observed proportions (black circles), and from two fitted distributions."
+#| fig-alt: >-
+#|   The expected number of claims against the number of claims last year, from 0 to 4.
+#|   The black circles rise from about 0.14 to about 0.7 at three claims, and are slightly lower at four.
+#|   The Negative Binomial points lie on a straight line, well below the circle for three claims and close to the one for four.
+#|   The Poisson-Inverse Gaussian points curve upwards slightly, and are close to the circles up to two claims, a little below at three, and well above at four.
+
+library(ggplot2)
+library(tidyr)
+
+updated <- function(f) (1:5) * f[2:6] / f[1:5]
+estimates <- tibble(
+  claims = 0:4,
+  "Poisson-Inverse Gaussian" = updated(expected$poisson_ig),
+  "Negative Binomial" = updated(expected$neg_binomial)
+) |>
+  pivot_longer(-claims, names_to = "Distribution", values_to = "mean")
+observed <- tibble(claims = 0:4, mean = updated(expected$policies))
+ggplot(estimates, aes(x = claims, y = mean)) +
+  geom_line(aes(colour = Distribution)) +
+  geom_point(aes(colour = Distribution), size = 2) +
+  geom_point(data = observed, colour = "#000000", shape = 1, size = 3) +
+  scale_colour_manual(
+    values = c(
+      "Poisson-Inverse Gaussian" = "#0072B2",
+      "Negative Binomial" = "#E69F00"
+    )
+  ) +
+  labs(x = "Claims last year", y = "Expected claims")
+```
+
+The expected number of claims is `{r} sprintf("%.2f", estimates$mean[1])` for a policy without a claim last year, and `{r} sprintf("%.2f", estimates$mean[7])` for a policy with three claims, using the Poisson-Inverse Gaussian distribution.
+The circle for four claims is unreliable, because it depends on only `{r} expected$policies[5]` policies with four claims and `{r} expected$policies[6]` with five.
+
+## Notes
+
+- [**Name.**]{#name} The name describes the mixture of Poisson and Inverse Gaussian distributions, proposed by @Holla1967 for studies of repeated accidents and recurring symptoms of disease.
+  The name Inverse Gaussian is explained in [its own chapter](inverse-gaussian.qmd).
+  The South African statistician Herbert Sichel (1915–1995) introduced a more general distribution with three parameters, now called the **Sichel distribution**, in which the Poisson mean has a [Generalised Inverse Gaussian](inverse-gaussian.qmd#generalised) distribution [@JohnsonKempKotz2005, pp. 485–486].
+- **Overdispersion with a known cause.** If the variation is due to predictors that have been measured, a regression model is more useful than a single distribution.
+  @DeanLawlessWillmot1989 describe a model with Poisson-Inverse Gaussian observations.
+- [**Numerical care.**]{#numerical-care} For large $x$, the Bessel function and $x!$ can overflow even when their ratio is not extreme, so the recurrence is a safer way to calculate the probabilities.
+  If $f(0)$ is too small to represent, which happens when $\mu$ and $\lambda$ are both very large, work with the ratios of successive probabilities.
+  The current version of **distributional** does not do this, so in that case `density()` and `cdf()` give zeros, and `quantile()` does not finish.
+- **Further reading.** @JohnsonKempKotz2005 cover this and the more general Sichel distribution.

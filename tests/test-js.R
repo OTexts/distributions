@@ -17,6 +17,7 @@ test_that("JavaScript functions agree with distributional", {
       switch(p$type %||% "positive", probability = 1 - 1e-4, power = 1.9, 1e4)
     })
     names(large) <- purrr::map_chr(entry$parameters, "name")
+    large <- entry$large %||% large
     cases <- c(entry$tests, lapply(corners(entry), as.list), list(large))
     # Leave out combinations which aren't allowed
     cases <- Filter(\(p) do.call(evaluate, c(entry$valid %||% "TRUE", p)), cases)
@@ -103,7 +104,8 @@ test_that("JavaScript functions agree with distributional", {
             "binomial",
             "logarithmic",
             "negative-binomial",
-            "poisson"
+            "poisson",
+            "poisson-inverse-gaussian"
           )
       ) {
         counts <- seq(0, max(js$modes) + 2)

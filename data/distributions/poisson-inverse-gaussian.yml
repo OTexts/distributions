@@ -1,0 +1,114 @@
+# See README.md in this folder for the fields
+
+name: Poisson-Inverse Gaussian
+title: Poisson-Inverse Gaussian distribution
+aliases: [PIG distribution, Inverse Gaussian–Poisson distribution]
+part: Univariate discrete
+constructor: dist_poisson_inverse_gaussian
+notation: '\text{Poisson-Inverse Gaussian}(\mu, \lambda)'
+parameters:
+  - name: mean
+    symbol: '\mu'
+    label: μ
+    domain: '\mu > 0'
+    range: [0.1, 20]
+    step: 0.1
+    default: 5
+  - name: shape
+    symbol: '\lambda'
+    label: λ
+    domain: '\lambda > 0'
+    range: [1, 50]
+    step: 0.5
+    default: 5
+support:
+  tex: 'x \in \{0, 1, 2, \dots\}'
+facts:
+  mass:
+    tex: 'f(x) = \sqrt{\dfrac{2\lambda}{\pi}}\,\dfrac{e^{\lambda/\mu}}{x!}\left( \dfrac{\lambda}{\omega} \right)^{x - 1/2} K_{x - 1/2}(\omega)'
+    note: 'where $\omega = \sqrt{2\lambda + \lambda^2/\mu^2}$ and $K_\nu$ is a modified Bessel function of the second kind'
+    r: (\(w) sqrt(2 * shape / pi) * exp(shape / mean) / factorial(x) * (shape / w)^(x - 0.5) * besselK(w, x - 0.5))(sqrt(2 * shape + shape^2 / mean^2))
+  cdf:
+    tex: 'F(x) = \displaystyle\sum_{k=0}^{\lfloor x \rfloor} f(k)'
+    when: 'x \ge 0'
+    r: (\(w) sapply(floor(x), \(n) sum(sqrt(2 * shape / pi) * exp(shape / mean) / factorial(0:n) * (shape / w)^(0:n - 0.5) * besselK(w, abs(0:n - 0.5)))))(sqrt(2 * shape + shape^2 / mean^2))
+  quantile:
+    tex: null
+  mean:
+    tex: '\mu'
+    r: mean
+  median:
+    tex: null
+  mode:
+    tex: '0'
+    when: '\mu^2(\lambda - 2) \le \lambda'
+    note: 'with no closed form otherwise. If $\mu^2(\lambda - 2) = \lambda$, 1 is also a mode.'
+    r: if (mean^2 * (shape - 2) <= shape) 0 else which.max(sapply(0:ceiling(mean), \(k) stats::integrate(\(y) stats::dpois(k, y) * y^-1.5 * exp(-shape * (y - mean)^2 / (2 * mean^2 * y)), 0, Inf, rel.tol = 1e-8)$value)) - 1
+  variance:
+    tex: '\mu + \dfrac{\mu^3}{\lambda}'
+    r: mean + mean^3 / shape
+  skewness:
+    tex: '\dfrac{1 + 3\delta + 3\delta^2}{\sqrt{\mu(1 + \delta)^3}}'
+    note: 'where $\delta = \mu^2/\lambda$'
+    r: (\(d) (1 + 3 * d + 3 * d^2) / sqrt(mean * (1 + d)^3))(mean^2 / shape)
+  kurtosis:
+    tex: '\dfrac{1 + 7\delta + 18\delta^2 + 15\delta^3}{\mu(1 + \delta)^2}'
+    note: 'where $\delta = \mu^2/\lambda$'
+    r: (\(d) (1 + 7 * d + 18 * d^2 + 15 * d^3) / (mean * (1 + d)^2))(mean^2 / shape)
+  entropy:
+    tex: null
+  moment:
+    tex: '\displaystyle\sum_{k=1}^r S(r, k)\,\mu^k \sum_{j=0}^{k-1} \dfrac{(k - 1 + j)!}{j!\,(k - 1 - j)!}\left( \dfrac{\mu}{2\lambda} \right)^j'
+    note: 'for $r = 1, 2, \dots$, where $S(r, k)$ is a [Stirling number of the second kind](poisson.qmd#stirling)'
+    r: sum(sapply(1:r, \(k) sum((-1)^(k - 0:k) * choose(k, 0:k) * (0:k)^r) / factorial(k) * mean^k * sum(factorial(k - 1 + 0:(k - 1)) / (factorial(0:(k - 1)) * factorial(k - 1 - 0:(k - 1))) * (mean / (2 * shape))^(0:(k - 1)))))
+  cumulant:
+    tex: '\displaystyle\sum_{k=1}^r S(r, k)\,\dfrac{(2k - 2)!}{(k - 1)!}\,\dfrac{\mu^{2k-1}}{(2\lambda)^{k-1}}'
+    note: 'where $S(r, k)$ is a [Stirling number of the second kind](poisson.qmd#stirling)'
+    r: sum(sapply(1:r, \(k) sum((-1)^(k - 0:k) * choose(k, 0:k) * (0:k)^r) / factorial(k) * factorial(2 * k - 2) / factorial(k - 1) * mean^(2 * k - 1) / (2 * shape)^(k - 1)))
+  mgf:
+    tex: 'M(t) = \exp\left[ \dfrac{\lambda}{\mu}\left\{ 1 - \sqrt{1 - \dfrac{2\mu^2(e^t - 1)}{\lambda}} \right\} \right]'
+    when: 't \le \log\left(1 + \dfrac{\lambda}{2\mu^2}\right)'
+    r: exp(shape / mean * (1 - sqrt(1 - 2 * mean^2 * (exp(t) - 1) / shape)))
+    r_t: log(1 + shape / (2 * mean^2)) / 3
+  cf:
+    tex: '\varphi(t) = \exp\left[ \dfrac{\lambda}{\mu}\left\{ 1 - \sqrt{1 - \dfrac{2\mu^2(e^{it} - 1)}{\lambda}} \right\} \right]'
+    r: exp(shape / mean * (1 - sqrt(1 - 2 * mean^2 * (exp(1i * t) - 1) / shape)))
+    r_t: 0.7
+  pgf:
+    tex: 'G(s) = \exp\left[ \dfrac{\lambda}{\mu}\left\{ 1 - \sqrt{1 - \dfrac{2\mu^2(s - 1)}{\lambda}} \right\} \right]'
+    when: '\lvert s \rvert \le 1 + \dfrac{\lambda}{2\mu^2}'
+    r: exp(shape / mean * (1 - sqrt(1 - 2 * mean^2 * (s - 1) / shape)))
+    r_s: 0.6
+related:
+  - to: inverse-gaussian
+    name: Inverse Gaussian
+    type: Mixture
+    text: 'If $\Lambda \sim \text{Inverse Gaussian}(\mu, \lambda)$ and $Y$ has a $\text{Poisson}(\Lambda)$ distribution given $\Lambda$, then $Y \sim \text{Poisson-Inverse Gaussian}(\mu, \lambda)$.'
+    lhs: sapply(0:5, \(k) quad(\(y) stats::dpois(k, y) * dens1(dist_inverse_gaussian(mean, shape), y), 0, Inf))
+    rhs: dens1(X, 0:5)
+  - to: poisson-inverse-gaussian
+    type: Sum
+    text: 'If $Y \sim \text{Poisson-Inverse Gaussian}(c\mu, c^2\lambda)$ is independent of $X$ for some $c > 0$, then $X + Y \sim \text{Poisson-Inverse Gaussian}((1 + c)\mu, (1 + c)^2\lambda)$.'
+    # With c = 0.7
+    lhs: sapply(0:8, \(z) sum(dens1(X, 0:z) * dens1(dist_poisson_inverse_gaussian(0.7 * mean, 0.49 * shape), z - 0:z)))
+    rhs: dens1(dist_poisson_inverse_gaussian(1.7 * mean, 1.7^2 * shape), 0:8)
+  - to: poisson
+    type: Limit
+    text: 'As $\lambda \to \infty$ with $\mu$ fixed, the distribution of $X$ converges to $\text{Poisson}(\mu)$.'
+    lhs: cdf1(dist_poisson_inverse_gaussian(mean, 1e8), 0:8)
+    rhs: cdf1(dist_poisson(mean), 0:8)
+  - to: inverse-gaussian
+    name: Inverse Gaussian
+    type: Limit
+    text: 'As $\mu \to \infty$ with $\lambda/\mu = c$ fixed, $X/\mu$ converges to $\text{Inverse Gaussian}(1, c)$.'
+    # With mu = 5000, and a correction for continuity
+    lhs: cdf1(dist_poisson_inverse_gaussian(5000, 5000 * shape / mean), 1:4 * 2500)
+    rhs: cdf1(dist_inverse_gaussian(1, shape / mean), (1:4 * 2500 + 0.5) / 5000)
+    tolerance: 1.0e-3
+tests:
+  - {mean: 0.5, shape: 1}
+  - {mean: 3, shape: 5}
+  - {mean: 5, shape: 3}
+  - {mean: 10, shape: 60}
+# Quantiles are slow for larger values
+large: {mean: 500, shape: 500}

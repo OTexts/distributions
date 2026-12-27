@@ -277,6 +277,31 @@ function betaUpperZero(x, a) {
   return (Math.exp(a * Math.log(x)) * h) / a;
 }
 
+// The probabilities and cdf of a Poisson-Inverse Gaussian distribution, for counts up
+// to at least x. Each probability is its ratio to the one before, found from a
+// recurrence, times the one before. All the terms are positive, so no accuracy is lost,
+// and logarithms are used because f(0) can be too small to represent. The values are kept
+// until the parameters change
+const pig = { log: [], cdf: [] };
+function pigValues(x, { mean, shape }) {
+  const u = (2 * mean * mean) / shape;
+  const root = Math.sqrt(1 + u);
+  if (pig.mean !== mean || pig.shape !== shape) {
+    const log = (-2 * mean) / (1 + root); // log f(0)
+    Object.assign(pig, { mean, shape, ratio: 0, log: [log], cdf: [Math.exp(log)] });
+  }
+  const { log, cdf } = pig;
+  for (let k = log.length; k <= x; k++) {
+    pig.ratio =
+      k === 1
+        ? mean / root
+        : (u / (1 + u)) * (1 - 1.5 / k) + (mean * mean) / ((1 + u) * k * (k - 1) * pig.ratio);
+    log.push(log[k - 1] + Math.log(pig.ratio));
+    cdf.push(cdf[k - 1] + Math.exp(log[k]));
+  }
+  return pig;
+}
+
 // The variance of a standard Weibull variable, divided by the square of its mean:
 // gamma(1 + 2 / shape) / gamma(1 + 1 / shape)^2 - 1. The difference loses accuracy
 // when the shape is large, so use the series for log(gamma(1 + z)) there
@@ -1086,6 +1111,29 @@ export const distributions = {
     },
     // The support starts at 1, not 0
     axis: (par) => [1, Math.max(2, distributions.logarithmic.quantile(0.995, par))],
+  },
+  "poisson-inverse-gaussian": {
+    pdf: (x, par) =>
+      x < 0 || !Number.isInteger(x) ? 0 : Math.exp(pigValues(x, par).log[x]),
+    cdf(x, par) {
+      if (x < 0) return 0;
+      const k = Math.floor(x);
+      return Math.min(1, pigValues(k, par).cdf[k]);
+    },
+    survival: (x, par) => 1 - distributions["poisson-inverse-gaussian"].cdf(x, par),
+    quantile: (p, par) =>
+      countQuantile((x) => distributions["poisson-inverse-gaussian"].cdf(x, par), p),
+    mean: ({ mean }) => mean,
+    mode(par) {
+      const change = (k) => {
+        const { log } = pigValues(k + 1, par);
+        return log[k + 1] - log[k];
+      };
+      let mode = 0;
+      while (change(mode) > 1e-9) mode++;
+      return change(mode) > -1e-9 ? [mode, mode + 1] : mode;
+    },
+    sd: ({ mean, shape }) => Math.sqrt(mean + mean ** 3 / shape),
   },
   gamma: {
     pdf(x, { shape, rate }) {
