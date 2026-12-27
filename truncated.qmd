@@ -1,3 +1,415 @@
 # Truncated distributions {#sec-truncated .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+A **truncated distribution** is the conditional distribution of a variable, given that its value is between two limits.
+Truncated distributions arise when values outside the limits are impossible, or are never recorded.
+For example, an insurance company does not hear about losses smaller than the excess on a policy, and a survey of people leaving a shop does not include those who made no visit.
+The function `dist_truncated()` truncates any univariate distribution.
+
+## Definition {#definition}
+
+Let $X$ have cdf $F(x)$ and density or mass function $f(x)$, and let $Y$ have the distribution of $X$ given that $a < X \le b$.
+The probability of this event, $F(b) - F(a)$, must be positive.
+Dividing by that probability gives
+$$
+  f_Y(y) = \frac{f(y)}{F(b) - F(a)}, \qquad a < y \le b,
+$$
+and $f_Y(y) = 0$ for other values.
+The shape of the density between the limits does not change, but the height increases so that the total probability is 1.
+Between the limits, the cdf is
+$$
+  F_Y(y) = \frac{F(y) - F(a)}{F(b) - F(a)},
+$$
+and the quantile function, for $0 < p < 1$, is
+$$
+  Q_Y(p) = Q\big(F(a) + p\{F(b) - F(a)\}\big),
+$$
+where $Q$ is the [quantile function](describing.qmd#quantiles) of $X$.
+
+Either limit can be infinite.
+With only a lower limit, $F(b) = 1$, and the distribution is **left-truncated**, or truncated from below.
+With only an upper limit, $F(a) = 0$, and the distribution is **right-truncated**, or truncated from above.
+
+@fig-truncation shows the effect of the limits on a [Gamma](gamma.qmd) and a [Poisson](poisson.qmd) distribution.
+
+```{r}
+#| label: truncation-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+dist <- dist_gamma(3, 1)
+limits <- c(1.5, 5)
+truncated <- dist_truncated(dist, lower = limits[1], upper = limits[2])
+ggplot() +
+  stat_function(
+    fun = \(x) density(dist, x)[[1]],
+    geom = "area",
+    xlim = limits,
+    fill = "#56B4E9",
+    alpha = 0.6
+  ) +
+  geom_function(fun = \(x) density(dist, x)[[1]], xlim = c(0, 10), n = 401) +
+  geom_function(
+    fun = \(x) density(truncated, x)[[1]],
+    xlim = limits,
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_segment(
+    aes(x = limits, y = 0, yend = density(truncated, limits)[[1]]),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  labs(x = "x", y = "Density")
+```
+
+```{ojs}
+//| echo: false
+
+import {truncation} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-truncation
+//| echo: false
+//| fig-cap: "The density of a Gamma distribution with shape 3 and rate 1, or the probabilities of a Poisson distribution with mean 3, before truncation (black) and after truncation to the values from $a$ to $b$, including both limits (blue). For the Gamma distribution, the shaded area is the probability kept."
+
+truncation({Plot, Inputs})
+```
+
+## Including the limits {#end-points}
+
+For a continuous distribution, it does not matter whether the limits are included, because each has zero probability.
+For a discrete or [mixed](describing.qmd#support) distribution, it does.
+The definition above leaves out $a$ and includes $b$, but `dist_truncated()` includes both.
+If $a \le X \le b$, replace $F(a)$ with $\text{P}(X < a)$ in the formulas above.
+
+For counts, $X > a$ is the same as $X \ge a + 1$ when $a$ is an integer.
+So a Poisson distribution without zeros needs `lower = 1`, not `lower = 0`.
+
+```{r}
+#| label: end-points
+
+counts <- dist_poisson(2)
+density(dist_truncated(counts, lower = 0), 0:3)
+density(dist_truncated(counts, lower = 1), 0:3)
+```
+
+The upper limit must be more than the lower limit.
+If the probability between them is zero, there is no error, but the density is `NaN`.
+
+## Mean and variance {#moments}
+
+For a continuous distribution, the mean of any function of $Y$ is
+$$
+  \text{E}[g(Y)] = \frac{\int_a^b g(x) f(x)\,dx}{F(b) - F(a)}.
+$$
+For a discrete distribution, the integral is replaced with a sum.
+The mean is found with $g(x) = x$, and the variance is $\text{E}[Y^2] - \text{E}[Y]^2$.
+There is seldom a simple formula, but some results are general.
+
+- If $a$ and $b$ are both finite, all the moments are finite, even for the [Cauchy distribution](cauchy.qmd), which has no mean before truncation.
+- Truncation from below never makes a finite mean smaller, and truncation from above never makes it larger.
+- The variance often decreases, and always does for a [Normal distribution](normal.qmd#variations), but can increase if the distribution has a long tail.
+  An example is the [Pareto distribution](pareto.qmd), truncated from below.
+- If the limits include a [mode](describing.qmd#averages) of $X$, it is also a mode of $Y$.
+
+The mean and variance of a truncated Normal distribution are given in the [Normal chapter](normal.qmd#variations).
+
+**Zero-truncated Poisson.** If $X \sim \text{Poisson}(\lambda)$ and $Y$ has the distribution of $X$ given that $X \ge 1$, then the mean of $Y$ is
+$$
+  \mu_Y = \frac{\lambda}{1 - e^{-\lambda}}.
+$$
+Removing the zeros does not change $\sum x^2 f(x) = \lambda + \lambda^2$, so $\text{E}[Y^2] = \mu_Y(1 + \lambda)$, and
+$$
+  \text{Var}(Y) = \mu_Y(1 + \lambda - \mu_Y).
+$$
+The variance is less than the mean, because $\mu_Y > \lambda$.
+This distribution is also called the conditional or positive Poisson.
+
+## Distributions that keep their form {#same-family}
+
+Usually, a truncated distribution does not belong to the same family as the original.
+These are exceptions, or have a simpler description.
+
+| Distribution of $X$ | Condition | Distribution of $Y$ |
+| :-- | :-- | :-- |
+| [Uniform](uniform.qmd) on $(c, d)$ | $a < X \le b$, with $c \le a < b \le d$ | Uniform on $(a, b)$ |
+| [Exponential](exponential.qmd#memoryless) with rate $\beta$ | $X > a \ge 0$ | $a$ plus an Exponential with rate $\beta$ |
+| [Geometric](geometric.qmd), counting failures, with probability $p$ | $X \ge a$, for an integer $a \ge 0$ | $a$ plus a Geometric with probability $p$ |
+| [Pareto](pareto.qmd#type-i) type I with shape $\alpha$ and minimum $m$ | $X > a \ge m$ | Pareto type I with shape $\alpha$ and minimum $a$ |
+| Pareto type II with shape $\alpha$ and scale $\sigma$ | $X > a \ge 0$ | $a$ plus a Pareto type II with shape $\alpha$ and scale $\sigma + a$ |
+| [Normal](normal.qmd#variations) with mean 0 and variance $\sigma^2$ | $X > 0$ | Half-Normal, the distribution of $\lvert X \rvert$ |
+
+The results for the Exponential and Geometric distributions express their lack of memory.
+The scale of the Pareto type II increases with $a$, so the distribution of $X - a$ is more spread out for larger values of $a$.
+
+## Using distributional {#using-distributional}
+
+The function `dist_truncated()` finds the properties of the new distribution from those of the original, with different accuracy.
+
+| Property | Method |
+| :-- | :-- |
+| Density, cdf, quantiles | Formulas above, exact apart from [rounding errors](#tails) |
+| Random values | Quantiles of random Uniform values |
+| Mean | Formula for a Normal, and average of the values kept for `dist_sample()`; otherwise numerical integration if continuous, and approximate if discrete |
+| Variance | Numerical integration if continuous, and approximate if discrete |
+| Skewness and excess kurtosis | Not available |
+
+The approximate mean and variance for a discrete distribution are those of the quantiles at 1000 equally spaced probabilities.
+Summing over the possible values is more accurate.
+
+```{r}
+#| label: discrete-moments
+
+positive <- dist_truncated(dist_poisson(3), lower = 1)
+c(mean = mean(positive), variance = variance(positive))
+
+x <- 1:100
+prob <- density(positive, x)[[1]]
+mu <- sum(x * prob)
+c(mean = mu, variance = sum((x - mu)^2 * prob))
+```
+
+Numerical integration can also fail, usually when the density is concentrated in a small part of a wide interval, so check that the results are plausible.
+For a [mixed](describing.qmd#support) distribution, the integral leaves out any value with positive probability, so the mean and variance are wrong unless that value is 0.
+
+## Simulation and extreme limits {#tails}
+
+If $U$ has a [Uniform distribution](uniform.qmd#inverse-transform) on $(0, 1)$, then $Q_Y(U)$ has the truncated distribution.
+`generate()` uses this method.
+The alternative is to simulate values of $X$, and discard those outside the limits.
+On average, one value of $Y$ then needs $1/\{F(b) - F(a)\}$ values of $X$, which is too many if the limits are far in a tail.
+
+The cdf is not accurate enough far in the upper tail, where $F(a)$ and $F(b)$ are both rounded to 1.
+For the standard Normal distribution, this happens above about 8.3.
+
+```{r}
+#| label: upper-tail
+
+far <- dist_truncated(dist_normal(0, 1), lower = 9)
+density(far, 9.1)
+generate(far, 3)
+```
+
+Probabilities near zero are stored much more accurately than those near one, so use `tail = "upper"`, which works with $1 - F(x)$.
+
+```{r}
+#| label: upper-tail-fixed
+
+quantile(far, runif(3), tail = "upper")
+```
+
+This argument is not available for the density or the mean.
+For a distribution that is symmetric about zero, truncate the lower tail instead, and change the sign.
+
+```{r}
+#| label: lower-tail
+
+mirror <- dist_truncated(dist_normal(0, 1), upper = -9)
+density(mirror, -9.1)
+-mean(mirror)
+```
+
+Eventually even the small probabilities are rounded to zero.
+For $a > 0$, @Robert1995 simulates the standard Normal distribution truncated to values above $a$ from
+$$
+  Z = a + W/r, \qquad r = \frac{a + \sqrt{a^2 + 4}}{2},
+$$
+where $W \sim \text{Exponential}(1)$.
+The value $Z$ is accepted with probability $e^{-(Z - r)^2/2}$; otherwise, another is tried.
+At least 76% of the values are accepted, and nearly all of them when $a$ is large.
+
+## Estimation {#estimation}
+
+Suppose that $y_1,\dots,y_n$ are independent observations from a truncated distribution with known limits, and that $\theta$ contains the parameters of the original distribution.
+The log-likelihood is
+$$
+  \begin{aligned}
+    \ell(\theta) = {} & \sum_{i=1}^n \log f(y_i; \theta)          \\
+                      & - n\log\{F(b; \theta) - F(a; \theta)\}.
+  \end{aligned}
+$$
+The second term depends on the parameters, so leaving it out usually gives biased estimates.
+If the limits differ between observations, so do the second terms.
+The function `log_likelihood()` includes both terms when used with a truncated distribution.
+
+For an [exponential family](families.qmd#exponential-family), the maximum likelihood estimates give each sufficient statistic a mean, after truncation, that is equal to its average in the data.
+For example, the estimate of $\lambda$ for the zero-truncated Poisson distribution solves $\lambda/(1 - e^{-\lambda}) = \bar{y}$, provided that $\bar{y} > 1$.
+
+There may be no solution.
+For a Normal distribution truncated at a known lower limit $a$, the estimates of $\mu$ and $\sigma$ exist only if the standard deviation of the data, with divisor $n$, is less than $\bar{y} - a$ [@delCastillo1994].
+Otherwise, the best fit is the limiting case, which is an Exponential distribution starting at $a$.
+
+## Example: weights of cats {#example}
+
+The `cats` data in the **MASS** package are the body weights, in kilograms, of cats used in an experiment [@Fisher1947].
+Only adult cats of more than 2 kg were included.
+The weights are given to one decimal place.
+If they were rounded to the nearest 0.1 kg, a recorded weight of 2.0 means a weight between 2 and 2.05 kg.
+The likelihood uses the cdf to allow for the rounding, as described in [Estimation](estimation.qmd#censoring).
+
+```{r}
+#| label: cats
+
+data(cats, package = "MASS")
+
+fit_normal <- function(weight, lower = 2) {
+  minus_log_lik <- function(par) {
+    dist <- dist_normal(par[1], exp(par[2])) |> dist_truncated(lower)
+    prob <- cdf(dist, weight + 0.05)[[1]] - cdf(dist, weight - 0.05)[[1]]
+    -sum(log(prob))
+  }
+  start <- c(mean(weight), log(sd(weight)))
+  fit <- optim(start, minus_log_lik, hessian = TRUE)
+  c(
+    mean = fit$par[1],
+    sd = exp(fit$par[2]),
+    se_mean = sqrt(solve(fit$hessian)[1, 1])
+  )
+}
+fits <- sapply(split(cats$Bwt, cats$Sex), fit_normal)
+round(fits, 2)
+```
+
+```{r}
+#| label: cats-numbers
+#| include: false
+
+female <- cats$Bwt[cats$Sex == "F"]
+male <- cats$Bwt[cats$Sex == "M"]
+below <- pnorm(2, fits["mean", ], fits["sd", ])
+std_error <- \(x) sd(x) / sqrt(length(x))
+kg <- \(x) sprintf("%.2f", x)
+exact_limit <- fit_normal(female, lower = 1.95)
+stopifnot(
+  below["M"] < 0.06,
+  abs(below["F"] - 0.5) < 0.05,
+  mean(male) - fits["mean", "M"] < 0.1,
+  fits["se_mean", "F"] > 6 * std_error(female),
+  exact_limit["mean"] - fits["mean", "F"] > 0.15
+)
+```
+
+```{r}
+#| label: fig-cats
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.5
+#| fig-cap: >-
+#|   Weights of the female (F) and male (M) cats, with the fitted truncated Normal densities (blue), and the Normal densities before truncation (black).
+#|   The first bar is half the width of the others, because it covers only the weights from 2 to 2.05 kg.
+#| fig-alt: >-
+#|   Two histograms with fitted curves.
+#|   For the females, the highest bars are near 2.1 and 2.3 kg, and the truncated density decreases from 2 kg.
+#|   The Normal density before truncation has its peak at 2 kg and is about half as high.
+#|   For the males, the weights are centred near 2.9 kg, and the two densities are almost the same.
+
+library(dplyr)
+library(ggplot2)
+
+bars <- cats |>
+  count(Sex, Bwt) |>
+  mutate(
+    from = pmax(Bwt - 0.05, 2),
+    to = Bwt + 0.05,
+    density = n / (sum(n) * (to - from)),
+    .by = Sex
+  )
+curves <- tidyr::expand_grid(
+  Sex = levels(cats$Sex),
+  weight = seq(0.8, 4.5, by = 0.01)
+) |>
+  mutate(
+    normal = dnorm(weight, fits["mean", Sex], fits["sd", Sex]),
+    kept = 1 - pnorm(2, fits["mean", Sex], fits["sd", Sex])
+  )
+ggplot() +
+  geom_rect(
+    aes(xmin = from, xmax = to, ymin = 0, ymax = density),
+    data = bars,
+    fill = "#56B4E9",
+    alpha = 0.6
+  ) +
+  geom_line(aes(x = weight, y = normal), data = curves) +
+  geom_line(
+    aes(x = weight, y = normal / kept),
+    data = filter(curves, weight >= 2),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  facet_wrap(vars(Sex)) +
+  labs(x = "Weight (kg)", y = "Density")
+```
+
+In the fitted distribution, few male cats weigh less than 2 kg, so truncation makes little difference: the estimated mean before truncation is `{r} kg(fits["mean", "M"])` kg, and the mean of the data is `{r} kg(mean(male))` kg.
+For the females, the estimated mean is `{r} kg(fits["mean", "F"])` kg, compared with a sample mean of `{r} kg(mean(female))` kg, and about half the distribution is below the limit (@fig-cats).
+The standard error is `{r} kg(fits["se_mean", "F"])` kg, while the standard error of the sample mean is only `{r} kg(std_error(female))` kg.
+Truncated data contain little information about the part of the distribution that was removed, which is inferred from the assumed shape.
+The estimate also depends on the exact limit: with a limit of 1.95 kg, the estimated mean for the females is `{r} kg(exact_limit["mean"])` kg.
+
+## Truncation, censoring and inflation {#comparison}
+
+These operations all involve limits or unusual values, and are easily confused.
+
+- **Truncation** removes the values outside the limits, and nothing is known about how many there were.
+- [**Censoring**](estimation.qmd#censoring) keeps every observation, but the value of a censored observation is known only to be beyond a limit.
+  Censoring changes the likelihood, not the distribution of the variable.
+- **Rectifying** replaces the values beyond a limit with the limit itself.
+  If $X$ is rectified from below at 0, the result is $\max(0, X)$, which is 0 with probability $F(0)$.
+- [**Inflation**](inflated.qmd) adds probability to a single value.
+
+@fig-rectified compares the first and third.
+A rectified distribution is an inflated truncated distribution.
+A similar combination, a zero-truncated distribution for the positive counts with a separate probability of zero, is called a **hurdle model**.
+
+```{r}
+#| label: fig-rectified
+#| code-fold: true
+#| fig-asp: 0.6
+#| fig-cap: "The cdf of a Normal distribution with mean 1 and variance 1 (black), of the same distribution truncated from below at 0 (blue), and rectified at 0 (orange). The rectified distribution has the same cdf as the Normal above 0."
+#| fig-alt: >-
+#|   Three cdfs.
+#|   The Normal cdf rises smoothly from 0, passing 0.16 at x = 0.
+#|   The rectified cdf is 0 below x = 0, jumps to 0.16 there, and then follows the Normal cdf.
+#|   The truncated cdf rises continuously from 0 at x = 0, staying below the other two until they all approach 1.
+
+library(ggplot2)
+
+normal <- dist_normal(1, 1)
+truncated <- dist_truncated(normal, lower = 0)
+rectified <- dist_inflated(truncated, prob = cdf(normal, 0), x = 0)
+x <- seq(0, 4, by = 0.01)
+ggplot() +
+  geom_line(
+    aes(x = c(-2, 0, x), y = c(0, 0, cdf(rectified, x)[[1]])),
+    colour = "#E69F00",
+    linewidth = 2
+  ) +
+  geom_line(
+    aes(x = c(-2, x), y = c(0, cdf(truncated, x)[[1]])),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_function(fun = \(x) cdf(normal, x)[[1]], xlim = c(-2, 4), n = 401) +
+  labs(x = "x", y = "Cdf")
+```
+
+## Notes
+
+- [**Name.**]{#name} The word comes from the Latin *truncare*, to cut off.
+  Early writers used "truncated" for both truncated and censored data.
+  @Hald1949 separated the two, and credited the word "censored" to J. E. Kerrich.
+- [**An early example.**]{#trotting-horses} The English scientist Francis Galton (1822–1911) studied the speeds of American trotting horses, which were registered only if they covered a mile in no more than 2 minutes 30 seconds [@Galton1898].
+  He drew Normal curves through the registered times, although slower horses were missing.
+  Many times were just inside the limit, so he left out the group closest to it.
+- **Further reading.** @JohnsonKotzBalakrishnan1994 cover truncated Normal distributions, and @JohnsonKempKotz2005 cover truncated discrete distributions.

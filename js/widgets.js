@@ -5,7 +5,7 @@
 // where spec comes from widget_data() in R/book.R.
 
 import { colours } from "./colours.js";
-import { binomialPmf, distributions, dnorm, lgamma, multinomialPmf, uniformSumPdf } from "./distributions.js";
+import { binomialPmf, distributions, dnorm, lgamma, multinomialPmf, pgamma, uniformSumPdf } from "./distributions.js";
 import { themedPlot } from "./theme.js";
 
 const POINTS = 400;
@@ -1804,6 +1804,96 @@ export function hypergeometricLimit({ Plot, Inputs }) {
       item(dotKey(colours.curve), `Hypergeometric(${m}, ${par.n}, ${k})`),
       item(key, `Binomial(${k}, ${prob})`),
       item(`Variances ${format(sd(par) ** 2)} and ${format(k * prob * (1 - prob))}`)
+    );
+  });
+}
+
+// ---- Truncating a distribution, with movable limits ----
+
+export function truncation({ Plot, Inputs }) {
+  const gammaPar = { shape: 3, rate: 1 };
+  const poissonPar = { lambda: 3 };
+  const xlim = [0, 10];
+  // The probability, mean and standard deviation of the values from a to b
+  const fromMoments = (prob, first, second) => {
+    const mean = first / prob;
+    return { prob, mean, sd: Math.sqrt(Math.max(0, second / prob - mean ** 2)) };
+  };
+  const types = {
+    Gamma: {
+      f: (x) => distributions.gamma.pdf(x, gammaPar),
+      // x f(x) and x^2 f(x) are multiples of Gamma densities with larger shapes
+      kept(a, b) {
+        const part = (shape) => pgamma(b, shape) - pgamma(a, shape);
+        return fromMoments(part(3), 3 * part(4), 12 * part(5));
+      },
+    },
+    Poisson: {
+      discrete: true,
+      f: (x) => distributions.poisson.pdf(x, poissonPar),
+      kept(a, b) {
+        const values = mass(this.f, [a, b]);
+        const sum = (g) => values.reduce((total, { x, y }) => total + g(x) * y, 0);
+        return fromMoments(sum(() => 1), sum((x) => x), sum((x) => x * x));
+      },
+    },
+  };
+  const type = Inputs.select(Object.keys(types), { label: "Distribution" });
+  const lower = Inputs.range([0, 8], { value: 1.5, step: 0.5, label: "Lower limit a" });
+  const upper = Inputs.range([1, 10], { value: 5, step: 0.5, label: "Upper limit b" });
+
+  return figure([type, lower, upper], (plots, summary) => {
+    const a = lower.value;
+    const b = upper.value;
+    if (a >= b) {
+      plots.replaceChildren();
+      summary.textContent = "The lower limit must be less than the upper limit.";
+      return;
+    }
+    const { f, kept, discrete } = types[type.value];
+    const { prob, mean, sd } = kept.call(types[type.value], a, b);
+    const truncated = (x) => f(x) / prob;
+    const inside = discrete ? mass(truncated, [a, b]) : curve(truncated, [a, b]);
+    const { width, height } = plotSize(plots);
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: `${discrete ? "Mass" : "Density"} function before and after truncation`,
+        ariaDescription: `${type.value} distribution truncated to the values from ${a} to ${b}`,
+        x: { domain: xlim, label: "x" },
+        y: {
+          domain: [0, 1.08 * Math.max(...inside.map((d) => d.y))],
+          label: discrete ? "Probability" : "Density",
+        },
+        marks: discrete
+          ? [
+              ...spikes(Plot, inside, colours.curve),
+              Plot.dot(mass(f, xlim), { x: "x", y: "y", fill: colours.reference, r: 3.5 }),
+            ]
+          : [
+              Plot.areaY(curve(f, [a, b]), {
+                x: "x",
+                y: "y",
+                fill: colours.area,
+                fillOpacity: 0.6,
+              }),
+              line(Plot, curve(f, xlim), colours.reference, 1.5),
+              line(
+                Plot,
+                [{ x: a, y: 0 }, ...inside, { x: b, y: 0 }],
+                colours.curve
+              ),
+            ],
+      })
+    );
+    const key = discrete ? dotKey : lineKey;
+    summary.replaceChildren(
+      item(key(colours.reference), type.value),
+      item(key(colours.curve), "Truncated"),
+      item(`Probability kept ${format(prob)}`),
+      item(`Mean ${format(mean)}`),
+      item(`Standard deviation ${format(sd)}`)
     );
   });
 }
