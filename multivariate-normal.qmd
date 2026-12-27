@@ -21,6 +21,7 @@ The Multivariate Normal distribution describes several variables that are each [
 It is the most widely used [multivariate distribution](multivariate.qmd), because all its marginal and conditional distributions are also Normal, and because sums of many independent vectors are approximately Multivariate Normal.
 We refer to a Multivariate Normal distribution of $k$ variables, with mean vector $\boldsymbol{\mu}$ and covariance matrix $\boldsymbol{\Sigma}$, as $\text{N}_k(\boldsymbol{\mu}, \boldsymbol{\Sigma})$.
 It is called the bivariate Normal distribution when $k = 2$.
+Other common names are the Multivariate Gaussian and Multinormal distributions.
 
 ## Density
 
@@ -82,9 +83,8 @@ For two variables, the density can be written as
 $$
   f(x_1, x_2) = \frac{1}{2\pi\sigma_1\sigma_2\sqrt{1 - \rho^2}}
   \exp\left\{ -\frac{z_1^2 - 2\rho z_1z_2 + z_2^2}{2(1 - \rho^2)} \right\},
-  \qquad
-  \text{where}\quad z_i = \frac{x_i - \mu_i}{\sigma_i}.
 $$
+where $z_i = (x_i - \mu_i)/\sigma_i$.
 
 ## Key facts
 
@@ -112,6 +112,8 @@ dist <- dist_multivariate_normal(
 density(dist, cbind(1, 2))
 cdf(dist, cbind(1, 2))
 ```
+
+The cdf has no closed form, and is computed by a method that uses random numbers, so repeated results can differ slightly if there are more than two variables.
 
 There are two types of quantile.
 By default, `quantile()` returns the quantiles of each marginal distribution.
@@ -231,8 +233,10 @@ This function returns the conditional distribution of the variables numbered in 
 #| label: conditional
 
 condition_normal <- function(mu, sigma, keep, values) {
-  weights <- sigma[keep, -keep, drop = FALSE] %*%
-    solve(sigma[-keep, -keep, drop = FALSE])
+  weights <- t(solve(
+    sigma[-keep, -keep, drop = FALSE],
+    sigma[-keep, keep, drop = FALSE]
+  ))
   dist_multivariate_normal(
     mu = list(c(mu[keep] + weights %*% (values - mu[-keep]))),
     sigma = list(
@@ -249,8 +253,8 @@ condition_normal <- function(mu, sigma, keep, values) {
 Zeros in the *precision* matrix $\boldsymbol{\Omega} = \boldsymbol{\Sigma}^{-1}$ describe conditional independence: $\Omega_{ij} = 0$ if and only if $X_i$ and $X_j$ are independent given all the other variables.
 The correlation between $X_i$ and $X_j$ given the other variables is $-\Omega_{ij}/\sqrt{\Omega_{ii}\Omega_{jj}}$, called the partial correlation.
 
-**Linear combinations.** Every linear combination of the variables is Normal.
-Conversely, if every linear combination $\boldsymbol{a}^\top\boldsymbol{X}$ is Normal, then $\boldsymbol{X}$ is Multivariate Normal [@CramerWold1936].
+**Linear combinations.** Every linear combination $\boldsymbol{a}^\top\boldsymbol{X}$ with $\boldsymbol{a} \ne \boldsymbol{0}$ is Normal.
+Conversely, if every such linear combination is Normal, then $\boldsymbol{X}$ is Multivariate Normal [@CramerWold1936].
 
 **Contours.** The density depends on $\boldsymbol{x}$ only through the squared **Mahalanobis distance**,
 $$
@@ -260,7 +264,15 @@ which has a [Chi-squared distribution](chi-squared.qmd) with $k$ degrees of free
 Prasanta Chandra Mahalanobis (1893–1972) was an Indian statistician, who introduced the distance in the 1930s to measure how much groups of people differ.
 The contour that encloses probability $1 - \alpha$ is the ellipsoid where $d^2(\boldsymbol{x})$ is equal to the $1 - \alpha$ quantile of $\chi^2_k$.
 Its axes are in the directions of the eigenvectors of $\boldsymbol{\Sigma}$, with lengths proportional to the square roots of the eigenvalues.
+Distributions with contours of this shape are called **elliptical**.
 For two variables, the $1 - \alpha$ quantile is $-2\log\alpha$, so the contour one standard deviation from the mean ($d = 1$) encloses only 39% of the probability.
+
+**Central moments.** Let $\boldsymbol{Y} = \boldsymbol{X} - \boldsymbol{\mu}$.
+The mean of a product of an odd number of elements of $\boldsymbol{Y}$ is zero.
+For four elements, which need not be different,
+$$
+  \text{E}[Y_iY_jY_rY_s] = \Sigma_{ij}\Sigma_{rs} + \Sigma_{ir}\Sigma_{js} + \Sigma_{is}\Sigma_{jr}.
+$$
 
 **High dimensions.** The mean of $d^2(\boldsymbol{X})$ is $k$ and its standard deviation is $\sqrt{2k}$.
 When $k$ is large, nearly all observations are therefore at a distance of about $\sqrt{k}$ from the mean, even though the density is highest at the mean.
@@ -304,12 +316,12 @@ $$
 The values of $\boldsymbol{\mu}$ where this statistic is less than the $1 - \alpha$ quantile of the [F distribution](f.qmd) form an elliptical confidence region.
 Harold Hotelling (1895–1973) was an American statistician and economist, and his statistic extends the square of Student's $t$ to several variables.
 
-**Many variables.** If $n \le k$, the sample covariance matrix has no inverse, so it can't be used in the density.
+**Many variables.** If $n \le k$, the sample covariance matrix has no inverse, and can't be used in the density.
 Even when $n$ is several times larger than $k$, the smallest eigenvalues are underestimated and the largest are overestimated.
 Shrinkage estimators, which move $\boldsymbol{S}$ towards a simpler matrix, are then more accurate.
 
-**Bayesian inference.** If $\boldsymbol{\Sigma}$ is known, the conjugate prior for $\boldsymbol{\mu}$ is Multivariate Normal.
-If both are unknown, the conjugate prior combines a Normal distribution for the mean and an inverse Wishart distribution for the covariance matrix.
+**Bayesian inference.** If $\boldsymbol{\Sigma}$ is known, the [conjugate prior](estimation.qmd#bayesian) for $\boldsymbol{\mu}$ is Multivariate Normal.
+If both are unknown, the conjugate prior combines an [inverse Wishart distribution](wishart.qmd) for $\boldsymbol{\Sigma}$ with a Multivariate Normal distribution for $\boldsymbol{\mu}$ given $\boldsymbol{\Sigma}$.
 
 ## Example: penguins
 
@@ -393,7 +405,9 @@ The mean is `{r} sprintf("%.2f", c(mean(long)) - mu[["mass"]])` kg more than the
 
 - [**Name.**]{#name} The name Normal is explained in the [Normal chapter](normal.qmd#name).
   Several people found versions for two or three variables, including the Irish-American mathematician Robert Adrain (1775–1843) and the French physicist Auguste Bravais (1811–1863).
-  The Irish economist and statistician Francis Edgeworth (1845–1926) gave the general form in 1892 [@Edgeworth1892].
+  Gauss derived the form for any number of variables in 1823, but only as the distribution of linear combinations of independent errors.
+  The English scientist Francis Galton (1822–1911) developed the bivariate Normal distribution in the 1880s to describe correlated measurements, such as the heights of parents and their children [@Pearson1920].
+  The Irish economist and statistician Francis Edgeworth (1845–1926) wrote down the general form for correlated measurements in 1892 [@Edgeworth1892].
 - **Normal marginals are not enough.** Variables that are each Normal need not be Multivariate Normal, as shown in @fig-uncorrelated of the previous chapter.
   Checking each variable separately is therefore not sufficient, although a plot of the squared Mahalanobis distances against the quantiles of $\chi^2_k$ can show some other problems.
 - **Singular covariance matrices.** If one variable is a linear function of the others, $\boldsymbol{\Sigma}$ has no inverse, and the distribution has no density on $\mathbb{R}^k$.

@@ -2,7 +2,7 @@
 
 name: Multivariate Normal
 title: Multivariate Normal distribution
-aliases: [Multivariate Gaussian distribution]
+aliases: [Multivariate Gaussian distribution, Multinormal distribution]
 part: Multivariate continuous
 multivariate: true
 constructor: dist_multivariate_normal
@@ -11,7 +11,7 @@ parameters:
   - name: mu
     domain: '\boldsymbol{\mu} \in \mathbb{R}^k'
   - name: sigma
-    domain: '\boldsymbol{\Sigma} \text{, a } k \times k \text{ symmetric positive definite matrix}'
+    domain: '\boldsymbol{\Sigma} \text{, a } {k \times k} \text{ symmetric positive definite matrix}'
 support:
   tex: '\boldsymbol{x} \in \mathbb{R}^k'
 facts:
