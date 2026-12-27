@@ -207,3 +207,8 @@ test_that("the search finds other names, whatever their accents and punctuation"
   expect_equal(first("waiting rainfall"), "finder-gamma")
   expect_equal(first("xyz"), "none")
 })
+
+test_that("every distribution in the finder has a sketch", {
+  sketches <- purrr::map_chr(found, \(e) sketch(e$dist, e$facts))
+  expect_false(any(grepl("NaN|NA|Inf", sketches)))
+})

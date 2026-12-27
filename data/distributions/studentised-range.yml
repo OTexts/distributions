@@ -1,0 +1,137 @@
+# See README.md in this folder for the fields
+
+name: Studentised Range
+aliases: [Studentized range distribution, Tukey distribution, q distribution]
+part: Univariate continuous
+constructor: dist_studentized_range
+notation: '\text{SR}(k, \nu, m)'
+parameters:
+  - name: nmeans
+    symbol: 'k'
+    label: k
+    title: Means
+    domain: 'k \in \{2, 3, \dots\}'
+    type: count
+    range: [2, 20]
+    step: 1
+    default: 3
+  - name: df
+    symbol: '\nu'
+    label: ν
+    title: Degrees of freedom
+    domain: '\nu > 0'
+    range: [3, 60]
+    step: 1
+    default: 12
+  - name: nranges
+    symbol: 'm'
+    label: m
+    title: Ranges
+    domain: 'm \in \{1, 2, \dots\}'
+    type: count
+    range: [1, 3]
+    step: 1
+    default: 1
+valid: 'nmeans > 1 && df >= 2' # ptukey() needs at least 2 degrees of freedom
+axes: {xlim: [0, 10], ylim: [0, 0.7]}
+# ptukey() is not accurate in the upper tail when df is small
+tolerance: 1.0e-3
+support:
+  tex: 'x \in [0, \infty)'
+  lower: 0
+  upper: .inf
+facts:
+  density:
+    tex: 'f(x) = \displaystyle\int_0^\infty s\,m\,W_k(xs)^{m-1}\,w_k(xs)\,g(s)\,ds'
+    note: 'where $W_k$, $w_k$ and $g$ are given [below](#where-it-comes-from)'
+    r: |
+      sapply(x, \(x) {
+        g <- \(s) 2 * df * s * stats::dchisq(df * s^2, df)
+        range <- \(w) nranges * normal_range(w, nmeans)^(nranges - 1) * normal_range_density(w, nmeans)
+        quad(\(s) s * range(x * s) * g(s), 0, 1, 1e-8) + quad(\(s) s * range(x * s) * g(s), 1, Inf, 1e-8)
+      })
+  cdf:
+    tex: 'F(x) = \displaystyle\int_0^\infty W_k(xs)^m\,g(s)\,ds'
+    r: |
+      sapply(x, \(x) {
+        g <- \(s) 2 * df * s * stats::dchisq(df * s^2, df)
+        f <- \(s) normal_range(x * s, nmeans)^nranges * g(s)
+        quad(f, 0, 1, 1e-8) + quad(f, 1, Inf, 1e-8)
+      })
+  quantile:
+    tex: null
+    note: 'except when [$k = 2$](#two-means)'
+  mean:
+    tex: '\dfrac{\sqrt{\nu/2}\,\Gamma(\frac{\nu - 1}{2})}{\Gamma(\frac{\nu}{2})} \displaystyle\int_0^\infty \{1 - W_k(w)^m\}\,dw'
+    when: '\nu > 1'
+    note: Otherwise infinite
+    r: 'sqrt(df / 2) * exp(lgamma((df - 1) / 2) - lgamma(df / 2)) * quad(\(w) 1 - normal_range(w, nmeans)^nranges, 0, 20)'
+    r_when: df > 1
+  median:
+    tex: null
+  mode:
+    tex: '0'
+    when: 'k = 2 \text{ and } m = 1'
+    note: Otherwise, there is no closed form
+    r: 0
+    r_when: nmeans == 2 && nranges == 1
+  variance:
+    tex: '\dfrac{2\nu}{\nu - 2} \displaystyle\int_0^\infty w\{1 - W_k(w)^m\}\,dw - \mu^2'
+    when: '\nu > 2'
+    note: 'where $\mu$ is the mean. Infinite if $1 < \nu \le 2$. Otherwise, the variance does not exist'
+    r: '2 * df / (df - 2) * quad(\(w) w * (1 - normal_range(w, nmeans)^nranges), 0, 20) - df / 2 * exp(2 * (lgamma((df - 1) / 2) - lgamma(df / 2))) * quad(\(w) 1 - normal_range(w, nmeans)^nranges, 0, 20)^2'
+    r_when: df > 2
+    r_otherwise: Inf # if df = 2
+  skewness:
+    tex: null
+    note: 'and exists only if $\nu > 3$'
+    r: 'skewness_from(\(r) r * (df / 2)^(r / 2) * exp(lgamma((df - r) / 2) - lgamma(df / 2)) * quad(\(w) w^(r - 1) * (1 - normal_range(w, nmeans)^nranges), 0, 20))'
+    r_when: df > 3
+  kurtosis:
+    tex: null
+    note: 'and exists only if $\nu > 4$'
+    r: 'kurtosis_from(\(r) r * (df / 2)^(r / 2) * exp(lgamma((df - r) / 2) - lgamma(df / 2)) * quad(\(w) w^(r - 1) * (1 - normal_range(w, nmeans)^nranges), 0, 20))'
+    r_when: df > 4
+  entropy:
+    tex: null
+  moment:
+    tex: '\dfrac{r(\nu/2)^{r/2}\,\Gamma(\frac{\nu - r}{2})}{\Gamma(\frac{\nu}{2})} \displaystyle\int_0^\infty w^{r-1}\{1 - W_k(w)^m\}\,dw'
+    note: 'for $0 < r < \nu$'
+    r: 'r * (df / 2)^(r / 2) * exp(lgamma((df - r) / 2) - lgamma(df / 2)) * quad(\(w) w^(r - 1) * (1 - normal_range(w, nmeans)^nranges), 0, 20)'
+    r_when: r < df
+  cumulant:
+    tex: null
+    note: 'and exists only if $r < \nu$'
+  mgf:
+    text: 'Does not exist. $\text{E}[e^{tX}]$ is infinite for all $t > 0$'
+  cf:
+    tex: null
+related:
+  - to: normal
+    type: Ratio
+    text: 'If $Z_1,\dots,Z_k \sim \text{N}(0, 1)$ and $V \sim \chi^2_\nu$ are independent, then $\{\max_i(Z_i) - \min_i(Z_i)\}/\sqrt{V/\nu} \sim \text{SR}(k, \nu, 1)$.'
+    lhs: cdf1(dist_studentized_range(nmeans, df, 1), x)
+    rhs: sapply(x, \(x) quad(\(v) normal_range(x * sqrt(v / df), nmeans) * dens1(dist_chisq(df), v), 0, df) + quad(\(v) normal_range(x * sqrt(v / df), nmeans) * dens1(dist_chisq(df), v), df, Inf))
+  - to: student-t
+    name: Student's *t*
+    type: Transformation
+    text: 'If $T \sim t_\nu$, then $\sqrt2\,\lvert T\rvert \sim \text{SR}(2, \nu, 1)$.'
+    lhs: cdf1(dist_studentized_range(2, df, 1), x)
+    rhs: 2 * cdf1(dist_student_t(df), x / sqrt(2)) - 1
+  - to: f
+    name: F
+    type: Transformation
+    text: 'If $X \sim \text{SR}(2, \nu, 1)$, then $X^2/2 \sim \text{F}(1, \nu)$.'
+    lhs: cdf1(dist_studentized_range(2, df, 1), x)
+    rhs: cdf1(dist_f(1, df), x^2 / 2)
+  - to: studentised-range
+    type: Limit
+    text: 'As $\nu \to \infty$, $\text{SR}(k, \nu, 1)$ converges to the distribution of the range of $k$ independent $\text{N}(0, 1)$ variables.'
+    lhs: cdf1(dist_studentized_range(nmeans, 1e8, 1), x)
+    rhs: normal_range(x, nmeans)
+tests:
+  - {nmeans: 2, df: 3, nranges: 1}
+  - {nmeans: 3, df: 12, nranges: 1}
+  - {nmeans: 6, df: 5.5, nranges: 1}
+  - {nmeans: 4, df: 8, nranges: 3}
+  - {nmeans: 15, df: 30, nranges: 1}

@@ -10,6 +10,7 @@ test_that("JavaScript functions agree with distributional", {
   }
   for (name in names(univariate)) {
     entry <- univariate[[name]]
+    tolerance <- entry$tolerance %||% 1e-8
     # The extremes of the sliders and values typed beyond them, as well as the
     # usual test values
     large <- lapply(entry$parameters, \(p) {
@@ -43,19 +44,24 @@ test_that("JavaScript functions agree with distributional", {
       js <- output[[i]]
       # Zero has a probability, not a density, if the distribution is mixed
       zero <- if (is_mixed(entry)) cdf1(dist, 0) else 0
-      expect_equal(js$zero, zero, tolerance = 1e-8, label = paste(label, "zero"))
+      expect_equal(js$zero, zero, tolerance = tolerance, label = paste(label, "zero"))
       f <- !is_mixed(entry) | x > 0
       expect_equal(
         js$pdf[f],
         dens1(dist, x[f]),
-        tolerance = 1e-8,
+        tolerance = tolerance,
         label = paste(label, "pdf")
       )
-      expect_equal(js$cdf, cdf1(dist, x), tolerance = 1e-8, label = paste(label, "cdf"))
+      expect_equal(
+        js$cdf,
+        cdf1(dist, x),
+        tolerance = tolerance,
+        label = paste(label, "cdf")
+      )
       expect_equal(
         js$survival,
         1 - cdf1(dist, x),
-        tolerance = 1e-8,
+        tolerance = tolerance,
         label = paste(label, "survival")
       )
       if (is_mixed(entry)) {

@@ -17,6 +17,7 @@ Each supplies the key facts table, the interactive figures, the table of related
 - `usage`: optional code for the constructor in the key facts, if an argument has to be named.
 - `valid`: an optional R expression for a restriction on the parameters jointly, such as `min < max`.
 - `axes`: optional limits, `xlim` and `ylim`, for a figure that starts with fixed axes. Use these if the distribution would otherwise look the same whatever the parameters.
+- `tolerance`: an optional tolerance for the comparisons with **distributional**, if its results are not accurate enough for the usual one. A row of `related` can have one too.
 - `multivariate: true` for a multivariate distribution. The values of its parameters in `tests` can be vectors and matrices.
 - `labels: true` for a distribution of labels, such as the Categorical. Its facts leave out the moments and generating functions, and are tested in its own test file.
 - `tests`: parameter values at which everything is checked.

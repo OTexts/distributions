@@ -5,6 +5,7 @@ probs <- c(0.01, 0.25, 0.5, 0.9, 0.999)
 test_that("functions of x agree with distributional", {
   for_each_case(\(entry, name, parameters, label) {
     dist <- make_dist(entry, parameters)
+    tolerance <- entry$tolerance %||% testthat_tolerance()
     x <- quantiles(dist, probs)
     if (is_mixed(entry)) {
       # Zero has a probability, not a density
@@ -22,7 +23,12 @@ test_that("functions of x agree with distributional", {
     )
     for (fact in intersect(names(expected), names(entry$facts))) {
       value <- do.call(evaluate, c(entry$facts[[fact]]$r, parameters, list(x = x)))
-      expect_equal(value, expected[[fact]], label = paste(label, fact))
+      expect_equal(
+        value,
+        expected[[fact]],
+        tolerance = tolerance,
+        label = paste(label, fact)
+      )
     }
     if (is_discrete(dist)) {
       value <- do.call(evaluate, c(entry$facts$cdf$r, parameters, list(x = x + 0.5)))
@@ -48,6 +54,7 @@ test_that("functions of x agree with distributional", {
 test_that("moments agree with distributional and with integration", {
   for_each_case(\(entry, name, parameters, label) {
     dist <- make_dist(entry, parameters)
+    tolerance <- entry$tolerance %||% testthat_tolerance()
     # Integrate only for the facts which apply, because the others can be infinite
     delayedAssign("m", expectation(dist, identity))
     delayedAssign("v", expectation(dist, \(x) (x - m)^2))
@@ -105,6 +112,7 @@ test_that("moments agree with distributional and with integration", {
         expect_equal(
           value,
           from_package,
+          tolerance = tolerance,
           label = paste(label, fact, "in distributional")
         )
       }
@@ -130,7 +138,7 @@ test_that("mode, entropy and generating functions agree with integration", {
       expect_equal(dens1(dist, value("mode")), max(mass), label = paste(label, "mode"))
     } else if (applies(facts$mode, parameters)) {
       mode <- optimize(
-        \(x) density(dist, x, log = TRUE)[[1]],
+        \(x) log_dens1(dist, x),
         quantiles(dist, c(1e-6, 0.99)),
         maximum = TRUE,
         tol = 1e-8
@@ -139,7 +147,7 @@ test_that("mode, entropy and generating functions agree with integration", {
     }
     if (!is.null(facts$entropy[["tex"]])) {
       # Where the density or probability is 0, so is its contribution
-      entropy <- expectation(dist, \(x) -pmax(density(dist, x, log = TRUE)[[1]], -1e4))
+      entropy <- expectation(dist, \(x) -pmax(log_dens1(dist, x), -1e4))
       expect_equal(
         value("entropy"),
         entropy,

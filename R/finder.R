@@ -219,7 +219,7 @@ sketch <- function(dist, d) {
   } else {
     limits <- finder_limits(dist, d)
     x <- seq(limits[1], limits[2], length.out = 200)
-    y <- density(dist, x)[[1]]
+    y <- finder_density(dist, x)
     y <- height - 1 - scale(y, c(0, max(y)), height - 5)
     at <- sprintf("%.1f %.1f", scale(x, limits, width), y)
     path(paste0("M", paste(at, collapse = "L")), 'fill="none" stroke-width="2"')
@@ -233,6 +233,15 @@ sketch <- function(dist, d) {
     svg,
     "</svg>"
   )
+}
+
+# The Studentised Range distribution has no density() method, so use the slope of the cdf
+finder_density <- function(dist, x) {
+  if (family(dist) != "studentized_range") {
+    return(density(dist, x)[[1]])
+  }
+  step <- 0.01
+  (cdf(dist, x + step)[[1]] - cdf(dist, x - step)[[1]]) / (2 * step)
 }
 
 # The interval to draw, which must not be too wide if the tails are heavy

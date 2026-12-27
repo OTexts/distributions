@@ -130,6 +130,12 @@ related:
     text: 'If $T \sim t_\nu$, then $T^2 \sim \text{F}(1, \nu)$.'
     lhs: cdf1(dist_student_t(df2), sqrt(1:4)) - cdf1(dist_student_t(df2), -sqrt(1:4))
     rhs: cdf1(dist_f(1, df2), 1:4)
+  - to: studentised-range
+    name: Studentised Range
+    type: Transformation
+    text: 'If $Y \sim \text{SR}(2, \nu, 1)$, then $Y^2/2 \sim \text{F}(1, \nu)$.'
+    lhs: studentised_range_cdf(sqrt(2 * (1:4)), 2, df2, 1) # ptukey() needs df >= 2
+    rhs: cdf1(dist_f(1, df2), 1:4)
   - to: multivariate-t
     name: Multivariate *t*
     type: Quadratic form

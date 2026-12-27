@@ -1,11 +1,95 @@
 # Functions used by the expressions in data/distributions
 
 # distributional returns a list with one element per distribution
-dens1 <- function(dist, x) density(dist, x)[[1]]
+dens1 <- function(dist, x) {
+  if (is_studentised_range(dist)) {
+    do.call(studentised_range_density, c(list(x), unname(parameters(dist))))
+  } else {
+    density(dist, x)[[1]]
+  }
+}
 cdf1 <- function(dist, x) cdf(dist, x)[[1]]
+
+log_dens1 <- function(dist, x) {
+  if (is_studentised_range(dist)) {
+    log(dens1(dist, x))
+  } else {
+    density(dist, x, log = TRUE)[[1]]
+  }
+}
+
+# distributional has no density for the Studentised Range distribution. Its cdf, from
+# ptukey(), is not accurate for extreme values, and its quantiles, from qtukey(), are often
+# NaN. So the density and quantiles are found here
+is_studentised_range <- function(dist) family(dist) == "studentized_range"
+
+# An average over the distribution of the estimated standard deviation s, as a sum over
+# equally spaced values of log(s). The density at a large x comes from small s
+studentised_range_average <- function(f, df, x) {
+  lower <- min(-20 / df - 5 / sqrt(df), -log(x) - 5)
+  log_s <- seq(lower, 4 / sqrt(df), length.out = 2001)
+  weight <- exp(df * (log_s - expm1(2 * log_s) / 2))
+  sum(weight * f(exp(log_s))) / sum(weight)
+}
+studentised_range_density <- function(x, k, df, m) {
+  range <- log_range_density(k, m)
+  sapply(x, \(x) {
+    f <- \(s) s * exp(range(log(x * s)))
+    if (x > 0 && x < Inf) studentised_range_average(f, df, x) else 0
+  })
+}
+studentised_range_cdf <- function(x, k, df, m) {
+  range <- range_cdf(k, m)
+  sapply(x, \(x) studentised_range_average(\(s) range(pmin(x * s, 20)), df, x))
+}
+# The cdf of the largest of m independent ranges, and its log density as a function of log(w)
+range_cdf <- local({
+  known <- list()
+  function(k, m) {
+    key <- paste(k, m)
+    if (is.null(known[[key]])) {
+      w <- seq(0, 20, 0.01)
+      known[[key]] <<- splinefun(w, normal_range(w, k)^m)
+    }
+    known[[key]]
+  }
+})
+log_range_density <- local({
+  known <- list()
+  function(k, m) {
+    key <- paste(k, m)
+    if (is.null(known[[key]])) {
+      w <- exp(seq(log(1e-3), log(40), length.out = 600))
+      y <- log(m * normal_range_density(w, k)) + (m - 1) * log(normal_range(w, k))
+      known[[key]] <<- splinefun(log(w), pmax(y, -1e3), method = "natural")
+    }
+    known[[key]]
+  }
+})
 
 quad <- function(f, lower, upper, tol = 1e-9) {
   integrate(f, lower, upper, rel.tol = tol, subdivisions = 2000)$value
+}
+
+# For distributions with no closed form for these, m(r) gives the rth moment about zero
+skewness_from <- function(m) {
+  (m(3) - 3 * m(1) * m(2) + 2 * m(1)^3) / (m(2) - m(1)^2)^1.5
+}
+kurtosis_from <- function(m) {
+  fourth <- m(4) - 4 * m(1) * m(3) + 6 * m(1)^2 * m(2) - 3 * m(1)^4
+  fourth / (m(2) - m(1)^2)^2 - 3
+}
+
+# The cdf and density of the range of k standard Normal variables. The sums are very
+# accurate, because the functions are smooth and are almost zero at both ends
+normal_range <- function(w, k, z = seq(-9, 9, 0.05)) {
+  cdf <- \(w) sum(stats::dnorm(z) * (stats::pnorm(z) - stats::pnorm(z - w))^(k - 1))
+  0.05 * k * sapply(w, cdf)
+}
+normal_range_density <- function(w, k, z = seq(-9, 30, 0.05)) {
+  inside <- \(w) pmax(stats::pnorm(z) - stats::pnorm(z - w), 0)^(k - 2)
+  density <- \(w) sum(stats::dnorm(z) * stats::dnorm(z - w) * inside(w))
+  0.05 * k * (k - 1) * sapply(w, density)
 }
 
 # The distribution for an entry at one set of parameters
@@ -29,6 +113,9 @@ applies <- function(fact, parameters, ...) {
 
 # The value from distributional, or NULL if it has no method for the distribution
 package_value <- function(f, dist) {
+  if (is_studentised_range(dist)) {
+    return(NULL) # the default methods need a density
+  }
   tryCatch(f(dist), error = \(e) {
     if (!grepl("no applicable method", conditionMessage(e))) {
       stop(e)
@@ -43,7 +130,20 @@ is_discrete <- function(dist) {
 }
 
 # As a number, because the quantiles of a Bernoulli distribution are logical
-quantiles <- function(dist, p) as.numeric(unlist(quantile(dist, p)))
+quantiles <- function(dist, p) {
+  if (!is_studentised_range(dist)) {
+    return(as.numeric(unlist(quantile(dist, p))))
+  }
+  par <- unname(parameters(dist))
+  sapply(p, \(p) {
+    f <- \(log_x) studentised_range_cdf(exp(log_x), par[[1]], par[[2]], par[[3]]) - p
+    if (p %in% 0:1) {
+      c(0, Inf)[p + 1]
+    } else {
+      exp(uniroot(f, c(-1, 3), extendInt = "upX", tol = 1e-12)$root)
+    }
+  })
+}
 
 # E[g(X)] by summation for counts, or by integration, split at quantiles to cope
 # with peaks and long tails, plus the contribution of any point mass

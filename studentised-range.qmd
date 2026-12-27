@@ -1,3 +1,366 @@
 # Studentised Range distribution {#sec-studentised-range .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("studentised-range"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Studentised Range distribution describes the difference between the largest and smallest of several independent [Normal](normal.qmd) variables, divided by a separate estimate of their standard deviation.
+The main use is to compare the means of several groups after an analysis of variance.
+With many groups there are many pairs of means, and the distribution allows for having looked at all of them.
+We refer to a Studentised Range distribution for $k \ge 2$ means, with $\nu > 0$ degrees of freedom and the largest of $m \ge 1$ ranges, as $\text{SR}(k, \nu, m)$.
+Nearly all uses have $m = 1$.
+Other names are the **Studentized range distribution**, which is the American spelling, the ***q* distribution** and the **Tukey distribution**.
+
+## Density
+
+@fig-studentised-range-density shows the density for any number of means $k$, degrees of freedom $\nu$ and number of ranges $m$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+dist <- dist_studentized_range(nmeans = 3, df = 12, nranges = 1)
+x <- seq(0, 10, by = 0.05)
+# There is no density() method, so use the slope of the cdf
+fx <- (cdf(dist, x + 0.01)[[1]] - cdf(dist, x - 0.01)[[1]]) / 0.02
+mean_x <- integrate(\(x) 1 - cdf(dist, x)[[1]], 0, 50)$value
+ggplot() +
+  geom_vline(xintercept = mean_x, colour = "#D55E00", linewidth = 0.8) +
+  geom_vline(xintercept = median(dist), colour = "#009E73", linewidth = 0.8) +
+  geom_vline(xintercept = x[which.max(fx)], colour = "#CC79A7", linewidth = 0.8) +
+  geom_line(aes(x = x, y = fx), colour = "#0072B2", linewidth = 1) +
+  labs(x = "x", y = "Density f(x)")
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-studentised-range-density
+//| echo: false
+//| fig-cap: "Density of the Studentised Range distribution."
+
+explorer({Plot, Inputs}, spec)
+```
+
+- The **number of means** $k$ moves the distribution to the right as it increases, because the range of a larger set is larger.
+  If $k = 2$ and $m = 1$, the density is highest at 0.
+- The **degrees of freedom** $\nu$ measure the precision of the estimated standard deviation.
+  Smaller values give a heavier right tail.
+- The **number of ranges** $m$ also moves the distribution to the right, and is 1 except when several sets of $k$ means are compared.
+
+The table gives the 0.95 quantile when $m = 1$, which is the critical value for a test at the 5% level.
+
+| $\nu$    | $k = 2$ | $3$   | $4$   | $5$   | $6$   | $10$  | $20$  |
+| :--      | --:     | --:   | --:   | --:   | --:   | --:   | --:   |
+| 5        | 3.635   | 4.602 | 5.218 | 5.673 | 6.033 | 6.995 | 8.208 |
+| 10       | 3.151   | 3.877 | 4.327 | 4.654 | 4.912 | 5.598 | 6.467 |
+| 20       | 2.950   | 3.578 | 3.958 | 4.232 | 4.445 | 5.008 | 5.714 |
+| 60       | 2.829   | 3.399 | 3.737 | 3.977 | 4.163 | 4.646 | 5.241 |
+| $\infty$ | 2.772   | 3.314 | 3.633 | 3.858 | 4.030 | 4.474 | 5.012 |
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("studentised-range")
+```
+:::
+
+## Using distributional
+
+Create a Studentised Range distribution with `dist_studentized_range()`.
+All three arguments are needed.
+
+```{r}
+#| label: create
+
+dist_studentized_range(nmeans = 3, df = 12, nranges = 1)
+```
+
+Only the cdf, quantiles and random values are available, because there is no `density()` method, and `mean()` and `variance()` return `NA`.
+The degrees of freedom must be at least 2.
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_studentized_range(nmeans = 3, df = 12, nranges = 1)
+median(dist)
+1 - cdf(dist, 4)
+quantile(dist, p = c(0.5, 0.95, 0.99))
+generate(dist, 5)
+```
+
+## Parameterisations
+
+The parameters are the same everywhere, although many programs allow only $m = 1$.
+Some books and programs divide the range by $\sqrt2$, so that the values can be compared directly with those of a [$t$ statistic](#two-means).
+Tables usually give the version used here.
+
+| Software           | Function                                         | Parameters              |
+| :--                | :--                                              | :--                     |
+| **distributional** | `dist_studentized_range(nmeans, df, nranges)`    | $k$, $\nu$, $m$         |
+| Base R             | `ptukey(q, nmeans, df, nranges)`                 | $k$, $\nu$, $m$         |
+| SciPy              | `studentized_range(k, df)`                       | $k$, $\nu$ ($m = 1$)    |
+| Stata              | `tukeyprob(k, df, x)`                            | $k$, $\nu$ ($m = 1$)    |
+
+: {tbl-colwidths="[24,48,28]"}
+
+In base R, `nranges` is 1 unless another value is given.
+
+## Where it comes from
+
+Suppose that $Z_1,\dots,Z_k$ are independent $\text{N}(0, 1)$ variables, and that $\nu S^2$ is independent of them with a [Chi-squared distribution](chi-squared.qmd) on $\nu$ degrees of freedom.
+Then
+$$
+  \frac{\max_i(Z_i) - \min_i(Z_i)}{S} \sim \text{SR}(k, \nu, 1).
+$$
+In practice, the variables are the means of groups.
+Let $\bar{X}_1,\dots,\bar{X}_k$ be the means of independent samples of size $n$ from Normal distributions with variance $\sigma^2$, and let $S^2$ now be the pooled variance of the samples, with $\nu = k(n - 1)$.
+If the $k$ distributions have the same mean, the $\bar{X}_i$ all have the same Normal distribution with standard deviation $\sigma/\sqrt{n}$, and are [independent of $S^2$](normal.qmd#properties), so
+$$
+  \frac{\max_i(\bar{X}_i) - \min_i(\bar{X}_i)}{S/\sqrt{n}} \sim \text{SR}(k, \nu, 1).
+$$
+Neither the common mean nor $\sigma$ affects the distribution.
+
+The number of ranges $m$ is for a design with $m$ separate sets of $k$ means, such as $k$ treatments compared within each of $m$ locations, with one estimate $S$ for all of them.
+The largest of the $m$ ranges, divided by $S/\sqrt{n}$, has the distribution $\text{SR}(k, \nu, m)$ if the means within each set are equal.
+
+Let $\phi$ and $\Phi$ be the standard Normal density and cdf.
+The range $W$ of $Z_1,\dots,Z_k$ has cdf and density
+$$
+  \begin{aligned}
+    W_k(w) & = k\int_{-\infty}^\infty \phi(z)\{\Phi(z) - \Phi(z - w)\}^{k-1}\,dz, \\
+    w_k(w) & = k(k - 1)\int_{-\infty}^\infty \phi(z)\phi(z - w)\{\Phi(z) - \Phi(z - w)\}^{k-2}\,dz,
+  \end{aligned}
+$$
+for $w \ge 0$, and the density of $S$ is
+$$
+  g(s) = \frac{\nu^{\nu/2}s^{\nu-1}e^{-\nu s^2/2}}{2^{\nu/2-1}\,\Gamma(\nu/2)}, \qquad s > 0.
+$$
+These are the functions in the [key facts](#key-facts).
+
+::: {.callout-note collapse="true"}
+## Derivation of the cdf and density
+
+Any of the $k$ variables can be the largest.
+If the largest is $z$, then $W \le w$ when the other $k - 1$ are between $z - w$ and $z$, which has probability $\{\Phi(z) - \Phi(z - w)\}^{k-1}$.
+Averaging over $z$ gives $W_k(w)$, and differentiating gives $w_k(w)$.
+The largest of $m$ independent ranges has cdf $W_k(w)^m$, because all of them must be at most $w$.
+
+Given $S = s$, the ratio is at most $x$ when the largest range is at most $xs$.
+Averaging over $S$ gives
+$$
+  F(x) = \int_0^\infty W_k(xs)^m\,g(s)\,ds,
+$$
+and differentiating with respect to $x$ gives the density
+$$
+  f(x) = \int_0^\infty s\,m\,W_k(xs)^{m-1}\,w_k(xs)\,g(s)\,ds.
+$$
+:::
+
+## Properties
+
+[**Two means.**]{#two-means} If $k = 2$ and $m = 1$, the range is $\lvert Z_1 - Z_2\rvert$, and $X = \sqrt2\,\lvert T\rvert$, where $T$ has a [Student's *t* distribution](student-t.qmd) with $\nu$ degrees of freedom.
+The quantile function is then $Q(p) = \sqrt2\,Q_t\{(1 + p)/2\}$, where $Q_t$ is the quantile function of $T$.
+A test of two means based on the range is the same as a two-sided *t* test with the pooled variance.
+
+**Tail.** The upper tail follows a [power law](describing.qmd#tails), because $S$ can be close to 0.
+For large $x$,
+$$
+  \text{P}(X > x) \approx \frac{\nu^{\nu/2-1}\,\text{E}(W^\nu)}{2^{\nu/2-1}\,\Gamma(\nu/2)}\,x^{-\nu},
+$$
+where $W$ is now the largest of $m$ independent ranges of $k$ standard Normal variables.
+Only the moments $\text{E}(X^r)$ with $r < \nu$ are finite.
+
+**Known standard deviation.** As $\nu \to \infty$, $S$ converges to 1, and the distribution becomes that of $W$.
+If $m = 1$, the mean of $W$ is 1.128 for $k = 2$, 1.693 for $k = 3$, 2.326 for $k = 5$ and 3.078 for $k = 10$.
+Dividing the average range of small samples by these constants, often called $d_2$, is a simple way to estimate $\sigma$ in quality control.
+
+## Comparing several means {#tukey-hsd}
+
+Suppose that $k$ groups are compared by a separate *t* test at the 5% level for each pair.
+Even if all the groups have the same mean, the probability that at least one test finds a difference is more than 5% if $k > 2$.
+This probability is the **family-wise error rate**.
+A *t* statistic for a pair is the Studentised difference between the means divided by $\sqrt2$, and the largest comes from the largest and smallest means, so the rate is $\text{P}(X > \sqrt2\,t)$, where $X \sim \text{SR}(k, \nu, 1)$ and $t$ is the 0.975 quantile of $t_\nu$.
+@fig-family-wise shows how fast it grows with the number of groups.
+
+```{r}
+#| label: fig-family-wise
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.55
+#| fig-cap: "Probability that at least one pair of means is found to be different by separate *t* tests at the 5% level, when all $k$ groups have the same mean. The black line is at 0.05."
+#| fig-alt: >-
+#|   Line chart with the number of groups, from 2 to 20, on the horizontal axis, and the family-wise error rate on the vertical axis.
+#|   Three curves, for 10, 30 and 120 degrees of freedom, all start at 0.05 for two groups and rise quickly.
+#|   They are between 0.24 and 0.28 for five groups, and between 0.74 and 0.90 for 20 groups.
+#|   The curve for 120 degrees of freedom is the highest.
+
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+
+expand_grid(k = 2:20, df = c(10, 30, 120)) |>
+  mutate(
+    critical = sqrt(2) * qt(0.975, df),
+    rate = ptukey(critical, k, df, lower.tail = FALSE)
+  ) |>
+  ggplot(aes(x = k, y = rate, colour = factor(df))) +
+  geom_hline(yintercept = 0.05) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  ylim(0, 1) +
+  labs(x = "Number of groups k", y = "Family-wise error rate", colour = "ν")
+```
+
+**Tukey's HSD.** The honestly significant difference method uses a larger critical value for every pair.
+Let $q$ be the $1 - \alpha$ quantile of $\text{SR}(k, \nu, 1)$.
+For groups of equal size $n$ with means $\mu_1,\dots,\mu_k$, the intervals
+$$
+  \bar{X}_i - \bar{X}_j \pm q\,\frac{S}{\sqrt{n}}
+$$
+contain $\mu_i - \mu_j$ for all the pairs at the same time with probability exactly $1 - \alpha$.
+This follows because the largest error in any of the differences is the range of the variables $\bar{X}_i - \mu_i$.
+Two means are declared different if their interval does not contain 0.
+
+**Unequal group sizes.** For groups of sizes $n_i$ and $n_j$, the **Tukey–Kramer method** [@Kramer1956] replaces $S/\sqrt{n}$ by
+$$
+  S\sqrt{\frac12\left( \frac{1}{n_i} + \frac{1}{n_j} \right)}.
+$$
+The probability that all the intervals are correct is then at least $1 - \alpha$ [@Hayter1984].
+
+**Stepwise methods.** The **Newman–Keuls method** [@Newman1939; @Keuls1952] compares the largest and smallest means first, and if these differ, compares means that are closer in rank using smaller values of $k$.
+More differences are found, but the family-wise error rate can be more than $\alpha$ if some groups have equal means and others do not.
+With two pairs of equal means that are far apart, and $\alpha = 0.05$, the probability of an error is almost 0.10.
+
+## Related distributions
+
+In this table, $X \sim \text{SR}(k, \nu, m)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("studentised-range")
+```
+
+## Example: chicken feeds
+
+The `chickwts` data in R are the weights in grams of `{r} nrow(chickwts)` chicks, after six weeks on one of `{r} nlevels(chickwts$feed)` types of feed.
+The groups have between `{r} min(table(chickwts$feed))` and `{r} max(table(chickwts$feed))` chicks, so the Tukey–Kramer method is needed.
+The pooled standard deviation $S$ is the residual standard deviation of a linear model.
+
+```{r}
+#| label: chicks
+
+fit <- lm(weight ~ feed, data = chickwts)
+dist <- dist_studentized_range(6, df = df.residual(fit), nranges = 1)
+q <- quantile(dist, 0.95)
+c(S = sigma(fit), df = df.residual(fit), q = q)
+```
+
+```{r}
+#| label: chick-numbers
+#| include: false
+
+n <- table(chickwts$feed)
+hsd <- TukeyHSD(aov(fit))$feed
+separate <- pairwise.t.test(chickwts$weight, chickwts$feed, p.adjust.method = "none")
+n_separate <- sum(separate$p.value < 0.05, na.rm = TRUE)
+n_hsd <- sum(hsd[, "p adj"] < 0.05)
+# The formula in the text gives the same intervals
+pairs <- combn(names(n), 2)
+half_width <- q * sigma(fit) * sqrt((1 / n[pairs[1, ]] + 1 / n[pairs[2, ]]) / 2)
+means <- tapply(chickwts$weight, chickwts$feed, mean)
+stopifnot(
+  nrow(hsd) == 15,
+  length(unique(as.numeric(n))) > 1,
+  isTRUE(all.equal(
+    unname(hsd[, "upr"] - hsd[, "diff"]),
+    as.numeric(half_width),
+    tolerance = 1e-4
+  )),
+  n_hsd < n_separate,
+  # The casein and sunflower means are the largest and nearly equal
+  names(sort(means, decreasing = TRUE))[1:2] == c("sunflower", "casein"),
+  abs(hsd["sunflower-casein", "diff"]) < 10,
+  names(which.min(means)) == "horsebean",
+  # ... and horsebean differs from everything except linseed
+  names(which(hsd[grepl("horsebean", rownames(hsd)), "p adj"] >= 0.05)) == "linseed-horsebean"
+)
+```
+
+@fig-chicks shows the 95% intervals for the differences between the mean weights.
+
+```{r}
+#| label: fig-chicks
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.6
+#| fig-cap: "Tukey–Kramer intervals for the differences in mean weight between pairs of feeds. The probability that all of them contain the true differences is at least 95%."
+#| fig-alt: >-
+#|   Fifteen horizontal intervals, one for each pair of feeds, sorted by the difference in mean weight, with a vertical black line at zero.
+#|   Eight of the intervals do not cross zero.
+#|   The largest difference is between sunflower and horsebean, about 170 grams, with an interval from about 100 to 240.
+#|   The smallest is between sunflower and casein, close to zero.
+
+library(dplyr)
+library(ggplot2)
+
+feeds <- chickwts |>
+  summarise(mean = mean(weight), n = n(), .by = feed)
+
+cross_join(feeds, feeds) |>
+  filter(mean.x > mean.y) |>
+  mutate(
+    pair = paste(feed.x, "–", feed.y),
+    difference = mean.x - mean.y,
+    width = q * sigma(fit) * sqrt((1 / n.x + 1 / n.y) / 2),
+    lower = difference - width,
+    upper = difference + width
+  ) |>
+  ggplot(aes(y = reorder(pair, difference), colour = if_else(lower > 0, "Yes", "No"))) +
+  geom_vline(xintercept = 0) +
+  geom_linerange(aes(xmin = lower, xmax = upper), linewidth = 1) +
+  geom_point(aes(x = difference), size = 2) +
+  labs(x = "Difference in mean weight (g)", y = NULL, colour = "Different")
+```
+
+Of the 15 pairs, `{r} n_hsd` are declared different, compared with `{r} n_separate` using separate *t* tests at the 5% level.
+The mean weight for horsebean is declared to be lower than for every other feed except linseed.
+The function `TukeyHSD()` in R gives the same intervals.
+
+## Notes
+
+- [**Name.**]{#name} To **Studentise** a quantity is to divide by an estimate of its standard deviation.
+  The term comes from "Student", the pseudonym of William Sealy Gosset (1876–1937), the English chemist and statistician who worked for the Guinness brewery in Dublin.
+  Gosset discussed the range in a paper on the errors of routine analyses [@Student1927].
+  @Newman1939 studied the distribution of the range divided by an independent estimate of the standard deviation.
+  The American statistician John Tukey (1915–2000) used it to make intervals for all pairs of means, but did not discover the distribution.
+- **A different ratio.** The standard deviation must be independent of the range.
+  The range of one sample divided by the standard deviation of the same sample has another distribution [@DavidHartleyPearson1954], which is bounded.
+- **Numerical care.** The functions in R that **distributional** uses, `ptukey()` and `qtukey()`, are unreliable away from the usual critical values.
+  Quantiles below about the median can be `NaN` when $k$ is 20 or more.
+  An example is the 0.05 quantile of $\text{SR}(20, 60, 1)$, which is 2.57.
+  Random values are calculated from quantiles, so about a quarter of the values from this distribution are `NaN`.
+  The far upper tail is not accurate when $\nu$ is less than about 4.
+  For $k = \nu = 2$, the 0.999 quantile is given as 34.7, but is 44.7.
+- **Further reading.** @CopenhaverHolland1988 describe the method of calculation used by R.

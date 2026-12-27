@@ -432,6 +432,88 @@ function tweedieTail(x, par, tail) {
   );
 }
 
+// The range of k standard Normal variables, or the largest of m independent ranges. The
+// cdf and density are found at the points of a grid by the trapezoidal rule, which is
+// very accurate for a smooth function that is negligible at both ends, and interpolated
+// between them. Only the latest table is kept
+let latestRange = {};
+function normalRange(k, m) {
+  if (latestRange.k === k && latestRange.m === m) return latestRange;
+  // The cdf is steeper if m is large. The sums need a step of only 0.05
+  const stride = m > 20 ? 8 : 2;
+  const step = 0.05 / stride;
+  const n = 350 * stride; // up to 17.5
+  const last = 170 * stride; // z from -8.5 to 8.5
+  const z = Array.from({ length: 2 * last + n + 1 }, (_, i) => (i - last - n) * step);
+  const phi = z.map(dnorm);
+  const Phi = z.map((v) => distributions.normal.cdf(v, { mu: 0, sigma: 1 }));
+  // Each has a value, first derivative and second derivative
+  const table = Array.from({ length: n + 1 }, (_, i) => {
+    let [F, f, slope] = [0, 0, 0];
+    if (i === 0) {
+      if (k === 2) f = 1 / Math.sqrt(Math.PI);
+      if (k === 3) slope = Math.sqrt(3) / Math.PI;
+    } else {
+      for (let j = n; j < z.length; j += stride) {
+        const inside = Phi[j] - Phi[j - i];
+        if (inside <= 0) continue;
+        const [a, b] = [phi[j], phi[j - i]];
+        const power = inside ** (k - 2);
+        F += a * power * inside;
+        f += a * b * power;
+        slope += a * b * (z[j - i] * power + (k > 2 ? ((k - 2) * b * power) / inside : 0));
+      }
+      const constant = k * 0.05;
+      [F, f, slope] = [constant * F, constant * (k - 1) * f, constant * (k - 1) * slope];
+    }
+    const lower = F ** (m - 1);
+    const next = m === 1 ? 0 : m === 2 ? 1 : F ** (m - 2);
+    return [F * lower, m * lower * f, m * ((m - 1) * next * f * f + lower * slope)];
+  });
+  // Cubic interpolation of the cdf (0) or density (1), from values and slopes
+  const at = (order, w) => {
+    const i = Math.floor(w / step);
+    if (!(i < n)) return order === 0 ? 1 : 0;
+    const t = w / step - i;
+    const [a, b] = [table[i], table[i + 1]];
+    return (
+      (1 + 2 * t) * (1 - t) ** 2 * a[order] + t * t * (3 - 2 * t) * b[order] +
+      step * (t * (1 - t) ** 2 * a[order + 1] - t * t * (1 - t) * b[order + 1])
+    );
+  };
+  // E[R] and E[R^2], from Simpson's rule
+  const integral = (g) =>
+    (step / 3) *
+    table.reduce((sum, [F], i) => {
+      const weight = i === 0 || i === n ? 1 : i % 2 ? 4 : 2;
+      return sum + weight * g(i * step) * (1 - F);
+    }, 0);
+  latestRange = { k, m, at, mean: integral(() => 1), square: integral((w) => 2 * w) };
+  return latestRange;
+}
+
+// E[g(S)], where df * S^2 has a Chi-squared distribution. The sum is over equally
+// spaced values of log(S)
+let latestScale = {};
+function averageOverScale(df, g) {
+  if (latestScale.df !== df) {
+    const step = Math.min(0.1, 0.25 / Math.sqrt(df));
+    const weights = [];
+    for (const direction of [-1, 1]) {
+      for (let i = direction > 0 ? 0 : 1; ; i++) {
+        const u = direction * i * step;
+        const log = df * (u - Math.expm1(2 * u) / 2);
+        if (log < -40) break;
+        weights.push({ s: Math.exp(u), weight: Math.exp(log) });
+      }
+    }
+    const total = weights.reduce((sum, { weight }) => sum + weight, 0);
+    weights.forEach((d) => (d.weight /= total));
+    latestScale = { df, weights };
+  }
+  return latestScale.weights.reduce((sum, { s, weight }) => sum + weight * g(s), 0);
+}
+
 // For each distribution, functions of its parameters, which are given as an
 // object named by the arguments of the distributional constructor. Those with
 // a restriction on their parameters jointly have valid(), and those which don't
@@ -959,6 +1041,50 @@ export const distributions = {
         : df2 > 2 ? Infinity : NaN,
     // The 0.995 quantile is too far away when df2 is small
     axis: (par) => [0, Math.min(6, distributions.f.quantile(0.995, par))],
+  },
+  "studentised-range": {
+    // ptukey(), which distributional uses, needs at least 2 degrees of freedom
+    valid: ({ nmeans, df }) => nmeans > 1 && df >= 2,
+    pdf(x, { nmeans, df, nranges }) {
+      if (x < 0) return 0;
+      const { at } = normalRange(nmeans, nranges);
+      return averageOverScale(df, (s) => s * at(1, x * s));
+    },
+    cdf(x, { nmeans, df, nranges }) {
+      if (x <= 0) return 0;
+      const { at } = normalRange(nmeans, nranges);
+      return averageOverScale(df, (s) => at(0, x * s));
+    },
+    survival(x, { nmeans, df, nranges }) {
+      if (x <= 0) return 1;
+      const { at } = normalRange(nmeans, nranges);
+      return averageOverScale(df, (s) => 1 - at(0, x * s));
+    },
+    quantile: (p, par) =>
+      positiveQuantile((x) => distributions["studentised-range"].cdf(x, par), p),
+    // Dividing by S multiplies the mean of the range by E[1 / S]
+    mean: ({ nmeans, df, nranges }) =>
+      df > 1
+        ? normalRange(nmeans, nranges).mean *
+          Math.exp(Math.log(df / 2) / 2 - lgammaHalf((df - 1) / 2))
+        : Infinity,
+    mode(par) {
+      if (par.nmeans === 2 && par.nranges === 1) return 0;
+      const { pdf, quantile } = distributions["studentised-range"];
+      let [lower, upper] = [0, quantile(0.95, par)];
+      for (let i = 0; i < 60; i++) {
+        const third = (upper - lower) / 3;
+        if (pdf(lower + third, par) < pdf(upper - third, par)) lower += third;
+        else upper -= third;
+      }
+      return (lower + upper) / 2;
+    },
+    sd(par) {
+      const { df, nmeans, nranges } = par;
+      if (df <= 2) return df > 1 ? Infinity : NaN;
+      const square = (normalRange(nmeans, nranges).square * df) / (df - 2);
+      return Math.sqrt(square - distributions["studentised-range"].mean(par) ** 2);
+    },
   },
   poisson: {
     // The probability mass function
