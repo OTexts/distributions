@@ -108,6 +108,10 @@ nav#quarto-sidebar .menu-text {
 
   td:first-child {
     font-weight: 600;
-    min-width: 9rem;
+
+    // Leave more room for the formulas on phones
+    @media (min-width: 576px) {
+      min-width: 9rem;
+    }
   }
 }
