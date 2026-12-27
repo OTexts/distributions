@@ -2222,3 +2222,64 @@ export function zeroInflation({ Plot, Inputs }) {
     );
   });
 }
+
+// The density of a variable before and after a transformation, with strips of equal
+// probability. For transformed.qmd
+export function transformedDensity({ Plot, Inputs }) {
+  const par = { shape: 3, rate: 1 };
+  const f = (x) => distributions.gamma.pdf(x, par);
+  const xlim = [0, 10];
+  // `slope` is the absolute derivative of the inverse, the Jacobian
+  const transformations = {
+    "√x": { g: Math.sqrt, inverse: (y) => y * y, slope: (y) => 2 * y, xlim: [0, 4], ylim: [0, 1] },
+    "x²": {
+      g: (x) => x * x,
+      inverse: Math.sqrt,
+      slope: (y) => 1 / (2 * Math.sqrt(y)),
+      xlim: [0, 80],
+      ylim: [0, 0.1],
+    },
+    "log x": { g: Math.log, inverse: Math.exp, slope: Math.exp, xlim: [-2, 3], ylim: [0, 0.8] },
+    "1/x": { g: (x) => 1 / x, inverse: (y) => 1 / y, slope: (y) => 1 / (y * y), xlim: [0, 2], ylim: [0, 2.5] },
+  };
+  const transformation = Inputs.select(Object.keys(transformations), { label: "Function g(x)" });
+  const value = Inputs.range([1, 8], { value: 4, step: 0.1, label: "Value x" });
+
+  return figure([transformation, value], (plots, summary) => {
+    const { g, inverse, slope, ...axes } = transformations[transformation.value];
+    const x = value.value;
+    const y = g(x);
+    const fY = (y) => f(inverse(y)) * slope(y);
+    const strip = [x - 0.25, x + 0.25];
+    const { width, height } = plotSize(plots);
+    const panel = (density, xlim, ylim, strip, label, ariaLabel) =>
+      themedPlot(Plot, {
+        width,
+        height: 0.8 * height,
+        ariaLabel,
+        x: { domain: xlim, label },
+        y: { domain: ylim, label: "Density" },
+        marks: [
+          Plot.areaY(curve(density, strip), { x: "x", y: "y", fill: colours.area }),
+          line(Plot, curve(density, xlim), colours.curve),
+        ],
+      });
+    plots.replaceChildren(
+      panel(f, xlim, [0, 0.3], strip, "x", "Density of X, with a strip shaded around x"),
+      panel(
+        fY,
+        axes.xlim,
+        axes.ylim,
+        strip.map(g).sort((a, b) => a - b),
+        "y",
+        "Density of Y, with the transformed strip shaded"
+      )
+    );
+    summary.replaceChildren(
+      element("span", "", `y = ${format(y)}`),
+      element("span", "", `Density of X = ${format(f(x))}`),
+      element("span", "", `Jacobian = ${format(slope(y))}`),
+      element("span", "", `Density of Y = ${format(fY(y))}`)
+    );
+  });
+}

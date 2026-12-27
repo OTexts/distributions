@@ -1,3 +1,499 @@
 # Transformed distributions {#sec-transformed .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+Applying a function $g$ to a random variable $X$ gives a new random variable, $Y = g(X)$.
+Transformations are used to change units, to make a skewed variable closer to [Normal](normal.qmd), and to construct new distributions from familiar ones.
+This chapter covers functions of one variable, with a short section on products and ratios of two.
+Functions of a vector are covered in [Multivariate distributions](multivariate.qmd#transformations), and sums in [Convolved distributions](convolved.qmd).
+
+In **distributional**, a transformation is written as ordinary arithmetic, such as `sqrt(dist)` or `2 * dist + 1`, or with `dist_transformed()`.
+Some of the results are exact, but the [mean and variance](#accuracy) are usually approximations.
+
+## Monotonic functions {#monotonic}
+
+Let $X$ have cdf $F_X$, quantile function $Q_X$ and, if continuous, density $f_X$.
+If $g$ is strictly increasing or strictly decreasing on the support of $X$, each value of $Y$ comes from exactly one value of $X$, which is $g^{-1}(y)$.
+If $X$ is continuous with a cdf that is strictly increasing on its support, and $g$ is continuous, probabilities and quantiles are found by converting between the two scales.
+
+| $Y = g(X)$            | $g$ increasing                     | $g$ decreasing                         |
+| :--                   | :--                                | :--                                    |
+| Cdf $F_Y(y)$          | $F_X\{g^{-1}(y)\}$                 | $1 - F_X\{g^{-1}(y)\}$                 |
+| Quantile $Q_Y(p)$     | $g\{Q_X(p)\}$                      | $g\{Q_X(1 - p)\}$                      |
+| Median                | $g$ (median of $X$)                | $g$ (median of $X$)                    |
+
+The density needs an extra factor.
+If $g$ has a derivative that is not zero, then
+$$
+  f_Y(y) = f_X\{g^{-1}(y)\}\left| \frac{d}{dy}\,g^{-1}(y) \right|.
+$$
+The last factor is the **Jacobian** of the inverse.
+Values of $X$ in a short interval are spread over an interval of $Y$ with a different width, so the density must change to keep the probability the same.
+In @fig-jacobian, the two shaded strips have equal areas.
+Where the transformation stretches the axis, the density is lower, and where it compresses the axis, the density is higher.
+
+```{r}
+#| label: jacobian-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+library(patchwork)
+
+dist_x <- dist_gamma(shape = 3, rate = 1)
+dist_y <- sqrt(dist_x)
+x <- 4
+strip <- c(x - 0.25, x + 0.25)
+plot_strip <- function(dist, limits, strip, label) {
+  f <- \(x) density(dist, x)[[1]]
+  ggplot() +
+    stat_function(fun = f, geom = "area", xlim = strip, fill = "#56B4E9") +
+    geom_function(
+      fun = f,
+      xlim = limits,
+      n = 401,
+      colour = "#0072B2",
+      linewidth = 1
+    ) +
+    labs(x = label, y = "Density")
+}
+plot_strip(dist_x, c(0, 10), strip, "x") /
+  plot_strip(dist_y, c(0, 4), sqrt(strip), "y")
+```
+
+```{ojs}
+//| echo: false
+
+import {transformedDensity} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-jacobian
+//| echo: false
+//| fig-cap: >-
+//|   Density of $X$, which is Gamma with shape 3 and rate 1 (top), and of $Y = g(X)$ (bottom).
+//|   The lower strip contains the transformed values of the upper strip, so the two strips have the same area.
+
+transformedDensity({Plot, Inputs})
+```
+
+The mode does not usually transform in the same way as the median, because of the Jacobian.
+If $\log Y$ has a $\text{N}(\mu, \sigma^2)$ distribution, then $Y$ is [Lognormal](lognormal.qmd) with median $e^\mu$ but mode $e^{\mu - \sigma^2}$.
+Similarly, transforming the ends of a [highest density region](describing.qmd#hdr) gives a region with the same probability, but not usually the highest density region of $Y$.
+The [entropy](describing.qmd#entropy) of $Y$ is the entropy of $X$ plus $\text{E}[\log|g'(X)|]$.
+
+The changes to each property for an increasing linear function are listed under [Parameters](describing.qmd#parameters).
+
+## Other functions {#non-monotonic}
+
+If several values of $X$ give the same value of $Y$, their contributions are added.
+For a continuous variable where $g(x) = y$ has the solutions $x_1, x_2, \dots$, and $g'$ is not zero at any of them,
+$$
+  f_Y(y) = \sum_i \frac{f_X(x_i)}{|g'(x_i)|}.
+$$
+The two most common examples have these densities for $y > 0$:
+$$
+  \begin{aligned}
+    |X|: \quad & f_X(y) + f_X(-y),                                 \\[4pt]
+    X^2: \quad & \frac{f_X(\sqrt{y}) + f_X(-\sqrt{y})}{2\sqrt{y}}.
+  \end{aligned}
+$$
+@fig-folded shows the two terms for the absolute value of a Normal variable.
+If $X$ is $\text{N}(0, 1)$, the terms are equal, and $X^2$ has a [Chi-squared distribution](chi-squared.qmd) with one degree of freedom.
+
+```{r}
+#| label: fig-folded
+#| code-fold: true
+#| fig-asp: 0.5
+#| fig-cap: >-
+#|   Density of $|X|$ (blue), where $X$ is Normal with mean 1 and variance 1.
+#|   The density is the sum of a term from the positive values of $X$ (orange) and a term from the negative values (green).
+#| fig-alt: >-
+#|   Three curves for y from 0 to 4.
+#|   The term from positive values is highest at y = 1.
+#|   The term from negative values is highest at y = 0, where the two terms are equal, and is close to zero beyond y = 2.
+#|   Their sum is highest at y = 0 and decreases steadily.
+
+library(ggplot2)
+
+dist <- dist_normal(1, 1)
+y <- seq(0, 4, length.out = 401)
+positive <- density(dist, y)[[1]]
+negative <- density(dist, -y)[[1]]
+labels <- c("|X|", "X > 0", "X < 0")
+data.frame(
+  y = y,
+  density = c(positive + negative, positive, negative),
+  part = factor(rep(labels, each = 401), levels = labels)
+) |>
+  ggplot(aes(y, density, colour = part)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = c("#0072B2", "#E69F00", "#009E73")) +
+  labs(x = "y", y = "Density", colour = NULL)
+```
+
+The cdf is the probability of all the values of $X$ that give a value up to $y$.
+For continuous $X$ and $y \ge 0$, this is $F_X(y) - F_X(-y)$ for $|X|$, and $F_X(\sqrt{y}) - F_X(-\sqrt{y})$ for $X^2$.
+There is no general formula for the quantiles, which are found by solving $F_Y(y) = p$.
+
+## Discrete variables {#discrete}
+
+If $X$ is discrete, so is $Y$, and the probabilities of the values of $X$ are added without a Jacobian:
+$$
+  \text{P}(Y = y) = \sum_{x:\,g(x) = y} \text{P}(X = x).
+$$
+If $g$ is one-to-one, only the labels on the values change, not the probabilities.
+For decreasing $g$, the cdf is $\text{P}\{X \ge g^{-1}(y)\}$, which includes the probability of $g^{-1}(y)$ itself, for any value $y$ that $Y$ can take.
+
+A continuous variable can also give a discrete or mixed variable, when $g$ is constant over an interval.
+Rounding down an [Exponential](exponential.qmd) variable gives a [Geometric](geometric.qmd) variable, and $\max(X, 0)$ is a mixed variable if $X$ can be positive or negative (see [Inflated distributions](inflated.qmd#rectified)).
+
+## Mean and variance {#mean-variance}
+
+The mean of $Y$ can be found from the distribution of $X$ in either of two ways:
+$$
+  \begin{aligned}
+    \text{E}[g(X)] & = \int_{-\infty}^\infty g(x)f_X(x)\,dx \\
+                   & = \int_0^1 g\{Q_X(p)\}\,dp.
+  \end{aligned}
+$$
+The first integral becomes a sum if $X$ is discrete, and the second is valid for any $X$, because $Q_X(U)$ has the same distribution as $X$ when $U$ is [Uniform](uniform.qmd) on $(0, 1)$.
+Neither needs the density of $Y$, or a monotonic $g$.
+The variance is $\text{E}[g(X)^2] - \text{E}[g(X)]^2$.
+
+The mean is not usually $g(\mu)$, where $\mu = \text{E}[X]$.
+If $g$ is convex (curving upwards, such as $e^x$, $x^2$ or $|x|$) and both means are finite, then
+$$
+  \text{E}[g(X)] \ge g(\mu),
+$$
+and the inequality is reversed if $g$ is concave, such as $\log x$ or $\sqrt{x}$.
+This is **Jensen's inequality**, named after the Danish mathematician Johan Jensen (1859–1925), an engineer at a telephone company who published it in 1906 [@Jensen1906].
+[Functions of a variable](describing.qmd#moments) gives an approximation to the size of the difference.
+
+A finite mean for $X$ does not ensure a finite mean for $Y$.
+If $X$ is Exponential with rate 1, neither $e^X$ nor $1/X$ has a finite mean.
+
+## Products and ratios {#products-ratios}
+
+Let $X$ and $Z$ be independent, positive, continuous variables, with densities $f_X$ and $f_Z$.
+The densities of the product $V = XZ$ and the ratio $R = X/Z$ are
+$$
+  \begin{aligned}
+    f_V(v) & = \int_0^\infty \frac{1}{z}\,f_X\!\left( \frac{v}{z} \right) f_Z(z)\,dz, \\
+    f_R(r) & = \int_0^\infty z\,f_X(rz)\,f_Z(z)\,dz.
+  \end{aligned}
+$$
+Each is an average over $Z$ of the density of $X$ multiplied, or divided, by a fixed value of $Z$.
+When the means are finite, $\text{E}[XZ] = \text{E}[X]\,\text{E}[Z]$ and $\text{E}[X/Z] = \text{E}[X]\,\text{E}[1/Z]$.
+By Jensen's inequality, the mean of the ratio is larger than $\text{E}[X]/\text{E}[Z]$ unless $Z$ is constant.
+
+Products and ratios of independent [Lognormal](lognormal.qmd) variables are Lognormal.
+The ratio of two independent [Gamma](gamma.qmd) variables with the same rate has a [Beta prime distribution](beta-prime.qmd), and the ratio of two independent [Chi-squared](chi-squared.qmd) variables, each divided by its degrees of freedom, has an [F distribution](f.qmd).
+The ratio of two independent $\text{N}(0, 1)$ variables, which are not positive, is [Cauchy](cauchy.qmd).
+
+## Using distributional {#using}
+
+### Operators and functions {#operators}
+
+A distribution can be combined with a constant using `+`, `-`, `*`, `/` and `^`, and used in functions such as `exp()`, `log()`, `sqrt()` and `abs()`.
+A few combinations return a named distribution, with exact results.
+
+- A [Normal](normal.qmd) distribution remains Normal when a constant is added or subtracted, or when it is multiplied or divided by a constant.
+  The sum or difference of two Normal distributions, treated as independent, is also Normal.
+- `exp()` of a Normal distribution is [Lognormal](lognormal.qmd), and `log()`, `log2()` and `log10()` of a Lognormal distribution are Normal.
+- A function of a sample created by `dist_sample()` is applied to each value.
+
+Any other function of one variable returns a transformed distribution, printed as `t()`, even when the result has a name.
+
+```{r}
+#| label: operators
+
+exp(dist_normal(1, 0.5))
+2^dist_normal(1, 0.5) # also Lognormal
+2 * dist_gamma(3, 1) # also Gamma, with half the rate
+```
+
+Between two distributions, `+` and `-` treat the variables as independent, but `*` and `/` usually give an error.
+Products and ratios of positive variables can be found using logarithms, which turn a product into a sum and a ratio into a difference.
+
+```{r}
+#| label: ratio
+
+log_ratio <- log(dist_gamma(3, 1)) - log(dist_gamma(2, 1))
+cdf(log_ratio, log(1)) # the probability that X / Z is at most 1
+pbeta(1 / 2, 3, 2) # exact, from the Beta distribution of X / (X + Z)
+```
+
+If both sides are transformations of identical distributions, however, `*` and `/` treat them as functions of the *same* variable.
+With `dist <- dist_gamma(3, 1)`, the product `sqrt(dist) * sqrt(dist)` is a function that returns $X$, but `sqrt(dist) + sqrt(dist)` is the sum of two independent variables.
+
+### The inverse {#inverse}
+
+`dist_transformed(dist, transform, inverse)` allows any function, given as an R function together with its inverse.
+Both must work on vectors.
+The operators and functions above supply the inverse when they can.
+Functions with no inverse, such as `abs()`, `round()` and `floor()`, are accepted, but `density()` and `cdf()` then usually give an error or `NA`.
+
+The derivative of the inverse is not needed, because it is calculated numerically.
+A wrong inverse is not detected.
+
+```{r}
+#| label: inverse
+
+logit <- dist_transformed(
+  dist_beta(2, 3),
+  transform = qlogis,
+  inverse = plogis
+)
+median(logit)
+density(logit, 0)
+```
+
+### How results are calculated {#calculations}
+
+| Function                             | Method, where $Y = g(X)$                                                 | Result                             |
+| :--                                  | :--                                                                      | :--                                |
+| `generate()`                         | $g$ applied to simulated values of $X$                                   | Exact, for any $g$                 |
+| `quantile()`, `median()`, `hilo()`   | Formula above                                                            | Exact if $g$ is monotonic          |
+| `cdf()`                              | Formula above                                                            | Exact if $g$ is monotonic          |
+| `density()`                          | Formula above, with a numerical derivative                               | Very accurate if $g$ is monotonic  |
+| `mean()`, `variance()`               | Second-order Taylor series                                               | [Approximate](#accuracy)           |
+| `hdr()`                              | Density at 512 quantiles, if $X$ is continuous                           | Approximate                        |
+| `skewness()`, `kurtosis()`           |                                                                          | Not available                      |
+
+"Exact" here means as accurate as the functions for $X$.
+
+If $g$ is not monotonic, `quantile()` returns `NA` with a warning.
+For a continuous $X$, `cdf()` does the same, but `density()` includes only one term of the sum, without a warning.
+For a discrete $X$ with integer values, the cdf and probabilities are found by adding the probabilities of the values of $X$.
+
+```{r}
+#| label: square
+#| warning: false
+
+square <- dist_normal(0, 1)^2
+cdf(square, 1)
+density(square, 1)
+density(dist_chisq(1), 1) # the correct density
+```
+
+The check for a monotonic function uses only 21 quantiles of $X$, from probability 1/22 to 21/22.
+The square of a $\text{N}(2, 1)$ variable passes, because only 2.3% of the values are negative, so its cdf and quantiles are slightly wrong.
+Similarly, if $X$ is [Poisson](poisson.qmd) with mean 4, the probability that $(X - 1)^2 = 1$ is given as `{r} sprintf("%.3f", density((dist_poisson(4) - 1)^2, 1))`, which leaves out $X = 0$, instead of `{r} sprintf("%.3f", dpois(0, 4) + dpois(2, 4))`.
+
+Truncation avoids these problems for the absolute value and square of some continuous variables.
+For a distribution that is symmetric around zero, $|X|$ has the same distribution as $X$ [truncated](truncated.qmd) to positive values, and $X^2$ is the square of that variable.
+
+```{r}
+#| label: truncate
+
+half <- dist_truncated(dist_normal(0, 1), lower = 0)
+cdf(half^2, 1)
+cdf(dist_chisq(1), 1)
+```
+
+### Accuracy of the mean and variance {#accuracy}
+
+For a transformed distribution, **distributional** uses the approximations
+$$
+  \begin{aligned}
+    \text{E}[g(X)]     & \approx g(\mu) + \tfrac12 g''(\mu)\,\sigma^2, \\
+    \text{Var}\{g(X)\} & \approx g'(\mu)^2\sigma^2 + \tfrac12 g''(\mu)^2\sigma^4,
+  \end{aligned}
+$$
+where $\mu$ and $\sigma^2$ are the mean and variance of $X$.
+Both are exact if $g$ is linear.
+The mean is also exact if $g$ is quadratic, as is the variance if $X$ is Normal too.
+Otherwise, the error can be large if $g$ is strongly curved over the range of likely values.
+The function below integrates over the quantiles of $X$ instead, using the second formula for the [mean](#mean-variance).
+
+```{r}
+#| label: expectation
+
+expectation <- function(dist, g) {
+  integrate(\(p) g(quantile(dist, p)[[1]]), 0, 1)$value
+}
+mean(sqrt(dist_chisq(3)))
+expectation(dist_chisq(3), sqrt)
+```
+
+@tbl-accuracy compares the two methods.
+
+```{r}
+#| label: tbl-accuracy
+#| code-fold: true
+#| code-summary: "R code for this table"
+#| tbl-cap: "Mean and variance of some transformed distributions, from distributional and by integration."
+
+transformations <- list(
+  list("$\\sqrt{X}$", "Chi-squared, 3 df", dist_chisq(3), sqrt),
+  list("$\\log X$", "Exponential, rate 1", dist_exponential(1), log),
+  list("$1/X$", "Gamma, shape 3, rate 1", dist_gamma(3, 1), \(x) 1 / x),
+  list("$X^2$", "$\\text{N}(1, 1)$", dist_normal(1, 1), \(x) x^2),
+  list("$\\lvert X\\rvert$", "$\\text{N}(0, 1)$", dist_normal(0, 1), abs)
+)
+show <- \(x) if (x > 1e6) sprintf("%.1e", x) else sprintf("%.3f", x)
+purrr::map(transformations, \(row) {
+  names(row) <- c("Y", "X", "dist", "g")
+  y <- row$g(row$dist)
+  exact <- expectation(row$dist, row$g)
+  tibble::tibble(
+    Y = row$Y,
+    X = row$X,
+    Mean = show(mean(y)),
+    `Exact mean` = show(exact),
+    Variance = show(variance(y)),
+    `Exact variance` = show(expectation(row$dist, \(x) row$g(x)^2) - exact^2)
+  )
+}) |>
+  purrr::list_rbind() |>
+  knitr::kable(align = "llrrrr")
+```
+
+The approximations for $|X|$ are meaningless, because $g$ has no derivative at $\mu = 0$ ([issue 180](https://github.com/mitchelloharawild/distributional/issues/180)).
+A finite value can also be returned when the mean is infinite: for $e^X$, where $X$ is Exponential with rate 1, `mean()` gives `{r} sprintf("%.2f", mean(exp(dist_exponential(1))))`.
+
+These functions can be tried in this editable example.
+
+```{webr}
+#| echo: true
+dist <- log(dist_exponential(rate = 1))
+quantile(dist, p = c(0.05, 0.5, 0.95))
+cdf(dist, 0)
+mean(dist)
+mean(generate(dist, 10000)[[1]])
+```
+
+## Example: forecasts of a transformed series {#example}
+
+Forecasts are often made on a transformed scale, to stabilise the variance or to keep the forecasts positive.
+The `lynx` data in R are the numbers of Canadian lynx trapped each year from 1821 to 1934.
+An autoregression is fitted to the logarithms, and is used to forecast the next ten years.
+Each forecast distribution is taken as Normal on the logarithmic scale, and `exp()` converts it to a Lognormal distribution.
+
+```{r}
+#| label: forecast
+
+fit <- ar(log(lynx))
+fc <- predict(fit, n.ahead = 10)
+on_log_scale <- dist_normal(mu = c(fc$pred), sigma = c(fc$se))
+forecasts <- exp(on_log_scale)
+forecasts[1:3]
+```
+
+The mean on the logarithmic scale is also the median, so transforming it gives the median number of lynx, not the mean.
+In @fig-lynx, the means are between `{r} sprintf("%.0f%%", 100 * min(mean(forecasts) / median(forecasts) - 1))` and `{r} sprintf("%.0f%%", 100 * max(mean(forecasts) / median(forecasts) - 1))` larger than the medians.
+Which one to use depends on the purpose: the mean of a total is the sum of the means, but the medians do not add up in the same way.
+
+```{r}
+#| label: fig-lynx
+#| code-fold: true
+#| fig-asp: 0.55
+#| fig-cap: >-
+#|   Lynx trapped each year from 1901 to 1934 (black), with the medians (green) and means (vermilion) of the forecast distributions for the next ten years.
+#|   The shaded area contains the middle 80% of each distribution.
+#| fig-alt: >-
+#|   A line graph with three peaks about ten years apart, followed by forecasts that fall to a low point around 1939 and then rise again.
+#|   The line for the means is always above the line for the medians.
+#|   The shaded area extends much further above the lines than below.
+
+library(ggplot2)
+
+intervals <- hilo(forecasts, 80)
+future <- data.frame(
+  year = 1935:1944,
+  lower = intervals$lower,
+  upper = intervals$upper,
+  number = c(median(forecasts), mean(forecasts)),
+  Forecast = rep(c("Median", "Mean"), each = 10)
+)
+data.frame(year = 1821:1934, number = c(lynx)) |>
+  subset(year > 1900) |>
+  ggplot(aes(year, number)) +
+  geom_ribbon(
+    aes(ymin = lower, ymax = upper),
+    data = subset(future, Forecast == "Mean"),
+    fill = "#56B4E9",
+    alpha = 0.4
+  ) +
+  geom_line() +
+  geom_line(aes(colour = Forecast), data = future, linewidth = 0.8) +
+  scale_colour_manual(values = c(Mean = "#D55E00", Median = "#009E73")) +
+  labs(x = "Year", y = "Lynx trapped")
+```
+
+```{r}
+#| label: check-lynx
+#| include: false
+
+stopifnot(
+  median(on_log_scale) == mean(on_log_scale),
+  all.equal(median(forecasts), exp(c(fc$pred))),
+  which.min(median(forecasts)) == 5,
+  Box.test(fit$resid, lag = 20, type = "Ljung-Box", fitdf = 11)$p.value > 0.05,
+  shapiro.test(fit$resid)$p.value > 0.05
+)
+```
+
+The logarithm is one of the **Box–Cox transformations** [@BoxCox1964], proposed by the British statisticians George Box (1919–2013) and David Cox (1924–2022).
+For $x > 0$, these are
+$$
+  w = \begin{cases}
+    (x^\lambda - 1)/\lambda & \text{if } \lambda \ne 0, \\
+    \log x                  & \text{if } \lambda = 0.
+  \end{cases}
+$$
+For most values of $\lambda$, the distribution on the original scale has no name, so `dist_transformed()` is needed.
+The transformation is now the function that converts forecasts back to the original scale, and the inverse is the Box–Cox transformation.
+
+```{r}
+#| label: box-cox
+
+lambda <- 0.2
+box_cox <- \(x) (x^lambda - 1) / lambda
+back_transform <- \(w) (lambda * w + 1)^(1 / lambda)
+
+fc <- predict(ar(box_cox(lynx)), n.ahead = 10)
+on_new_scale <- dist_normal(mu = c(fc$pred), sigma = c(fc$se))
+forecasts <- dist_transformed(on_new_scale, back_transform, box_cox)
+
+last <- forecasts[10]
+median(last)
+mean(last)
+expectation(on_new_scale[10], back_transform)
+```
+
+```{r}
+#| label: check-box-cox
+#| include: false
+
+error <- 1 - mean(last) / expectation(on_new_scale[10], back_transform)
+stopifnot(error > 0, error < 0.05)
+# lambda * w + 1 is almost certain to be positive
+stopifnot(all(cdf(on_new_scale, -1 / lambda) < 1e-4))
+```
+
+The median is exact, and the mean from `mean()` is `{r} sprintf("%.1f%%", 100 * error)` too small.
+The **fable** package represents forecasts in the same way, so its forecast means use the same approximation, known as a **bias adjustment** [@HyndmanAthanasopoulos2021].
+For $\lambda \ne 0$, the Normal distribution can only be an approximation, because $\lambda w + 1$ must be positive.
+Here, the probability that $\lambda w + 1$ is negative is negligible.
+
+## Notes {#notes}
+
+**Common mistakes.**
+
+- Leaving out the Jacobian, so that the density of $Y$ does not have an area of 1.
+- Comparing the likelihoods of models for $x$ and for $\log x$ without including the Jacobian of each observation.
+  The two densities are for different variables.
+- Treating a back-transformed mean as the mean on the original scale.
+
+**Law of the unconscious statistician.** This is a name for the first integral under [Mean and variance](#mean-variance), because the result is a theorem, but is often used as though it were the definition of the mean of $Y$.
+
+**Further reading.** @HyndmanAthanasopoulos2021 discuss forecasts from transformed data.
