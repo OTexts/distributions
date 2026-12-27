@@ -1375,3 +1375,90 @@ export function geometricLimit({ Plot, Inputs }) {
     );
   });
 }
+
+// ---- The sum of squares of independent standard Normal variables ----
+
+export function sumsOfSquares({ Plot, Inputs }) {
+  const { pdf } = distributions["chi-squared"];
+  const df = Inputs.range([1, 10], { value: 3, step: 1, label: "Number of variables ν" });
+  let sums = [];
+  let latest = [];
+  // The Box-Muller transform
+  const normal = () =>
+    Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+  const add = (count) => {
+    for (let i = 0; i < count; i++) {
+      latest = Array.from({ length: df.value }, normal);
+      sums.push(latest.reduce((sum, z) => sum + z * z, 0));
+    }
+  };
+  const restart = () => {
+    sums = [];
+    latest = [];
+  };
+  const buttons = Inputs.button(
+    [
+      ["Simulate once", (n) => (add(1), n + 1)],
+      ["Simulate 1000 times", (n) => (add(1000), n + 1)],
+      ["Start again", (n) => (restart(), n + 1)],
+    ],
+    { value: 0 }
+  );
+  df.addEventListener("input", restart); // earlier sums had a different number
+
+  return figure([df, buttons], (plots, summary) => {
+    const nu = df.value;
+    const { width, height } = plotSize(plots);
+    const variables = themedPlot(Plot, {
+      width,
+      height: 90,
+      ariaLabel: "Values of the Normal variables in the latest simulation",
+      x: { domain: [-4, 4], label: "Value of each Normal variable" },
+      marks: [
+        Plot.ruleX([0], { stroke: colours.reference }),
+        Plot.dot(latest, { x: (d) => d, y: () => 0, r: 6, fill: colours.event, clip: true }),
+      ],
+    });
+    const upper = 30;
+    const n = sums.length;
+    const counts = Array(upper).fill(0);
+    sums.forEach((x) => {
+      if (x < upper) counts[Math.floor(x)]++;
+    });
+    const bins = counts.map((count, i) => ({ x1: i, x2: i + 1, y: count / Math.max(n, 1) }));
+    const histogram = themedPlot(Plot, {
+      width,
+      height,
+      ariaLabel: "Histogram of the simulated sums of squares",
+      ariaDescription: `${n} simulations, with the Chi-squared density with ${nu} degrees of freedom`,
+      x: { domain: [0, upper], label: "Sum of squares" },
+      y: { domain: [0, nu === 1 ? 0.8 : nu === 2 ? 0.55 : 0.28], label: "Density" },
+      marks: [
+        Plot.rect(bins, {
+          x1: "x1",
+          x2: "x2",
+          y1: 0,
+          y2: "y",
+          fill: colours.area,
+          fillOpacity: 0.6,
+          shapeRendering: "crispEdges",
+          clip: true,
+        }),
+        line(Plot, curve((x) => pdf(x, { df: nu }), [0, upper]), colours.curve),
+      ],
+    });
+    plots.replaceChildren(variables, histogram);
+    summary.replaceChildren(
+      item(
+        lineKey(colours.curve),
+        `Chi-squared with ${nu} degree${nu === 1 ? "" : "s"} of freedom`
+      ),
+      ...(n === 0
+        ? [item("Press a button to simulate.")]
+        : [
+            item(`Latest sum of squares ${format(sums[n - 1])}`),
+            item(`Mean of ${n} simulation${n === 1 ? "" : "s"} ${format(sums.reduce((a, b) => a + b) / n)}`),
+          ])
+    );
+  });
+}

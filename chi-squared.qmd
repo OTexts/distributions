@@ -1,3 +1,507 @@
 # Chi-squared distribution {#sec-chi-squared .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("chi-squared"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Chi-squared distribution describes the sum of the squares of independent standard [Normal](normal.qmd) variables.
+Many statistics measure variation or lack of fit by a sum of squares, so the distribution appears throughout statistical inference: in confidence intervals for a variance, tests of goodness of fit, tests of independence in contingency tables, and likelihood ratio tests.
+The distribution is rarely used as a model for data.
+We refer to a Chi-squared distribution with $\nu > 0$ degrees of freedom as $\chi^2_\nu$.
+Other names are the chi-square distribution, and the **central** Chi-squared distribution, to distinguish it from the [noncentral version](#noncentral).
+
+## Density
+
+@fig-chi-squared-density shows the density for any degrees of freedom $\nu$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+df <- 4
+dist <- dist_chisq(df)
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean(dist), median(dist), max(0, df - 2))
+)
+ggplot() +
+  geom_vline(
+    aes(xintercept = x, colour = name),
+    data = averages,
+    linewidth = 0.8
+  ) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(0, quantile(dist, 0.995)),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, sumsOfSquares} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-chi-squared-density
+//| echo: false
+//| fig-cap: "Density of the Chi-squared distribution, with its mean, median and mode."
+
+explorer({Plot, Inputs}, spec)
+```
+
+The **degrees of freedom** $\nu$ are the only parameter, and need not be an integer.
+
+- If $\nu < 2$, the density is unbounded at zero and always decreasing.
+- If $\nu = 2$, the distribution is [Exponential](exponential.qmd) with rate $1/2$.
+- If $\nu > 2$, the density starts at zero and rises to a single peak at $\nu - 2$.
+  As $\nu$ increases, the centre and spread both increase, and the density becomes more symmetric.
+
+The table gives quantiles that are often used in tests and confidence intervals.
+
+| $\nu$ | $Q(0.025)$ | $Q(0.05)$ | $Q(0.95)$ | $Q(0.975)$ | $Q(0.99)$ |
+|   --: |        --: |       --: |       --: |        --: |       --: |
+|     1 |      0.001 |     0.004 |     3.841 |      5.024 |     6.635 |
+|     2 |      0.051 |     0.103 |     5.991 |      7.378 |     9.210 |
+|     3 |      0.216 |     0.352 |     7.815 |      9.348 |    11.345 |
+|     4 |      0.484 |     0.711 |     9.488 |     11.143 |    13.277 |
+|     5 |      0.831 |     1.145 |    11.070 |     12.833 |    15.086 |
+|    10 |      3.247 |     3.940 |    18.307 |     20.483 |    23.209 |
+|    30 |     16.791 |    18.493 |    43.773 |     46.979 |    50.892 |
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("chi-squared")
+```
+:::
+
+## Using distributional
+
+Create a Chi-squared distribution with `dist_chisq()`.
+A second argument, `ncp`, gives the [noncentral Chi-squared distribution](#noncentral), but is not shown when the distribution is printed.
+
+```{r}
+#| label: create
+
+dist_chisq(df = 4)
+dist_chisq(df = 4, ncp = 3)
+```
+
+The p-value of a test is usually an upper tail probability, which is found by setting `tail = "upper"`.
+
+```{r}
+#| label: p-value
+
+cdf(dist_chisq(df = 4), 9.488, tail = "upper")
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_chisq(df = 4)
+mean(dist)
+variance(dist)
+quantile(dist, p = c(0.025, 0.5, 0.975))
+generate(dist, 5)
+```
+
+## Parameterisations
+
+The degrees of freedom are the parameter in all common software.
+In applications, the variable is often multiplied by an unknown variance $\sigma^2$.
+
+| Variable, where $X \sim \chi^2_\nu$ | Distribution                                                    | Mean           | Variance          |
+| :--                                 | :--                                                             | :--            | :--               |
+| Sum of squares, $\sigma^2X$         | $\text{Gamma}\big(\tfrac{\nu}{2}, \tfrac{1}{2\sigma^2}\big)$    | $\nu\sigma^2$  | $2\nu\sigma^4$    |
+| Mean square, $\sigma^2X/\nu$        | $\text{Gamma}\big(\tfrac{\nu}{2}, \tfrac{\nu}{2\sigma^2}\big)$  | $\sigma^2$     | $2\sigma^4/\nu$   |
+
+The $\text{Gamma}(\alpha, \beta)$ distributions in the table have shape $\alpha$ and [rate $\beta$](gamma.qmd#parameterisations).
+
+| Software           | Function                              | Noncentral version |
+| :--                | :--                                   | :--                |
+| **distributional** | `dist_chisq(df, ncp)`                 | `ncp`              |
+| Base R             | `dchisq(x, df, ncp)`                  | `ncp`              |
+| Stan               | `chi_square(nu)`                      | None               |
+| JAGS               | `dchisqr(k)`                          | `dnchisqr(k, delta)` |
+| SciPy              | `chi2(df)`                            | `ncx2(df, nc)`     |
+| Excel              | `CHISQ.DIST(x, deg_freedom, cumulative)` | None            |
+
+Excel truncates the degrees of freedom to an integer.
+
+## Where it comes from
+
+If $Z_1,\dots,Z_\nu$ are independent $\text{N}(0, 1)$ variables, then
+$$
+  X = Z_1^2 + \dots + Z_\nu^2 \sim \chi^2_\nu.
+$$
+So $X$ is the squared distance from the origin to a random point in $\nu$ dimensions with these coordinates.
+@fig-chi-squared-sums simulates these sums.
+
+```{r}
+#| label: sums-code
+#| code-fold: true
+#| message: false
+#| output: false
+
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+library(tidyr)
+
+df <- 3
+simulations <- expand_grid(simulation = 1:1000, i = 1:df) |>
+  mutate(z = generate(dist_normal(0, 1), n())[[1]])
+
+variables <- simulations |>
+  filter(simulation == 1000) |>
+  ggplot(aes(x = z, y = 0)) +
+  geom_vline(xintercept = 0) +
+  geom_point(size = 3, colour = "#E69F00") +
+  scale_y_continuous(breaks = NULL) +
+  coord_cartesian(xlim = c(-4, 4)) +
+  labs(x = "Value of each Normal variable", y = NULL)
+
+sums <- simulations |>
+  summarise(x = sum(z^2), .by = simulation) |>
+  ggplot(aes(x = x)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    binwidth = 1,
+    boundary = 0,
+    fill = "#56B4E9",
+    alpha = 0.6
+  ) +
+  geom_function(
+    fun = \(x) density(dist_chisq(df), x)[[1]],
+    xlim = c(0, 30),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  coord_cartesian(xlim = c(0, 30)) +
+  labs(x = "Sum of squares", y = "Density")
+
+variables / sums + plot_layout(heights = c(1, 4))
+```
+
+```{ojs}
+//| label: fig-chi-squared-sums
+//| echo: false
+//| fig-cap: "Simulated sums of squares of $\\nu$ independent standard Normal variables, with the $\\chi^2_\\nu$ density."
+
+sumsOfSquares({Plot, Inputs})
+```
+
+In many applications the variables being squared are related by linear constraints.
+The degrees of freedom are then the number of variables minus the number of independent constraints.
+These are the most common uses of the distribution.
+
+- **Sample variance.** For independent observations from $\text{N}(\mu, \sigma^2)$, the $n$ deviations $X_i - \bar{X}$ sum to zero, and
+  $$
+    \frac{1}{\sigma^2}\sum_{i=1}^n (X_i - \bar{X})^2 \sim \chi^2_{n-1}.
+  $$
+  The left side is $(n - 1)S^2/\sigma^2$, where $S^2$ is the sample variance, which gives a [confidence interval](normal.qmd#estimation) for $\sigma^2$.
+- **Regression.** In a linear regression with independent $\text{N}(0, \sigma^2)$ errors, the residual sum of squares divided by $\sigma^2$ has a Chi-squared distribution.
+  The degrees of freedom are $n$ minus the number of coefficients, if none of the explanatory variables is redundant.
+- **Goodness of fit.** Pearson's statistic compares observed counts $O_i$ with their expected values $E_i$ under a hypothesis:
+  $$
+    \sum_{i=1}^k \frac{(O_i - E_i)^2}{E_i}.
+  $$
+  When the hypothesis is true and the expected values are large, the distribution is approximately [$\chi^2_{k-1}$](multinomial.qmd) if the hypothesis specifies all the probabilities [@Pearson1900].
+  If $q$ parameters are estimated from the counts by maximum likelihood, there are $k - 1 - q$ degrees of freedom.
+- **Contingency tables.** To test whether the rows and columns of a table are independent, Pearson's statistic uses $E_i$ equal to the row total times the column total, divided by the overall total.
+  A table with $r$ rows and $c$ columns has $(r - 1)(c - 1)$ degrees of freedom [@Fisher1922a].
+- **Likelihood ratio tests.** The [likelihood ratio statistic](estimation.qmd#confidence-intervals) for $q$ parameters fixed at their true values has approximately a $\chi^2_q$ distribution in large samples [@Wilks1938].
+
+The results for the sample variance and regression are cases of a general result about a vector $\boldsymbol{Z}$ of $n$ independent $\text{N}(0, 1)$ variables.
+If $\boldsymbol{A}$ is a symmetric matrix, then $\boldsymbol{Z}^\top\boldsymbol{A}\boldsymbol{Z} \sim \chi^2_\nu$ if and only if $\boldsymbol{A}^2 = \boldsymbol{A}$ and $\boldsymbol{A}$ has rank $\nu \ge 1$.
+
+::: {.callout-note collapse="true"}
+## Derivation of the density
+
+For $\nu = 1$ and $x > 0$, $\text{P}(Z_1^2 \le x) = 2\Phi(\sqrt{x}) - 1$, where $\Phi$ is the standard Normal cdf.
+The derivative is
+$$
+  f(x) = \frac{\phi(\sqrt{x})}{\sqrt{x}} = \frac{1}{\sqrt{2\pi}}\,x^{-1/2}e^{-x/2},
+$$
+where $\phi$ is the standard Normal density.
+This is the [Gamma](gamma.qmd) density with shape $1/2$ and rate $1/2$, because $\Gamma(\tfrac12) = \sqrt{\pi}$.
+The sum of $\nu$ independent Gamma variables with the same rate is a [Gamma variable](gamma.qmd#properties) with shape equal to the sum of their shapes, so $X \sim \text{Gamma}(\nu/2, 1/2)$, with density
+$$
+  f(x) = \frac{1}{2^{\nu/2}\,\Gamma(\nu/2)}\,x^{\nu/2-1}e^{-x/2}.
+$$
+Any $\nu > 0$ gives a valid density.
+:::
+
+## Properties
+
+The Chi-squared distribution is a [Gamma distribution](gamma.qmd#properties) with a fixed rate, so results for the Gamma apply.
+
+**Sums and differences.** The sum of independent Chi-squared variables is Chi-squared, and the degrees of freedom are added.
+Conversely, if $X \sim \chi^2_\nu$ is the sum of two independent variables, and one of them has a $\chi^2_{\nu_1}$ distribution with $\nu_1 < \nu$, then the other has a $\chi^2_{\nu-\nu_1}$ distribution.
+Analysis of variance depends on splitting a sum of squares in this way.
+**Cochran's theorem** gives the condition for the parts to be independent [@Cochran1934].
+If $\sum_{i=1}^n Z_i^2$, for independent $\text{N}(0, 1)$ variables, is the sum of several quadratic forms in $Z_1,\dots,Z_n$, then the forms are independent Chi-squared variables if and only if their ranks add to $n$.
+The rank of each form is its degrees of freedom.
+William Cochran (1909–1980) was a Scottish-born statistician who worked mostly in the United States.
+
+[**Integer degrees of freedom.**]{#integer-df} When $\nu$ is even, the survival function is the [Poisson](poisson.qmd) probability of fewer than $\nu/2$ events when the mean is $x/2$:
+$$
+  S(x) = e^{-x/2}\sum_{j=0}^{\nu/2-1} \frac{(x/2)^j}{j!}.
+$$
+When $\nu$ is odd, the cdf involves the standard Normal cdf $\Phi$.
+
+| $\nu$ | $F(x)$                                              | $Q(p)$                                      |
+| :--   | :--                                                 | :--                                         |
+| 1     | $2\Phi(\sqrt{x}) - 1$                               | $\{\Phi^{-1}(\tfrac{1 + p}{2})\}^2$         |
+| 2     | $1 - e^{-x/2}$                                      | $-2\log(1 - p)$                             |
+| 3     | $2\Phi(\sqrt{x}) - 1 - \sqrt{2x/\pi}\,e^{-x/2}$     | No closed form                              |
+| 4     | $1 - (1 + \tfrac{x}{2})e^{-x/2}$                    | No closed form                              |
+
+: {tbl-colwidths="[10,50,40]"}
+
+[**Normal approximations.**]{#approximations} The distribution approaches the Normal as $\nu$ increases, but slowly, because the skewness is $\sqrt{8/\nu}$.
+The square root of $X$ is closer to Normal than $X$ itself, and the cube root is closer still [@WilsonHilferty1931].
+The table uses three approximations to find the 0.95 quantile of $\chi^2_{10}$, which is 18.31.
+
+| Approximately $\text{N}(0, 1)$                                          | $Q(0.95)$ if $\nu = 10$ |
+| :--                                                                     | --:                     |
+| $(X - \nu)/\sqrt{2\nu}$                                                 | 17.36                   |
+| $\sqrt{2X} - \sqrt{2\nu - 1}$                                           | 18.02                   |
+| $\big\{(X/\nu)^{1/3} - 1 + \tfrac{2}{9\nu}\big\}\big/\sqrt{\tfrac{2}{9\nu}}$ | 18.29              |
+
+## Noncentral, chi and weighted versions {#variations}
+
+[**Noncentral Chi-squared.**]{#noncentral} If $Y_i \sim \text{N}(\mu_i, 1)$ are independent for $i = 1,\dots,\nu$, then $\sum_i Y_i^2$ has a noncentral Chi-squared distribution with **noncentrality parameter** $\lambda = \sum_i \mu_i^2$.
+Some authors define the parameter as $\lambda/2$.
+The distribution is a [mixture](mixtures.qmd), with $\nu + 2J$ degrees of freedom where $J \sim \text{Poisson}(\lambda/2)$, which allows any $\nu > 0$ and gives the density
+$$
+  f(x) = \sum_{j=0}^\infty \frac{e^{-\lambda/2}(\lambda/2)^j}{j!}\,f_{\nu+2j}(x),
+$$
+where $f_\nu$ is the $\chi^2_\nu$ density.
+The cumulants are $2^{r-1}(r - 1)!\,(\nu + r\lambda)$, so
+$$
+  \begin{aligned}
+    \text{mean}     & = \nu + \lambda, \\
+    \text{variance} & = 2(\nu + 2\lambda), \\
+    \text{skewness} & = \frac{\sqrt{8}\,(\nu + 3\lambda)}{(\nu + 2\lambda)^{3/2}}, \\
+    \text{excess kurtosis} & = \frac{12(\nu + 4\lambda)}{(\nu + 2\lambda)^2}.
+  \end{aligned}
+$$
+The sum of independent noncentral Chi-squared variables is noncentral Chi-squared, and both parameters are added.
+As @fig-noncentral shows, increasing $\lambda$ moves the distribution to the right and spreads it out.
+
+```{r}
+#| label: fig-noncentral
+#| code-fold: true
+#| message: false
+#| fig-cap: "Densities of noncentral Chi-squared distributions with 4 degrees of freedom and noncentrality parameter $\\lambda$. The central distribution has $\\lambda = 0$."
+#| fig-alt: >-
+#|   Four density curves, each starting at zero and rising to a single peak.
+#|   As the noncentrality parameter increases from 0 (black) to 2 (light blue), 6 (dark blue) and 12 (orange), the peak moves to the right and becomes lower, and the curve becomes wider.
+
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+
+expand_grid(ncp = c(0, 2, 6, 12), x = seq(0, 40, by = 0.1)) |>
+  mutate(density = density(dist_chisq(4, ncp[1]), x)[[1]], .by = ncp) |>
+  ggplot(aes(x = x, y = density, colour = factor(ncp))) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c("#000000", "#56B4E9", "#0072B2", "#E69F00")) +
+  labs(y = "Density f(x)", colour = "λ")
+```
+
+The main use is to find the power of a Chi-squared test.
+If a goodness of fit test uses probabilities $p_i$, but the true probabilities are $q_i$ and are not very different, then Pearson's statistic has approximately a noncentral distribution with $\lambda = n\sum_i (q_i - p_i)^2/p_i$.
+For example, suppose that a die is thrown 100 times to test whether it is fair, but the probability of a six is 0.25, and the other faces are equally likely.
+
+```{r}
+#| label: power
+
+fair <- rep(1 / 6, 6)
+biased <- c(rep(0.15, 5), 0.25)
+ncp <- 100 * sum((biased - fair)^2 / fair)
+critical <- quantile(dist_chisq(5), 0.95)
+cdf(dist_chisq(5, ncp), critical, tail = "upper")
+```
+
+A test at the 5% level would detect the bias with a probability of about 0.36.
+
+[**Chi.**]{#chi} The square root of a $\chi^2_\nu$ variable has a **chi distribution**, with density
+$$
+  f(x) = \frac{x^{\nu-1}e^{-x^2/2}}{2^{\nu/2-1}\,\Gamma(\nu/2)}, \qquad x > 0,
+$$
+mean $m = \sqrt{2}\,\Gamma(\tfrac{\nu+1}{2})/\Gamma(\tfrac{\nu}{2})$ and variance $\nu - m^2$.
+With one degree of freedom, this is the standard [half-Normal](normal.qmd#variations) distribution, and with two, the [Rayleigh distribution](rayleigh.qmd) with scale 1.
+The sample standard deviation of $n$ observations from $\text{N}(\mu, \sigma^2)$ is $\sigma/\sqrt{n - 1}$ times a chi variable with $n - 1$ degrees of freedom.
+Its mean is less than $\sigma$, by 6% when $n = 5$.
+
+[**Maxwell.**]{#maxwell} If the three components of a velocity are independent $\text{N}(0, \sigma^2)$ variables, the speed is $\sigma$ times a chi variable with three degrees of freedom.
+The **Maxwell distribution** of the speed, also called Maxwell–Boltzmann, has density
+$$
+  f(x) = \sqrt{\frac{2}{\pi}}\,\frac{x^2}{\sigma^3}\,e^{-x^2/(2\sigma^2)}, \qquad x > 0,
+$$
+mean $2\sigma\sqrt{2/\pi}$, mode $\sigma\sqrt{2}$ and variance $\sigma^2(3 - 8/\pi)$.
+The Scottish physicist James Clerk Maxwell (1831–1879) derived the distribution for the speeds of molecules in a gas [@Maxwell1860].
+For nitrogen at 20°C, $\sigma$ is about 295 metres per second, and half the molecules have speeds between these [quantiles](transformed.qmd).
+
+```{r}
+#| label: maxwell
+
+speed <- 295 * sqrt(dist_chisq(3))
+quantile(speed, c(0.25, 0.75))
+```
+
+[**Weighted sums.**]{#weighted} A sum $\sum_i w_iX_i$ of independent $X_i \sim \chi^2_{\nu_i}$ with unequal weights $w_i > 0$ does not have a Chi-squared or Gamma distribution.
+The usual approximation is $a\chi^2_b$, where $a$ and $b$ are chosen to match the mean and variance [@Satterthwaite1946]:
+$$
+  a = \frac{\sum_i w_i^2\nu_i}{\sum_i w_i\nu_i}, \quad
+  b = \frac{\left( \sum_i w_i\nu_i \right)^2}{\sum_i w_i^2\nu_i}.
+$$
+The fractional degrees of freedom in a [*t* test](student-t.qmd) with unequal variances come from this approximation.
+
+## Related distributions
+
+In this table, $X \sim \chi^2_\nu$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("chi-squared")
+```
+
+## Estimation {#estimation}
+
+The degrees of freedom are nearly always known, because they come from the number of observations and constraints.
+When $\nu$ is unknown, the maximum likelihood estimate from independent observations $x_1,\dots,x_n$ is the unique solution of
+$$
+  \psi(\hat\nu/2) = \frac{1}{n}\sum_{i=1}^n \log(x_i/2),
+$$
+where $\psi$ is the digamma function.
+The variance of $\hat\nu$ is approximately $4/\{n\psi'(\nu/2)\}$ in [large samples](estimation.qmd#fisher-information).
+The sample mean is a simpler unbiased estimator of $\nu$, but its variance, $2\nu/n$, is always larger.
+If the data are a Chi-squared variable multiplied by an unknown constant, fit a [Gamma distribution](gamma.qmd#maximum-likelihood).
+
+## Example: unusual penguins
+
+If a vector of $k$ measurements has a [Multivariate Normal distribution](multivariate-normal.qmd), its squared Mahalanobis distance from the mean has a $\chi^2_k$ distribution.
+The distances can therefore show which observations are unusual when all their measurements are considered together.
+The `penguins` data in R contain four measurements of three species from islands near Palmer Station, Antarctica [@Gorman2014]: the length and depth of the bill, the length of the flipper, and the body mass.
+
+```{r}
+#| label: penguins
+#| message: false
+
+library(dplyr)
+library(tidyr)
+
+distances <- penguins |>
+  select(species, bill_len, bill_dep, flipper_len, body_mass) |>
+  drop_na() |>
+  mutate(
+    distance = mahalanobis(
+      pick(everything()),
+      colMeans(pick(everything())),
+      cov(pick(everything()))
+    ),
+    .by = species
+  )
+distances |>
+  slice_max(distance, n = 3)
+```
+
+```{r}
+#| label: penguin-numbers
+#| include: false
+
+n <- nrow(distances)
+largest <- slice_max(distances, distance)
+expected <- n * cdf(dist_chisq(4), largest$distance, tail = "upper")
+beyond <- sum(distances$distance > quantile(dist_chisq(4), 0.95))
+chinstrap <- filter(distances, species == "Chinstrap")
+median_flipper <- median(chinstrap$flipper_len)
+others <- filter(distances, distance < max(distance))
+stopifnot(
+  nrow(largest) == 1,
+  largest$species == "Chinstrap",
+  largest$bill_len == max(chinstrap$bill_len),
+  largest$flipper_len <= quantile(chinstrap$flipper_len, 0.1),
+  expected < 0.02,
+  # The rest are consistent with the distribution
+  abs(beyond - 0.05 * n) < 5,
+  ks.test(others$distance, "pchisq", 4)$p.value > 0.2,
+  max(others$distance) < quantile(dist_chisq(4), 1 - 0.1 / n)
+)
+```
+
+@fig-penguin-distances plots the ordered distances of each species against the matching quantiles of $\chi^2_4$.
+
+```{r}
+#| label: fig-penguin-distances
+#| code-fold: true
+#| fig-asp: 0.45
+#| fig-cap: "Squared Mahalanobis distances of penguins from the mean of their species, plotted against the quantiles of $\\chi^2_4$. The line shows equal values."
+#| fig-alt: >-
+#|   Three scatterplots, one for each species, of the ordered squared distances against Chi-squared quantiles, each with a diagonal line.
+#|   Nearly all the points are close to the line.
+#|   The exception is one Chinstrap penguin at the top right of its panel, with a distance of about 26, far above the line.
+
+library(ggplot2)
+
+distances |>
+  reframe(
+    distance = sort(distance),
+    expected = quantile(dist_chisq(4), ppoints(n()))[[1]],
+    .by = species
+  ) |>
+  ggplot(aes(x = expected, y = distance)) +
+  geom_abline() +
+  geom_point(colour = "#E69F00", size = 1) +
+  facet_wrap(vars(species)) +
+  labs(x = expression("Quantile of " * chi[4]^2), y = "Squared distance")
+```
+
+The distribution fits well, although the means and covariance matrices are estimated from the same penguins.
+Of the `{r} n` penguins with complete measurements, `{r} beyond` have a distance greater than the 0.95 quantile, compared with `{r} round(0.05 * n)` expected.
+One Chinstrap penguin is far from the line, with a distance of `{r} sprintf("%.1f", largest$distance)`.
+The expected number of distances this large is `{r} sprintf("%.3f", expected)`.
+This penguin has the longest bill of its species, `{r} sprintf("%.0f", largest$bill_len)` mm, but a flipper of `{r} largest$flipper_len` mm, when the median is `{r} median_flipper` mm.
+
+## Notes
+
+- [**Name.**]{#name} The name comes from the notation of the English statistician Karl Pearson (1857–1936), who wrote the exponent of the Multivariate Normal density as $-\tfrac12\chi^2$, using the Greek letter chi.
+  @Pearson1900 found the probability that $\chi^2$ exceeds an observed value, and used the result to test goodness of fit.
+  The distribution was already known [@Sheynin2017].
+  The French statistician Irenée-Jules Bienaymé (1796–1878) derived it in 1852, and the German physicist Ernst Abbe (1840–1905) in 1863.
+  The German geodesist Friedrich Robert Helmert (1843–1917) gave the distribution without proof in 1875, then derived it in 1876 in work on the sample variance.
+- **Degrees of freedom.** Pearson did not reduce the degrees of freedom when the expected values are calculated from the data.
+  The British statistician Ronald Fisher (1890–1962) corrected the test for contingency tables [@Fisher1922a].
+- **Small expected values.** Pearson's statistic is discrete, so the Chi-squared approximation is poor when the expected values are small.
+- **Upper tail.** Tests usually use only the upper tail, because a small sum of squares shows a good fit.
+- [**Numerical care.**]{#numerical-care} For large $x$, `1 - cdf(dist, x)` loses accuracy and is eventually zero, but `cdf(dist, x, tail = "upper")` is accurate.
+- **Further reading.** @JohnsonKotzBalakrishnan1994 give a comprehensive account, and @JohnsonKotzBalakrishnan1995 cover the noncentral version.

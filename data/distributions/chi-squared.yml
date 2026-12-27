@@ -1,0 +1,177 @@
+# See README.md in this folder for the fields
+
+name: Chi-squared
+title: Chi-squared distribution
+aliases: [Chi-square distribution, Central chi-squared distribution]
+part: Univariate continuous
+constructor: dist_chisq
+notation: '\chi^2_\nu'
+parameters:
+  - name: df
+    symbol: '\nu'
+    label: ν
+    title: Degrees of freedom
+    domain: '\nu > 0'
+    range: [1, 30]
+    step: 1
+    default: 4
+support:
+  tex: 'x \in (0, \infty)'
+  lower: 0
+  upper: .inf
+facts:
+  density:
+    tex: 'f(x) = \dfrac{1}{2^{\nu/2}\,\Gamma(\nu/2)}\, x^{\nu/2-1} e^{-x/2}'
+    r: x^(df / 2 - 1) * exp(-x / 2) / (2^(df / 2) * gamma(df / 2))
+  cdf:
+    tex: 'F(x) = \dfrac{\gamma(\nu/2, x/2)}{\Gamma(\nu/2)}'
+    note: 'where $\gamma(a, z) = \int_0^z t^{a-1}e^{-t}\,dt$ is the lower incomplete gamma function. It is simpler [when $\nu$ is small or even](#integer-df)'
+    r: 1 - expint::gammainc(df / 2, x / 2) / gamma(df / 2)
+  quantile:
+    tex: null
+    note: 'except when [$\nu$ is 1 or 2](#integer-df)'
+  mean:
+    tex: '\nu'
+    r: df
+  median:
+    tex: null
+    note: 'but it lies between $\nu - \tfrac23$ and $\nu$'
+  mode:
+    tex: '\nu - 2'
+    when: '\nu \ge 2'
+    note: 'The density decreases from $x = 0$ when $\nu < 2$.'
+    r: df - 2
+    r_when: df >= 2
+  variance:
+    tex: '2\nu'
+    r: 2 * df
+  skewness:
+    tex: '\sqrt{8/\nu}'
+    r: sqrt(8 / df)
+  kurtosis:
+    tex: '12/\nu'
+    r: 12 / df
+  entropy:
+    tex: '\tfrac{\nu}{2} + \log\left\{ 2\,\Gamma(\tfrac{\nu}{2}) \right\} + (1 - \tfrac{\nu}{2})\,\psi(\tfrac{\nu}{2})'
+    note: 'where $\psi$ is the digamma function'
+    r: df / 2 + log(2 * gamma(df / 2)) + (1 - df / 2) * digamma(df / 2)
+  moment:
+    tex: '\dfrac{2^r\,\Gamma(\nu/2 + r)}{\Gamma(\nu/2)}'
+    when: 'r > -\nu/2'
+    r: 2^r * gamma(df / 2 + r) / gamma(df / 2)
+  cumulant:
+    tex: '2^{r-1}(r - 1)!\,\nu'
+    note: 'for $r = 1, 2, \dots$'
+    r: 2^(r - 1) * factorial(r - 1) * df
+  mgf:
+    tex: 'M(t) = (1 - 2t)^{-\nu/2}'
+    when: 't < \tfrac12'
+    r: (1 - 2 * t)^(-df / 2)
+    r_t: 0.15
+  cf:
+    tex: '\varphi(t) = (1 - 2it)^{-\nu/2}'
+    r: (1 - 2i * t)^(-df / 2)
+    r_t: 0.3
+  survival:
+    tex: 'S(x) = \dfrac{\Gamma(\nu/2, x/2)}{\Gamma(\nu/2)}'
+    note: 'where $\Gamma(a, z) = \int_z^\infty t^{a-1}e^{-t}\,dt$ is the upper incomplete gamma function'
+    r: expint::gammainc(df / 2, x / 2) / gamma(df / 2)
+related:
+  - to: normal
+    type: Sum of squares
+    text: 'If $Z_1,\dots,Z_\nu$ are independent $\text{N}(0, 1)$ variables, then $\sum_i Z_i^2 \sim \chi^2_\nu$.'
+    # Add one more squared Normal variable, U^2, to X
+    lhs: sapply(x, \(z) quad(\(u) 2 * cdf1(X, z - u^2) * stats::dnorm(u), 0, sqrt(z)))
+    rhs: cdf1(dist_chisq(df + 1), x)
+  - to: multivariate-normal
+    name: Multivariate Normal
+    type: Quadratic form
+    text: 'If $\boldsymbol{X}$ has a Multivariate Normal distribution with $k$ variables, mean $\boldsymbol{\mu}$ and non-singular covariance matrix $\boldsymbol{\Sigma}$, then $(\boldsymbol{X} - \boldsymbol{\mu})^\top\boldsymbol{\Sigma}^{-1}(\boldsymbol{X} - \boldsymbol{\mu}) \sim \chi^2_k$.'
+    # The form is at most c in an ellipse with area c * pi * sqrt(det(Sigma)). Here c = 2
+    lhs: pi * sqrt(det(matrix(c(4, 1, 1, 2), 2))) * dens1(dist_multivariate_normal(list(c(0, 0)), list(matrix(c(4, 1, 1, 2), 2))), rbind(c(sqrt(8), sqrt(8) / 4)))
+    rhs: dens1(dist_chisq(2), 2)
+  - to: chi-squared
+    type: Sum
+    text: 'If $Y \sim \chi^2_{\nu_2}$ is independent of $X$, then $X + Y \sim \chi^2_{\nu + \nu_2}$.'
+    lhs: sapply(x, \(z) quad(\(y) cdf1(X, z - y) * dens1(dist_chisq(3), y), 0, z))
+    rhs: cdf1(dist_chisq(df + 3), x)
+  - to: gamma
+    type: Special case
+    text: '$\chi^2_\nu$ is $\text{Gamma}(\nu/2, 1/2)$, so if $c > 0$, then $cX \sim \text{Gamma}(\tfrac{\nu}{2}, \tfrac{1}{2c})$.'
+    lhs: cdf1(X, x / 2.5)
+    rhs: cdf1(dist_gamma(df / 2, 1 / 5), x)
+  - to: exponential
+    type: Special case
+    text: '$\chi^2_2$ is $\text{Exponential}(1/2)$.'
+    lhs: cdf1(dist_chisq(2), x)
+    rhs: cdf1(dist_exponential(1 / 2), x)
+  - to: uniform
+    type: Transformation
+    text: 'If $U_1,\dots,U_n$ are independent $\text{Uniform}(0, 1)$ variables, then $-2\sum_i \log U_i \sim \chi^2_{2n}$.'
+    # Add one more, -2 * log(U), to X
+    lhs: sapply(x, \(z) quad(\(u) cdf1(X, z + 2 * log(u)), exp(-z / 2), 1))
+    rhs: cdf1(dist_chisq(df + 2), x)
+  - to: laplace
+    type: Transformation
+    text: 'If $Y \sim \text{Laplace}(\mu, \sigma)$, then $2\lvert Y - \mu\rvert/\sigma \sim \chi^2_2$.'
+    lhs: cdf1(dist_laplace(1, 3), 1 + 3 * x / 2) - cdf1(dist_laplace(1, 3), 1 - 3 * x / 2)
+    rhs: cdf1(dist_chisq(2), x)
+  - to: beta
+    type: Ratio
+    text: 'If $Y \sim \chi^2_{\nu_2}$ is independent of $X$, then $X/(X + Y) \sim \text{Beta}(\tfrac{\nu}{2}, \tfrac{\nu_2}{2})$.'
+    lhs: sapply(p, \(q) quad(\(y) cdf1(X, y * q / (1 - q)) * dens1(dist_chisq(3), y), 0, Inf))
+    rhs: cdf1(dist_beta(df / 2, 3 / 2), p)
+  - to: f
+    name: F
+    type: Ratio
+    text: 'If $Y \sim \chi^2_{\nu_2}$ is independent of $X$, then $\dfrac{X/\nu}{Y/\nu_2} \sim \text{F}(\nu, \nu_2)$.'
+    lhs: sapply(1:3, \(z) quad(\(y) cdf1(X, y * z * df / 3) * dens1(dist_chisq(3), y), 0, Inf))
+    rhs: cdf1(dist_f(df, 3), 1:3)
+  - to: f
+    name: F
+    type: Limit
+    text: 'If $Y \sim \text{F}(\nu, \nu_2)$, then $\nu Y$ converges to $\chi^2_\nu$ as $\nu_2 \to \infty$.'
+    lhs: cdf1(dist_f(df, 1e8), x / df)
+    rhs: cdf1(X, x)
+  - to: student-t
+    name: Student's *t*
+    type: Ratio
+    text: 'If $Z \sim \text{N}(0, 1)$ is independent of $X$, then $Z/\sqrt{X/\nu} \sim t_\nu$.'
+    lhs: sapply(1:3, \(z) quad(\(u) 2 * u * stats::pnorm(z * u / sqrt(df)) * dens1(X, u^2), 0, Inf)) # X = u^2
+    rhs: cdf1(dist_student_t(df), 1:3)
+  - to: inverse-gamma
+    name: Inverse Gamma
+    type: Transformation
+    text: '$1/X$ has an Inverse Gamma distribution with shape $\nu/2$ and *scale* $1/2$, also called an inverse Chi-squared distribution.'
+    lhs: 1 - cdf1(X, 1 / x)
+    rhs: cdf1(dist_inverse_gamma(df / 2, scale = 1 / 2), x)
+  - to: poisson
+    type: Tail probability
+    text: 'If $\nu$ is even and $N \sim \text{Poisson}(x/2)$, then $\text{P}(X > x) = \text{P}(N < \nu/2)$.'
+    lhs: 1 - cdf1(dist_chisq(2 * ceiling(df)), x)
+    rhs: sapply(x, \(z) cdf1(dist_poisson(z / 2), ceiling(df) - 1))
+  - to: multinomial
+    type: Limit
+    text: 'If $(Y_1,\dots,Y_k)$ has a Multinomial distribution with size $n$ and probabilities $p_1,\dots,p_k$, all positive, then $\sum_{i=1}^k (Y_i - np_i)^2/(np_i)$ converges to $\chi^2_{k-1}$ as $n \to \infty$.'
+    # For two categories, the statistic is the square of a standardised Binomial variable
+    lhs: cdf1(dist_binomial(1e9, 0.3), 3e8 + sqrt(2.1e8 * x)) - cdf1(dist_binomial(1e9, 0.3), 3e8 - sqrt(2.1e8 * x))
+    rhs: cdf1(dist_chisq(1), x)
+    tolerance: 1.0e-3
+  - to: wishart
+    type: Special case
+    text: 'A Wishart distribution with one variable, scale matrix 1 and $\nu$ degrees of freedom is $\chi^2_\nu$ [@Wishart1928].'
+    # The Wishart density with p = 1, using the multivariate gamma function
+    lhs: x^((df - 2) / 2) * exp(-x / 2) / (2^(df / 2) * expint::gammainc(df / 2, 0))
+    rhs: dens1(X, x)
+  - to: normal
+    type: Limit
+    text: 'As $\nu \to \infty$, $(X - \nu)/\sqrt{2\nu}$ converges to $\text{N}(0, 1)$.'
+    lhs: cdf1(dist_chisq(1e8), 1e8 + sqrt(2e8) * qnorm(p))
+    rhs: p
+    tolerance: 1.0e-3
+tests:
+  - {df: 1}
+  - {df: 2}
+  - {df: 4}
+  - {df: 7.5}
+  - {df: 21}

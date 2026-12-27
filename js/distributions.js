@@ -388,6 +388,16 @@ export const distributions = {
     mode: ({ shape, rate }) => Math.max(0, (shape - 1) / rate),
     sd: ({ shape, rate }) => Math.sqrt(shape) / rate,
   },
+  "chi-squared": {
+    // The same as a Gamma distribution with shape df / 2 and rate 1 / 2
+    pdf: (x, { df }) => distributions.gamma.pdf(x, { shape: df / 2, rate: 0.5 }),
+    cdf: (x, { df }) => gammaTails(x / 2, df / 2).lower,
+    survival: (x, { df }) => gammaTails(x / 2, df / 2).upper,
+    quantile: (p, { df }) => distributions.gamma.quantile(p, { shape: df / 2, rate: 0.5 }),
+    mean: ({ df }) => df,
+    mode: ({ df }) => Math.max(0, df - 2),
+    sd: ({ df }) => Math.sqrt(2 * df),
+  },
   poisson: {
     // The probability mass function
     pdf(x, { lambda }) {
