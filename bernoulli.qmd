@@ -183,9 +183,11 @@ The maximum likelihood estimate is the proportion of successes.
 
 ## Notes
 
+- [**Name.**]{#name} Jacob Bernoulli (1655–1705) was a Swiss mathematician, and one of several in his family.
+  His book *Ars Conjectandi*, published in 1713 after his death, is about repeated trials with two outcomes, and includes the first proof of the law of large numbers [@Stigler1986].
+  He was not the first to study such trials: Blaise Pascal and Pierre de Fermat had discussed games of this kind in 1654.
+  In older books, "Bernoulli distribution" often means the [Binomial distribution](binomial.qmd).
 - **Dependent trials.** For two Bernoulli variables, zero correlation implies independence, which is not true in general.
   For three or more, even independence of every pair does not imply that they are all independent.
 - **More than two outcomes.** The [Categorical distribution](categorical.qmd) describes a trial with several possible outcomes.
-- **History.** The name refers to Jacob Bernoulli, whose book *Ars Conjectandi* was published in 1713, after his death.
-  The book includes the first proof of the law of large numbers, for repeated trials with two outcomes [@Stigler1986].
 - **Further reading.** @JohnsonKempKotz2005 cover the Bernoulli distribution with the Binomial.

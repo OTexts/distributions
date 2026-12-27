@@ -59,7 +59,7 @@ facts:
     tex: null
   moment:
     tex: '\displaystyle\sum_{k=0}^r S(r, k)\,\dfrac{\Gamma(n + k)}{\Gamma(n)}\left( \dfrac{1 - p}{p} \right)^k'
-    note: 'for $r = 1, 2, \dots$, where $S(r, k)$ is a Stirling number of the second kind'
+    note: 'for $r = 1, 2, \dots$, where $S(r, k)$ is a [Stirling number of the second kind](poisson.qmd#stirling)'
     r: sum(sapply(0:r, \(k) sum((-1)^(k - 0:k) * choose(k, 0:k) * (0:k)^r) / factorial(k) * gamma(size + k) / gamma(size) * ((1 - prob) / prob)^k))
   cumulant:
     tex: '\kappa_1 = \dfrac{nq}{1 - q} \text{ and } \kappa_{r+1} = q\,\dfrac{d\kappa_r}{dq}'

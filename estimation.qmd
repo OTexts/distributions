@@ -183,11 +183,14 @@ $$
   I(\theta) = -\text{E}\left[ \frac{\partial^2}{\partial\theta^2} \log f(X; \theta) \right].
 $$
 For several parameters, $I(\theta)$ is the matrix with $-\text{E}[\partial^2 \log f(X; \theta) / \partial\theta_j\partial\theta_k]$ in row $j$ and column $k$.
+Ronald Fisher (1890–1962), a British statistician and geneticist, developed the idea in the 1920s [@Fisher1925], although Francis Edgeworth had anticipated some of the results in 1908 [@Pratt1976].
+
 Under standard conditions, the distribution of $\hat\theta$ in large samples is approximately Normal with mean $\theta$ and variance
 $$
   \text{Var}(\hat\theta) \approx \frac{1}{n} I(\theta)^{-1}.
 $$
 Under similar conditions, the variance of an unbiased estimator can't be smaller than this (the Cramér–Rao bound).
+The Swedish mathematician Harald Cramér (1893–1985) and the Indian statistician C. R. Rao (1920–2023) found the bound independently in the 1940s, as did Maurice Fréchet and Georges Darmois.
 Standard errors are the square roots of the diagonal elements, with $\theta$ replaced by $\hat\theta$.
 
 The **observed information** is the matrix of second derivatives of $-\ell(\theta)$ at $\hat\theta$, and replaces $nI(\hat\theta)$ in the formula above.
@@ -214,6 +217,7 @@ gamma_fit$estimate * gamma_fit$log_se
 Three general methods give approximate confidence intervals.
 
 - **Wald intervals** are $\hat\theta \pm z\,\text{se}(\hat\theta)$, where $z = 1.96$ for a 95% interval.
+  Abraham Wald (1902–1950) was a Hungarian-born statistician, who developed the general theory in 1943 [@Wald1943], but intervals of this kind were used long before.
   They depend on the choice of parameter, so an interval found for $\log\theta$ and then transformed is different from one found directly for $\theta$.
   For a positive parameter, the log scale also avoids negative limits.
 - **Profile likelihood intervals** use the largest log-likelihood for each value of $\theta$, maximised over any other parameters.
@@ -347,6 +351,10 @@ For truncated data, use `log_likelihood()` with a distribution from `dist_trunca
 ## Bayesian inference {#bayesian}
 
 Bayesian inference treats the parameters as random variables.
+Thomas Bayes (c. 1702–1761) was an English clergyman, whose only work on probability was published in 1763, after his death.
+His essay covers a single problem, the unknown probability of success in repeated trials.
+The general method was developed independently by the French mathematician Pierre-Simon Laplace (1749–1827), from 1774.
+
 The **prior** density $\pi(\theta)$ describes what is known about $\theta$ before seeing the data, and the **posterior** density describes what is known afterwards:
 $$
   \pi(\theta \mid x_1,\dots,x_n) \propto \pi(\theta) \prod_{i=1}^n f(x_i; \theta).
@@ -372,6 +380,9 @@ In this table, $a$ and $b$ are the parameters of the prior, and sums are over th
 For the mean of a Normal distribution, $1/v = 1/b + n/\sigma^2$.
 
 Without a conjugate prior, the posterior is usually explored by simulation, such as Markov chain Monte Carlo.
+A Markov chain is a sequence in which each value depends on the past only through the previous value, and is named after the Russian mathematician Andrei Markov (1856–1922), who introduced such chains in 1906.
+Monte Carlo is the casino in Monaco, and refers to the use of random numbers.
+The combination was first used by physicists in 1953.
 
 ## When the standard theory fails {#failures}
 

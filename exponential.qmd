@@ -342,6 +342,8 @@ For these `{r} length(later)` values, the ratio of the standard deviation to the
 
 ## Notes
 
+- [**Name.**]{#name} The density is an exponential function of $x$.
+  @Pearson1895 referred to the "negative exponential curve", a name that is still sometimes used.
 - **Rate or mean.** Check whether software and books use the rate or the mean.
   `dist_exponential(20)` has a mean of 0.05, not 20.
 - **Shifted Exponential.** If no value can be less than $\theta$, then $\theta + X$ has density $\beta e^{-\beta(x - \theta)}$ for $x \ge \theta$.

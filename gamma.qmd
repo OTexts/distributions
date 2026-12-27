@@ -13,7 +13,7 @@ ojs_define(spec = widget_data("gamma"))
 The Gamma distribution describes positive quantities whose values are skewed to the right, such as waiting times, rainfall totals and insurance claims.
 It arises when a quantity is the sum of several independent [Exponential](exponential.qmd) waiting times with the same rate, but its flexible shape makes it useful much more widely.
 We refer to a Gamma distribution with shape $\alpha > 0$ and rate $\beta > 0$ as $\text{Gamma}(\alpha, \beta)$.
-When the shape parameter is an integer, it is also called the Erlang distribution.
+When the shape parameter is an integer, it is also called the [Erlang distribution](#name).
 
 ## Density
 
@@ -518,6 +518,10 @@ The observed proportions were `{r} sprintf("%.2f", observed[["Feb"]])` and `{r} 
 
 ## Notes
 
+- [**Name.**]{#name} The distribution is named after the gamma function $\Gamma(\alpha)$ in its density.
+  The name became usual in the 1930s and 1940s; until then it was known as Type III, from the family of curves defined by @Pearson1895.
+  Agner Krarup Erlang (1878–1929) was a Danish mathematician and engineer at the Copenhagen Telephone Company, who studied waiting times in telephone networks by dividing them into Exponential stages.
+  The Gamma distribution was already known, so his contribution was the use of integer shapes, not the distribution itself.
 - [**Zeros.**]{#zeros} The Gamma distribution gives no probability to zero.
   If the data include exact zeros, such as days without rain, model them separately.
   An [inflated distribution](inflated.qmd), from `dist_inflated()`, adds a probability at zero.

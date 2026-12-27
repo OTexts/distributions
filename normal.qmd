@@ -13,7 +13,7 @@ ojs_define(spec = widget_data("normal"))
 The Normal distribution describes quantities that vary symmetrically about an average, with large differences from the average being rare.
 Sums and averages of many independent variables are approximately Normal, which makes the distribution central to statistical inference.
 We refer to a Normal distribution with mean $\mu$ and variance $\sigma^2 > 0$ as $\text{N}(\mu, \sigma^2)$.
-Another common name is the Gaussian distribution.
+Another common name is the [Gaussian distribution](#name).
 The **standard Normal** distribution is $\text{N}(0, 1)$, with density $\phi$ and cdf $\Phi$.
 
 ## Density
@@ -248,7 +248,8 @@ so $\phi(z)/z$ is a good approximation to the tail probability when $z$ is large
 $$
   \text{E}[(X - \mu)g(X)] = \sigma^2\,\text{E}[g'(X)].
 $$
-@Stein1981 uses this identity to estimate the accuracy of estimators of a Normal mean.
+The identity follows from integration by parts, and is named after Charles Stein (1920–2016), an American statistician.
+@Stein1981 uses the identity to estimate the accuracy of estimators of a Normal mean.
 
 ## Folded, truncated and skewed versions {#variations}
 
@@ -406,6 +407,11 @@ The fit is close, but other body measurements can be noticeably skewed, especial
 
 ## Notes
 
+- [**Name.**]{#name} "Normal" means usual or conforming to a standard, and does not imply that other distributions are abnormal.
+  The word was used for this distribution independently by Charles Peirce in 1873, and by Wilhelm Lexis and Francis Galton in 1877 [@KruskalStigler1997].
+  The name Gaussian refers to Carl Friedrich Gauss (1777–1855), a German mathematician who derived the distribution in 1809 as a model for errors of observation.
+  Gauss was not the first: Abraham De Moivre (1667–1754), a French mathematician who worked in London, found the curve in 1733 as an approximation to the [Binomial distribution](binomial.qmd).
+  @Stigler1986 gives a detailed history.
 - **Standard deviation or variance.** The most common mistake is to give software a variance in place of a standard deviation.
   $\text{N}(10, 4)$ is `dist_normal(10, 2)`.
 - [**Numerical care.**]{#numerical-care} For $x$ more than about 8 standard deviations above the mean, `1 - cdf(dist, x)` is rounded to zero.
@@ -413,6 +419,4 @@ The fit is close, but other body measurements can be noticeably skewed, especial
 - **Outliers.** The sample mean and standard deviation are strongly affected by outliers.
   For data with occasional extreme values, a [Student's *t* distribution](student-t.qmd) often fits better.
 - **Checking.** Methods for assessing whether data are Normal are described in [Choosing and checking](choosing.qmd).
-- **History.** De Moivre found the Normal curve in 1733 as an approximation to the [Binomial distribution](binomial.qmd), and Gauss used it for errors of observation in 1809.
-  @Stigler1986 gives a detailed history.
 - **Further reading.** @JohnsonKotzBalakrishnan1994 give a comprehensive account.

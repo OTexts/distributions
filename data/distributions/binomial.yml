@@ -61,7 +61,7 @@ facts:
     note: 'but approximately $\tfrac12\log\{2\pi e\,np(1 - p)\}$ for large $n$'
   moment:
     tex: '\displaystyle\sum_{k=0}^r S(r, k)\,\dfrac{n!}{(n - k)!}\,p^k'
-    note: 'for $r = 1, 2, \dots$, where $S(r, k)$ is a Stirling number of the second kind, and terms with $k > n$ are zero'
+    note: 'for $r = 1, 2, \dots$, where $S(r, k)$ is a [Stirling number of the second kind](poisson.qmd#stirling), and terms with $k > n$ are zero'
     r: sum(sapply(0:r, \(k) sum((-1)^(k - 0:k) * choose(k, 0:k) * (0:k)^r) / factorial(k) * choose(size, k) * factorial(k) * prob^k))
   cumulant:
     tex: '\kappa_1 = np \text{ and } \kappa_{r+1} = p(1 - p)\dfrac{d\kappa_r}{dp}'

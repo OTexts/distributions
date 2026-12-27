@@ -96,3 +96,11 @@ test_that("the front page links to the first written chapter", {
   writeLines("Text", file.path(dir, "a.qmd"))
   expect_equal(first_chapter(dir), "a.qmd")
 })
+
+test_that("every distribution chapter explains the name", {
+  files <- list.files(here::here("data/distributions"), pattern = "yml$")
+  for (chapter in sub("yml$", "qmd", files)) {
+    text <- readLines(here::here(chapter))
+    expect_true(any(grepl("{#name}", text, fixed = TRUE)), label = chapter)
+  }
+})

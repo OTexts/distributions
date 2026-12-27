@@ -53,7 +53,7 @@ facts:
     r: lambda * (1 - log(lambda)) + sum(exp(-lambda + (0:500) * log(lambda) - lgamma(1:501)) * lgamma(1:501))
   moment:
     tex: '\displaystyle\sum_{k=0}^r S(r, k)\,\lambda^k'
-    note: 'for $r = 1, 2, \dots$, where $S(r, k)$ is a Stirling number of the second kind'
+    note: 'for $r = 1, 2, \dots$, where $S(r, k)$ is a [Stirling number of the second kind](#stirling)'
     r: sum(sapply(0:r, \(k) sum((-1)^(k - 0:k) * choose(k, 0:k) * (0:k)^r) / factorial(k) * lambda^k))
   cumulant:
     tex: '\lambda'

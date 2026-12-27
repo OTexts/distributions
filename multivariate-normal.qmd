@@ -146,6 +146,9 @@ generate(dist, 5)
 | Precision matrix $\boldsymbol{\Omega}$                                      | $\boldsymbol{\Omega}^{-1}$                            |
 | Cholesky factor $\boldsymbol{L}$, which is lower triangular                 | $\boldsymbol{L}\boldsymbol{L}^\top$                   |
 
+The Cholesky factor is named after André-Louis Cholesky (1875–1918), a French army officer who used the factorisation to solve least squares problems in surveying.
+The method was published in 1924, after he was killed in the First World War.
+
 With $k$ variables there are $k$ means, $k$ variances and $k(k - 1)/2$ correlations.
 
 | Software           | Function                              | Uses              |
@@ -254,6 +257,7 @@ $$
   d^2(\boldsymbol{x}) = (\boldsymbol{x} - \boldsymbol{\mu})^\top\boldsymbol{\Sigma}^{-1}(\boldsymbol{x} - \boldsymbol{\mu}),
 $$
 which has a [Chi-squared distribution](chi-squared.qmd) with $k$ degrees of freedom.
+Prasanta Chandra Mahalanobis (1893–1972) was an Indian statistician, who introduced the distance in the 1930s to measure how much groups of people differ.
 The contour that encloses probability $1 - \alpha$ is the ellipsoid where $d^2(\boldsymbol{x})$ is equal to the $1 - \alpha$ quantile of $\chi^2_k$.
 Its axes are in the directions of the eigenvectors of $\boldsymbol{\Sigma}$, with lengths proportional to the square roots of the eigenvalues.
 For two variables, the $1 - \alpha$ quantile is $-2\log\alpha$, so the contour one standard deviation from the mean ($d = 1$) encloses only 39% of the probability.
@@ -278,6 +282,7 @@ related_distributions("multivariate-normal")
 
 **Matrix Normal.** An $m \times k$ matrix $\boldsymbol{X}$ has a matrix Normal distribution if its elements are jointly Normal and $\text{Cov}(X_{ij}, X_{rs}) = U_{ir}V_{js}$, where $\boldsymbol{U}$ describes the covariances between rows and $\boldsymbol{V}$ those between columns.
 When the columns are stacked in a single vector, the covariance matrix is the Kronecker product $\boldsymbol{V} \otimes \boldsymbol{U}$.
+Leopold Kronecker (1823–1891) was a German mathematician, but the product was first studied by Johann Georg Zehfuss in 1858 [@HendersonPukelsheimSearle1983].
 
 ## Estimation {#estimation}
 
@@ -297,6 +302,7 @@ $$
   \frac{n - k}{k(n - 1)}\,T^2 \sim \text{F}(k, n - k).
 $$
 The values of $\boldsymbol{\mu}$ where this statistic is less than the $1 - \alpha$ quantile of the [F distribution](f.qmd) form an elliptical confidence region.
+Harold Hotelling (1895–1973) was an American statistician and economist, and his statistic extends the square of Student's $t$ to several variables.
 
 **Many variables.** If $n \le k$, the sample covariance matrix has no inverse, so it can't be used in the density.
 Even when $n$ is several times larger than $k$, the smallest eigenvalues are underestimated and the largest are overestimated.
@@ -385,6 +391,9 @@ The mean is `{r} sprintf("%.2f", c(mean(long)) - mu[["mass"]])` kg more than the
 
 ## Notes
 
+- [**Name.**]{#name} The name Normal is explained in the [Normal chapter](normal.qmd#name).
+  Several people found versions for two or three variables, including the Irish-American mathematician Robert Adrain (1775–1843) and the French physicist Auguste Bravais (1811–1863).
+  The Irish economist and statistician Francis Edgeworth (1845–1926) gave the general form in 1892 [@Edgeworth1892].
 - **Normal marginals are not enough.** Variables that are each Normal need not be Multivariate Normal, as shown in @fig-uncorrelated of the previous chapter.
   Checking each variable separately is therefore not sufficient, although a plot of the squared Mahalanobis distances against the quantiles of $\chi^2_k$ can show some other problems.
 - **Singular covariance matrices.** If one variable is a linear function of the others, $\boldsymbol{\Sigma}$ has no inverse, and the distribution has no density on $\mathbb{R}^k$.

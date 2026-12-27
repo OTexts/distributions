@@ -277,14 +277,17 @@ Three intervals are common.
 
 - **Wald**: $\hat{p} \pm z\sqrt{\hat{p}(1 - \hat{p})/n}$.
   The coverage is often well below $1 - \alpha$, even for large $n$, and @Brown2001 recommend that this interval should not be used.
+  Abraham Wald developed the [general method](estimation.qmd#confidence-intervals) in 1943, but Laplace had used this interval in 1812.
 - **Wilson** [@Wilson1927]:
   $$
     \frac{1}{1 + z^2/n}\left( \hat{p} + \frac{z^2}{2n}
       \pm z\sqrt{\frac{\hat{p}(1 - \hat{p})}{n} + \frac{z^2}{4n^2}} \right).
   $$
   The coverage averages close to $1 - \alpha$, but is lower for some values of $p$.
+  Edwin Bidwell Wilson (1879–1964) was an American mathematician and statistician, who proposed the interval in 1927.
 - **Clopper–Pearson** [@ClopperPearson1934]: the limits are the $\alpha/2$ quantile of $\text{Beta}(x, n - x + 1)$, or 0 if $x = 0$, and the $1 - \alpha/2$ quantile of $\text{Beta}(x + 1, n - x)$, or 1 if $x = n$.
   The coverage is at least $1 - \alpha$ for every $p$, and usually higher.
+  The interval was proposed in 1934 by C. J. Clopper and Egon Pearson (1895–1980), an English statistician and the son of Karl Pearson.
 
 @fig-binomial-coverage shows the coverage of the three intervals.
 
@@ -450,6 +453,9 @@ The p-value is `{r} sprintf("%.2f", p_value)`, so a Binomial distribution is con
 
 ## Notes
 
+- [**Name.**]{#name} "Binomial" means having two terms.
+  The probabilities are the terms in the binomial expansion of $\{p + (1 - p)\}^n$.
+  Pascal had considered equal chances of success and failure in the 17th century, and the general formula was derived by Jacob Bernoulli (1655–1705), for whom the [Bernoulli distribution](bernoulli.qmd#name) is named.
 - [**Overdispersion.**]{#overdispersion} Counts often vary more than a Binomial distribution allows, because the probability changes from one group of trials to another, or because trials in the same group are positively correlated.
   The [Beta-Binomial distribution](beta-binomial.qmd) allows the probability to vary between groups.
 - **Numerical care.** For large $n$, the binomial coefficients can overflow, so work with log probabilities, using `density(dist, x, log = TRUE)`.

@@ -526,6 +526,10 @@ Mixing counts with different means gives a variance larger than the mean.
 
 ## Notes
 
+- [**Name.**]{#name} Siméon Denis Poisson (1781–1840) was a French mathematician, who obtained the distribution in 1830 as a limit of the Binomial, and repeated the result in a book on the decisions of juries in 1837.
+  Abraham De Moivre (1667–1754), a French mathematician who worked in London, had come close to the same result by 1712.
+  @Stigler1982 translates Poisson's account and describes De Moivre's.
+  Poisson did not discuss the uses of the distribution, which became well known only after the book by @Bortkiewicz1898.
 - [**Overdispersion.**]{#overdispersion} Counts often vary more than a Poisson distribution allows, because the rate is not constant or the events are not independent, as with the [drownings](#prussian-army) above.
   The [Negative Binomial](negative-binomial.qmd) and [Poisson-Inverse Gaussian](poisson-inverse-gaussian.qmd) distributions allow for a rate that varies.
 - [**Extra zeros.**]{#extra-zeros} If zeros are more common than $e^{-\lambda}$, a zero-inflated Poisson distribution may be suitable.
@@ -533,8 +537,8 @@ Mixing counts with different means gives a variance larger than the mean.
 - [**Missing zeros.**]{#missing-zeros} Sometimes zeros cannot be observed, such as when counting the people in each occupied house.
   The zero-truncated Poisson distribution has probabilities $f(x)/(1 - e^{-\lambda})$ for $x = 1, 2, \dots$, and mean $\lambda/(1 - e^{-\lambda})$.
 - [**Numerical care.**]{#numerical-care} For large counts, $\lambda^x$ and $x!$ can overflow, so work with log probabilities, using `density(dist, x, log = TRUE)`.
-- **History.** Poisson published the distribution in 1837.
-  @Stigler1982 gives a translation of his account, and describes earlier work by De Moivre.
 - [**Law of small numbers.**]{#small-numbers} The name comes from the title of a book by @Bortkiewicz1898, which includes the data on [horse kicks](#prussian-army) used above.
   He was describing a different result: short series of counts with unequal Poisson means tend to look like a sample from a single Poisson distribution [@UnwinVenables2025].
+- [**Stirling numbers.**]{#stirling} The Stirling numbers in the formula for the moments are named after James Stirling (1692–1770), a Scottish mathematician who introduced them in 1730.
+  The number of the second kind, $S(r, k)$, is the number of ways to divide $r$ objects into $k$ groups that are not empty.
 - **Further reading.** @JohnsonKempKotz2005 give a comprehensive account.

@@ -214,6 +214,7 @@ Let $p$ be the unknown probability of success in independent trials.
 If the prior distribution of $p$ is $\text{Beta}(a, b)$, then after $x$ successes and $y$ failures, the posterior is $\text{Beta}(a + x, b + y)$.
 The prior therefore has the same effect as $a$ successes and $b$ failures that have already been seen.
 Three choices are often used when little is known about $p$: the Uniform prior $\text{Beta}(1, 1)$, the Jeffreys prior $\text{Beta}(\frac12, \frac12)$ [@Jeffreys1946], and the improper limit $\text{Beta}(0, 0)$, for which the posterior mean is the observed proportion.
+Harold Jeffreys (1891–1989) was an English geophysicist and statistician, whose general rule for choosing a prior gives $\text{Beta}(\frac12, \frac12)$ for a probability.
 
 ```{r}
 #| label: update
@@ -258,7 +259,7 @@ The natural parameters are $\alpha - 1$ and $\beta - 1$, and the sufficient stat
   When $\alpha$ is an integer, it is the distribution of the largest of $\alpha$ independent $\text{Uniform}(0, 1)$ variables.
 - **PERT distribution.** This is a Beta distribution rescaled to the interval from $a$ to $b$, and used to describe expert opinion about the duration of a task.
   With most likely value $m$, the shapes are $1 + 4(m - a)/(b - a)$ and $1 + 4(b - m)/(b - a)$, giving a mean of $(a + 4m + b)/6$.
-  This approximation to the mean comes from the PERT method of planning projects [@Malcolm1959].
+  This approximation to the mean comes from the Program Evaluation and Review Technique (PERT) for planning projects [@Malcolm1959].
 - **Noncentral Beta distribution.** If the Chi-squared variable in the numerator of $Y_1/(Y_1 + Y_2)$ is noncentral, the ratio has a noncentral Beta distribution, which is used to find the power of F tests.
 - **Logit-Normal distribution.** If $\log\{X/(1 - X)\}$ is [Normal](normal.qmd), $X$ has a logit-Normal distribution.
   The shapes are similar to those of the Beta, but the density is always zero at 0 and 1, and the mean has no closed form.
@@ -396,6 +397,9 @@ The fitted probability that more than 60% of the rain falls in the cooler half i
 
 ## Notes
 
+- [**Name.**]{#name} The distribution is named after the beta function $\text{B}(\alpha, \beta)$ in its density.
+  The Italian statistician Corrado Gini (1884–1965) used the name in 1911.
+  The distribution was already known as Type I, from the family of curves defined by @Pearson1895.
 - [**Zeros and ones.**]{#zeros} The Beta distribution gives no probability to 0 or 1.
   If the data include these values, model them separately with an [inflated distribution](inflated.qmd).
 - **Proportions from counts.** For a proportion of successes in a known number of trials, use the [Binomial](binomial.qmd) or [Beta-Binomial](beta-binomial.qmd) distribution, not a Beta distribution for the ratio.

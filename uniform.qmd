@@ -208,6 +208,11 @@ The mean is $n/2$ and the variance is $n/12$.
 The density is triangular for $n = 2$, and quickly approaches a [Normal](normal.qmd) density as $n$ increases, as shown in @fig-normal-limit of the Normal chapter.
 The distribution of the average, $S/n$, is called the Bates distribution.
 
+Joseph Oscar Irwin (1898–1982) was a British statistician, and Philip Hall (1904–1982) was a British mathematician best known for his work on groups.
+They published separate derivations in 1927, but an equivalent formula had been given by Thomas Simpson in 1756, and by Lagrange and Laplace in the 1770s [@HwangChernDuh2020].
+Grace Bates (1914–1996) was an American mathematician.
+Since the Bates distribution only changes the scale of the Irwin–Hall distribution, it is just as old.
+
 **Products.** If $U_1,\dots,U_n$ are independent $\text{Uniform}(0, 1)$ variables, then $-\log\prod_i U_i \sim \text{Gamma}(n, 1)$.
 
 **Not an exponential family.** The support depends on the parameters, so the Uniform distribution is not a member of the [exponential family](families.qmd) when either limit is unknown.
@@ -236,6 +241,8 @@ $$
 $$
 so 30% of values start with 1, and only 5% with 9.
 This is Benford's law, which is close to the distribution of first digits in many collections of numbers that cover several orders of magnitude.
+The law is named after Frank Benford (1883–1948), an American physicist who tested it on 20 sets of data in 1938.
+The astronomer Simon Newcomb (1835–1909) had already published the same formula [@Newcomb1881], after noticing that the first pages of books of logarithms were the most worn.
 @Hill1995 explains why the law arises when values come from a random mixture of distributions.
 
 ## Related distributions
@@ -331,6 +338,7 @@ For this many independent Uniform observations, the distance would be less than 
 
 ## Notes
 
+- [**Name.**]{#name} The density is uniform, meaning constant, between the limits.
 - **Prior distributions.** A Uniform prior for a parameter is not Uniform for a function of that parameter.
   If $p \sim \text{Uniform}(0, 1)$, for example, the density of $p^2$ is unbounded at zero.
 - **Limits.** `dist_uniform()` gives a density to every value between the limits.

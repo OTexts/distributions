@@ -209,6 +209,7 @@ $$
   f\{g^{-1}(\boldsymbol{y})\}\left| \det\frac{\partial g^{-1}(\boldsymbol{y})}{\partial \boldsymbol{y}} \right|,
 $$
 where the last factor is the absolute value of the determinant of the matrix of partial derivatives, called the Jacobian.
+The name refers to Carl Jacobi (1804–1851), a German mathematician who published a study of these determinants in 1841.
 If $\boldsymbol{Y} = \boldsymbol{A}\boldsymbol{X} + \boldsymbol{b}$ and $\boldsymbol{A}$ has an inverse, the factor is $1/|\det\boldsymbol{A}|$.
 
 ## Generating functions {#generating-functions}
