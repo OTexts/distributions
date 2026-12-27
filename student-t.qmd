@@ -485,7 +485,7 @@ The fit treats the returns as independent, but large changes tend to be followed
   Gosset derived the distribution for small samples of experimental results [@Student1908], but was not the first.
   The German mathematician Jacob Lüroth (1844–1910) had obtained the distribution in 1876, as what would now be called a posterior distribution [@PfanzaglSheynin1996].
   Gosset's statistic was $z = t/\sqrt{n - 1}$.
-  The change to $t$ came from correspondence with the British statistician Ronald Fisher (1890–1962) in the 1920s [@Eisenhart1979].
+  The change to $t$ came from correspondence in 1922 with the British statistician Ronald Fisher (1890–1962), who seems to have suggested the new form, while Gosset chose the letter [@Eisenhart1979].
   Pearson type VII is the name of the same family of curves in the system of the English statistician Karl Pearson (1857–1936).
 - **Scale and standard deviation.** A common mistake is to use the standard deviation of the data as $\sigma$.
   When $\nu = 3$, the standard deviation is $\sqrt3 \approx 1.73$ times the scale.
