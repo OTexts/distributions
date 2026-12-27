@@ -2,7 +2,7 @@
 
 name: Negative Binomial
 title: Negative Binomial distribution
-aliases: [Pascal distribution, Pólya distribution]
+aliases: [Pascal distribution, Pólya distribution, Gamma–Poisson distribution]
 part: Univariate discrete
 constructor: dist_negative_binomial
 notation: '\text{Negative Binomial}(n, p)'
@@ -44,16 +44,18 @@ facts:
   mode:
     tex: '\left\lfloor \dfrac{(n - 1)(1 - p)}{p} \right\rfloor'
     when: 'n > 1'
-    note: 'The mode is 0 if $n \le 1$. If $(n - 1)(1 - p)/p$ is a positive integer, the integer below it is also a mode.'
+    note: 'The mode is 0 if $n \le 1$. If ${(n - 1)(1 - p)/p}$ is a positive integer, the integer below it is also a mode.'
     r: max(0, floor((size - 1) * (1 - prob) / prob))
   variance:
     tex: '\dfrac{n(1 - p)}{p^2}'
     r: size * (1 - prob) / prob^2
   skewness:
     tex: '\dfrac{2 - p}{\sqrt{n(1 - p)}}'
+    when: 'p < 1'
     r: (2 - prob) / sqrt(size * (1 - prob))
   kurtosis:
     tex: '\dfrac{6}{n} + \dfrac{p^2}{n(1 - p)}'
+    when: 'p < 1'
     r: 6 / size + prob^2 / (size * (1 - prob))
   entropy:
     tex: null
@@ -84,6 +86,12 @@ related:
     text: '$\text{Negative Binomial}(1, p)$ is $\text{Geometric}(p)$, counting failures.'
     lhs: dens1(dist_negative_binomial(1, prob), 0:5)
     rhs: dens1(dist_geometric(prob), 0:5)
+  - to: geometric
+    type: Sum
+    text: 'If $n$ is an integer, $X$ is the sum of $n$ independent $\text{Geometric}(p)$ variables.'
+    # With n = 2
+    lhs: sapply(x, \(z) sum(dens1(dist_geometric(prob), 0:z) * dens1(dist_geometric(prob), z - 0:z)))
+    rhs: dens1(dist_negative_binomial(2, prob), x)
   - to: negative-binomial
     type: Sum
     text: 'If $Y \sim \text{Negative Binomial}(m, p)$ is independent of $X$, then $X + Y \sim \text{Negative Binomial}(n + m, p)$.'
@@ -117,6 +125,12 @@ related:
     lhs: cdf1(dist_negative_binomial(size, 1e-6), 1:4 * 1e6)
     rhs: cdf1(dist_gamma(size, 1), 1:4)
     tolerance: 1.0e-4
+  - to: normal
+    type: Limit
+    text: 'As $n \to \infty$ with $p$ fixed, $\{pX - n(1 - p)\}/\sqrt{n(1 - p)}$ converges to $\text{N}(0, 1)$.'
+    lhs: cdf1(dist_negative_binomial(1e8, prob), (1e8 * (1 - prob) + qnorm(p) * sqrt(1e8 * (1 - prob))) / prob)
+    rhs: p
+    tolerance: 1.0e-3
 tests:
   - {size: 0.7, prob: 0.6}
   - {size: 1, prob: 0.5}

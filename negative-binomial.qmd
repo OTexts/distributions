@@ -12,7 +12,7 @@ ojs_define(spec = widget_data("negative-binomial"))
 
 The Negative Binomial distribution describes counts that vary more than a [Poisson distribution](poisson.qmd) allows, such as the numbers of parasites on different animals, or of insurance claims from different customers.
 It is also the distribution of the number of failures before a given number of successes, in a sequence of independent trials.
-We refer to a Negative Binomial distribution with size $n > 0$ and probability $p$ as $\text{Negative Binomial}(n, p)$.
+We refer to a Negative Binomial distribution with size $n > 0$ and probability $0 < p \le 1$ as $\text{Negative Binomial}(n, p)$.
 The size does not have to be an integer.
 When the size is an integer, the distribution is also called the [Pascal distribution](#name).
 
@@ -120,7 +120,7 @@ generate(dist, 10)
 
 ## Parameterisations {#parameterisations}
 
-The Negative Binomial has more parameterisations in common use than almost any other distribution, so always check which one is being used.
+The Negative Binomial has several parameterisations in common use, so check which one is being used.
 
 | Parameters                                    | Conversion                           | Mean                 | Variance                  |
 | :--                                           | :--                                  | :--                  | :--                       |
@@ -129,7 +129,9 @@ The Negative Binomial has more parameterisations in common use than almost any o
 | Shape $a$ and rate $b$ of a [Gamma mixture](#mixture) | $n = a$, $p = b/(1 + b)$     | $a/b$                | $a(1 + b)/b^2$            |
 | Size $n$, probability $q$ of a failure        | $p = 1 - q$                          | $nq/(1 - q)$         | $nq/(1 - q)^2$            |
 
-The size is often written as $k$, $r$ or $\theta$, and is confusingly called the dispersion parameter in some fields, although larger values give *less* dispersion.
+: {tbl-colwidths="[30,33,17,20]"}
+
+The size is often written as $k$, $r$ or $\theta$, and is called the dispersion parameter in some fields, although larger values give *less* dispersion.
 The mean and size are used in regression models for counts, where the log of the mean is a linear function of the predictors.
 
 Some authors count the total number of trials, $Y = X + n$, instead of the failures.
@@ -142,7 +144,7 @@ Then the smallest possible count is $n$, the mean is $n/p$, and the variance is 
 | Stan               | `neg_binomial(alpha, beta)`                                            | Shape and rate                |
 | Stan               | `neg_binomial_2(mu, phi)`                                              | Mean and size                 |
 | SciPy              | `nbinom(n, p)`                                                         | Size and probability          |
-| Excel              | `NEGBINOM.DIST(number_f, number_s, probability_s, cumulative)`         | Size and probability          |
+| Excel              | `NEGBINOM.DIST(number_f, number_s, probability_s, cumulative)`         | Size (an integer) and probability |
 
 : {tbl-colwidths="[20,48,32]"}
 
@@ -153,6 +155,7 @@ Then the smallest possible count is $n$, the mean is $n/p$, and the variance is 
 In a sequence of independent trials with probability of success $p$, the number of failures before the $n$th success has a $\text{Negative Binomial}(n, p)$ distribution.
 @fig-negative-binomial-trials simulates this process.
 The top panel shows the trials in the latest simulation, with the successes filled in.
+The bars show the proportion of simulations with each number of failures, and the points are the Negative Binomial probabilities.
 
 ```{r}
 #| label: trials-code
@@ -212,17 +215,19 @@ trials / histogram + plot_layout(heights = c(1, 4))
 negativeBinomialTrials({Plot, Inputs})
 ```
 
+If items are sampled *without replacement* instead, the number of failures before the $n$th success has a [Negative Hypergeometric distribution](hypergeometric.qmd).
+
 ### Poisson counts with a varying mean {#mixture}
 
 Suppose each count has a [Poisson distribution](poisson.qmd), but the mean varies from one count to the next according to a [Gamma distribution](gamma.qmd) with shape $n$ and mean $\mu$.
-The counts then have a Negative Binomial distribution with size $n$ and mean $\mu$, for any $n > 0$.
+The counts then have a Negative Binomial distribution with size $n$ and mean $\mu$, for any $n > 0$, and so the distribution is also called the Gamma–Poisson distribution.
 The variance has two parts:
 $$
   \text{Var}(X) = \mu + \frac{\mu^2}{n},
 $$
 where $\mu$ is the Poisson variation, and $\mu^2/n$ is the variance of the Gamma distribution.
 @GreenwoodYule1920 used this result to describe the numbers of accidents to different workers.
-In studies of infectious diseases, the Poisson mean is the average number of people infected by each case, and a small value of $n$ indicates that a few cases cause most of the infections [@LloydSmith2005].
+In studies of infectious diseases, the Poisson mean is the expected number of people infected by a particular case, and a small value of $n$ indicates that a few cases cause most of the infections [@LloydSmith2005].
 
 ::: {.callout-note collapse="true"}
 ## Derivation of the mixture
@@ -242,7 +247,7 @@ The mean of $\Lambda$ is $\mu = n/\beta$, so $p = n/(n + \mu)$.
 
 ### Counts in clusters
 
-If clusters occur as a Poisson process, and the numbers in each cluster are independent with a [Logarithmic distribution](logarithmic.qmd), the total count also has a Negative Binomial distribution.
+If clusters occur as a Poisson process, and the numbers in each cluster are independent with the same [Logarithmic distribution](logarithmic.qmd), the total count also has a Negative Binomial distribution.
 A good fit therefore cannot show whether the mean varies or the events occur in clusters.
 
 ## Properties
@@ -256,10 +261,10 @@ $$
 starting from $f(0) = p^n$.
 
 **Sums.** The sum of independent Negative Binomial variables with the *same probability* is another Negative Binomial variable, with size equal to the sum of their sizes.
-Consequently, for any $m$, $X$ is the sum of $m$ independent $\text{Negative Binomial}(n/m, p)$ variables, so the distribution is infinitely divisible.
+Consequently, for any positive integer $m$, the sum of $m$ independent $\text{Negative Binomial}(n/m, p)$ variables has the same distribution as $X$, so the distribution is infinitely divisible.
 Variables with the same size but different means do not have this property.
 
-**Zeros.** The probability of zero is $\{n/(n + \mu)\}^n$, which is always more than the Poisson probability $e^{-\mu}$ with the same mean.
+**Zeros.** The probability of zero is $\{n/(n + \mu)\}^n$, which is more than the Poisson probability $e^{-\mu}$ with the same mean when $p < 1$.
 
 **Tail.** The probabilities decrease approximately geometrically for large $x$, more slowly than Poisson probabilities.
 
@@ -313,7 +318,13 @@ fit_negative_binomial <- function(x) {
 
 The estimate of the size is [infinite](estimation.qmd#no-estimate) if the sample variance, with divisor $m$, is no larger than the sample mean.
 The variance of $\hat\mu$ is $(\mu + \mu^2/n)/m$.
-When the size is known, the [conjugate prior](estimation.qmd#bayesian) for $p$ is a [Beta distribution](beta.qmd): a $\text{Beta}(a, b)$ prior gives a $\text{Beta}(a + mn, b + \sum x_i)$ posterior.
+
+### Known size
+
+When the size is known, the maximum likelihood estimate of the probability is $\hat{p} = n/(n + \bar{x})$, which is biased.
+If $mn > 1$, an unbiased estimate is ${(mn - 1)}/(mn - 1 + \sum x_i)$.
+
+The [conjugate prior](estimation.qmd#bayesian) for $p$ is a [Beta distribution](beta.qmd): a $\text{Beta}(a, b)$ prior gives a $\text{Beta}(a + mn, b + \sum x_i)$ posterior.
 
 ## Example: drownings in the Prussian army {#drownings}
 
@@ -392,17 +403,19 @@ ggplot(hkdeaths) +
 
 @fig-drownings shows that the Negative Binomial distribution fits much better than the Poisson.
 There were `{r} zeros[1]` corps-years without a drowning, compared with expected numbers of `{r} round(zeros[2])` for the Negative Binomial and `{r} round(zeros[3])` for the Poisson.
-The estimated size is `{r} sprintf("%.1f", drownings$size)`, so the underlying rate has a coefficient of variation of about $1/\sqrt{\hat{n}} = `{r} I(sprintf("%.2f", 1 / sqrt(drownings$size)))`$ between corps-years.
+The estimated size is `{r} sprintf("%.1f", drownings$size)`.
+If all of the extra variation is due to changes in the rate of drowning, the rate has a coefficient of variation of about $1/\sqrt{\hat{n}} = `{r} I(sprintf("%.2f", 1 / sqrt(drownings$size)))`$ between corps-years.
 
 ## Notes
 
-- [**Name.**]{#name} The probabilities are the terms in the expansion of $p^n\{1 - (1 - p)\}^{-n}$, which is a binomial series with a negative exponent.
+- [**Name.**]{#name} The probabilities are the terms in the expansion of $p^n{\{1 - (1 - p)\}}^{-n}$, which is a binomial series with a negative exponent.
   Blaise Pascal (1623–1662) was a French mathematician and philosopher, who studied how to divide the stakes when a game between equal players is interrupted.
-  The distribution itself was obtained by another French mathematician, Pierre Rémond de Montmort (1678–1719), when solving the same problem for unequal players [@Sheynin2017].
+  The distribution itself was obtained by another French mathematician, Pierre Rémond de Montmort (1678–1719), when solving the same problem for unequal players in 1713 [@Todhunter1865; @Sheynin2017].
   Another name is the Pólya distribution, after George Pólya (1887–1985), a Hungarian mathematician.
   @EggenbergerPolya1923 studied an urn where each ball drawn makes the same colour more likely in later draws, and the Negative Binomial is a limit of the resulting distribution.
 - **Overdispersion with a known cause.** If the variation is due to predictors that have been measured, such as the year and the corps in the example above, a regression model that includes them is more useful than a single Negative Binomial distribution.
 - **Alternatives.** The [Poisson-Inverse Gaussian distribution](poisson-inverse-gaussian.qmd) has a heavier tail for the same mean and variance.
   If only the zeros are too common, an [inflated distribution](inflated.qmd) may be more suitable.
-- **Numerical care.** The probabilities involve $\Gamma(n + x)$, which can overflow, so work with log probabilities, using `density(dist, x, log = TRUE)`.
+- **Numerical care.** The probabilities involve $\Gamma(n + x)$, which can overflow if it is calculated directly.
+  `density()` avoids this, but the probabilities may still be too small to represent, so work with log probabilities, using `density(dist, x, log = TRUE)`.
 - **Further reading.** @JohnsonKempKotz2005 give a comprehensive account.
