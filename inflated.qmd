@@ -7,6 +7,8 @@
 source("before-each-chapter.R")
 ```
 
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
 Inflation adds probability to one value of a distribution, usually zero.
 **Zero-inflated** distributions describe counts with more zeros than a [Poisson](poisson.qmd) or [Negative Binomial](negative-binomial.qmd) distribution allows, and amounts that are often exactly zero, such as daily rainfall or insurance claims.
 

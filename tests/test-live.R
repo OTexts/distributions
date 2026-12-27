@@ -13,3 +13,12 @@ test_that("live R code shows each result below its call", {
 test_that("live R output has no blank lines at the end", {
   expect_true(grepl(r"[O.textContent=p.replace(/\n+$/,"\n")]", runtime, fixed = TRUE))
 })
+
+# Without the include, a {webr} chunk is shown as plain text, and knitr only warns
+test_that("chapters with live R code register the webr engine", {
+  chapters <- fs::dir_ls(here::here(), glob = "*.qmd")
+  text <- purrr::map(chapters, readLines, warn = FALSE)
+  live <- purrr::map_lgl(text, \(x) any(startsWith(x, "```{webr")))
+  registered <- purrr::map_lgl(text, \(x) any(grepl("live/_knitr.qmd", x, fixed = TRUE)))
+  expect_equal(basename(chapters[live & !registered]), character())
+})
