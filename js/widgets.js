@@ -5,7 +5,7 @@
 // where spec comes from widget_data() in R/book.R.
 
 import { colours } from "./colours.js";
-import { binomialPmf, distributions, dnorm, lgamma, multinomialPmf, noncentralFPdf, noncentralFUpper, pgamma, uniformSumPdf } from "./distributions.js";
+import { binomialPmf, distributions, dnorm, lgamma, multinomialPmf, noncentralFPdf, noncentralFUpper, normalMixtureSummary, pgamma, uniformSumPdf } from "./distributions.js";
 import { themedPlot } from "./theme.js";
 
 const POINTS = 400;
@@ -2280,6 +2280,55 @@ export function transformedDensity({ Plot, Inputs }) {
       element("span", "", `Density of X = ${format(f(x))}`),
       element("span", "", `Jacobian = ${format(slope(y))}`),
       element("span", "", `Density of Y = ${format(fY(y))}`)
+    );
+  });
+}
+
+// ---- A mixture of N(0, 1) and another Normal distribution ----
+
+export function normalMixture({ Plot, Inputs }) {
+  const weight = Inputs.range([0, 1], { value: 0.6, step: 0.01, label: "Weight w₁" });
+  const mean = Inputs.range([0, 5], { value: 3, step: 0.1, label: "Mean μ₂" });
+  const sd = Inputs.range([0.2, 3], { value: 1, step: 0.1, label: "Standard deviation σ₂" });
+  const xlim = [-4, 10];
+
+  return figure([weight, mean, sd], (plots, summary) => {
+    const par = { w: weight.value, mu: mean.value, sigma: sd.value };
+    const mixture = normalMixtureSummary(par);
+    const { width, height } = plotSize(plots);
+    const density = curve(mixture.pdf, xlim);
+    const top = Math.max(0.42, 1.08 * Math.max(...mixture.modes.map(mixture.pdf)));
+    const averages = [
+      { name: "Mean", x: mixture.mean, colour: colours.mean },
+      ...mixture.modes.map((x) => ({ name: "Mode", x, colour: colours.mode })),
+    ].sort((a, b) => a.x - b.x);
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Density of a mixture of two Normal distributions",
+        ariaDescription: `Weight ${par.w} on N(0, 1), and the rest on a Normal distribution with mean ${par.mu} and standard deviation ${par.sigma}`,
+        x: { domain: xlim, label: "x" },
+        y: { domain: [0, top], label: "Density f(x)" },
+        marks: [
+          ...averages.map((a) =>
+            Plot.ruleX([a.x], { stroke: a.colour, strokeWidth: 2, clip: true })
+          ),
+          ...mixture.parts.map((part) =>
+            Plot.line(
+              curve((x) => mixture.component(part, x), xlim),
+              { x: "x", y: "y", stroke: colours.reference, strokeWidth: 1.5, clip: true }
+            )
+          ),
+          line(Plot, density, colours.curve),
+        ],
+      })
+    );
+    summary.replaceChildren(
+      ...averages.map((a) => item(lineKey(a.colour), `${a.name} ${format(a.x)}`)),
+      item(`Standard deviation ${format(mixture.sd)}`),
+      item(`Skewness ${mixture.skewness.toFixed(2)}`),
+      item(`Excess kurtosis ${mixture.kurtosis.toFixed(2)}`)
     );
   });
 }

@@ -1,3 +1,458 @@
 # Mixtures {#sec-mixtures .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+A **mixture distribution** describes a value drawn from one of several distributions, where the choice of distribution is itself random.
+Mixtures are used for populations made up of different groups, for data with occasional outliers, and for parameters that vary from one observation to the next.
+They can also describe a density with several peaks, or an unusual shape.
+The function `dist_mixture()` creates a mixture of a finite number of distributions, while [continuous mixtures](#continuous) have infinitely many.
+
+## Finite mixtures {#finite}
+
+Let $f_1,\dots,f_K$ be the density or mass functions of the **components**, with cdfs $F_1,\dots,F_K$, and let $w_1,\dots,w_K$ be positive **weights** that add to 1.
+The mixture has density and cdf
+$$
+  \begin{aligned}
+    f(x) & = \sum_{k=1}^K w_k f_k(x), \\
+    F(x) & = \sum_{k=1}^K w_k F_k(x).
+  \end{aligned}
+$$
+To simulate a value of $X$, choose component $k$ with probability $w_k$, then simulate a value from that component.
+
+@fig-normal-mixture shows a mixture of two [Normal distributions](normal.qmd).
+The first is always $\text{N}(0, 1)$, because any mixture of two Normal distributions can be converted to this form by a change of location and scale.
+
+```{r}
+#| label: normal-mixture-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+first <- dist_normal(0, 1)
+second <- dist_normal(3, 1)
+w <- c(0.6, 0.4)
+dist <- dist_mixture(first, second, weights = w)
+f <- \(x) density(dist, x)[[1]]
+modes <- c(
+  optimise(f, c(-1, 1), maximum = TRUE)$maximum,
+  optimise(f, c(2, 4), maximum = TRUE)$maximum
+)
+ggplot() +
+  xlim(-4, 10) +
+  geom_vline(xintercept = mean(dist), colour = "#D55E00", linewidth = 0.8) +
+  geom_vline(xintercept = modes, colour = "#CC79A7", linewidth = 0.8) +
+  geom_function(fun = \(x) w[1] * density(first, x)[[1]], n = 401) +
+  geom_function(fun = \(x) w[2] * density(second, x)[[1]], n = 401) +
+  geom_function(fun = f, n = 401, colour = "#0072B2", linewidth = 1) +
+  labs(x = "x", y = "Density f(x)")
+```
+
+```{ojs}
+//| echo: false
+
+import {normalMixture} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-normal-mixture
+//| echo: false
+//| fig-cap: "Density of a mixture of $\\text{N}(0, 1)$, with weight $w_1$, and $\\text{N}(\\mu_2, \\sigma_2^2)$, with weight $w_2 = 1 - w_1$ (blue). The black lines are the densities of the components multiplied by their weights."
+
+normalMixture({Plot, Inputs})
+```
+
+- When $\mu_2 = 0$, $\sigma_2 \ne 1$ and $0 < w_1 < 1$, the mixture is symmetric with positive excess kurtosis.
+- When $\mu_2 \ne 0$, the mixture can be skewed, have two modes, or both.
+
+## Using distributional
+
+The first arguments of `dist_mixture()` are the components, which can be of different types.
+
+```{r}
+#| label: create
+
+dist <- dist_mixture(
+  dist_normal(0, 1),
+  dist_gamma(shape = 9, rate = 2),
+  weights = c(0.3, 0.7)
+)
+dist
+mean(dist)
+```
+
+If the components are vectors of distributions, the result is a vector of mixtures, all with the same weights.
+Multivariate components with the same dimension can also be mixed.
+This table shows how the properties of a mixture are found from the components, where $X_k$ has the distribution of component $k$, with mean $\mu_k$ and moment generating function $M_k$.
+
+| Property       | Mixture                        | **distributional** |
+| :---           | :-----                         | :---               |
+| Density        | $\sum_k w_k f_k(x)$            | Exact              |
+| Cdf            | $\sum_k w_k F_k(x)$            | Exact              |
+| Quantiles      | No closed form                 | Numerical          |
+| Mean           | $\sum_k w_k\mu_k$              | Exact              |
+| Variance       | See [below](#moments)          | Exact              |
+| $\text{E}[X^r]$ | $\sum_k w_k\text{E}[X_k^r]$   | Not available      |
+| Mgf            | $\sum_k w_k M_k(t)$            | Not available      |
+
+"Exact" assumes that the same property is exact for each component, and that $X$ is univariate.
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_mixture(
+  dist_normal(0, 1),
+  dist_normal(3, 1),
+  weights = c(0.6, 0.4)
+)
+variance(dist)
+cdf(dist, 2)
+quantile(dist, 0.5)
+hdr(dist, 80)
+generate(dist, 5)
+```
+
+## Mixtures, sums and averages {#sums}
+
+Each value from a mixture comes from one component, whereas a sum of random variables depends on all of them, and has a distribution given by a [convolution](convolved.qmd).
+If $X_1$ and $X_2$ are independent Normal variables, $X_1 + X_2$ is always Normal, but a mixture of their distributions is not Normal unless the two distributions are the same.
+
+@fig-combine compares three ways of combining two distributions using weights:
+
+- the mixture, which averages the cdfs
+- the distribution of $w_1X_1 + w_2X_2$, where $X_1$ and $X_2$ are independent
+- the **quantile average**, with quantile function $Q(p) = w_1Q_1(p) + w_2Q_2(p)$.
+
+```{r}
+#| label: fig-combine
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.5
+#| fig-cap: "Three ways of combining $\\text{N}(0, 1)$ and $\\text{N}(4, 1)$, with equal weights."
+#| fig-alt: >-
+#|   Three densities, all symmetric about 2.
+#|   The mixture has low peaks at 0 and 4.
+#|   The quantile average has a single peak at 2, with the same width as the original distributions.
+#|   The average of independent variables also has a single peak at 2, but is taller and narrower.
+
+library(dplyr)
+library(ggplot2)
+
+first <- dist_normal(0, 1)
+second <- dist_normal(4, 1)
+w <- c(0.5, 0.5)
+combined <- c(
+  "Mixture" = dist_mixture(first, second, weights = w),
+  "Independent average" = w[1] * first + w[2] * second,
+  "Quantile average" = dist_mixture(first, second, weights = w, type = "quantile")
+)
+tibble(
+  Method = forcats::fct_inorder(names(combined)),
+  x = list(seq(-4, 8, by = 0.02)),
+  density = density(combined, x[[1]])
+) |>
+  tidyr::unnest(c(x, density)) |>
+  ggplot(aes(x = x, y = density, colour = Method)) +
+  geom_line(linewidth = 1) +
+  labs(x = "x", y = "Density f(x)")
+```
+
+All three have the same mean, $w_1\mu_1 + w_2\mu_2$.
+However $X_1$ and $X_2$ are related, the variance of $w_1X_1 + w_2X_2$ is never larger than the variance of the mixture.
+The quantile average, created with `type = "quantile"`, is the case where $X_1$ and $X_2$ are always at the same quantile.
+Mixtures and quantile averages are both used to combine probability forecasts [@Lichtendahl2013], and the mixture is then called a **linear pool**.
+
+## Properties
+
+[**Mean and variance.**]{#moments} If component $k$ has mean $\mu_k$ and variance $\sigma_k^2$, the mixture has
+$$
+  \begin{aligned}
+    \mu      & = \sum_{k=1}^K w_k\mu_k, \\
+    \sigma^2 & = \sum_{k=1}^K w_k\sigma_k^2 + \sum_{k=1}^K w_k(\mu_k - \mu)^2.
+  \end{aligned}
+$$
+By the [law of total variance](multivariate.qmd#conditional), this is the average variance within the components plus the variance between their means.
+With two components, the second part is $w_1w_2(\mu_1 - \mu_2)^2$.
+
+**Tails.** The component with the heaviest tail determines the shape of the tail of the mixture, however small its weight.
+A moment of the mixture is finite only if the same moment is finite for every component, so a mixture that includes a [Cauchy distribution](cauchy.qmd) has no mean.
+
+[**Modes.**]{#modes} A mixture of two Normal distributions has one or two modes.
+If both variances are $\sigma^2$, there is one mode when $\lvert\mu_1 - \mu_2\rvert \le 2\sigma$, whatever the weights.
+With means further apart, there are two modes for some weights, including equal weights, but only one if either weight is close enough to 1.
+For unequal variances, the condition for a single mode with any weights is
+$$
+  \begin{gathered}
+    \frac{(\mu_1 - \mu_2)^2}{\sigma_1^2} \le \frac{2(1 - s + s^2)^{3/2} - c(s)}{s}, \\
+    c(s) = 2s^3 - 3s^2 - 3s + 2,
+  \end{gathered}
+$$
+where $s = \sigma_2^2/\sigma_1^2$ [@RobertsonFryer1969; @RayLindsay2005].
+So a density with one peak can still come from two groups.
+In two or more dimensions, a mixture of Normal distributions can have more modes than components [@RayLindsay2005].
+
+::: {.callout-note collapse="true"}
+## Derivation for equal variances
+
+Change the location and scale so that the means are 0 and $d > 0$, and the variances are 1.
+All the turning points are between 0 and $d$.
+Setting the derivative of the density to zero and taking logarithms gives
+$$
+  \log\frac{x}{d - x} - dx + \frac{d^2}{2} = \log\frac{w_2}{w_1}.
+$$
+The left side tends to $-\infty$ as $x \to 0$ and to $\infty$ as $x \to d$, and its derivative is
+$$
+  d\left\{ \frac{1}{x(d - x)} - 1 \right\}.
+$$
+Because $x(d - x) \le d^2/4$, the derivative is never negative if $d \le 2$, so there is exactly one solution.
+If $d > 2$, the left side decreases in the middle of the range, and so for some weights there are three solutions, which are two modes with a minimum between them.
+For equal weights, the solutions include $x = d/2$, where the left side is decreasing.
+:::
+
+## Continuous mixtures {#continuous}
+
+If a parameter $\Theta$ varies continuously with density $g(\theta)$, and $X$ has density $f(x \mid \theta)$ when $\Theta = \theta$, the sum is replaced with an integral,
+$$
+  f(x) = \int f(x \mid \theta)\,g(\theta)\,d\theta.
+$$
+The result is also called a **compound distribution**, and $g$ is the **mixing density**.
+The mean and variance are found from the [laws of total expectation and total variance](multivariate.qmd#conditional).
+Several well-known distributions arise in this way.
+
+| $X$ given $\Theta$                 | $\Theta$      | Mixing distribution | Mixture |
+| :-----                             | :---          | :-----              | :----- |
+| [Normal](normal.qmd)               | Variance      | [Inverse Gamma](inverse-gamma.qmd) | [Student's *t*](student-t.qmd) |
+| [Normal](normal.qmd)               | Variance      | [Exponential](exponential.qmd)     | [Laplace](laplace.qmd) |
+| [Poisson](poisson.qmd)             | Mean          | [Gamma](gamma.qmd)                 | [Negative Binomial](negative-binomial.qmd#mixture) |
+| [Exponential](exponential.qmd)     | Rate          | [Gamma](gamma.qmd)                 | [Pareto type II](pareto.qmd) |
+| [Binomial](binomial.qmd)           | Probability   | [Beta](beta.qmd)                   | [Beta-Binomial](beta-binomial.qmd) |
+
+The mixing distribution can also be discrete with infinitely many values, as in the [noncentral Chi-squared distribution](chi-squared.qmd#noncentral).
+
+### Scale mixtures of Normal distributions {#scale-mixtures}
+
+If $Z \sim \text{N}(0, 1)$ and $V > 0$ are independent, then $X = \sqrt{V}Z$ is a **scale mixture** of Normal distributions, with variance $\text{E}[V]$ if this is finite.
+If $V$ also has a finite variance, the [excess kurtosis](describing.qmd#skewness-kurtosis) of $X$ is
+$$
+  \gamma_2 = \frac{3\,\text{Var}(V)}{\text{E}[V]^2},
+$$
+which is positive unless $V$ is constant.
+
+[**Horseshoe distribution.**]{#horseshoe} If $\Lambda = \lvert Y\rvert$, where $Y \sim \text{Cauchy}(0, 1)$, and $X \sim \text{N}(0, \lambda^2\tau^2)$ given $\Lambda = \lambda$, then $X$ has a **horseshoe distribution** with scale $\tau > 0$ [@CarvalhoPolsonScott2009].
+The density can be written with an exponential integral:
+$$
+  f(x) = \frac{e^z}{\tau\sqrt{2\pi^3}} \int_1^\infty \frac{e^{-zt}}{t}\,dt,
+$$
+where $z = x^2/(2\tau^2)$ and $x \ne 0$.
+The density is infinite at zero, and has tails that decrease in proportion to $1/x^2$, like the Cauchy distribution, so the mean does not exist.
+@fig-horseshoe compares the horseshoe with other scale mixtures.
+
+```{r}
+#| label: fig-horseshoe
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.5
+#| fig-cap: "The standard Normal density and three scale mixtures of Normal densities: Laplace and Cauchy with scale 1, and the horseshoe with $\\tau = 1$, which is infinite at zero."
+#| fig-alt: >-
+#|   Four densities, symmetric about zero.
+#|   The Normal density has a rounded peak and is close to zero beyond 3.
+#|   The Laplace density has a sharp peak of height 0.5.
+#|   The horseshoe density rises off the top of the plot at zero, and is lower than the Cauchy density away from zero, although both have long tails.
+
+library(dplyr)
+library(ggplot2)
+
+# Average the Normal density over u, where tan(pi * u / 2) is a half-Cauchy variable
+horseshoe <- function(x) {
+  purrr::map_dbl(x, \(x) {
+    integrate(\(u) dnorm(x, 0, tan(pi * u / 2)), 0, 1, rel.tol = 1e-8)$value
+  })
+}
+x <- seq(-5.01, 5.01, by = 0.02) # leaves out zero
+dists <- c(
+  Normal = dist_normal(0, 1),
+  Laplace = dist_laplace(0, 1),
+  Cauchy = dist_cauchy(0, 1)
+)
+densities <- c(density(dists, x), list(horseshoe(x)))
+tibble(
+  Distribution = forcats::fct_inorder(c(names(dists), "Horseshoe")),
+  x = list(x),
+  density = densities
+) |>
+  tidyr::unnest(c(x, density)) |>
+  ggplot(aes(x = x, y = density, colour = Distribution)) +
+  geom_line(linewidth = 1) +
+  coord_cartesian(ylim = c(0, 0.8)) +
+  labs(x = "x", y = "Density f(x)")
+```
+
+The horseshoe is used as a [prior](estimation.qmd#bayesian) for regression coefficients when most are expected to be close to zero.
+Small coefficients are pulled strongly towards zero, but large ones are hardly changed.
+
+The function `dist_horseshoe(lambda, tau)` gives the distribution for a *known* value of $\lambda$, which is just $\text{N}(0, \lambda^2\tau^2)$.
+To simulate from the horseshoe itself, simulate $\lambda$ first.
+
+```{r}
+#| label: horseshoe-simulation
+
+lambda <- abs(generate(dist_cauchy(0, 1), 1000)[[1]])
+x <- unlist(generate(dist_horseshoe(lambda, tau = 1), 1))
+```
+
+## Estimation {#estimation}
+
+Let $x_1,\dots,x_n$ be independent observations from a finite mixture, where component $k$ has unknown parameters $\theta_k$.
+The log-likelihood is
+$$
+  \sum_{i=1}^n \log\left\{ \sum_{k=1}^K w_k f_k(x_i; \theta_k) \right\}.
+$$
+
+[**Maximum likelihood.**]{#em} The [maximum likelihood](estimation.qmd#maximum-likelihood) estimates have no explicit formula, but they often would if the component of each observation were known.
+The **EM algorithm** (for expectation and maximisation) replaces the unknown components with their probabilities [@DempsterLairdRubin1977].
+Start with a guess of all the parameters, then repeat two steps until the estimates converge.
+
+- **E step.** Find the probability that observation $i$ came from component $k$, using the current estimates:
+  $$
+    \rho_{ik} = \frac{w_k f_k(x_i; \theta_k)}{\sum_{j=1}^K w_j f_j(x_i; \theta_j)}.
+  $$
+- **M step.** Set $w_k = \sum_i \rho_{ik}/n$, and find the maximum likelihood estimate of $\theta_k$ with $\rho_{ik}$ as the weight of observation $i$.
+  For Normal components,
+  $$
+    \begin{aligned}
+      \mu_k      & = \frac{\sum_i \rho_{ik}x_i}{\sum_i \rho_{ik}}, \\[4pt]
+      \sigma_k^2 & = \frac{\sum_i \rho_{ik}(x_i - \mu_k)^2}{\sum_i \rho_{ik}}.
+    \end{aligned}
+  $$
+
+The likelihood never decreases from one iteration to the next, but the algorithm can stop at a local maximum, so try several starting values.
+
+**Unbounded likelihood.** If the components are Normal with different variances, the [likelihood is unbounded](estimation.qmd#unbounded), because one component can shrink onto a single observation.
+Use a local maximum where no component has a very small variance, assume that the variances are equal, or set a lower limit for them.
+
+**Identifiability.** Exchanging the labels of two components of the same type gives the same mixture.
+This **label switching** must be allowed for when results from several simulated samples are combined, for example by putting the components in order of their means.
+Apart from the labels, the density of a mixture of distinct Normal distributions determines the weights and parameters [@Teicher1963].
+This is not true for every family: a mixture of [Bernoulli distributions](bernoulli.qmd) is another Bernoulli distribution, so its components can't be estimated from single observations.
+
+**Number of components.** The usual [likelihood ratio test](estimation.qmd#boundary) is not valid for choosing between $K$ and $K + 1$ components.
+
+## Example: waiting for Old Faithful {#example}
+
+Old Faithful is a geyser in Yellowstone National Park, USA.
+The `faithful` data in R contain the lengths of 272 eruptions, and the waiting time until the next eruption, both in minutes.
+The EM algorithm is used here to fit a mixture of two Normal distributions to the waiting times.
+
+```{r}
+#| label: em
+
+wait <- faithful$waiting
+w <- c(0.5, 0.5)
+mu <- c(50, 80)
+sigma <- c(5, 5)
+for (i in 1:100) {
+  # E step, with one row for each component
+  rho <- w * do.call(rbind, density(dist_normal(mu, sigma), wait))
+  rho <- rho / rep(colSums(rho), each = 2)
+  # M step
+  w <- rowMeans(rho)
+  mu <- drop(rho %*% wait) / rowSums(rho)
+  sigma <- sqrt(rowSums(rho * outer(mu, wait, "-")^2) / rowSums(rho))
+}
+components <- dist_normal(mu, sigma)
+fit <- dist_mixture(components[1], components[2], weights = w)
+```
+
+```{r}
+#| label: faithful-numbers
+#| include: false
+
+n <- length(wait)
+single <- dist_normal(mean(wait), sqrt(mean((wait - mean(wait))^2)))
+gain <- log_likelihood(fit, list(wait)) - log_likelihood(single, list(wait))
+short <- faithful$eruptions < 3
+agree <- sum((rho[1, ] > 0.5) == short)
+lag1 <- acf(wait, plot = FALSE)$acf[2]
+f <- \(x) density(fit, x)[[1]]
+stopifnot(
+  n == 272,
+  gain > 60,
+  agree > 0.97 * n,
+  lag1 < -0.5,
+  # The standard deviations are equal to one decimal place
+  round(sigma[1], 1) == round(sigma[2], 1),
+  # The means are more than four standard deviations apart
+  diff(mu) > 4 * max(sigma)
+)
+```
+
+The two standard deviations were not assumed to be equal, but both are `{r} sprintf("%.1f", sigma[1])` minutes to one decimal place.
+The means are `{r} sprintf("%.1f", mu[1])` and `{r} sprintf("%.1f", mu[2])` minutes, and the shorter waits have an estimated weight of `{r} sprintf("%.2f", w[1])`.
+The maximised log-likelihood is `{r} round(gain)` more than for a single Normal distribution.
+@fig-faithful shows that the mixture follows both peaks.
+
+```{r}
+#| label: fig-faithful
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.55
+#| fig-cap: "Waiting times until the next eruption of Old Faithful, with the density of the fitted mixture (blue) and its two weighted components (black)."
+#| fig-alt: >-
+#|   Histogram of waiting times from 43 to 96 minutes, with a peak near 54 and a higher peak near 80.
+#|   The fitted density follows both peaks and the low point between them, near 66.
+#|   The two components overlap only slightly.
+
+library(ggplot2)
+
+ggplot() +
+  geom_histogram(
+    aes(x = wait, y = after_stat(density)),
+    binwidth = 3,
+    boundary = 0.5,
+    fill = "#56B4E9",
+    alpha = 0.6
+  ) +
+  geom_function(
+    fun = \(x) w[1] * density(components[1], x)[[1]],
+    xlim = c(35, 105),
+    n = 401
+  ) +
+  geom_function(
+    fun = \(x) w[2] * density(components[2], x)[[1]],
+    xlim = c(35, 105),
+    n = 401
+  ) +
+  geom_function(
+    fun = \(x) density(fit, x)[[1]],
+    xlim = c(35, 105),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  labs(x = "Waiting time (minutes)", y = "Density")
+```
+
+The components correspond to two types of eruption, because the wait tends to be short after a short eruption.
+The lengths of the eruptions were not used in the fit, but if each wait is assigned to its more probable component, `{r} agree` of the `{r} n` agree with whether the eruption lasted less than 3 minutes.
+The mixture does not describe the order of the waiting times, which are not independent: the correlation between successive values is $`{r} I(sprintf("%.2f", lag1))`$.
+
+## Notes
+
+- [**Name.**]{#name} The distribution is that of a population made by mixing several others, in proportion to the weights.
+  The Canadian-American astronomer Simon Newcomb (1835–1909) used mixtures of Normal distributions with the same mean and different variances in 1886, to allow for occasional large errors in measurements [@Newcomb1886].
+  The English statistician Karl Pearson (1857–1936) estimated the parameters of a mixture of two Normal distributions in 1894, using measurements of 1000 crabs from Naples [@Pearson1894].
+- **Horseshoe.** The name refers to the weight $1/(1 + \Lambda^2)$, which gives the amount of shrinkage towards zero when a single observation has variance 1 and $\tau = 1$.
+  The weight has a [$\text{Beta}(\frac12, \frac12)$](beta.qmd) distribution, whose density is shaped like a horseshoe.
+- [**Numerical care.**]{#numerical-care} The quantiles of a mixture are found by a numerical search, so they can be wrong by about 0.0001.
+  For a mixture of distributions on whole numbers, use `round()` to correct the quantiles.
+  Far from all the components, `density()` with `log = TRUE` gives `-Inf`, because the density is rounded to zero first.
+- **Further reading.** @FruhwirthSchnatter2006 covers finite mixtures, including Bayesian estimation and how to choose the number of components.

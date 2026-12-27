@@ -206,6 +206,49 @@ function weibullVariation(shape) {
   );
 }
 
+// Properties of a mixture of N(0, 1), with weight w, and N(mu, sigma^2)
+export function normalMixtureSummary({ w, mu, sigma }) {
+  const parts = [
+    { weight: w, mean: 0, sd: 1 },
+    { weight: 1 - w, mean: mu, sd: sigma },
+  ];
+  const sum = (g) => g(parts[0]) + g(parts[1]);
+  const component = (part, x) =>
+    (part.weight * dnorm((x - part.mean) / part.sd)) / part.sd;
+  const mean = sum((k) => k.weight * k.mean);
+  const central = (g) => sum((k) => k.weight * g(k.mean - mean, k.sd ** 2));
+  const variance = central((d, v) => d ** 2 + v);
+  // The modes are where the slope changes from positive to negative, and are all
+  // between the two means
+  const slope = (x) => sum((k) => (component(k, x) * (k.mean - x)) / k.sd ** 2);
+  const steps = 2000;
+  const modes = [];
+  let rising = true;
+  for (let i = 1; i <= steps; i++) {
+    const wasRising = rising;
+    rising = i < steps && slope((mu * i) / steps) > 0;
+    if (wasRising && !rising) {
+      let [lower, upper] = [(mu * (i - 1)) / steps, (mu * i) / steps];
+      for (let j = 0; j < 50; j++) {
+        const middle = (lower + upper) / 2;
+        if (slope(middle) > 0) lower = middle;
+        else upper = middle;
+      }
+      modes.push(upper < 1e-12 ? 0 : (lower + upper) / 2);
+    }
+  }
+  return {
+    parts,
+    component,
+    pdf: (x) => sum((k) => component(k, x)),
+    mean,
+    sd: Math.sqrt(variance),
+    skewness: central((d, v) => d ** 3 + 3 * d * v) / variance ** 1.5,
+    kurtosis: central((d, v) => d ** 4 + 6 * d ** 2 * v + 3 * v ** 2) / variance ** 2 - 3,
+    modes,
+  };
+}
+
 // P(X <= x) and P(X > x) for x inside the support. The smaller tail is summed from x
 // outwards, using the ratios of successive probabilities, until the terms are negligible
 function hypergeometricTails(x, { m, n, k }) {
