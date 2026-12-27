@@ -1,0 +1,258 @@
+# The names of each distribution and its parameters in other software, and in Wikipedia, for
+# software-names.qmd. The page shows the entries which have a file in data/distributions, in
+# the order of the book, and ignores the others. So an entry can be added before its chapter,
+# as for the distributions at the end. tests/test-software-names.R checks that every
+# distribution with a data file has an entry, and compares base R and SciPy with distributional.
+#
+# Each distribution has these, where null means there is nothing for the distribution.
+#
+# - base: a function in the stats package of R, without the d, p, q or r. SciPy: an object
+#   in scipy.stats. Stan: a distribution. These have `call`, the name of the function, and
+#   can be a list if there is more than one.
+# - wikipedia: `page`, the end of the address of the article, in English.
+#
+# Optional fields:
+#
+# - args: each argument (a symbol in TeX for Wikipedia), in order, and its value as an R
+#   expression in the arguments of the distributional constructor. If a constructor has both
+#   `rate` and `scale`, either can be used.
+# - only: values that other parameters must have, because the function doesn't have them.
+# - note: anything else, in Markdown.
+# - shift: a number to add to the variable, if the function counts something else.
+#
+# Quote n, N and y, which YAML can read as true or false.
+# Checked in December 2026 against R 4.6, SciPy 1.18, the Stan Functions Reference
+# (https://mc-stan.org/docs/functions-reference/) and the current articles in Wikipedia.
+
+distributions:
+  # Real line
+  normal:
+    base: {call: norm, args: {mean: mu, sd: sigma}}
+    scipy: {call: norm, args: {loc: mu, scale: sigma}}
+    stan: {call: normal, args: {mu: mu, sigma: sigma}}
+    wikipedia: {page: Normal_distribution, args: {'\mu': mu, '\sigma^2': sigma^2}}
+  student-t:
+    base: {call: t, args: {df: df}, only: {mu: 0, sigma: 1}}
+    scipy: {call: t, args: {df: df, loc: mu, scale: sigma}}
+    stan: {call: student_t, args: {nu: df, mu: mu, sigma: sigma}}
+    wikipedia:
+      page: Student's_t-distribution
+      args: {'\mu': mu, '\tau^2': sigma^2, '\nu': df}
+  cauchy:
+    base: {call: cauchy, args: {location: location, scale: scale}}
+    scipy: {call: cauchy, args: {loc: location, scale: scale}}
+    stan: {call: cauchy, args: {mu: location, sigma: scale}}
+    wikipedia: {page: Cauchy_distribution, args: {'x_0': location, '\gamma': scale}}
+  laplace:
+    base: null
+    scipy: {call: laplace, args: {loc: mu, scale: sigma}}
+    stan: {call: double_exponential, args: {mu: mu, sigma: sigma}}
+    wikipedia: {page: Laplace_distribution, args: {'\mu': mu, 'b': sigma}}
+  logistic:
+    base: {call: logis, args: {location: location, scale: scale}}
+    scipy: {call: logistic, args: {loc: location, scale: scale}}
+    stan: {call: logistic, args: {mu: location, sigma: scale}}
+    wikipedia: {page: Logistic_distribution, args: {'\mu': location, 's': scale}}
+
+  # Positive values
+  exponential:
+    base: {call: exp, args: {rate: rate}}
+    scipy: {call: expon, args: {scale: 1 / rate}}
+    stan: {call: exponential, args: {beta: rate}}
+    wikipedia: {page: Exponential_distribution, args: {'\lambda': rate}}
+  gamma:
+    base: {call: gamma, args: {shape: shape, rate: rate}, note: Or `scale` by name}
+    scipy: {call: gamma, args: {a: shape, scale: 1 / rate}}
+    stan: {call: gamma, args: {alpha: shape, beta: rate}}
+    wikipedia:
+      page: Gamma_distribution
+      args: {'\alpha': shape, '\theta': 1 / rate}
+      note: Or rate $\beta$
+  chi-squared:
+    base: {call: chisq, args: {df: df}}
+    scipy: {call: chi2, args: {df: df}}
+    stan: {call: chi_square, args: {nu: df}}
+    wikipedia: {page: Chi-squared_distribution, args: {'k': df}}
+  f:
+    base: {call: f, args: {df1: df1, df2: df2}}
+    scipy: {call: f, args: {dfn: df1, dfd: df2}}
+    stan: null
+    wikipedia: {page: F-distribution, args: {'d_1': df1, 'd_2': df2}}
+  weibull:
+    base: {call: weibull, args: {shape: shape, scale: scale}}
+    scipy: {call: weibull_min, args: {c: shape, scale: scale}}
+    stan: {call: weibull, args: {alpha: shape, sigma: scale}}
+    wikipedia: {page: Weibull_distribution, args: {'\lambda': scale, 'k': shape}}
+  lognormal:
+    base: {call: lnorm, args: {meanlog: mu, sdlog: sigma}}
+    scipy: {call: lognorm, args: {s: sigma, scale: exp(mu)}}
+    stan: {call: lognormal, args: {mu: mu, sigma: sigma}}
+    wikipedia: {page: Log-normal_distribution, args: {'\mu': mu, '\sigma^2': sigma^2}}
+  pareto:
+    base: null
+    scipy: {call: lomax, args: {c: shape, scale: scale}, note: '`pareto` is type I'}
+    stan:
+      call: pareto_type_2
+      args: {mu: 0, lambda: scale, alpha: shape}
+      note: '`pareto` is type I'
+    wikipedia: {page: Lomax_distribution, args: {'\alpha': shape, '\lambda': scale}}
+
+  # Bounded intervals
+  uniform:
+    base: {call: unif, args: {min: min, max: max}}
+    scipy: {call: uniform, args: {loc: min, scale: max - min}}
+    stan: {call: uniform, args: {alpha: min, beta: max}}
+    wikipedia: {page: Continuous_uniform_distribution, args: {'a': min, 'b': max}}
+  beta:
+    base: {call: beta, args: {shape1: shape1, shape2: shape2}}
+    scipy: {call: beta, args: {a: shape1, b: shape2}}
+    stan: {call: beta, args: {alpha: shape1, beta: shape2}}
+    wikipedia: {page: Beta_distribution, args: {'\alpha': shape1, '\beta': shape2}}
+
+  # Discrete
+  bernoulli:
+    base: {call: binom, args: {size: 1, prob: prob}}
+    scipy: {call: bernoulli, args: {p: prob}}
+    stan: {call: bernoulli, args: {theta: prob}}
+    wikipedia: {page: Bernoulli_distribution, args: {'p': prob}}
+  binomial:
+    base: {call: binom, args: {size: size, prob: prob}}
+    scipy: {call: binom, args: {'n': size, p: prob}}
+    stan: {call: binomial, args: {'N': size, theta: prob}}
+    wikipedia: {page: Binomial_distribution, args: {'n': size, 'p': prob}}
+  categorical:
+    base: null
+    scipy: null
+    stan: {call: categorical, args: {theta: prob}}
+    wikipedia: {page: Categorical_distribution, args: {'p_1,\dots,p_k': prob}}
+  hypergeometric:
+    base: {call: hyper, args: {m: m, 'n': 'n', k: k}}
+    scipy: {call: hypergeom, args: {M: m + n, 'n': m, 'N': k}}
+    stan: {call: hypergeometric, args: {'N': k, a: m, b: 'n'}}
+    wikipedia: {page: Hypergeometric_distribution, args: {'N': m + n, 'K': m, 'n': k}}
+  geometric:
+    base: {call: geom, args: {prob: prob}}
+    scipy: {call: geom, args: {p: prob}, shift: 1, note: 'Counts trials, $X + 1$'}
+    stan: {call: neg_binomial, args: {alpha: 1, beta: prob / (1 - prob)}}
+    wikipedia:
+      page: Geometric_distribution
+      args: {'p': prob}
+      note: 'For trials, $X + 1$, or failures, $X$'
+  negative-binomial:
+    base: {call: nbinom, args: {size: size, prob: prob}, note: Or the mean `mu` by name}
+    scipy: {call: nbinom, args: {'n': size, p: prob}}
+    stan:
+      - {call: neg_binomial, args: {alpha: size, beta: prob / (1 - prob)}}
+      - {call: neg_binomial_2, args: {mu: size * (1 - prob) / prob, phi: size}}
+    wikipedia: {page: Negative_binomial_distribution, args: {'r': size, 'p': prob}}
+  poisson:
+    base: {call: pois, args: {lambda: lambda}}
+    scipy: {call: poisson, args: {mu: lambda}}
+    stan: {call: poisson, args: {lambda: lambda}}
+    wikipedia: {page: Poisson_distribution, args: {'\lambda': lambda}}
+
+  # Multivariate
+  multivariate-normal:
+    base: null
+    scipy: {call: multivariate_normal, args: {mean: mu, cov: sigma}}
+    stan: {call: multi_normal, args: {mu: mu, Sigma: sigma}}
+    wikipedia:
+      page: Multivariate_normal_distribution
+      args: {'\boldsymbol{\mu}': mu, '\boldsymbol{\Sigma}': sigma}
+  multivariate-t:
+    base: null
+    scipy: {call: multivariate_t, args: {loc: mu, shape: sigma, df: df}}
+    stan: {call: multi_student_t, args: {nu: df, mu: mu, Sigma: sigma}}
+    wikipedia:
+      page: Multivariate_t-distribution
+      args: {'\boldsymbol{\mu}': mu, '\boldsymbol{\Sigma}': sigma, '\nu': df}
+  dirichlet:
+    base: null
+    scipy: {call: dirichlet, args: {alpha: alpha}}
+    stan: {call: dirichlet, args: {alpha: alpha}}
+    wikipedia: {page: Dirichlet_distribution, args: {'\boldsymbol{\alpha}': alpha}}
+  multinomial:
+    base: {call: multinom, args: {size: size, prob: prob}, note: Only `dmultinom()` and `rmultinom()`}
+    scipy: {call: multinomial, args: {'n': size, p: prob}}
+    stan: {call: multinomial, args: {theta: prob}, note: The size is the total of the counts}
+    wikipedia: {page: Multinomial_distribution, args: {'n': size, 'p_1,\dots,p_k': prob}}
+
+  # Used once these have a file in data/distributions
+  gumbel:
+    base: null
+    scipy: {call: gumbel_r, args: {loc: alpha, scale: scale}, note: '`gumbel_l` is for minima'}
+    stan: {call: gumbel, args: {mu: alpha, beta: scale}}
+    wikipedia: {page: Gumbel_distribution, args: {'\mu': alpha, '\beta': scale}}
+  generalised-extreme-value:
+    base: null
+    scipy:
+      call: genextreme
+      args: {c: -shape, loc: location, scale: scale}
+      note: The shape has the opposite sign
+    stan: null
+    wikipedia:
+      page: Generalized_extreme_value_distribution
+      args: {'\mu': location, '\sigma': scale, '\xi': shape}
+  generalised-pareto:
+    base: null
+    scipy: {call: genpareto, args: {c: shape, loc: location, scale: scale}}
+    stan:
+      call: pareto_type_2
+      args: {mu: location, lambda: scale / shape, alpha: 1 / shape}
+      note: Only if $\xi > 0$
+    wikipedia:
+      page: Generalized_Pareto_distribution
+      args: {'\mu': location, '\sigma': scale, '\xi': shape}
+  inverse-gamma:
+    base: null
+    scipy: {call: invgamma, args: {a: shape, scale: scale}}
+    stan: {call: inv_gamma, args: {alpha: shape, beta: scale}}
+    wikipedia: {page: Inverse-gamma_distribution, args: {'\alpha': shape, '\beta': scale}}
+  inverse-gaussian:
+    base: null
+    scipy: {call: invgauss, args: {mu: mean / shape, scale: shape}}
+    stan: null
+    wikipedia: {page: Inverse_Gaussian_distribution, args: {'\mu': mean, '\lambda': shape}}
+  burr:
+    base: null
+    scipy:
+      call: burr12
+      args: {c: shape2, d: shape1, scale: scale}
+      note: '`burr` is type III'
+    stan: null
+    wikipedia: {page: Burr_distribution, args: {'c': shape2, 'k': shape1, '\lambda': scale}}
+  tweedie:
+    base: null
+    scipy: null
+    stan: null
+    wikipedia:
+      page: Tweedie_distribution
+      args: {'\mu': mean, '\sigma^2': dispersion, 'p': power}
+  studentised-range:
+    base: {call: tukey, args: {nmeans: nmeans, df: df, nranges: nranges}, note: Only `ptukey()` and `qtukey()`}
+    scipy: {call: studentized_range, args: {k: nmeans, df: df}, only: {nranges: 1}}
+    stan: null
+    wikipedia:
+      page: Studentized_range_distribution
+      args: {'k': nmeans, '\nu': df}
+      only: {nranges: 1}
+  logarithmic:
+    base: null
+    scipy: {call: logser, args: {p: prob}}
+    stan: null
+    wikipedia: {page: Logarithmic_distribution, args: {'p': prob}}
+  poisson-inverse-gaussian:
+    base: null
+    scipy: null
+    stan: null
+    wikipedia: null
+  g-and-h:
+    base: null
+    scipy: null
+    stan: null
+    wikipedia: null
+  g-and-k:
+    base: null
+    scipy: null
+    stan: null
+    wikipedia: null

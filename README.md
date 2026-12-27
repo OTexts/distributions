@@ -32,7 +32,7 @@ The interactive figures use JavaScript modules, so view the book with `make prev
 1. Add a file to `data/distributions/`, described in the [README](data/distributions/README.md) there. It supplies the key facts, the related distributions, the settings of the interactive figures, and the tests.
 2. Add its functions to `js/distributions.js`.
 3. Run `make test`, which compares every formula with **distributional** and with numerical integration or summation, and the JavaScript with **distributional**. The tests use the R version of each formula (`r`), so also check by eye that the displayed version (`tex`) matches it.
-4. Add an entry to `data/finder.yml`, for the distribution finder.
+4. Add entries to `data/finder.yml`, for the distribution finder, and `data/software.yml`, for the software names. The other look-up pages come from the data files (`R/lookup.R`, `js/lookup.js`).
 5. Write the chapter, using `gamma.qmd` as the model, or `poisson.qmd` for a discrete distribution, or `multivariate-normal.qmd` for a multivariate one. Chapters planned for the first two waves already have a file, and are listed in `_quarto.yml`; for a later one, add both. Delete the line "To be completed.", which makes `sidebar.lua` fade the chapter in the sidebar.
 
 Give R code for every figure, in a folded chunk (`code-fold: true`) just before it.
