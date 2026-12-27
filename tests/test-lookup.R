@@ -356,6 +356,7 @@ test_that("finite moments are those in distributional", {
   }
   expect_match(finite_cell(book$pareto, "variance"), "If $\\alpha > 2$", fixed = TRUE)
   expect_match(finite_cell(book$cauchy, "mean"), "Never")
+  expect_match(finite_cell(book$categorical, "mean"), "–")
 })
 
 test_that("rows are sorted by number and then by name", {

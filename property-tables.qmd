@@ -1,3 +1,129 @@
 # Property tables {#sec-property-tables .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+source("R/finder.R")
+source("R/lookup.R")
+distributions <- book_distributions()
+univariate <- purrr::discard(distributions, is_multivariate)
+multivariate <- purrr::keep(distributions, is_multivariate)
+```
+
+These tables list the properties of every distribution in the book, using the parameters in its chapter.
+The headings are buttons that sort a table by that column: ascending first, then descending, then back to the order of the book.
+A column of formulas is sorted by whether the property always has a formula, has one under a condition, or has no closed form or doesn't exist.
+A few formulas use symbols other than the parameters, which are defined in the chapter linked from the name.
+
+```{ojs}
+//| echo: false
+//| output: false
+
+import {sortableTables} from "./js/lookup.js"
+sortableTables()
+```
+
+The moments about zero, cumulants, probability generating functions and hazard functions are in the key facts of each chapter, and the constructors in the [function index](function-index.qmd).
+To find a distribution from its properties, use the [distribution finder](finder.qmd).
+
+## Summary {#summary}
+
+The [skewness](describing.qmd#skewness-kurtosis) is "none" if the distribution is symmetric.
+It depends on the parameters if more than one value is given, and so do the [tails](describing.qmd#tails).
+For a multivariate distribution, they are those of the [marginal distributions](multivariate.qmd#marginal).
+
+::: {.wide-table .sortable}
+
+```{r}
+#| label: summary
+#| echo: false
+
+summary_table(distributions)
+```
+
+:::
+
+## Density and mass functions {#density}
+
+The parameters of each distribution are named in the table of [notation for distributions](notation.qmd).
+
+::: {.wide-table .sortable}
+
+```{r}
+#| label: density
+#| echo: false
+
+density_table(distributions)
+```
+
+:::
+
+## Cumulative distribution and quantile functions {#cdf}
+
+::: {.wide-table .sortable}
+
+```{r}
+#| label: cdf
+#| echo: false
+
+fact_table(univariate, c("cdf", "quantile"))
+```
+
+:::
+
+## Mean, median and mode {#averages}
+
+::: {.wide-table .sortable}
+
+```{r}
+#| label: averages
+#| echo: false
+
+fact_table(univariate, c("mean", "median", "mode"))
+```
+
+:::
+
+## Variance, skewness and kurtosis {#moments}
+
+::: {.wide-table .sortable}
+
+```{r}
+#| label: moments
+#| echo: false
+
+fact_table(univariate, c("variance", "skewness", "kurtosis"))
+```
+
+:::
+
+## Entropy and generating functions {#generating-functions}
+
+::: {.wide-table .sortable}
+
+```{r}
+#| label: generating-functions
+#| echo: false
+
+fact_table(univariate, c("entropy", "mgf", "cf"))
+```
+
+:::
+
+## Multivariate distributions {#multivariate}
+
+::: {.wide-table .sortable}
+
+```{r}
+#| label: multivariate
+#| echo: false
+
+fact_table(
+  multivariate,
+  c("mean", "mode", "covariance", "marginal", "conditional", "entropy")
+)
+```
+
+:::

@@ -204,7 +204,7 @@ fact_cell <- function(d, fact) {
 # Whether a moment is finite, for the summary
 finite_cell <- function(d, fact) {
   value <- d$facts[[fact]]
-  if (is.null(value)) {
+  if (is.null(value) || has_labels(d)) {
     sort_key("–", 5)
   } else if (!is.null(value$when)) {
     sort_key(paste("If", math(value$when)), 2)
