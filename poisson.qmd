@@ -135,6 +135,7 @@ Suppose events occur one at a time, independently, at a constant average rate of
 This is called a **Poisson process**.
 The times between events have an [Exponential distribution](exponential.qmd) with rate $\lambda$, and the number of events in one unit of time has a $\text{Poisson}(\lambda)$ distribution.
 Over $t$ units of time, the mean is $\lambda t$.
+Given the number of events in a fixed period, the times at which they occurred are independent and [Uniform](uniform.qmd#events-at-random-times) over the period, if their order is ignored.
 
 Events in space are similar: with an average of $\lambda$ events per unit of area or volume, the number in a region of size $a$ has a $\text{Poisson}(\lambda a)$ distribution.
 If the rate varies over time or space in a known way, the number of events still has a Poisson distribution, with mean equal to the integral of the rate [@Kingman1993].
@@ -282,6 +283,7 @@ Conversely, if the sum of two independent variables has a Poisson distribution, 
 The numbers of recorded and unrecorded events have Poisson distributions with means $p\lambda$ and $(1 - p)\lambda$, and are independent of each other.
 
 **Random sums.** If $Y_1, Y_2, \dots$ are independent variables with the same distribution as $Y$, and are independent of $X$, the total $Y_1 + \dots + Y_X$ has a **compound Poisson** distribution, with mean $\lambda\,\text{E}[Y]$ and variance $\lambda\,\text{E}[Y^2]$.
+More generally, the $r$th cumulant is $\lambda\,\text{E}[Y^r]$.
 An example is the total cost of the insurance claims received in a day, where $X$ is the number of claims and $Y$ is the cost of a claim.
 
 **Factorial moments.** For $r = 1, 2, \dots$, these are simpler than the moments about zero:
@@ -333,7 +335,8 @@ General methods are described in [Estimation](estimation.qmd).
 
 The maximum likelihood estimator is the sample mean, $\hat\lambda = \bar{x}$, which is also the moment estimator.
 It is unbiased with variance $\lambda/n$, the smallest possible for an unbiased estimator.
-The standard error is $\sqrt{\bar{x}/n}$.
+The sample variance $s^2$ is also an unbiased estimator of $\lambda$, but has the larger variance $\lambda/n + 2\lambda^2/(n - 1)$.
+The standard error of $\hat\lambda$ is $\sqrt{\bar{x}/n}$.
 
 If observation $i$ has exposure $t_i$, so that $X_i \sim \text{Poisson}(\theta t_i)$, the estimated rate is the total count divided by the total exposure, $\hat\theta = \sum x_i / \sum t_i$.
 

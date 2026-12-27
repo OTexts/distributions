@@ -57,3 +57,21 @@ test_that("pairwise independence does not imply independence", {
   }
   expect_equal(mean(x$a * x$b * x$c), 0) # not 1/8
 })
+
+test_that("a Bernoulli process with short intervals is close to a Poisson process", {
+  h <- 1e-6
+  rate <- 1.5
+  time <- c(0.3, 1, 2.5)
+  expect_equal(pbinom(2, time / h, rate * h), ppois(2, rate * time), tolerance = 1e-5)
+  expect_equal(pgeom(time / h, rate * h), pexp(time, rate), tolerance = 1e-5)
+  expect_equal(pnbinom(time / h, 3, rate * h), pgamma(time, 3, rate), tolerance = 1e-5)
+})
+
+test_that("every order of the results is equally likely, given the number of successes", {
+  orders <- expand.grid(rep(list(0:1), 5))
+  orders <- orders[rowSums(orders) == 2, ]
+  for (prob in p) {
+    probability <- apply(orders, 1, \(x) prod(dbinom(x, 1, prob)))
+    expect_equal(unname(probability / dbinom(2, 5, prob)), rep(1 / 10, 10))
+  }
+})

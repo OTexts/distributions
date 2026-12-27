@@ -93,3 +93,17 @@ test_that("the figure code finds one mode or two, as in the key facts", {
   expect_equal(modes(10, 0), 0)
   expect_equal(modes(10, 1), 10)
 })
+
+test_that("the arcsine transformation gives a nearly constant variance", {
+  ratio <- \(n, p) {
+    f <- dbinom(0:n, n, p)
+    y <- asin(sqrt(0:n / n))
+    4 * n * (sum(f * y^2) - sum(f * y)^2)
+  }
+  # The smallest and largest p with np(1 - p) >= 10, and some between
+  for (n in c(40, 50, 100, 1000, 20000)) {
+    smallest <- (1 - sqrt(1 - 40 / n)) / 2
+    ratios <- sapply(seq(smallest, 1 - smallest, length.out = 21), \(p) ratio(n, p))
+    expect_lt(max(abs(ratios - 1)), 0.05)
+  }
+})

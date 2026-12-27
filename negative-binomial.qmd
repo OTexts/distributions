@@ -153,6 +153,12 @@ Then the smallest possible count is $n$, the mean is $n/p$, and the variance is 
 ### Failures before the $n$th success
 
 In a sequence of independent trials with probability of success $p$, the number of failures before the $n$th success has a $\text{Negative Binomial}(n, p)$ distribution.
+The last trial is the $n$th success, and the $x$ failures can be at any of the $n + x - 1$ earlier trials, so
+$$
+  f(x) = \binom{n + x - 1}{x}p^n(1 - p)^x.
+$$
+This is the same as the general formula when $n$ is an integer.
+
 @fig-negative-binomial-trials simulates this process.
 The top panel shows the trials in the latest simulation, with the successes filled in.
 The bars show the proportion of simulations with each number of failures, and the points are the Negative Binomial probabilities.
@@ -321,7 +327,8 @@ The variance of $\hat\mu$ is $(\mu + \mu^2/n)/m$.
 
 ### Known size
 
-When the size is known, the maximum likelihood estimate of the probability is $\hat{p} = n/(n + \bar{x})$, which is biased.
+When the size is known, the maximum likelihood estimate of the probability is $\hat{p} = n/(n + \bar{x})$, with variance approximately $p^2(1 - p)/(mn)$ when $mn$ is large.
+For a sequence of trials, $\hat{p}$ is the proportion of successes, as when the [number of trials is fixed](binomial.qmd#estimation), but is biased here because the number of trials is random.
 If $mn > 1$, an unbiased estimate is ${(mn - 1)}/(mn - 1 + \sum x_i)$.
 
 The [conjugate prior](estimation.qmd#bayesian) for $p$ is a [Beta distribution](beta.qmd): a $\text{Beta}(a, b)$ prior gives a $\text{Beta}(a + mn, b + \sum x_i)$ posterior.

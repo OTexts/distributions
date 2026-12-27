@@ -117,6 +117,12 @@ related:
     text: 'If $x$ is a non-negative integer and $Y \sim \chi^2_{2(x + 1)}$, then $\text{P}(X \le x) = \text{P}(Y > 2\lambda)$.'
     lhs: cdf1(X, 0:5)
     rhs: sapply(0:5, \(x) 1 - cdf1(dist_chisq(2 * (x + 1)), 2 * lambda))
+  - to: uniform
+    type: Poisson process
+    text: 'If exactly one event of a Poisson process occurs between times $a$ and $b$, then the time of that event is $\text{Uniform}(a, b)$.'
+    # One event before p and none after, between 0 and 1
+    lhs: sapply(p, \(u) dens1(dist_poisson(lambda * u), 1) * dens1(dist_poisson(lambda * (1 - u)), 0)) / dens1(X, 1)
+    rhs: cdf1(dist_uniform(0, 1), p)
   - to: negative-binomial
     name: Negative Binomial
     type: Mixture

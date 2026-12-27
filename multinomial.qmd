@@ -226,6 +226,7 @@ $$
 $$
 has approximately a [Chi-squared distribution](chi-squared.qmd) with $k - 1$ degrees of freedom when the hypothesis is true and $n$ is large [@Pearson1900].
 If $q$ parameters have been estimated from the counts by maximum likelihood to find $\boldsymbol{p}$, there are $k - 1 - q$ degrees of freedom.
+For example, if the categories are the cells of a table with $r$ rows and $c$ columns, a test that the rows and columns are independent estimates $r - 1$ row probabilities and $c - 1$ column probabilities, which leaves $(r - 1)(c - 1)$ degrees of freedom.
 
 ### Bayesian inference
 

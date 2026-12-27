@@ -145,6 +145,9 @@ Different features of the sequence lead to different distributions.
 | Number of failures before the first success           | [Geometric](geometric.qmd)                 |
 | Number of failures before a fixed number of successes | [Negative Binomial](negative-binomial.qmd) |
 
+If time is divided into many short intervals, and an event occurs in each with a small probability proportional to its length, a Bernoulli process becomes a [Poisson process](poisson.qmd#poisson-process) as the intervals shrink.
+The number of events in a fixed time then has a [Poisson](poisson.qmd) distribution rather than a Binomial, the waiting time to the first event is [Exponential](exponential.qmd) rather than Geometric, and the waiting time to a later event is [Gamma](gamma.qmd) rather than Negative Binomial.
+
 ## Properties
 
 **Powers.** Since $0^r = 0$ and $1^r = 1$, $X^r = X$ for every $r > 0$, so all the moments about zero are equal to $p$.
@@ -183,6 +186,7 @@ The name refers to Hans Rademacher (1892–1969), a German-born mathematician, w
 ## Estimation {#estimation}
 
 The number of successes in $n$ independent trials contains all the information about $p$, and has a Binomial distribution.
+Given this number, every order of the successes and failures is equally likely, whatever the value of $p$.
 Estimators, confidence intervals and Bayesian inference are therefore described in the [Binomial chapter](binomial.qmd#estimation).
 The maximum likelihood estimate is the proportion of successes.
 The [Fisher information](estimation.qmd#fisher-information) about $p$ from one trial is $1/\{p(1 - p)\}$.

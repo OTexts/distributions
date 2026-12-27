@@ -155,6 +155,13 @@ related:
     text: 'If $N \mid X \sim \text{Poisson}(X)$, then $N \sim \text{Negative Binomial}(\alpha, \beta/(1 + \beta))$.'
     lhs: sapply(0:5, \(n) quad(\(y) stats::dpois(n, y) * dens1(X, y), 0, Inf))
     rhs: dens1(dist_negative_binomial(shape, rate / (1 + rate)), 0:5)
+  - to: negative-binomial
+    name: Negative Binomial
+    type: Limit
+    text: 'If $Y_p \sim \text{Negative Binomial}(\alpha, p)$, then $pY_p/\beta$ converges to $\text{Gamma}(\alpha, \beta)$ as $p \to 0$.'
+    lhs: cdf1(dist_negative_binomial(shape, 1e-6), 1e6 * rate * x)
+    rhs: cdf1(X, x)
+    tolerance: 1.0e-4
   - to: normal
     type: Limit
     text: 'As $\alpha \to \infty$, $\sqrt{\alpha}\,(\beta X/\alpha - 1)$ converges to $\text{N}(0, 1)$.'

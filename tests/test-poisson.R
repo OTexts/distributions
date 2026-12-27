@@ -115,3 +115,28 @@ test_that("the Binomial probabilities in JavaScript are correct", {
     tolerance = 1e-10
   )
 })
+
+test_that("the sample variance has the variance given", {
+  n <- 3
+  for (lambda in c(0.5, 2)) {
+    x <- as.matrix(expand.grid(rep(list(0:qpois(1 - 1e-12, lambda)), n)))
+    f <- apply(matrix(dpois(x, lambda), ncol = n), 1, prod)
+    s2 <- (rowSums(x^2) - rowSums(x)^2 / n) / (n - 1)
+    expect_equal(sum(f * s2), lambda)
+    expect_equal(sum(f * s2^2) - lambda^2, lambda / n + 2 * lambda^2 / (n - 1))
+  }
+})
+
+test_that("the cumulants of a random sum are correct", {
+  # Y is 1, 2 or 5
+  lambda <- 1.7
+  y <- c(1, 2, 5)
+  prob <- c(0.5, 0.3, 0.2)
+  counts <- expand.grid(rep(list(0:25), 3))
+  total <- as.matrix(counts) %*% y
+  f <- apply(mapply(dpois, counts, lambda * prob), 1, prod)
+  mu <- sum(f * total)
+  central <- sapply(2:4, \(r) sum(f * (total - mu)^r))
+  cumulants <- c(mu, central[1:2], central[3] - 3 * central[1]^2)
+  expect_equal(cumulants, sapply(1:4, \(r) lambda * sum(prob * y^r)))
+})

@@ -211,6 +211,7 @@ Counts with a larger ratio are described under [overdispersion](#overdispersion)
 
 **Proportions.** The proportion of successes, $X/n$, has mean $p$ and variance $p(1 - p)/n$.
 The largest possible standard deviation is $1/(2\sqrt{n})$, when $p = 0.5$.
+For example, the empirical cdf of $n$ independent observations at a point $y$ is the proportion that are at most $y$, so its mean is $G(y)$ and its variance is $G(y)\{1 - G(y)\}/n$, where $G$ is the cdf of the observations.
 
 **Sums.** The sum of independent Binomial variables with the *same probability* is another Binomial variable, with size equal to the sum of their sizes.
 
@@ -223,6 +224,9 @@ $$
 where $\Phi$ is the standard [Normal](normal.qmd) cdf.
 For $p$ between 0.05 and 0.95, the largest error is 0.02 when $np(1 - p) = 10$, and 0.011 when $np(1 - p) = 30$.
 The approximation is much better when $p = 0.5$.
+
+**Arcsine transformation.** The variance of $\arcsin\sqrt{X/n}$ is close to $1/(4n)$ when $np(1 - p)$ is large, whatever the value of $p$.
+The variance is within 5% of this value when $np(1 - p) \ge 10$.
 
 **Poisson approximation.** If $n$ is large and $p$ is small, the distribution is close to [Poisson](poisson.qmd#binomial-limit) with mean $np$.
 

@@ -139,11 +139,23 @@ related:
     text: 'If $X$ and $Y$ are independent $\text{Exponential}(\beta)$ variables, then $\log(X/Y)$ has a Logistic distribution with location 0 and scale 1.'
     lhs: sapply(x, \(z) quad(\(y) cdf1(X, y * exp(z)) * dens1(X, y), 0, Inf))
     rhs: cdf1(dist_logistic(0, 1), x)
+  - to: f
+    type: Ratio
+    text: 'If $X_1,\dots,X_m$ and $Y_1,\dots,Y_n$ are independent $\text{Exponential}(\beta)$ variables with means $\bar{X}$ and $\bar{Y}$, then $\bar{X}/\bar{Y} \sim \text{F}(2m, 2n)$.'
+    # m = 1 and n = 2
+    lhs: sapply(x, \(z) quad(\(y) cdf1(X, y * z) * dens1(dist_gamma(2, 2 * rate), y), 0, Inf))
+    rhs: cdf1(dist_f(2, 4), x)
   - to: geometric
     type: Rounding
     text: '$\lfloor X \rfloor$ has a Geometric distribution with probability $1 - e^{-\beta}$, counting failures.'
     lhs: cdf1(X, 1:5) - cdf1(X, 0:4)
     rhs: dens1(dist_geometric(1 - exp(-rate)), 0:4)
+  - to: geometric
+    type: Limit
+    text: 'If $Y_n$ has a Geometric distribution with probability $\beta/n$, counting failures, then $Y_n/n$ converges to $\text{Exponential}(\beta)$ as $n \to \infty$.'
+    lhs: cdf1(dist_geometric(1e-8 * rate), 1e8 * x)
+    rhs: cdf1(X, x)
+    tolerance: 1.0e-4
   - to: poisson
     type: Poisson process
     text: 'If the times between events are independent and $\text{Exponential}(\beta)$, then the number of events in $t$ units of time is $\text{Poisson}(\beta t)$.'

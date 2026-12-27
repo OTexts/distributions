@@ -50,3 +50,9 @@ test_that("logs are needed for small probabilities", {
   large <- dist_multinomial(5000, list(c(0.5, 0.3, 0.2)))
   expect_gt(density(large, cbind(2500, 1500, 1000))[[1]], 1e-4)
 })
+
+test_that("the degrees of freedom for a table are correct", {
+  x <- matrix(c(12, 15, 9, 20, 11, 14, 8, 17, 13, 10, 16, 18), nrow = 3)
+  expect_equal(unname(chisq.test(x)$parameter), (3 - 1) * (4 - 1))
+  expect_equal(3 * 4 - 1 - (3 - 1) - (4 - 1), (3 - 1) * (4 - 1))
+})

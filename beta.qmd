@@ -263,6 +263,7 @@ The natural parameters are $\alpha - 1$ and $\beta - 1$, and the sufficient stat
   Proportions close to 0 or 1 are therefore more likely than proportions near one half.
 - **Power function distribution.** $\text{Beta}(\alpha, 1)$ has cdf $x^\alpha$.
   When $\alpha$ is an integer, it is the distribution of the largest of $\alpha$ independent $\text{Uniform}(0, 1)$ variables.
+  The maximum likelihood estimate from observations $x_1,\dots,x_n$ is $\hat\alpha = -n/\sum_{i=1}^n \log x_i$.
 - **PERT distribution.** This is a Beta distribution rescaled to the interval from $a$ to $b$, and used to describe expert opinion about the duration of a task.
   With most likely value $m$, the shapes are $1 + 4(m - a)/(b - a)$ and $1 + 4(b - m)/(b - a)$, giving a mean of $(a + 4m + b)/6$.
   This approximation to the mean comes from the Program Evaluation and Review Technique (PERT) for planning projects [@Malcolm1959].

@@ -62,3 +62,16 @@ test_that("the probabilities for an urn converge to the Negative Binomial", {
   )
   expect_equal(urn, dens1(dist_negative_binomial(size, b / (1 + b)), x), tolerance = 1e-5)
 })
+
+test_that("the variance of the estimated probability is correct in large samples", {
+  p <- 0.3
+  # The total of m counts with size n is Negative Binomial with size mn
+  variance_ratio <- \(mn) {
+    y <- 0:qnbinom(1 - 1e-14, mn, p)
+    f <- dnbinom(y, mn, p)
+    estimate <- mn / (mn + y)
+    (sum(f * estimate^2) - sum(f * estimate)^2) / (p^2 * (1 - p) / mn)
+  }
+  expect_equal(variance_ratio(1000), 1, tolerance = 0.005)
+  expect_equal(dnbinom(0:6, 3, p), choose(3 + 0:6 - 1, 0:6) * p^3 * (1 - p)^(0:6))
+})

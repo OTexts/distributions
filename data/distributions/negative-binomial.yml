@@ -97,6 +97,13 @@ related:
     text: 'If $Y \sim \text{Negative Binomial}(m, p)$ is independent of $X$, then $X + Y \sim \text{Negative Binomial}(n + m, p)$.'
     lhs: sapply(x, \(z) sum(dens1(X, 0:z) * dens1(dist_negative_binomial(1.5, prob), z - 0:z)))
     rhs: dens1(dist_negative_binomial(size + 1.5, prob), x)
+  - to: beta-binomial
+    name: Beta-Binomial
+    type: Conditional
+    text: 'If $Y \sim \text{Negative Binomial}(m, p)$ is independent of $X$, then $X \mid X + Y = k$ has a Beta-Binomial distribution, which does not depend on $p$. If $n = m = 1$, all the values from 0 to $k$ are equally likely.'
+    # With m = 1.5 and k = 5
+    lhs: dens1(X, 0:5) * dens1(dist_negative_binomial(1.5, prob), 5:0) / dens1(dist_negative_binomial(size + 1.5, prob), 5)
+    rhs: choose(5, 0:5) * beta(size + 0:5, 1.5 + 5:0) / beta(size, 1.5)
   - to: gamma
     type: Mixture
     text: 'If $\Lambda \sim \text{Gamma}(n, p/(1 - p))$ and $Y \mid \Lambda \sim \text{Poisson}(\Lambda)$, then $Y \sim \text{Negative Binomial}(n, p)$.'

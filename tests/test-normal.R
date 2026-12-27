@@ -109,10 +109,12 @@ test_that("the Box-Muller transform gives independent Normal variables", {
   # The joint characteristic function, integrated over the unit square
   joint <- \(s, t) {
     quad(
-      \(u) sapply(u, \(u1) {
-        r <- sqrt(-2 * log(u1))
-        quad(\(u2) cos(r * (s * cospi(2 * u2) + t * sinpi(2 * u2))), 0, 1)
-      }),
+      \(u) {
+        sapply(u, \(u1) {
+          r <- sqrt(-2 * log(u1))
+          quad(\(u2) cos(r * (s * cospi(2 * u2) + t * sinpi(2 * u2))), 0, 1)
+        })
+      },
       0,
       1
     )
@@ -149,4 +151,31 @@ test_that("the estimators and natural parameters are correct", {
   target <- dnorm(x, 1, sqrt(2), log = TRUE) +
     sapply(x, \(m) sum(dnorm(y, m, 2, log = TRUE)))
   expect_equal(diff(posterior), diff(target))
+})
+
+test_that("the variance of s^2, the mean of s and the variance of the median are correct", {
+  mean_s <- \(n) sqrt(2 / (n - 1)) * exp(lgamma(n / 2) - lgamma((n - 1) / 2))
+  for (n in c(2, 5, 10)) {
+    moment <- \(r) quad(\(v) (v / (n - 1))^r * dchisq(v, n - 1), 0, Inf)
+    expect_equal(moment(2) - 1, 2 / (n - 1), tolerance = 1e-5)
+    expect_equal(moment(1 / 2), mean_s(n), tolerance = 1e-5)
+  }
+  expect_equal(round(mean_s(c(5, 10)), 3), c(0.940, 0.973))
+
+  # The median of n = 2m + 1 values has the quantile function at a Beta(m + 1, m + 1) variable
+  ratio <- \(n) n * quad(\(u) qnorm(u)^2 * dbeta(u, (n + 1) / 2, (n + 1) / 2), 0, 1)
+  expect_equal(ratio(101), pi / 2, tolerance = 0.01)
+  expect_equal(round(pi / 2, 2), 1.57)
+})
+
+test_that("the prediction interval has the right coverage", {
+  # Given s, the new observation minus the mean is Normal with variance 1 + 1/n
+  n <- 6
+  margin <- \(v) qt(0.975, n - 1) * sqrt(v / (n - 1)) * sqrt(1 + 1 / n)
+  coverage <- quad(
+    \(v) (2 * pnorm(margin(v) / sqrt(1 + 1 / n)) - 1) * dchisq(v, n - 1),
+    0,
+    Inf
+  )
+  expect_equal(coverage, 0.95, tolerance = 1e-6)
 })

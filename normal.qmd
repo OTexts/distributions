@@ -326,8 +326,17 @@ $$
   \hat\mu = \bar{x} \qquad\text{and}\qquad \hat\sigma^2 = \frac{1}{n}\sum_{i=1}^n (x_i - \bar{x})^2.
 $$
 The estimator $\hat\sigma^2$ has mean $(n - 1)\sigma^2/n$, so $s^2$ is usually preferred because it is unbiased.
+The variance of $s^2$ is $2\sigma^4/(n - 1)$.
+The standard deviation $s$ is slightly biased, with mean
+$$
+  \sigma\sqrt{\frac{2}{n - 1}}\,\frac{\Gamma(n/2)}{\Gamma\{(n - 1)/2\}},
+$$
+where $\Gamma$ is the [gamma function](special-functions.qmd).
+For example, the mean is $0.940\sigma$ when $n = 5$, and $0.973\sigma$ when $n = 10$.
+
 The [Fisher information](estimation.qmd#fisher-information) matrix for $(\mu, \sigma)$ from one observation is diagonal, with elements $1/\sigma^2$ and $2/\sigma^2$.
 The standard error of $\hat\mu$ is $\sigma/\sqrt{n}$, and in large samples the standard error of $\hat\sigma$ is approximately $\sigma/\sqrt{2n}$.
+The sample median is also an unbiased estimator of $\mu$, but in large samples its variance is approximately $\pi\sigma^2/(2n)$, which is 1.57 times the variance of $\bar{x}$.
 
 ### Confidence intervals
 
@@ -339,6 +348,9 @@ $$
   \end{aligned}
 $$
 The interval for $\mu$ remains approximately correct in large samples from other distributions, but the interval for $\sigma^2$ does not.
+
+A [prediction interval](student-t.qmd#where-it-comes-from) for a new observation is $\bar{x} \pm t_{n-1,1-\alpha/2}\,s\sqrt{1 + 1/n}$.
+This interval is wider than the one for $\mu$, because it allows for the variation of the new observation as well as the error in $\bar{x}$.
 
 ### Bayesian inference
 

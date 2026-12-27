@@ -47,9 +47,15 @@ test_that("the midrange has the variance given, and is better than the mean if n
   n <- 1:20
   expect_equal(midrange(n), 1 / (2 * (n + 1) * (n + 2)))
   # Independently, by integrating over the joint density of the two extremes
-  second_moment <- quad(\(y) sapply(y, \(y) {
-    quad(\(x) ((x + y) / 2)^2 * 5 * 4 * (y - x)^3, 0, y)
-  }), 0, 1)
+  second_moment <- quad(
+    \(y) {
+      sapply(y, \(y) {
+        quad(\(x) ((x + y) / 2)^2 * 5 * 4 * (y - x)^3, 0, y)
+      })
+    },
+    0,
+    1
+  )
   expect_equal(second_moment - 1 / 4, midrange(5))
   expect_equal(midrange(1:2), 1 / (12 * 1:2))
   expect_true(all(midrange(3:20) < 1 / (12 * 3:20)))
@@ -77,4 +83,25 @@ test_that("1 - U is Uniform on (0, 1)", {
   p <- c(0.1, 0.4, 0.8)
   U <- dist_uniform(0, 1)
   expect_equal(1 - cdf1(U, 1 - p), cdf1(U, p))
+})
+
+test_that("n events of a Poisson process are at independent Uniform times", {
+  # The number in part of the interval, given n events in total, is Binomial
+  k <- 0:5
+  expect_equal(
+    dpois(k, 2 * 0.3) * dpois(5 - k, 2 * 0.7) / dpois(5, 2),
+    dens1(dist_binomial(5, 0.3), k)
+  )
+})
+
+test_that("the range of n Uniform values is Beta(n - 1, 2)", {
+  # Integrate over the smallest value
+  r <- c(0.2, 0.5, 0.9)
+  for (n in c(2, 3, 7)) {
+    cdf_range <- \(r) {
+      quad(\(u) n * (pmin(u + r, 1) - u)^(n - 1), 0, 1 - r) +
+        quad(\(u) n * (1 - u)^(n - 1), 1 - r, 1)
+    }
+    expect_equal(sapply(r, cdf_range), cdf1(dist_beta(n - 1, 2), r))
+  }
 })

@@ -105,3 +105,14 @@ test_that("other claims about the shapes are correct", {
   u <- c(0.1, 0.4, 0.9)
   expect_equal(1 - pbinom(1, 5, pexp(qexp(u))), pbeta(u, 2, 4))
 })
+
+test_that("the maximum likelihood estimate for a power function distribution is correct", {
+  x <- c(0.4, 0.9, 0.75, 0.6)
+  fit <- optimise(
+    \(a) sum(dbeta(x, a, 1, log = TRUE)),
+    c(0.01, 50),
+    maximum = TRUE,
+    tol = 1e-9
+  )
+  expect_equal(fit$maximum, -4 / sum(log(x)), tolerance = 1e-5)
+})

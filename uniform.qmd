@@ -190,6 +190,12 @@ For the same reason, the p-value of a test with a continuous test statistic is U
 If values are rounded to the nearest multiple of $\delta$, and $\delta$ is small compared with the standard deviation, the rounding errors are approximately $\text{Uniform}(-\delta/2, \delta/2)$.
 The variance of a rounding error is $\delta^2/12$.
 
+### Events at random times
+
+Suppose events occur in a [Poisson process](poisson.qmd#poisson-process), and exactly one event occurs between times $a$ and $b$.
+Then the time of that event is $\text{Uniform}(a, b)$, whatever the rate of the process.
+More generally, if $n$ events occur in the interval, their times are distributed like $n$ independent $\text{Uniform}(a, b)$ values that have been sorted.
+
 ## Properties
 
 **Maximum entropy.** Of all continuous distributions on the interval $[a, b]$, the Uniform has the largest entropy.
@@ -198,6 +204,7 @@ The variance of a rounding error is $\delta^2/12$.
 
 **Order statistics.** The $k$th smallest of $n$ independent $\text{Uniform}(0, 1)$ variables has a [Beta distribution](beta.qmd#order-statistics) with shapes $k$ and $n - k + 1$.
 The mean is $k/(n + 1)$, so on average the $n$ values divide the interval into $n + 1$ equal parts.
+If $n \ge 2$, the range of the values, which is the largest minus the smallest, has a $\text{Beta}(n - 1, 2)$ distribution.
 
 **Sums and means.** The sum $S$ of $n$ independent $\text{Uniform}(0, 1)$ variables has an Irwin–Hall distribution [@Irwin1927; @Hall1927], with density
 $$
