@@ -32,14 +32,11 @@ prob <- 0.4
 dist <- dist_negative_binomial(size, prob)
 mass <- data.frame(x = 0:quantile(dist, 0.995))
 mass$probability <- density(dist, mass$x)[[1]]
+modes <- mass$x[dplyr::near(mass$probability, max(mass$probability))]
 averages <- data.frame(
-  name = c("Mean", "Median", "Mode"),
-  x = c(
-    mean(dist),
-    median(dist),
-    max(0, floor((size - 1) * (1 - prob) / prob))
-  ),
-  y = -c(0.05, 0.1, 0.15) * max(mass$probability)
+  name = c("Mean", "Median", rep("Mode", length(modes))),
+  x = c(mean(dist), median(dist), modes),
+  y = -c(0.05, 0.1, rep(0.15, length(modes))) * max(mass$probability)
 )
 ggplot(mass, aes(x)) +
   geom_segment(

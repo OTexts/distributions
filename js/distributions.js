@@ -327,7 +327,7 @@ export const distributions = {
     survival: (x, { lambda }) => (x < 0 ? 1 : gammaTails(lambda, Math.floor(x) + 1).lower),
     quantile: (p, par) => countQuantile((x) => distributions.poisson.cdf(x, par), p),
     mean: ({ lambda }) => lambda,
-    mode: ({ lambda }) => Math.floor(lambda),
+    mode: ({ lambda }) => countModes(lambda),
     sd: ({ lambda }) => Math.sqrt(lambda),
   },
 };

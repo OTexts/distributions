@@ -52,7 +52,7 @@ test_that("JavaScript functions agree with distributional", {
       )
       expect_equal(js$mean, mean(dist), label = paste(label, "mean"))
       expect_equal(js$sd, sqrt(variance(dist)), label = paste(label, "sd"))
-      if (name %in% c("bernoulli", "binomial", "negative-binomial")) {
+      if (name %in% c("bernoulli", "binomial", "negative-binomial", "poisson")) {
         counts <- seq(0, max(js$modes) + 2)
         f <- dens1(dist, counts)
         modes <- counts[f > max(f) * (1 - 1e-8)]

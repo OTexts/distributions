@@ -29,10 +29,11 @@ lambda <- 4
 dist <- dist_poisson(lambda)
 mass <- data.frame(x = 0:quantile(dist, 0.995))
 mass$probability <- density(dist, mass$x)[[1]]
+modes <- mass$x[dplyr::near(mass$probability, max(mass$probability))]
 averages <- data.frame(
-  name = c("Mean", "Median", "Mode"),
-  x = c(mean(dist), median(dist), floor(lambda)),
-  y = -c(0.05, 0.1, 0.15) * max(mass$probability)
+  name = c("Mean", "Median", rep("Mode", length(modes))),
+  x = c(mean(dist), median(dist), modes),
+  y = -c(0.05, 0.1, rep(0.15, length(modes))) * max(mass$probability)
 )
 ggplot(mass, aes(x)) +
   geom_segment(
@@ -66,6 +67,7 @@ The **mean** $\lambda$ is the only parameter, and controls the location, spread 
 
 - If $\lambda < 1$, zero is the most likely count and the probabilities always decrease.
 - If $\lambda > 1$, the probabilities rise to a peak near $\lambda$, then decrease.
+- If $\lambda$ is an integer, there are two modes, $\lambda - 1$ and $\lambda$.
 - As $\lambda$ increases, the distribution becomes wider and more symmetric.
 
 ## Key facts
