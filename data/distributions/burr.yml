@@ -1,0 +1,180 @@
+# See README.md in this folder for the fields
+
+name: Burr
+title: Burr distribution
+aliases: [Burr type XII distribution, Singh–Maddala distribution]
+part: Univariate continuous
+constructor: dist_burr
+notation: '\text{Burr}(\alpha, \gamma, \sigma)'
+parameters:
+  - name: shape1
+    title: first shape
+    symbol: '\alpha'
+    label: α
+    domain: '\alpha > 0'
+    range: [0.2, 10]
+    step: 0.1
+    default: 2
+  - name: shape2
+    title: second shape
+    symbol: '\gamma'
+    label: γ
+    domain: '\gamma > 0'
+    range: [0.5, 10]
+    step: 0.1
+    default: 3
+  - name: scale
+    symbol: '\sigma'
+    label: σ
+    domain: '\sigma > 0'
+    range: [0.5, 5]
+    step: 0.1
+    default: 2
+support:
+  tex: 'x \in (0, \infty)'
+  lower: 0
+  upper: .inf
+facts:
+  density:
+    tex: 'f(x) = \dfrac{\alpha\gamma}{\sigma}\left(\dfrac{x}{\sigma}\right)^{\gamma - 1}\left\{ 1 + \left(\dfrac{x}{\sigma}\right)^\gamma \right\}^{-(\alpha + 1)}'
+    r: shape1 * shape2 / scale * (x / scale)^(shape2 - 1) * (1 + (x / scale)^shape2)^(-(shape1 + 1))
+  cdf:
+    tex: 'F(x) = 1 - \left\{ 1 + \left(\dfrac{x}{\sigma}\right)^\gamma \right\}^{-\alpha}'
+    r: 1 - (1 + (x / scale)^shape2)^(-shape1)
+  quantile:
+    tex: 'Q(p) = \sigma\left\{ (1 - p)^{-1/\alpha} - 1 \right\}^{1/\gamma}'
+    r: scale * ((1 - p)^(-1 / shape1) - 1)^(1 / shape2)
+  mean:
+    tex: 'm_1'
+    when: '\alpha\gamma > 1'
+    note: Otherwise, the mean is infinite. Here, $m_r$ is the $r$th moment about zero, given below
+    r: scale * shape1 * beta(shape1 - 1 / shape2, 1 + 1 / shape2)
+    r_when: shape1 * shape2 > 1
+  median:
+    tex: '\sigma\left( 2^{1/\alpha} - 1 \right)^{1/\gamma}'
+    r: scale * (2^(1 / shape1) - 1)^(1 / shape2)
+  mode:
+    tex: '\sigma\left( \dfrac{\gamma - 1}{\alpha\gamma + 1} \right)^{1/\gamma}'
+    when: '\gamma \ge 1'
+    note: 'The density decreases from $x = 0$ when $\gamma < 1$.'
+    r: scale * ((shape2 - 1) / (shape1 * shape2 + 1))^(1 / shape2)
+    r_when: shape2 >= 1
+  variance:
+    tex: 'm_2 - m_1^2'
+    when: '\alpha\gamma > 2'
+    note: Infinite if $1 < \alpha\gamma \le 2$. Otherwise, the variance does not exist
+    # The difference loses accuracy when shape2 is large, so use a series in 1 / shape2
+    r: |
+      m <- \(r) scale^r * shape1 * beta(shape1 - r / shape2, 1 + r / shape2)
+      g <- \(k) psigamma(1, k) + (-1)^(k + 1) * psigamma(shape1, k)
+      h <- 1 / shape2
+      if (shape2 < 1000) m(2) - m(1)^2 else m(1)^2 * expm1(h^2 * g(1) + h^3 * g(2) + 7 / 12 * h^4 * g(3))
+    r_when: shape1 * shape2 > 2
+  skewness:
+    tex: '\dfrac{m_3 - 3m_1m_2 + 2m_1^3}{(m_2 - m_1^2)^{3/2}}'
+    when: '\alpha\gamma > 3'
+    note: Infinite if $2 < \alpha\gamma \le 3$. Otherwise, the skewness does not exist
+    r: |
+      m <- shape1 * beta(shape1 - 1:3 / shape2, 1 + 1:3 / shape2)
+      (m[3] - 3 * m[1] * m[2] + 2 * m[1]^3) / (m[2] - m[1]^2)^1.5
+    r_when: shape1 * shape2 > 3
+  kurtosis:
+    tex: '\dfrac{m_4 - 4m_1m_3 + 6m_1^2m_2 - 3m_1^4}{(m_2 - m_1^2)^2} - 3'
+    when: '\alpha\gamma > 4'
+    note: Infinite if $2 < \alpha\gamma \le 4$. Otherwise, the kurtosis does not exist
+    r: |
+      m <- shape1 * beta(shape1 - 1:4 / shape2, 1 + 1:4 / shape2)
+      (m[4] - 4 * m[1] * m[3] + 6 * m[1]^2 * m[2] - 3 * m[1]^4) / (m[2] - m[1]^2)^2 - 3
+    r_when: shape1 * shape2 > 4
+  entropy:
+    tex: '1 + \dfrac{1}{\alpha} + \log\dfrac{\sigma}{\alpha\gamma} + \left( 1 - \dfrac{1}{\gamma} \right)\{ \psi(\alpha) - \psi(1) \}'
+    note: 'where $\psi$ is the digamma function'
+    r: 1 + 1 / shape1 + log(scale / (shape1 * shape2)) + (1 - 1 / shape2) * (digamma(shape1) - digamma(1))
+  moment:
+    tex: 'm_r = \sigma^r\,\dfrac{\Gamma(\alpha - r/\gamma)\,\Gamma(1 + r/\gamma)}{\Gamma(\alpha)}'
+    when: '-\gamma < r < \alpha\gamma'
+    note: Otherwise, the moment is infinite
+    r: scale^r * gamma(shape1 - r / shape2) * gamma(1 + r / shape2) / gamma(shape1)
+    r_when: r < shape1 * shape2
+  cumulant:
+    tex: null
+    note: 'and exists only if $r < \alpha\gamma$'
+  mgf:
+    text: 'Does not exist. $\text{E}[e^{tX}]$ is infinite for all $t > 0$'
+  cf:
+    text: 'No closed form in general'
+  survival:
+    tex: 'S(x) = \left\{ 1 + \left(\dfrac{x}{\sigma}\right)^\gamma \right\}^{-\alpha}'
+    r: (1 + (x / scale)^shape2)^(-shape1)
+  hazard:
+    tex: 'h(x) = \dfrac{\alpha\gamma\,(x/\sigma)^{\gamma - 1}}{\sigma\{1 + (x/\sigma)^\gamma\}}'
+    r: shape1 * shape2 / scale * (x / scale)^(shape2 - 1) / (1 + (x / scale)^shape2)
+related:
+  - to: pareto
+    type: Special case
+    text: '$\text{Burr}(\alpha, 1, \sigma)$ is $\text{Pareto}(\alpha, \sigma)$, the type II distribution.'
+    lhs: cdf1(dist_burr(shape1, 1, scale = scale), x)
+    rhs: cdf1(dist_pareto(shape1, scale), x)
+  - to: pareto
+    type: Power
+    text: '$X^\gamma \sim \text{Pareto}(\alpha, \sigma^\gamma)$, the type II distribution.'
+    lhs: cdf1(X, x^(1 / shape2))
+    rhs: cdf1(dist_pareto(shape1, scale^shape2), x)
+  - to: logistic
+    type: Transformation
+    text: 'If $\alpha = 1$, then $X$ has a [Log-logistic](#log-logistic) distribution, and $\log X \sim \text{Logistic}(\log\sigma, 1/\gamma)$.'
+    lhs: cdf1(dist_burr(1, shape2, scale = scale), x)
+    rhs: cdf1(dist_logistic(log(scale), 1 / shape2), log(x))
+  - to: burr
+    type: Power
+    text: 'If $c > 0$ and $q > 0$, then $cX^q \sim \text{Burr}(\alpha, \gamma/q, c\sigma^q)$.'
+    lhs: cdf1(X, (x / 2.5)^(1 / 3)) # c = 2.5, q = 3
+    rhs: cdf1(dist_burr(shape1, shape2 / 3, scale = 2.5 * scale^3), x)
+  - to: burr
+    type: Minimum
+    text: 'If $Y \sim \text{Burr}(\alpha_2, \gamma, \sigma)$ is independent of $X$, then $\min(X, Y) \sim \text{Burr}(\alpha + \alpha_2, \gamma, \sigma)$.'
+    lhs: 1 - (1 - cdf1(X, x)) * (1 - cdf1(dist_burr(1.5, shape2, scale = scale), x))
+    rhs: cdf1(dist_burr(shape1 + 1.5, shape2, scale = scale), x)
+  - to: weibull
+    type: Mixture
+    text: 'If $B \sim \text{Gamma}(\alpha, 1)$ and $Y \mid B \sim \text{Weibull}(\gamma, \sigma B^{-1/\gamma})$, then $Y \sim \text{Burr}(\alpha, \gamma, \sigma)$.'
+    lhs: sapply(x, \(z) quad(\(u) 2 * u * exp(-u^2 * (z / scale)^shape2) * dgamma(u^2, shape1), 0, Inf)) # B = u^2
+    rhs: 1 - cdf1(X, x)
+  - to: weibull
+    type: Limit
+    text: '$\text{Burr}(\alpha, \gamma, \sigma\alpha^{1/\gamma})$ converges to $\text{Weibull}(\gamma, \sigma)$ as $\alpha \to \infty$.'
+    lhs: cdf1(dist_burr(1e8, shape2, scale = scale * 1e8^(1 / shape2)), x)
+    rhs: cdf1(dist_weibull(shape2, scale), x)
+  - to: exponential
+    type: Transformation
+    text: '$\log\{1 + (X/\sigma)^\gamma\} \sim \text{Exponential}(\alpha)$.'
+    lhs: cdf1(X, scale * expm1(x)^(1 / shape2))
+    rhs: cdf1(dist_exponential(shape1), x)
+  - to: gamma
+    type: Ratio
+    text: 'If $V \sim \text{Exponential}(1)$ and $W \sim \text{Gamma}(\alpha, 1)$ are independent, then $\sigma(V/W)^{1/\gamma} \sim \text{Burr}(\alpha, \gamma, \sigma)$.'
+    lhs: sapply(x, \(z) quad(\(u) 2 * u * (1 - cdf1(dist_exponential(1), u^2 * (z / scale)^shape2)) * dens1(dist_gamma(shape1, 1), u^2), 0, Inf)) # W = u^2
+    rhs: 1 - cdf1(X, x)
+  - to: beta
+    type: Transformation
+    text: '$\{1 + (X/\sigma)^\gamma\}^{-1} \sim \text{Beta}(\alpha, 1)$.'
+    lhs: 1 - cdf1(X, scale * (1 / p - 1)^(1 / shape2))
+    rhs: cdf1(dist_beta(shape1, 1), p)
+  - to: beta-prime
+    name: Beta prime
+    type: Transformation
+    text: '$(X/\sigma)^\gamma \sim \text{Beta}''(1, \alpha)$.'
+    lhs: cdf1(X, scale * x^(1 / shape2))
+    rhs: cdf1(dist_beta(1, shape1), x / (1 + x))
+  - to: uniform
+    type: Transformation
+    text: '$\{1 + (X/\sigma)^\gamma\}^{-\alpha} \sim \text{Uniform}(0, 1)$.'
+    lhs: 1 - cdf1(X, scale * (p^(-1 / shape1) - 1)^(1 / shape2))
+    rhs: cdf1(dist_uniform(0, 1), p)
+tests:
+  - {shape1: 2.5, shape2: 3, scale: 1}
+  - {shape1: 1, shape2: 5.5, scale: 2}
+  - {shape1: 0.7, shape2: 5, scale: 9.2}
+  - {shape1: 3, shape2: 0.6, scale: 1.5}
+  - {shape1: 1.4, shape2: 1, scale: 0.6}
+  - {shape1: 5, shape2: 6, scale: 3}

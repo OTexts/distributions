@@ -1,3 +1,394 @@
+---
+webr:
+  packages: [distributional, actuar]
+  repos:
+    - https://mitchelloharawild.r-universe.dev
+    - https://rconsortium.r-universe.dev
+---
+
 # Burr distribution {#sec-burr .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("burr"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Burr distribution describes positive quantities such as incomes, insurance claims and lifetimes.
+With two shape parameters, the frequency of very small values can be changed separately from the frequency of very large ones.
+The [Pareto](pareto.qmd) distribution and the [Log-logistic](#log-logistic) distribution are special cases.
+
+It is also called the **Burr type XII** distribution, the **Singh–Maddala** distribution when applied to incomes, and sometimes the Pareto type IV distribution, although type IV can also start at a value other than zero.
+The reciprocal of a Burr variable has a [Dagum distribution](#dagum).
+We refer to a Burr distribution with shapes $\alpha > 0$ and $\gamma > 0$, and scale $\sigma > 0$, as $\text{Burr}(\alpha, \gamma, \sigma)$.
+
+## Density
+
+@fig-burr-density shows the density for any shapes $\alpha$ and $\gamma$, and scale $\sigma$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+dist <- dist_burr(shape1 = 2, shape2 = 3, scale = 2)
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean(dist), median(dist), 2 * (2 / 7)^(1 / 3))
+)
+ggplot() +
+  geom_vline(
+    aes(xintercept = x, colour = name),
+    data = averages,
+    linewidth = 0.8
+  ) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(0, quantile(dist, 0.995)),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-burr-density
+//| echo: false
+//| fig-cap: "Density of the Burr distribution, with its mode, median and (if $\\alpha\\gamma > 1$) mean."
+
+explorer({Plot, Inputs}, spec)
+```
+
+- The **second shape** $\gamma$ sets the behaviour near zero.
+  The density decreases from the start if $\gamma \le 1$, and has a peak if $\gamma > 1$, which becomes narrower as $\gamma$ increases.
+- The **first shape** $\alpha$ moves probability towards zero as it increases, and makes the right tail lighter.
+  The tail depends on the product $\alpha\gamma$, with a smaller product giving a heavier tail.
+- The **scale** $\sigma$ stretches the distribution.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("burr")
+```
+:::
+
+## Using distributional
+
+Create a Burr distribution with `dist_burr()`, giving either the scale or the rate, $1/\sigma$.
+The third number printed is always the rate.
+The **actuar** package must be installed.
+
+```{r}
+#| label: create
+
+dist_burr(shape1 = 2, shape2 = 3, scale = 4)
+dist_burr(shape1 = 2, shape2 = 3, rate = 0.25)
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_burr(shape1 = 2, shape2 = 3, scale = 4)
+mean(dist)
+cdf(dist, 5)
+quantile(dist, p = c(0.5, 0.9, 0.99))
+generate(dist, 5)
+```
+
+## Parameterisations
+
+Software uses the same parameters, but in different orders and under different names.
+"Burr" can mean either this distribution or the Dagum distribution, which is Burr's type III.
+
+| Software           | Burr                                | Dagum                                  | Log-logistic                |
+| :--                | :--                                 | :--                                    | :--                         |
+| **distributional** | `dist_burr(shape1, shape2, scale=)` | None                                   | `dist_burr(1, shape, scale=)` |
+| **actuar**         | `dburr(x, shape1, shape2, scale=)`  | `dinvburr(x, shape1, shape2, scale=)`  | `dllogis(x, shape, scale=)` |
+| **VGAM**           | `dsinmad(x, scale, shape1.a, shape3.q)` | `ddagum(x, scale, shape1.a, shape2.p)` | `dfisk(x, scale, shape1.a)` |
+| SciPy              | `burr12(c, d, scale=)`              | `burr(c, d, scale=)`                   | `fisk(c, scale=)`           |
+
+: {tbl-colwidths="[16,29,30,25]"}
+
+In **VGAM**, `shape1.a` is $\gamma$, while `shape3.q` and `shape2.p` are $\alpha$.
+In SciPy, `c` is $\gamma$ and `d` is $\alpha$.
+
+## Where it comes from
+
+Suppose that the lifetime of an item has a [Weibull](weibull.qmd) distribution with shape $\gamma$, and that items vary in quality, so that the hazard is $B$ times a common function of age.
+Given $B = b$, the survival function is $\exp\{-b(x/\sigma)^\gamma\}$.
+If $B$ has a [Gamma](gamma.qmd) distribution with shape $\alpha$ and rate 1, the lifetime of a randomly chosen item has a [mixture distribution](mixtures.qmd#continuous) with survival function
+$$
+  \begin{aligned}
+    S(x) &= \text{E}\left[ e^{-B(x/\sigma)^\gamma} \right] \\
+         &= \left\{ 1 + \left( \frac{x}{\sigma} \right)^\gamma \right\}^{-\alpha},
+  \end{aligned}
+$$
+which is $\text{Burr}(\alpha, \gamma, \sigma)$.
+The case $\gamma = 1$, a mixture of [Exponential](exponential.qmd) distributions, gives the [Pareto distribution](pareto.qmd#where-it-comes-from).
+
+The items with the largest hazards tend to fail first.
+Among those that survive to age $x$, $B$ has a $\text{Gamma}(\alpha, 1 + (x/\sigma)^\gamma)$ distribution, whose mean decreases with $x$.
+In @fig-burr-hazard, the hazard of every item increases with age, but the hazard of the population rises and then falls, because the survivors at older ages are mostly the better items.
+
+```{r}
+#| label: fig-burr-hazard
+#| code-fold: true
+#| fig-asp: 0.6
+#| fig-cap: >-
+#|   Hazards of Weibull distributions with shape 2.5 (orange), where $B$ takes nine equally spaced quantiles of a Gamma(2, 1) distribution, and the hazard of the Burr(2, 2.5, 1) distribution (blue), which is the mixture over the whole Gamma distribution.
+#| fig-alt: >-
+#|   Nine orange curves start at zero and increase at different rates.
+#|   A blue curve starts among them, reaches a peak of about 2.6 just after x = 1, then falls slowly, crossing the lower orange curves.
+
+library(ggplot2)
+
+x <- seq(0, 4, length.out = 401)
+b <- quantile(dist_gamma(2, 1), (1:9 - 0.5) / 9)[[1]]
+items <- tidyr::expand_grid(b = b, x = x) |>
+  dplyr::mutate(hazard = b * 2.5 * x^1.5)
+dist <- dist_burr(shape1 = 2, shape2 = 2.5, scale = 1)
+burr <- data.frame(x, hazard = density(dist, x)[[1]] / (1 - cdf(dist, x)[[1]]))
+ggplot(items, aes(x, hazard)) +
+  geom_line(aes(group = b), colour = "#E69F00") +
+  geom_line(data = burr, colour = "#0072B2", linewidth = 1) +
+  coord_cartesian(ylim = c(0, 8)) +
+  labs(x = "x", y = "Hazard h(x)")
+```
+
+## Properties
+
+**Power functions in both tails.** For large $x$, $S(x) \approx (x/\sigma)^{-\alpha\gamma}$, so the right tail is a [power law](describing.qmd#tails), and moments of order $\alpha\gamma$ or more are infinite.
+For small $x$, $F(x) \approx \alpha(x/\sigma)^\gamma$.
+The tails of a [Lognormal](lognormal.qmd) distribution decrease faster than any power function, both for large $x$ and as $x$ approaches zero.
+
+**Hazard.** If $\gamma \le 1$, the [hazard](describing.qmd#hazard) always decreases.
+If $\gamma > 1$, the hazard rises from zero to a maximum at $\sigma(\gamma - 1)^{1/\gamma}$, then falls towards zero.
+The position of the maximum does not depend on $\alpha$.
+A Weibull hazard never changes direction.
+
+**Inequality.** If $\alpha\gamma > 1$, the [Gini coefficient](pareto.qmd#gini) is
+$$
+  1 - \frac{\Gamma(\alpha)\,\Gamma(2\alpha - 1/\gamma)}{\Gamma(\alpha - 1/\gamma)\,\Gamma(2\alpha)}.
+$$
+It decreases when either shape increases, and does not depend on the scale.
+
+## Log-logistic distribution {#log-logistic}
+
+If $\alpha = 1$, $X$ has a **Log-logistic** distribution, and $\log X$ has a [Logistic](logistic.qmd) distribution with mean $\log\sigma$ and scale $1/\gamma$.
+In economics, it is known as the **Fisk** distribution.
+The formulas are simpler than in the general case.
+
+| Log-logistic       | Formula                                                                                      | Condition      |
+| :--                | :--                                                                                          | :--            |
+| Density            | $\dfrac{(\gamma/\sigma)(x/\sigma)^{\gamma - 1}}{\{1 + (x/\sigma)^\gamma\}^2}$                | $x > 0$        |
+| Cdf                | $\dfrac{1}{1 + (x/\sigma)^{-\gamma}}$                                                        | $x > 0$        |
+| Quantile function  | $\sigma\left( \dfrac{p}{1 - p} \right)^{1/\gamma}$                                           |                |
+| Mean               | $\dfrac{\pi\sigma/\gamma}{\sin(\pi/\gamma)}$                                                 | $\gamma > 1$   |
+| Median             | $\sigma$                                                                                     |                |
+| Mode               | $\sigma\left( \dfrac{\gamma - 1}{\gamma + 1} \right)^{1/\gamma}$                             | $\gamma \ge 1$ |
+| $r$th moment       | $\sigma^r\,\dfrac{\pi r/\gamma}{\sin(\pi r/\gamma)}$                                         | $0 < r < \gamma$ |
+| Gini coefficient   | $\dfrac{1}{\gamma}$                                                                          | $\gamma > 1$   |
+
+: {tbl-colwidths="[28,47,25]"}
+
+The odds of a lifetime longer than $x$, which are $S(x)/F(x) = (x/\sigma)^{-\gamma}$, are a power function of $x$.
+If two groups have the same $\gamma$ but different scales, the ratio of their odds is therefore the same at every $x$.
+A regression model for lifetimes with this property is known as a **proportional odds** model, and @Bennett1983 used a Log-logistic model of this kind for the survival of patients with lung cancer.
+The reciprocal $1/X$ also has a Log-logistic distribution, with the same shape and scale $1/\sigma$.
+
+## Dagum distribution {#dagum}
+
+If $X \sim \text{Burr}(\alpha, \gamma, 1/\sigma)$, then $Y = 1/X$ has a **Dagum** distribution with shapes $\alpha$ and $\gamma$ and scale $\sigma$.
+It is also called the **Burr type III** or **Inverse Burr** distribution.
+
+| Dagum              | Formula                                                                                      | Condition      |
+| :--                | :--                                                                                          | :--            |
+| Density            | $\dfrac{\alpha\gamma}{\sigma}\,\dfrac{(y/\sigma)^{\alpha\gamma - 1}}{\{1 + (y/\sigma)^\gamma\}^{\alpha + 1}}$ | $y > 0$ |
+| Cdf                | $\left\{ 1 + \left( \dfrac{y}{\sigma} \right)^{-\gamma} \right\}^{-\alpha}$                  | $y > 0$        |
+| Quantile function  | $\sigma\left( p^{-1/\alpha} - 1 \right)^{-1/\gamma}$                                         |                |
+| Mode               | $\sigma\left( \dfrac{\alpha\gamma - 1}{\gamma + 1} \right)^{1/\gamma}$                       | $\alpha\gamma \ge 1$ |
+| $r$th moment       | $\sigma^r\,\dfrac{\Gamma(\alpha + r/\gamma)\,\Gamma(1 - r/\gamma)}{\Gamma(\alpha)}$          | $-\alpha\gamma < r < \gamma$ |
+| Gini coefficient   | $\dfrac{\Gamma(\alpha)\,\Gamma(2\alpha + 1/\gamma)}{\Gamma(2\alpha)\,\Gamma(\alpha + 1/\gamma)} - 1$ | $\gamma > 1$ |
+
+: {tbl-colwidths="[24,49,27]"}
+
+The tails are exchanged by the reciprocal.
+The right tail of the Dagum distribution depends only on $\gamma$, and the left tail on $\alpha\gamma$.
+If $\alpha = 1$, both distributions are Log-logistic.
+
+**distributional** has no constructor for this distribution, but the reciprocal of a Burr distribution can be used, with the scale of the Dagum distribution as the `rate`.
+The cdf, density and quantiles are exact, while the mean and variance are [approximations](transformed.qmd#accuracy).
+
+```{r}
+#| label: dagum
+
+dagum <- 1 / dist_burr(shape1 = 1.5, shape2 = 4, rate = 9)
+quantile(dagum, p = c(0.1, 0.5, 0.9))
+```
+
+Burr and Dagum distributions are both members of a family with four parameters, the **Generalised Beta distribution of the second kind** [@McDonald1984], in which $(X/\sigma)^\gamma$ has any [Beta prime](beta-prime.qmd) distribution.
+It is $\text{Beta}'(1, \alpha)$ for a Burr distribution, and $\text{Beta}'(\alpha, 1)$ for a Dagum distribution.
+
+## Related distributions
+
+In this table, $X \sim \text{Burr}(\alpha, \gamma, \sigma)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("burr")
+```
+
+## Estimation {#estimation}
+
+General methods are described in [Estimation](estimation.qmd).
+Let $x_1,\dots,x_n$ be independent observations.
+
+**Maximum likelihood.** For given values of $\gamma$ and $\sigma$, the first shape that maximises the likelihood is
+$$
+  \hat\alpha(\gamma, \sigma) = \frac{n}{\sum_{i=1}^n \log\{1 + (x_i/\sigma)^\gamma\}},
+$$
+so the [numerical search](estimation.qmd#numerical-fitting) is only over $\gamma$ and $\sigma$.
+The estimates are often highly correlated, because different combinations of the parameters give nearly the same density.
+If the likelihood keeps increasing as $\alpha$ and $\sigma$ increase together, there is [no finite estimate](estimation.qmd#no-estimate), and the fitted distribution approaches a [Weibull](weibull.qmd).
+
+**Dagum and Log-logistic distributions.** The Dagum distribution can be fitted by applying the same method to $1/x_i$, which gives the reciprocal of the scale.
+For the Log-logistic distribution, [fit a Logistic distribution](logistic.qmd#estimation) to $\log x_i$, giving $\hat\sigma = e^{\hat\mu}$ and $\hat\gamma = 1/\hat{s}$, where $\hat\mu$ and $\hat{s}$ are the location and scale of the Logistic distribution.
+
+**Bayesian inference.** If $\gamma$ and $\sigma$ are known and the [prior](estimation.qmd#bayesian) for $\alpha$ is $\text{Gamma}(a, b)$, the posterior is $\text{Gamma}(a + n,\, b + \sum\log\{1 + (x_i/\sigma)^\gamma\})$.
+
+## Example: wages in Belgium
+
+The `Bwages` data from the **Ecdat** package [@Ecdat] contain the gross hourly wages, in euros, of a sample of people in Belgium in 1994.
+The function below fits a Burr distribution.
+It is applied to the reciprocals of the wages to fit a Dagum distribution, and a Lognormal distribution is fitted for comparison.
+
+```{r}
+#| label: wages
+#| message: false
+
+library(dplyr)
+
+fit_burr <- function(x) {
+  dist <- function(log_par) {
+    p <- exp(log_par)
+    shape1 <- 1 / mean(log1p((x / p[2])^p[1]))
+    dist_burr(shape1, shape2 = p[1], scale = p[2])
+  }
+  minus_log_lik <- \(log_par) -sum(log(density(dist(log_par), x)[[1]]))
+  dist(optim(log(c(2, median(x))), minus_log_lik)$par)
+}
+wage <- Ecdat::Bwages$wage
+fits <- tibble(
+  name = c("Burr", "Dagum", "Lognormal"),
+  dist = c(
+    fit_burr(wage),
+    1 / fit_burr(1 / wage),
+    dist_lognormal(mean(log(wage)), sd(log(wage)))
+  )
+) |>
+  mutate(
+    log_lik = purrr::map_dbl(density(dist, wage), \(f) sum(log(f))),
+    over_30 = length(wage) * (1 - purrr::map_dbl(cdf(dist, 30), 1))
+  )
+fits |> select(name, log_lik, over_30)
+```
+
+```{r}
+#| label: wage-numbers
+#| include: false
+
+burr <- parameters(fits$dist[1])
+dagum <- parameters(1 / fits$dist[2])
+sorted <- sort(wage)
+n <- length(wage)
+sample_gini <- 2 * sum(seq(n) * sorted) / (n * sum(sorted)) - (n + 1) / n
+gini <- with(burr, {
+  1 - exp(lgamma(s1) + lgamma(2 * s1 - 1 / s2) - lgamma(s1 - 1 / s2) - lgamma(2 * s1))
+})
+stopifnot(
+  n == 1472, # in the caption
+  fits$log_lik[1] > fits$log_lik[3] + 15,
+  abs(diff(fits$log_lik[1:2])) < 3,
+  # The Lognormal expects far too few high wages, and the others a few too many
+  fits$over_30[3] < sum(wage > 30) / 3,
+  fits$over_30[1:2] > sum(wage > 30),
+  fits$over_30[1:2] < 1.5 * sum(wage > 30),
+  abs(gini - sample_gini) < 0.01
+)
+```
+
+The Burr and Dagum distributions fit about equally well, and much better than the Lognormal.
+The estimates for the Burr distribution are $\hat\alpha = `{r} I(sprintf("%.2f", burr$s1))`$, $\hat\gamma = `{r} I(sprintf("%.2f", burr$s2))`$ and $\hat\sigma = `{r} I(sprintf("%.2f", 1 / burr$r))`$, so its survival function decreases like $x^{-`{r} I(sprintf("%.1f", burr$s1 * burr$s2))`}$ for large $x$.
+@fig-wages shows that this tail is much closer to the data than the Lognormal tail.
+Of `{r} format(n, big.mark = ",")` people, `{r} sum(wage > 30)` were paid more than €30 an hour, while the Lognormal distribution expects only `{r} round(fits$over_30[3])`.
+
+```{r}
+#| label: fig-wages
+#| code-fold: true
+#| fig-asp: 0.6
+#| fig-cap: "Proportion of 1472 people in Belgium with at least each hourly wage (points), and the survival functions of three fitted distributions. Both axes are logarithmic."
+#| fig-alt: >-
+#|   Points fall slowly from 1 at about 4 euros, then nearly in a straight line from 0.1 at 16 euros to 0.0007 at 48 euros.
+#|   The Burr and Dagum curves are nearly the same, and follow the points, passing slightly above the highest wages.
+#|   The Lognormal curve is below the points from about 20 euros, and bends down away from them.
+
+library(ggplot2)
+
+x <- 10^seq(log10(4), log10(50), length.out = 201)
+curves <- purrr::map2(fits$name, cdf(fits$dist, x), \(name, p) {
+  tibble(name, x, survival = 1 - p)
+}) |>
+  purrr::list_rbind()
+tibble(wage) |>
+  mutate(proportion = rank(-wage, ties.method = "max") / n()) |>
+  filter(wage > 4) |>
+  ggplot() +
+  geom_point(aes(wage, proportion), size = 1) +
+  geom_line(aes(x, survival, colour = name), data = curves, linewidth = 0.8) +
+  scale_colour_manual(
+    values = c(Burr = "#0072B2", Dagum = "#E69F00", Lognormal = "#CC79A7")
+  ) +
+  scale_x_log10(breaks = c(5, 10, 20, 50)) +
+  scale_y_log10(labels = scales::label_comma(drop0trailing = TRUE)) +
+  coord_cartesian(ylim = c(2e-4, 1)) +
+  labs(x = "Hourly wage (euros)", y = "Proportion with at least this wage", colour = NULL)
+```
+
+The Gini coefficient of the fitted Burr distribution is `{r} sprintf("%.2f", gini)`, close to the value of `{r} sprintf("%.2f", sample_gini)` for the data.
+
+## Notes
+
+- [**Name.**]{#name} Irving W. Burr (1908–1989) was an American statistician.
+  @Burr1942 listed twelve forms for a cdf, numbered I to XII, and paid most attention to the last.
+  The distribution was proposed again for incomes by Singh and G. S. Maddala (1933–1999), as a generalisation of both the Pareto and Weibull distributions [@SinghMaddala1976].
+  Camilo Dagum (1925–2005) derived his distribution as another model for incomes [@Dagum1977], although it is Burr's type III.
+  The Log-logistic distribution was used for incomes by @Fisk1961.
+- **Large shapes.** In version `{r} packageVersion("distributional")` of **distributional**, the mean and variance are missing if the first shape is more than about 170, because the gamma functions used to calculate them overflow.
+  The skewness and kurtosis are not available for any shapes.
+- **Range of shapes.** @Rodriguez1977 found the combinations of skewness and kurtosis that are possible for a Burr distribution.
+  The combinations possible for a Dagum distribution include all of these and more [@Tadikamalla1980].
+- **Further reading.** @KleiberKotz2003 discuss the use of all these distributions for incomes and insurance losses, and @JohnsonKotzBalakrishnan1994 describe Burr's twelve types.

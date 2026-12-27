@@ -176,9 +176,11 @@ distributions:
     tails: [power]
     uses: [amounts, times, extremes]
     variants:
-      Singh–Maddala: null
-      Dagum: null
-      Log-logistic: null
+      Dagum: dagum
+      Burr type III: dagum
+      Inverse Burr: dagum
+      Log-logistic: log-logistic
+      Fisk: log-logistic
   tweedie:
     summary: Totals which are often exactly zero, such as daily rainfall or the insurance claims on a policy.
     support: positive

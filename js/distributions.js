@@ -360,6 +360,19 @@ export const noncentralFPdf = (x, { df1, df2, ncp }) =>
 export const noncentralFUpper = (x, { df1, df2, ncp }) =>
   noncentralSum(ncp, (j) => fTails((df1 * x) / (df1 + 2 * j), df1 + 2 * j, df2).upper);
 
+// log(1 + e^z), which doesn't overflow for large z
+const softplus = (z) => (z > 0 ? z + Math.log1p(Math.exp(-z)) : Math.log1p(Math.exp(z)));
+
+// log(gamma(a) * gamma(a - 2h) / gamma(a - h)^2). The difference between the logarithms
+// loses accuracy when h is small, so use a product with the end approximated by an integral
+function lgammaSpread(a, h) {
+  if (h > 0.05) return lgamma(a) + lgamma(a - 2 * h) - 2 * lgamma(a - h);
+  const n = 2000;
+  let sum = 0;
+  for (let i = 0; i < n; i++) sum += Math.log1p((h * h) / ((a + i) * (a + i - 2 * h)));
+  return sum + (h / 2) * Math.log1p((2 * h) / (a + n - 0.5 - 2 * h));
+}
+
 // For each distribution, functions of its parameters, which are given as an
 // object named by the arguments of the distributional constructor. Those with
 // a restriction on their parameters jointly have valid(), and those which don't
@@ -508,6 +521,44 @@ export const distributions = {
       const { quantile } = distributions.pareto;
       const limit = Math.max(8 * par.scale, 2 * quantile(0.5, par));
       return [0, Math.min(quantile(0.995, par), limit)];
+    },
+  },
+  burr: {
+    // Type XII, for which (x / scale)^shape2 has a Pareto distribution
+    pdf(x, { shape1, shape2, scale }) {
+      if (x < 0) return 0;
+      if (x === 0) return shape2 < 1 ? Infinity : shape2 === 1 ? shape1 / scale : 0;
+      const z = Math.log(x / scale);
+      return Math.exp(
+        Math.log((shape1 * shape2) / scale) + (shape2 - 1) * z -
+          (shape1 + 1) * softplus(shape2 * z)
+      );
+    },
+    cdf: (x, { shape1, shape2, scale }) =>
+      x <= 0 ? 0 : -Math.expm1(-shape1 * softplus(shape2 * Math.log(x / scale))),
+    survival: (x, { shape1, shape2, scale }) =>
+      x <= 0 ? 1 : Math.exp(-shape1 * softplus(shape2 * Math.log(x / scale))),
+    quantile: (p, { shape1, shape2, scale }) =>
+      scale * Math.expm1(-Math.log1p(-p) / shape1) ** (1 / shape2),
+    mean: ({ shape1: a, shape2, scale }) =>
+      a * shape2 > 1
+        ? scale * Math.exp(lgamma(a - 1 / shape2) + lgamma(1 + 1 / shape2) - lgamma(a))
+        : Infinity,
+    mode: ({ shape1, shape2, scale }) =>
+      shape2 <= 1 ? 0 : scale * ((shape2 - 1) / (shape1 * shape2 + 1)) ** (1 / shape2),
+    // NaN where it doesn't exist
+    sd(par) {
+      const { shape1: a, shape2 } = par;
+      if (a * shape2 <= 2) return a * shape2 > 1 ? Infinity : NaN;
+      const h = 1 / shape2;
+      const variation = Math.expm1(lgammaSpread(a, h) + lgammaSpread(1 + 2 * h, h));
+      return distributions.burr.mean(par) * Math.sqrt(variation);
+    },
+    // Leave out most of a very long tail
+    axis(par) {
+      const { quantile } = distributions.burr;
+      const limit = 5 * quantile(0.5, par);
+      return quantile(0.995, par) > limit ? [0, limit] : undefined;
     },
   },
   uniform: {

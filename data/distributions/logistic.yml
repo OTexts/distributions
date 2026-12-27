@@ -108,7 +108,7 @@ related:
   - to: log-logistic
     name: Log-logistic
     type: Transformation
-    text: '$e^X$ has a Log-logistic distribution with scale $e^\mu$ and shape $1/\sigma$, which is a [Burr](burr.qmd) distribution.'
+    text: '$e^X$ has a Log-logistic distribution with scale $e^\mu$ and shape $1/\sigma$, which is a [Burr](burr.qmd#log-logistic) distribution.'
     lhs: cdf1(X, x)
     rhs: cdf1(dist_burr(1, 1 / scale, scale = exp(location)), exp(x))
   - to: bernoulli
