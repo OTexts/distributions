@@ -237,28 +237,10 @@ Other functions create a new distribution from existing ones, and most of the fu
 | `dist_mixture()`                         | Weighted average of several distributions          | [Mixtures](mixtures.qmd)                   |
 | `dist_convolved()`                       | Sum of independent variables, as with `+`          | [Convolved](convolved.qmd)                 |
 | `dist_sample()`, `dist_quantile()`, `dist_percentile()`, `dist_density()`, `dist_cdf()` | Distribution given by data, quantiles, a density or a cdf | [From data](from-data.qmd) |
+| `dist_degenerate()`                      | A single value, with probability 1                 | [Special cases](special-cases.qmd#degenerate) |
+| `dist_wrap()`                            | Distribution given by functions in another package, or written by the user | [Special cases](special-cases.qmd#wrap) |
 
-: Functions that create a distribution from other distributions, or from data. {#tbl-building}
-
-For a distribution with no function of its own, `dist_wrap()` uses functions from another package with names that start with `d`, `p`, `q` and `r`.
-The package must be attached.
-This is the [Log-logistic distribution](log-logistic.qmd) from **actuar**, which has `dllogis()`, `pllogis()`, `qllogis()` and `rllogis()`.
-
-```{r}
-#| label: wrap
-#| message: false
-
-library(actuar)
-
-log_logistic <- dist_wrap(
-  "llogis",
-  shape = 3,
-  scale = 2,
-  package = "actuar"
-)
-hilo(log_logistic, 95)
-mean(log_logistic)
-```
+: Functions that create a distribution from other distributions, data or functions. {#tbl-building}
 
 ## Plotting {#plotting}
 
@@ -296,19 +278,8 @@ In version 3.3.3, these work with **distributional** 0.9.0 from CRAN, but not wi
 
 ## Missing and invalid values {#missing}
 
-A missing distribution is created by `dist_missing()`, or when `NA` is combined with distributions.
-Most functions return `NA` for a missing distribution, and `is.na()` finds the distributions that are missing.
-
-```{r}
-#| label: missing
-
-with_missing <- c(dist_normal(10, 2), NA)
-with_missing
-mean(with_missing)
-is.na(with_missing)
-```
-
-A distribution with a missing parameter, such as `dist_normal(NA, 1)`, is not itself missing, although its mean is `NA`.
+A vector of distributions can have missing elements, just as a vector of numbers can.
+Most functions return `NA` for a [missing distribution](special-cases.qmd#missing), and `is.na()` finds the distributions that are missing.
 
 Most functions that create distributions give an error if a parameter is impossible, but a few do not.
 For example, `dist_logistic(0, -1)` is accepted, although a scale cannot be negative, and the densities are then `NaN`.

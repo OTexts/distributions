@@ -90,7 +90,7 @@ All of these functions except `has_symmetry()` and `variates()` are introduced i
 | `*`, `/`, `^`, `exp()`, `log()`, `sqrt()`, `abs()` | [Arithmetic and comparisons](distributional.qmd#arithmetic), [Operators and functions](transformed.qmd#operators) |
 | `<`, `<=`, `>`, `>=`, `==`, `!=`       | [Arithmetic and comparisons](distributional.qmd#arithmetic)                                        |
 | `!`, `&`, `|`                          | "Not", "and" and "or" for Bernoulli distributions, such as `dist > 5`. The events are treated as independent |
-| `is.na()`                              | [Missing and invalid values](distributional.qmd#missing)                                           |
+| `is.na()`                              | [Missing distributions](special-cases.qmd#missing)                                                  |
 | `is_distribution(x)`                   | `TRUE` if `x` is a vector of distributions                                                         |
 | `is_hdr(x)`, `is_hilo(x)`              | `TRUE` if `x` is a result of `hdr()` or `hilo()`                                                   |
 

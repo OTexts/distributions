@@ -1,3 +1,325 @@
 # Special cases and extensions {#sec-special-cases .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+This chapter covers three functions in **distributional** that have no parameters of the usual kind.
+
+- `dist_degenerate()` creates the distribution of a value that is known with certainty.
+- `dist_missing()` creates a missing distribution, the equivalent of `NA`.
+- `dist_wrap()` creates a distribution from functions in another package, or written by the user.
+
+The last section describes how to add a new type of distribution, when `dist_wrap()` is not enough.
+
+## A single value {#degenerate}
+
+A **degenerate distribution** has only one possible value, $c$.
+It is also called a **point mass** or **Dirac distribution** at $c$.
+A constant can then be treated in the same way as a random variable.
+
+| Property                               | Value                                                                  |
+| :----------------------- | :--------------------------------- |
+| Support                                | $\{c\}$                                                                |
+| Probability mass                       | $\text{P}(X = c) = 1$                                                  |
+| Cdf                                    | $0$ if $x < c$, and $1$ if $x \ge c$                                   |
+| Quantile function                      | $c$ for $0 < p < 1$                                                    |
+| Mean, median and mode                  | $c$                                                                    |
+| Variance and entropy                   | $0$                                                                    |
+| Skewness and excess kurtosis           | Not defined, because the variance is zero                              |
+| Moment generating function             | $e^{ct}$                                                               |
+| Characteristic function                | $e^{ict}$                                                              |
+
+A degenerate variable is independent of every other variable, and even of itself.
+It is the only type of variable with a variance of zero.
+
+### As a limit {#limit}
+
+A distribution that becomes more and more concentrated around $c$ has a degenerate distribution as its [limit](families.qmd#limits).
+@fig-degenerate shows this for a [Normal](normal.qmd) distribution whose standard deviation tends to zero.
+The cdf converges to 0 for every $x < c$ and to 1 for every $x > c$, but at $x = c$ it is always 0.5.
+Convergence is not needed at that point, because the limit has a jump there.
+
+```{r}
+#| label: fig-degenerate
+#| code-fold: true
+#| fig-asp: 0.55
+#| message: false
+#| fig-cap: "Cdfs of Normal distributions with mean 2 and smaller and smaller standard deviations (coloured), and of the degenerate distribution at 2 (black)."
+#| fig-alt: >-
+#|   Three S-shaped curves that cross at x = 2, where all have the value 0.5.
+#|   As the standard deviation decreases from 1 to 0.1, the curve becomes steeper.
+#|   The black line is 0 below x = 2 and 1 above, with a filled circle at 1 where it jumps.
+
+library(ggplot2)
+
+sigma <- c(1, 0.4, 0.1)
+x <- seq(-1, 5, length.out = 601)
+data.frame(
+  x = x,
+  cdf = unlist(cdf(dist_normal(2, sigma), x)),
+  sigma = factor(rep(sigma, each = length(x)), levels = sigma)
+) |>
+  ggplot(aes(x, cdf)) +
+  geom_line(aes(colour = sigma), linewidth = 0.8) +
+  annotate("segment", x = c(-1, 2), xend = c(2, 5), y = 0:1, linewidth = 1) +
+  annotate("point", x = 2, y = 1, size = 2.5) +
+  labs(x = "x", y = "Cdf F(x)", colour = "Standard\ndeviation")
+```
+
+An example is the law of large numbers: the mean of $n$ independent variables with the same distribution and a finite mean $\mu$ converges to $\mu$ as $n$ increases.
+Some distributions are degenerate for extreme values of their parameters, such as the [Binomial](binomial.qmd) when $p$ is 0 or 1.
+
+### Using distributional {#using-degenerate}
+
+```{r}
+#| label: degenerate
+
+known <- dist_degenerate(5)
+c(known, dist_normal(5, 1))
+hilo(c(known, dist_normal(5, 1)), 95)
+cdf(known, c(4.9, 5))[[1]]
+```
+
+The value can be a number, a date, a character string or a factor, but `cdf()` needs values that can be ordered.
+`skewness()` and `kurtosis()` return `NA`, and `hdr()` gives an error.
+As for any discrete distribution, `density()` gives a probability, not a density.
+
+Degenerate distributions have three main uses.
+
+- **Known values in a vector of distributions.** A series of forecasts can include a day when a shop is closed and sales are certain to be zero.
+- **Extra probability at one value.** A [mixture](mixtures.qmd) of a degenerate distribution at $c$ and another distribution is an [inflated distribution](inflated.qmd).
+  `dist_inflated()` is simpler, and its quantiles are exact, but a mixture can have extra probability at several values.
+- **A total of zero terms**, when finding the distribution of a [random sum](convolved.qmd#random-sums).
+
+To shift a distribution, add a number, not a degenerate distribution.
+`dist_gamma(3, 1) + 1.5` has exact probabilities, but `dist_gamma(3, 1) + dist_degenerate(1.5)` is a [convolution](convolved.qmd#calculations), and is only approximate.
+
+**Several variables.** A list of vectors gives a multivariate degenerate distribution, as in `dist_degenerate(list(c(1, 2)))`.
+A multivariate distribution is also called degenerate if all its values are in a space with fewer dimensions, such as a line in a plane.
+A [Multivariate Normal](multivariate-normal.qmd) distribution is degenerate in this sense if its covariance matrix is singular.
+
+## Missing distributions {#missing}
+
+A missing distribution shows that nothing is known about a variable, not even its type.
+Missing distributions usually come from combining data, for example when a table has no forecast for some of the dates.
+They can also be created with `dist_missing()`, or by combining `NA` with distributions.
+
+```{r}
+#| label: missing
+
+with_missing <- c(dist_normal(10, 2), NA)
+with_missing
+mean(with_missing)
+is.na(with_missing)
+dist_missing(length = 2) + 1
+```
+
+Most functions return `NA` for a missing distribution, but `hdr()` gives an error.
+Arithmetic on a missing distribution gives another missing distribution, so `sum()` is missing if any of the distributions are.
+`mean(dist, na.rm = TRUE)` does not remove them, because the mean is found for each distribution separately.
+Use `dist[!is.na(dist)]` instead.
+
+A distribution with a missing parameter, such as `dist_normal(NA, 1)`, is not missing: its type is known, and `is.na()` returns `FALSE`.
+Its mean is still `NA`.
+
+## Distributions from other functions {#wrap}
+
+Many packages have functions for a distribution that follow the pattern of base R: the density `dname()`, the cdf `pname()`, the quantile function `qname()` and the random generator `rname()`.
+`dist_wrap()` combines the four functions into a distribution, which can be used in the same way as any other.
+
+### From a package {#package}
+
+The first argument is the name without its first letter, and the parameters follow.
+This is the [Log-logistic distribution](log-logistic.qmd) from **actuar**, which has the functions `dllogis()`, `pllogis()`, `qllogis()` and `rllogis()`.
+
+```{r}
+#| label: wrap
+#| message: false
+
+library(actuar)
+
+log_logistic <- dist_wrap(
+  "llogis",
+  shape = c(3, 5),
+  scale = 2,
+  package = "actuar"
+)
+log_logistic
+mean(log_logistic)
+hilo(log_logistic, 95)
+```
+
+If `package` is a name, the package must be attached, as here.
+It can also be an environment, so `package = asNamespace("actuar")` works without attaching the package.
+If parameters are vectors, the functions must accept vectors of parameters.
+
+### From new functions {#own}
+
+Without the `package` argument, the functions are looked up where `dist_wrap()` is called.
+So a distribution can be used after writing its four functions.
+
+The [Gompertz distribution](gompertz.qmd) describes adult lifetimes.
+Its hazard increases exponentially, $h(x) = ae^{bx}$ for $x \ge 0$ and $a, b > 0$, and its cdf is
+$$
+  F(x) = 1 - \exp\left\{ -\frac{a}{b}\left( e^{bx} - 1 \right) \right\}.
+$$
+The hazard and cdf give the density, $f(x) = h(x)\{1 - F(x)\}$, and solving $F(x) = p$ gives the quantiles.
+Random values are the quantiles of [Uniform](uniform.qmd#inverse-transform) values.
+
+```{r}
+#| label: gompertz
+
+pgompertz <- function(q, a, b) {
+  1 - exp(-a / b * (exp(b * pmax(q, 0)) - 1))
+}
+dgompertz <- function(x, a, b) {
+  f <- a * exp(b * x - a / b * (exp(b * x) - 1))
+  ifelse(x < 0 | x == Inf, 0, f)
+}
+qgompertz <- function(p, a, b) log(1 - b / a * log(1 - p)) / b
+rgompertz <- function(n, a, b) qgompertz(runif(n), a, b)
+
+lifetime <- dist_wrap("gompertz", a = 2e-5, b = 0.1)
+mean(lifetime)
+hilo(lifetime, 80)
+at_65 <- dist_truncated(lifetime, lower = 65)
+mean(at_65)
+```
+
+With these parameters, the mean lifetime is `{r} sprintf("%.1f", mean(lifetime))` years.
+[Truncating](truncated.qmd) the distribution at 65 gives the lifetimes of those who reach that age, with a mean of `{r} sprintf("%.1f", mean(at_65))` years.
+Both densities are shown in @fig-gompertz.
+
+```{r}
+#| label: fig-gompertz
+#| code-fold: true
+#| fig-asp: 0.5
+#| fig-cap: "Density of a Gompertz distribution of lifetimes (blue), and of the lifetimes of those who live to at least 65 (orange)."
+#| fig-alt: >-
+#|   The blue curve rises slowly from near zero at birth to a peak at 85 years, then falls quickly.
+#|   The orange curve starts at age 65, is higher than the blue curve from there on, and also peaks at 85 years.
+
+library(ggplot2)
+
+ggplot() +
+  geom_function(
+    aes(colour = "All"),
+    fun = \(x) density(lifetime, x)[[1]],
+    n = 401,
+    linewidth = 1
+  ) +
+  geom_function(
+    aes(colour = "Reached 65"),
+    fun = \(x) density(at_65, x)[[1]],
+    xlim = c(65, 115),
+    n = 401,
+    linewidth = 1
+  ) +
+  scale_colour_manual(values = c("#0072B2", "#E69F00")) +
+  xlim(0, 115) +
+  labs(x = "Age at death (years)", y = "Density", colour = NULL)
+```
+
+```{r}
+#| label: gompertz-check
+#| include: false
+
+stopifnot(abs(log(0.1 / 2e-5) / 0.1 - 85) < 0.5)
+```
+
+### How results are calculated {#wrap-calculations}
+
+| Function                             | Method                                                                              |
+| :--------------------- | :------------------------------------- |
+| `density()`, `cdf()`, `quantile()`, `generate()` | The original functions                                                  |
+| `mean()`, `variance()`               | Numerical integration if continuous, or 1000 quantiles if discrete                  |
+| `support()`                          | Quantiles for probabilities 0 and 1                                                 |
+| `skewness()`, `kurtosis()`           | Not available                                                                       |
+
+A few problems are caused by this approach.
+
+- **Random values** are needed even to find a density or a probability, because their type is used to decide whether the distribution is discrete.
+  Without the function `rname()`, most results give an error.
+  Some sets of functions are incomplete: base R has `ptukey()` and `qtukey()`, but not `dtukey()` or `rtukey()`.
+- **Discrete distributions** are recognised only if `rname()` returns integers, as `rpois()` does.
+  If the values are whole numbers stored as doubles, the distribution is treated as continuous, and its mean and variance are wrong.
+- **Means and variances** can be wrong if the density is concentrated in a small part of a wide support, as shown in [Accuracy](distributional.qmd#accuracy).
+  For a discrete distribution, they are only approximate: a Poisson distribution with mean 3 is given the mean `{r} mean(dist_wrap("pois", lambda = 3))`.
+  A mean that does not exist can be given a value, such as 0 for `dist_wrap("cauchy")`.
+- **Small probabilities** are accurate only if the functions have the arguments `lower.tail` and `log`, as those in base R do.
+  Otherwise, `tail = "upper"` is found by subtraction from 1.
+- **Errors in a name** are not reported until a result is calculated.
+
+If **distributional** has a function for a distribution, it is better than `dist_wrap()`, because more of the results come from formulas.
+
+```{ojs}
+//| echo: false
+//| output: false
+
+// Live R cells need Quarto's Observable runtime, which is only included in a
+// page with an ojs cell
+null
+```
+
+This editable example uses the distribution of the Wilcoxon signed-rank statistic for 10 observations, from base R.
+
+```{webr}
+#| echo: true
+dist <- dist_wrap("signrank", n = 10)
+mean(dist)
+density(dist, 27)
+cdf(dist, 10)
+quantile(dist, c(0.025, 0.975))
+```
+
+## New types of distribution {#new-types}
+
+A distribution can also be given its own type, with formulas for any of its results.
+`new_dist()` stores the parameters and a class, and each result has a method for that class.
+The parameters are found by name in the first argument.
+
+```{r}
+#| label: new-type
+
+dist_gompertz <- function(a, b) new_dist(a = a, b = b, class = "dist_gompertz")
+format.dist_gompertz <- function(x, ...) {
+  paste0("Gompertz(", x[["a"]], ", ", x[["b"]], ")")
+}
+density.dist_gompertz <- function(x, at, ...) {
+  dgompertz(at, x[["a"]], x[["b"]])
+}
+cdf.dist_gompertz <- function(x, q, ..., tail = "lower") {
+  p <- pgompertz(q, x[["a"]], x[["b"]])
+  if (tail == "lower") p else 1 - p
+}
+quantile.dist_gompertz <- function(x, p, ..., tail = "lower") {
+  if (tail == "upper") {
+    p <- 1 - p
+  }
+  qgompertz(p, x[["a"]], x[["b"]])
+}
+
+lifetimes <- dist_gompertz(a = c(2e-5, 1e-4), b = 0.1)
+lifetimes
+median(lifetimes)
+mean(lifetimes)
+generate(lifetimes, 2)
+```
+
+The methods for `format()`, `density()`, `cdf()` and `quantile()` are enough for most results.
+Without methods of their own, `generate()` uses the quantiles of Uniform values, and `mean()` and `variance()` use numerical integration.
+In a package, the methods also need to be registered in the `NAMESPACE` file.
+
+## Notes {#notes}
+
+- [**Name.**]{#name} The Dirac distribution is named after the English physicist Paul Dirac (1902–1984), who used the *delta function* in quantum mechanics.
+  The delta function behaves like a density with all its probability at zero, although no ordinary function can do this.
+- **Gompertz.** Benjamin Gompertz (1779–1865) was an English actuary, who proposed in 1825 that mortality increases exponentially with age [@Gompertz1825].
+- **Further reading.** The [help page for `dist_wrap()`](https://pkg.mitchelloharawild.com/distributional/dev/reference/dist_wrap.html) has more examples.
+  The [help page for `new_dist()`](https://pkg.mitchelloharawild.com/distributional/dev/reference/new_dist.html) describes how to create new types.

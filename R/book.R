@@ -224,7 +224,7 @@ notation_table <- function() {
 # function-index.qmd
 constructor_chapters <- c(
   dist_cdf = "from-data",
-  dist_degenerate = "special-cases",
+  dist_degenerate = "special-cases#degenerate",
   dist_density = "from-data",
   dist_gev = "generalised-extreme-value",
   dist_gh = "g-and-k",
@@ -232,13 +232,13 @@ constructor_chapters <- c(
   dist_gpd = "generalised-pareto",
   dist_horseshoe = "mixtures",
   dist_inverse_exponential = "inverse-gamma",
-  dist_missing = "distributional#missing",
+  dist_missing = "special-cases#missing",
   dist_mixture = "mixtures",
   dist_percentile = "from-data",
   dist_quantile = "from-data",
   dist_sample = "from-data",
   dist_studentized_range = "studentised-range",
-  dist_wrap = "distributional#building"
+  dist_wrap = "special-cases#wrap"
 )
 
 # The heading of a section, or of a chapter without the word "distribution". NULL if

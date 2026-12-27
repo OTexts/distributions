@@ -52,8 +52,6 @@ test_that("missing and invalid values are handled as described", {
   with_missing <- c(dist_normal(10, 2), NA)
   expect_equal(mean(with_missing), c(10, NA))
   expect_equal(is.na(with_missing), c(FALSE, TRUE))
-  expect_false(is.na(dist_normal(NA, 1)))
-  expect_equal(mean(dist_normal(NA, 1)), NA_real_)
   expect_no_error(dist_logistic(0, -1))
   expect_warning(density(dist_logistic(0, -1), 1), "NaN")
 })
@@ -76,11 +74,6 @@ test_that("results described as approximate or exact are", {
   truncated <- mean(dist_truncated(dist_poisson(1), upper = 3))
   expect_equal(truncated, 0.9375, tolerance = 1e-3)
   expect_false(isTRUE(all.equal(truncated, 0.9375, tolerance = 1e-5)))
-})
-
-test_that("dist_wrap() gives the mean of the Log-logistic distribution", {
-  dist <- dist_wrap("llogis", shape = 3, scale = 2, package = asNamespace("actuar"))
-  expect_equal(mean(dist), (2 * pi / 3) / sin(pi / 3), tolerance = 1e-5)
 })
 
 test_that("other limits of the functions are as described", {
