@@ -14,7 +14,7 @@ It covers distributions of a single variable; joint distributions, covariance an
 
 A random variable is written as a capital letter, such as $X$, and a value it can take as the matching small letter, $x$.
 The symbol $\sim$ means "has the distribution", and is followed by the name of a distribution and its parameters.
-For example, $X \sim \text{Gamma}(\alpha, \beta)$ means that $X$ has a Gamma distribution with parameters $\alpha$ and $\beta$.
+For example, $X \sim \text{Gamma}(\alpha, \beta)$ means that $X$ has a [Gamma distribution](gamma.qmd) with parameters $\alpha$ and $\beta$.
 
 The **support** is the set of values that $X$ can take.
 For a continuous variable, it is the set where the density is positive.
@@ -27,7 +27,7 @@ The support of a positive continuous variable can be written as either $(0, \inf
 
 ## Distribution function {#cdf}
 
-The cumulative distribution function, or cdf, is
+The **cumulative distribution function**, or cdf, is
 $$
   F(x) = \text{P}(X \le x).
 $$
@@ -160,12 +160,13 @@ These probabilities add to 1 over the support, so unlike a density, a mass funct
 A mixed distribution needs both a mass function for its jumps and a density for the rest.
 Many of the definitions below are integrals involving $f(x)$.
 For a discrete distribution, the integral is replaced with a sum over the support.
+For a mixed distribution, the sum and the integral are added.
 
 ## Quantile function {#quantiles}
 
-The $p$ quantile of a distribution is the smallest value with a cdf of at least $p$:
+For $0 < p < 1$, the $p$ **quantile** of a distribution is the smallest value with a cdf of at least $p$:
 $$
-  Q(p) = \min\{x : F(x) \ge p\}, \qquad 0 < p < 1.
+  Q(p) = \min\{x : F(x) \ge p\}.
 $$
 For a continuous distribution with a cdf that is strictly increasing on its support, the quantile function is the inverse of the cdf, $Q(p) = F^{-1}(p)$.
 For a discrete distribution, the cdf skips most values of $p$, so $F(Q(p))$ is often greater than $p$.
@@ -181,7 +182,7 @@ Some quantiles have their own names.
 
 The **interquartile range** is $Q(0.75) - Q(0.25)$.
 This measure of spread exists even when the variance does not.
-The interquartile range of a Normal distribution is 1.349 times the standard deviation.
+The interquartile range of a [Normal distribution](normal.qmd) is 1.349 times the standard deviation.
 
 **Probability integral transform.** If $X$ is continuous, then $F(X)$ has a [Uniform distribution](uniform.qmd) on $(0, 1)$.
 Conversely, if $U$ is Uniform on $(0, 1)$, then $Q(U)$ has cdf $F$, whether that distribution is continuous, discrete or mixed.
@@ -195,7 +196,8 @@ The **highest density region**, or HDR, is the one where the density is highest 
 $$
   R_\alpha = \{x : f(x) \ge f_\alpha\},
 $$
-where $f_\alpha$ is chosen so that $\text{P}(X \in R_\alpha) = 1 - \alpha$.
+where $f_\alpha$ is the largest value for which $\text{P}(X \in R_\alpha) \ge 1 - \alpha$.
+This probability is exactly $1 - \alpha$ if $X$ is continuous and the density has no flat sections.
 No region with the same probability is smaller.
 
 For a symmetric distribution with a single peak, the two regions are the same.
@@ -271,20 +273,23 @@ The mean is undefined if the positive and negative parts of the integral are bot
 
 The **median**, $Q(0.5)$, always exists.
 If the cdf is equal to 0.5 over an interval, any value in that interval divides the probability in half, and $Q(0.5)$ is the smallest such value.
-The mean and median are never more than one standard deviation apart [@HotellingSolomons1932].
+If the variance is finite, the mean and median are never more than one standard deviation apart [@HotellingSolomons1932].
 
 A **mode** is a value where the density or mass function has its maximum.
 There can be more than one mode: every point in the support of a [Uniform distribution](uniform.qmd) is a mode, and a [Poisson distribution](poisson.qmd) with integer mean $\lambda$ has two modes, $\lambda - 1$ and $\lambda$.
-A distribution with several separate peaks is called multimodal, even if the peaks have different heights.
+A distribution with several separate peaks is called **multimodal**, even if the peaks have different heights, and one with a single peak is **unimodal**.
 
-The median of a symmetric distribution is at the centre of symmetry.
-So is the mean, provided the distribution has one, and the mode if there is a single peak.
+The centre of a symmetric distribution is a median, and is also the mean if there is one.
+If there is a single peak, the centre is a mode as well.
 
 ## Variance and other moments {#moments}
 
 The **variance** is the mean squared distance from the mean, and the **standard deviation** $\sigma$ is its square root:
 $$
-  \sigma^2 = \text{Var}(X) = \text{E}[(X - \mu)^2] = \text{E}[X^2] - \mu^2.
+  \begin{aligned}
+    \sigma^2 = \text{Var}(X) & = \text{E}[(X - \mu)^2] \\
+                              & = \text{E}[X^2] - \mu^2.
+  \end{aligned}
 $$
 The standard deviation has the same units as $X$.
 For positive variables, spread is often described relative to the mean by the **coefficient of variation**, $\sigma/\mu$, which has no units.
@@ -296,6 +301,11 @@ The mean and variance are examples of moments.
 
 A moment exists if $\text{E}[|X|^r]$ is finite, in which case all lower moments exist as well.
 The number of moments that exist depends on the [tails](#tails).
+
+The central moments can be calculated from the moments about zero:
+$$
+  \mu_r = \sum_{j=0}^r \binom{r}{j} (-\mu)^{r-j}\,\text{E}[X^j].
+$$
 
 ## Skewness and excess kurtosis {#skewness-kurtosis}
 
@@ -313,13 +323,13 @@ $$
   \gamma_2 = \text{E}\left[ \left( \frac{X - \mu}{\sigma} \right)^4 \right] - 3
            = \frac{\mu_4}{\sigma^4} - 3.
 $$
-With 3 subtracted, the value for a Normal distribution is zero.
+With 3 subtracted, the value for a [Normal distribution](normal.qmd) is zero.
 Some authors and software use "kurtosis" for the value before 3 is subtracted.
 This book and the `kurtosis()` function in **distributional** always use the excess.
 The smallest possible value is $-2$, for a variable that takes two values with equal probability.
 
 Kurtosis is often wrongly described as a measure of how peaked a distribution is.
-Values within one standard deviation of the mean contribute very little to the kurtosis, which mostly reflects the tails [@Westfall2014].
+Values within one standard deviation of the mean usually contribute very little to the kurtosis, which mostly reflects the tails [@Westfall2014].
 
 @fig-skewness-kurtosis compares distributions which differ in skewness and kurtosis, but not in mean or variance.
 
@@ -375,7 +385,7 @@ If $M(t)$ is finite for all $t$ in an open interval around zero, then all the mo
 Under the same condition, no other distribution has the same mgf.
 Without that condition, even the full set of moments may not identify a distribution: other distributions have the same moments as the [Lognormal](lognormal.qmd) [@Heyde1963].
 
-The **cumulants** $\kappa_1, \kappa_2, \dots$ are the derivatives of $\log M(t)$ at zero.
+The **cumulants** $\kappa_1, \kappa_2, \dots$ are the derivatives at zero of $\log M(t)$, the **cumulant generating function**.
 The first four are
 $$
   \begin{aligned}
@@ -384,7 +394,7 @@ $$
   \end{aligned}
 $$
 so the skewness is $\kappa_3/\sigma^3$ and the excess kurtosis is $\kappa_4/\sigma^4$.
-All the cumulants of a Normal distribution after the second are zero.
+All the cumulants of a [Normal distribution](normal.qmd) after the second are zero.
 
 The **characteristic function** is
 $$
@@ -392,12 +402,15 @@ $$
 $$
 Every distribution has a characteristic function, defined for all real $t$, and no two distributions have the same one.
 When the mgf is finite around zero, $\varphi(t) = M(it)$.
+Otherwise, the moments and cumulants that exist can still be found from the characteristic function.
+The $r$th derivative of $\varphi(t)$ at zero is $i^r\,\text{E}[X^r]$, and the $r$th derivative of $\log\varphi(t)$ at zero is $i^r\kappa_r$.
 
 The **probability generating function** is used for distributions on the integers $0, 1, 2, \dots$:
 $$
   G(s) = \text{E}[s^X] = \sum_{x=0}^\infty f(x)s^x.
 $$
 The probabilities are given by the derivatives at zero, $f(x) = G^{(x)}(0)/x!$, and the mgf by $M(t) = G(e^t)$.
+The derivatives at one give the **factorial moments**, $\text{E}[X(X - 1)\cdots(X - r + 1)] = G^{(r)}(1)$.
 
 **Sums.** If $X$ and $Y$ are independent, the mgf of $X + Y$ is $M_X(t)M_Y(t)$.
 Characteristic functions and probability generating functions multiply in the same way, and cumulants add.
@@ -415,22 +428,22 @@ For a discrete distribution, $f$ is the mass function, and the entropy is never 
 The entropy is zero only when one value has probability 1.
 Changing the values of $X$, while keeping their probabilities the same, has no effect on the entropy.
 
-For a continuous distribution, $f$ is the density, and $H(X)$ is called the differential entropy.
+For a continuous distribution, $f$ is the density, and $H(X)$ is called the **differential entropy**.
 Differential entropy can be negative, and changes with the units of measurement: $H(cX) = H(X) + \log|c|$.
-For example, a Uniform distribution on $(0, c)$ has entropy $\log c$, which is negative if $c < 1$.
+For example, a [Uniform distribution](uniform.qmd) on $(0, c)$ has entropy $\log c$, which is negative if $c < 1$.
 Differential entropies can therefore be compared only for variables measured in the same units.
 
 ## Survival and hazard functions {#hazard}
 
 These functions are mainly used when $X$ is a lifetime, or the time until some event.
 
-The **survival function** is the probability of lasting beyond $x$:
+The **survival function**, also called the reliability function or complementary cdf, is the probability of lasting beyond $x$:
 $$
   S(x) = \text{P}(X > x) = 1 - F(x).
 $$
 If $X$ cannot be negative, its mean is the area under the survival function, $\text{E}[X] = \int_0^\infty S(x)\,dx$.
 
-The **hazard function** of a continuous distribution is the failure rate at age $x$ among those that have survived so far:
+The **hazard function**, or force of mortality, of a continuous distribution is the failure rate at age $x$ among those that have survived so far:
 $$
   h(x) = \frac{f(x)}{S(x)}.
 $$
@@ -444,9 +457,10 @@ $$
 $$
 
 For a discrete lifetime, the hazard is the probability $\text{P}(X = x \mid X \ge x)$, so $h(x) = f(x)/(S(x) + f(x))$.
+This probability is constant for the [Geometric distribution](geometric.qmd).
 
 @fig-hazard-shapes shows some common shapes.
-Only the [Exponential distribution](exponential.qmd) has a constant hazard, where age has no effect on the risk of failure.
+Among continuous distributions, only the [Exponential](exponential.qmd) has a constant hazard, where age has no effect on the risk of failure.
 Decreasing hazards are used for items with early faults, and increasing hazards for items that wear out.
 Human mortality has a bathtub-shaped hazard, which combines the two.
 
@@ -490,12 +504,12 @@ The right tail of a distribution is described by how quickly $S(x)$ approaches z
 The descriptions below are for the right tail.
 
 - A **light tail** decreases at least as fast as some exponential function, so that $M(t)$ is finite for some $t > 0$.
-  The Normal, Gamma and Exponential distributions are examples, as is any distribution with a finite upper limit.
+  The [Normal](normal.qmd), [Gamma](gamma.qmd) and [Exponential](exponential.qmd) distributions are examples, as is any distribution with a finite upper limit.
 - A **heavy tail** decreases more slowly than every exponential function, so that $M(t)$ is infinite for all $t > 0$.
-  The Lognormal is an example, although all its moments are finite.
+  The [Lognormal](lognormal.qmd) is an example, although all its moments are finite.
 - A **power-law tail** is a heavy tail where $S(x) \approx cx^{-a}$ for large $x$, for some positive $c$ and $a$.
   For a positive variable, $\text{E}[X^r]$ is finite only if $r < a$, so high moments do not exist.
-  Examples are the Pareto, Student's *t* and Cauchy distributions.
+  Examples are the [Pareto](pareto.qmd), [Student's *t*](student-t.qmd) and [Cauchy](cauchy.qmd) distributions.
 
 "Heavy-tailed" is also used more loosely, for any distribution with heavier tails than the Normal.
 
@@ -535,7 +549,7 @@ purrr::map2(names(dists), dists, \(name, dist) {
   labs(x = "x", y = "Survival function S(x)", colour = NULL)
 ```
 
-The tail also determines which [extreme value distribution](generalised-extreme-value.qmd) describes the largest of many independent values.
+The right tail also determines which [extreme value distribution](generalised-extreme-value.qmd), if any, describes the largest of many independent values.
 
 ## Parameters {#parameters}
 
@@ -545,6 +559,8 @@ Most parameters are one of four types.
 - A **scale** parameter $\sigma > 0$ stretches the distribution.
 - A **rate** parameter $\beta > 0$ is the reciprocal of a scale, so larger values give a narrower distribution.
 - A **shape** parameter changes the form of the distribution in a way that shifting and stretching cannot.
+
+The rate $\lambda$ of a [Poisson distribution](poisson.qmd) is instead the mean number of events, so larger values give a wider distribution.
 
 If $Z$ has location 0 and scale 1, then $X = \mu + \sigma Z$ has location $\mu$ and scale $\sigma$.
 These need not be the mean and standard deviation.
@@ -606,7 +622,7 @@ This table shows how each property changes when a continuous variable $Z$ is shi
 | Hazard function            | $h(z)$                 | $\dfrac{1}{\sigma}\,h\left( \dfrac{x - \mu}{\sigma} \right)$ |
 
 The median and mode change in the same way as the mean.
-Skewness and excess kurtosis depend only on the shape parameters.
+Skewness and excess kurtosis do not depend on the location or scale.
 
 Many distributions can be written with different sets of parameters, so each chapter includes a table of alternatives and conversions.
 Families of distributions built from a location and a scale are discussed further in [Families and relationships](families.qmd).
