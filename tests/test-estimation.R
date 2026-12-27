@@ -174,3 +174,78 @@ test_that("the likelihood is unbounded for a Normal mixture and a three-paramete
   }
   expect_true(all(diff(weibull(1.5)) < 0))
 })
+
+test_that("the variance of the sample variance is correct", {
+  # Bernoulli(0.3), over all samples of size 5
+  p <- 0.3
+  n <- 5
+  x <- as.matrix(expand.grid(rep(list(0:1), n)))
+  f <- apply(x, 1, \(x) prod(dbinom(x, 1, p)))
+  s2 <- apply(x, 1, var)
+  v <- p * (1 - p)
+  excess <- (1 - 6 * v) / v
+  expect_equal(sum(f * s2), v)
+  expect_equal(sum(f * s2^2) - v^2, v^2 * (2 / (n - 1) + excess / n))
+})
+
+test_that("the variance of a sample quantile is correct in large samples", {
+  # The kth of n Exponential values is the quantile function at a Beta variable
+  n <- 1999
+  k <- 0.8 * (n + 1)
+  moment <- \(r) quad(\(u) qexp(u)^r * dbeta(u, k, n - k + 1), 0.7, 0.9)
+  expect_equal(moment(0), 1)
+  expect_equal(n * (moment(2) - moment(1)^2), 0.8 * 0.2 / 0.2^2, tolerance = 0.005)
+})
+
+test_that("the score has mean zero and variance equal to the information", {
+  score <- \(x) log(x) - digamma(2) # for the shape of Gamma(2, 1)
+  expect_equal(quad(\(x) score(x) * dgamma(x, 2), 0, Inf), 0)
+  expect_equal(quad(\(x) score(x)^2 * dgamma(x, 2), 0, Inf), trigamma(2))
+})
+
+test_that("the efficiency of the sample median is about 2/pi", {
+  n <- 2001
+  v <- quad(\(u) qnorm(u)^2 * dbeta(u, (n + 1) / 2, (n + 1) / 2), 0.4, 0.6)
+  expect_equal(1 / (n * v), 2 / pi, tolerance = 0.001)
+})
+
+test_that("the bound for a function of the parameter holds", {
+  # exp(-lambda) from n Poisson observations, estimated by (1 - 1/n)^total
+  n <- 20
+  lambda <- 1.2
+  total <- 0:200
+  estimate <- (1 - 1 / n)^total
+  f <- dpois(total, n * lambda)
+  expect_equal(sum(f * estimate), exp(-lambda))
+  ratio <- (sum(f * estimate^2) - exp(-2 * lambda)) / (exp(-lambda)^2 * lambda / n)
+  expect_gt(ratio, 1)
+  expect_lt(ratio, 1.05)
+})
+
+test_that("the likelihood ratio statistic is approximately Chi-squared", {
+  # Both parameters of a Normal distribution fixed
+  withr::local_seed(1)
+  n <- 100
+  statistic <- replicate(1e4, {
+    x <- rnorm(n)
+    sum(x^2) - n - n * log(mean((x - mean(x))^2))
+  })
+  expect_equal(mean(statistic < qchisq(0.9, 2)), 0.9, tolerance = 0.015)
+})
+
+test_that("the coverage of the Normal prediction intervals is correct", {
+  n <- 10
+  # Given s, the new observation minus the mean has variance 1 + 1/n
+  coverage <- \(multiplier) {
+    quad(
+      \(v) {
+        (2 * pnorm(multiplier * sqrt(v / (n - 1)) / sqrt(1 + 1 / n)) - 1) *
+          dchisq(v, n - 1)
+      },
+      0,
+      Inf
+    )
+  }
+  expect_equal(round(coverage(qnorm(0.975)), 2), 0.91)
+  expect_equal(coverage(qt(0.975, n - 1) * sqrt(1 + 1 / n)), 0.95, tolerance = 1e-6)
+})

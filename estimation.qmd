@@ -38,6 +38,8 @@ rain <- read_csv("data/melbourne_rain.csv") |>
 The method of moments chooses the parameters so that the moments of the distribution are equal to those of the data.
 For one parameter, the mean is usually matched to the sample mean $\bar{x}$.
 For two parameters, the variance is also matched to the sample variance $s^2$.
+The sample mean and variance are unbiased for any distribution with a finite variance $\sigma^2$.
+The variance of $\bar{x}$ is $\sigma^2/n$, and the variance of $s^2$ is $\sigma^4\{2/(n - 1) + \gamma_2/n\}$ if the [excess kurtosis](describing.qmd#skewness-kurtosis) $\gamma_2$ is finite.
 Karl Pearson (1857–1936), an English statistician, introduced the method in 1894 to fit a mixture of two [Normal distributions](normal.qmd) [@Pearson1894].
 
 The estimators are often simple formulas, and make good starting values for other methods, but have some disadvantages.
@@ -54,6 +56,7 @@ L-moments are often used with [extreme value distributions](generalised-extreme-
 **Quantile matching** chooses the parameters so that some quantiles of the distribution, one for each parameter, are equal to those of the data.
 The moments need not exist.
 For example, the location of a Cauchy distribution can be estimated by the sample median, and the scale by half the sample interquartile range.
+In large samples, the sample $p$ quantile is approximately [Normal](normal.qmd) with mean $Q(p)$ and variance $p(1 - p)/\{n f(Q(p))^2\}$, if the density $f$ is continuous and positive at $Q(p)$.
 
 ## Maximum likelihood {#maximum-likelihood}
 
@@ -207,6 +210,7 @@ $$
   I(\theta) = -\text{E}\left[ \frac{\partial^2}{\partial\theta^2} \log f(X; \theta) \right].
 $$
 For several parameters, $I(\theta)$ is the matrix with $-\text{E}[\partial^2 \log f(X; \theta) / \partial\theta_j\partial\theta_k]$ in row $j$ and column $k$.
+Under standard conditions, $\partial\log f(X; \theta)/\partial\theta$, called the **score**, has mean zero and variance $I(\theta)$.
 Ronald Fisher (1890–1962), a British statistician and geneticist, developed the idea in the 1920s [@Fisher1925], although Francis Edgeworth had anticipated some of the results in 1908–1909 [@Pratt1976].
 
 Under standard conditions, the distribution of $\hat\theta$ in large samples is approximately [Normal](normal.qmd) with mean $\theta$ and variance
@@ -217,6 +221,10 @@ Standard errors are the square roots of the diagonal elements of this matrix, wi
 
 Under similar conditions, the variance of an unbiased estimator can't be smaller than $I(\theta)^{-1}/n$ (the **Cramér–Rao bound**).
 The Swedish mathematician Harald Cramér (1893–1985) and the Indian statistician C. R. Rao (1920–2023) found the bound independently in the 1940s, as did Maurice Fréchet and Georges Darmois.
+For an unbiased estimator of $g(\theta)$, where $\theta$ is a single parameter, the bound is multiplied by $g'(\theta)^2$.
+
+The **efficiency** of an unbiased estimator is the bound divided by its variance.
+For the mean of a [Normal distribution](normal.qmd), the sample mean has an efficiency of 1, and the sample median has an efficiency of about $2/\pi \approx 0.64$ in large samples.
 
 The **observed information** is the matrix of second derivatives of $-\ell(\theta)$ at $\hat\theta$, and replaces $nI(\theta)$ in the variance above.
 It needs no expected values, and `optim()` computes it numerically as the `hessian`.
@@ -239,7 +247,9 @@ gamma_fit$estimate * gamma_fit$log_se
 
 ### Confidence intervals {#confidence-intervals}
 
-Three general methods give approximate confidence intervals.
+A 95% **confidence interval** is calculated by a method that gives an interval containing the true value for 95% of samples.
+This percentage is the **coverage** of the method.
+Three general methods give intervals with approximately the right coverage.
 
 - **Wald intervals** are $\hat\theta \pm z\,\text{se}(\hat\theta)$, where $z \approx 1.96$ for a 95% interval.
   Abraham Wald (1902–1950) was a Hungarian-born statistician, who developed the general theory in 1943 [@Wald1943], but intervals of this kind were used long before.
@@ -248,6 +258,7 @@ Three general methods give approximate confidence intervals.
 - **Profile likelihood intervals** use the largest log-likelihood for each value of $\theta$, maximised over any other parameters.
   A 95% interval contains the values of $\theta$ where the profile log-likelihood is within 1.92 of its maximum.
   This limit is half the 0.95 quantile of a [Chi-squared distribution](chi-squared.qmd) with 1 degree of freedom [@Wilks1938].
+  More generally, the **likelihood ratio statistic** is twice the decrease in the maximised log-likelihood when $q$ parameters are fixed at their true values, and has approximately a Chi-squared distribution with $q$ degrees of freedom in large samples.
   These intervals need not be symmetric, and do not depend on the choice of parameter.
 - **Parametric bootstrap intervals** use samples of size $n$ simulated from the fitted distribution with `generate()`.
   The parameters are estimated from each sample, and the variation in the estimates replaces the Normal approximation.
@@ -326,7 +337,17 @@ stopifnot(
 The profile likelihood interval is `{r} fmt(intervals[1, ])`, and the Wald interval is `{r} fmt(intervals["Wald", ])`.
 Such small differences are typical of large samples.
 
-Some distributions have intervals with exact coverage, or guaranteed minimum coverage, which are given in their chapters.
+An interval with exact coverage can be found from a **pivot**, which is a function of the data and the parameter whose distribution is the same for all values of the parameters.
+For a [Normal distribution](normal.qmd#estimation), $(\bar{x} - \mu)/(s/\sqrt{n})$ is a pivot for $\mu$.
+With discrete data, usually only a minimum coverage can be guaranteed.
+These intervals are given in the chapters on each distribution.
+
+### Prediction intervals {#prediction-intervals}
+
+A **prediction interval** is for a new observation rather than a parameter.
+The interval between two quantiles of the fitted distribution ignores the uncertainty in the estimates, so its coverage is usually too low.
+For example, with 10 observations from a [Normal distribution](normal.qmd#confidence-intervals), the interval between the 0.025 and 0.975 quantiles of $\text{N}(\bar{x}, s^2)$ has a coverage of 91%, while the exact interval has a coverage of 95%.
+However large the sample, the width of a prediction interval does not shrink to zero, because the new observation still varies.
 
 ## Censored, truncated and rounded data {#censoring}
 

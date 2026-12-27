@@ -316,6 +316,12 @@ $$
 The values of $\boldsymbol{\mu}$ where this statistic is less than the $1 - \alpha$ quantile of the [F distribution](f.qmd) form an elliptical confidence region.
 Harold Hotelling (1895–1973) was an American statistician and economist, and his statistic extends the square of Student's $t$ to several variables.
 
+**Correlation.** The sample correlation $r$ of $n$ pairs is the maximum likelihood estimate of the correlation $\rho$.
+Its distribution is skewed unless $\rho = 0$, but $\tanh^{-1}(r) = \frac12\log\{(1 + r)/(1 - r)\}$ is approximately [Normal](normal.qmd) with mean $\tanh^{-1}(\rho)$ and variance $1/(n - 3)$.
+An approximate 95% confidence interval for $\rho$ is therefore $\tanh\{\tanh^{-1}(r) \pm 1.96/\sqrt{n - 3}\}$.
+The transformation is called **Fisher's $z$ transformation**, after the British statistician Ronald Fisher (1890–1962) [@Fisher1921], and is not the same as Fisher's $z$ distribution, which is related to the [F distribution](f.qmd).
+If $\rho = 0$, there is an exact result based on [Student's *t* distribution](student-t.qmd#where-it-comes-from).
+
 **Many variables.** If $n \le k$, the sample covariance matrix has no inverse, and can't be used in the density.
 Even when $n$ is several times larger than $k$, the smallest eigenvalues are underestimated and the largest are overestimated.
 Shrinkage estimators, which move $\boldsymbol{S}$ towards a simpler matrix, are then more accurate.

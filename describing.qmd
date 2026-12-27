@@ -31,7 +31,8 @@ The **cumulative distribution function**, or cdf, is
 $$
   F(x) = \text{P}(X \le x).
 $$
-Every random variable has a cdf, which rises from 0 to 1 and never decreases.
+Every random variable has a cdf, which rises from 0 to 1, never decreases, and is continuous from the right.
+Conversely, any function with these properties is the cdf of some random variable.
 The probability of an interval is
 $$
   \text{P}(a < X \le b) = F(b) - F(a).
@@ -274,6 +275,7 @@ The mean is undefined if the positive and negative parts of the integral are bot
 The **median**, $Q(0.5)$, always exists.
 If the cdf is equal to 0.5 over an interval, any value in that interval divides the probability in half, and $Q(0.5)$ is the smallest such value.
 If the variance is finite, the mean and median are never more than one standard deviation apart [@HotellingSolomons1932].
+The mean is the value of $c$ that minimises $\text{E}[(X - c)^2]$ if the variance is finite, and the median minimises $\text{E}|X - c|$ if the mean is finite.
 
 A **mode** is a value where the density or mass function has its maximum.
 There can be more than one mode: every point in the support of a [Uniform distribution](uniform.qmd) is a mode, and a [Poisson distribution](poisson.qmd) with integer mean $\lambda$ has two modes, $\lambda - 1$ and $\lambda$.
@@ -281,6 +283,9 @@ A distribution with several separate peaks is called **multimodal**, even if the
 
 The centre of a symmetric distribution is a median, and is also the mean if there is one.
 If there is a single peak, the centre is a mode as well.
+
+For a skewed distribution with a single peak, the median is often between the mode and the mean, with the mean furthest towards the longer tail.
+There are exceptions: a [Weibull distribution](weibull.qmd) with shape 3.5 has a slightly positive skewness, but its mean is less than its median, which is less than its mode.
 
 ## Variance and other moments {#moments}
 
@@ -292,6 +297,11 @@ $$
   \end{aligned}
 $$
 The standard deviation has the same units as $X$.
+
+The probability of a value at least $k$ standard deviations from the mean is never more than $1/k^2$, for any $k > 0$ and any distribution with a finite, positive variance (**Chebyshev's inequality**).
+The actual probability is usually much smaller: for $k = 2$, the limit is 0.25, but the probability for a [Normal distribution](normal.qmd) is 0.046.
+The inequality is named after the Russian mathematician Pafnuty Chebyshev (1821–1894), who published it in 1867, but his French friend Jules Bienaymé (1796–1878) had done so in 1853 [@HeydeSeneta1972].
+
 For positive variables, spread is often described relative to the mean by the **coefficient of variation**, $\sigma/\mu$, which has no units.
 
 The mean and variance are examples of moments.
@@ -306,6 +316,16 @@ The central moments can be calculated from the moments about zero:
 $$
   \mu_r = \sum_{j=0}^r \binom{r}{j} (-\mu)^{r-j}\,\text{E}[X^j].
 $$
+
+**Functions of a variable.** Unless $g$ is linear, $\text{E}[g(X)]$ is not usually equal to $g(\mu)$.
+If $g$ is smooth and most values of $X$ are close to $\mu$, then
+$$
+  \begin{aligned}
+    \text{E}[g(X)]            & \approx g(\mu) + \tfrac12 g''(\mu)\,\sigma^2, \\
+    \text{Var}\{g(X)\} & \approx g'(\mu)^2\sigma^2.
+  \end{aligned}
+$$
+The second approximation is the basis of the [delta method](estimation.qmd#delta-method).
 
 ## Skewness and excess kurtosis {#skewness-kurtosis}
 

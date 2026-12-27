@@ -199,3 +199,21 @@ test_that("claims about versions of a multivariate Poisson are correct", {
   # The sum is infinite if theta is positive
   expect_gt(log_f(200, 200, 0.1), log_f(100, 100, 0.1) + 1000)
 })
+
+test_that("derivatives of the joint generating functions give moments and marginals", {
+  mu <- c(1, 2)
+  v <- rbind(c(2, 0.6), c(0.6, 1))
+  M <- \(t1, t2) {
+    t <- c(t1, t2)
+    exp(sum(t * mu) + c(t %*% v %*% t) / 2)
+  }
+  h <- 1e-3
+  mixed <- (M(h, h) - M(h, -h) - M(-h, h) + M(-h, -h)) / (4 * h^2)
+  expect_equal(mixed, v[1, 2] + prod(mu), tolerance = 1e-4)
+
+  # Multinomial, with the other two arguments equal to 1
+  x <- support_grid("multinomial", list(size = 4))$x
+  p <- c(0.5, 0.3, 0.2)
+  G <- sum(apply(x, 1, dmultinom, prob = p) * 0.7^x[, 1])
+  expect_equal(G, sum(dbinom(0:4, 4, 0.5) * 0.7^(0:4)))
+})

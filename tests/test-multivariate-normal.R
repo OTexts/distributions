@@ -81,3 +81,26 @@ test_that("the statistic T^2 has a scaled F distribution", {
   )
   expect_gt(ks.test((n - k) / (k * (n - 1)) * t2, "pf", k, n - k)$p.value, 0.01)
 })
+
+test_that("Fisher's z transformation gives the stated interval for the correlation", {
+  x <- datasets::penguins[c("flipper_len", "body_mass")]
+  test <- cor.test(x[[1]], x[[2]])
+  n <- unname(test$parameter) + 2
+  r <- unname(test$estimate)
+  expect_equal(atanh(r), log((1 + r) / (1 - r)) / 2)
+  expect_equal(
+    c(test$conf.int),
+    tanh(atanh(r) + c(-1, 1) * 1.96 / sqrt(n - 3)),
+    tolerance = 1e-4
+  )
+  # The variance and coverage for a small sample
+  withr::local_seed(1)
+  n <- 25
+  rho <- 0.6
+  z <- replicate(1e4, {
+    u <- rnorm(n)
+    atanh(cor(u, rho * u + sqrt(1 - rho^2) * rnorm(n)))
+  })
+  expect_equal(var(z), 1 / (n - 3), tolerance = 0.06)
+  expect_equal(mean(abs(z - atanh(rho)) < 1.96 / sqrt(n - 3)), 0.95, tolerance = 0.01)
+})

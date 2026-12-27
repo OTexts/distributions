@@ -160,3 +160,39 @@ test_that("properties change as in the table when a variable is shifted and scal
     entropy(\(u) dgamma(u, 3), c(0, 52)) + log(1.5)
   )
 })
+
+test_that("Chebyshev's inequality holds, and the limit can be reached", {
+  k <- c(1.5, 2, 3)
+  expect_equal(round(2 * pnorm(-2), 3), 0.046)
+  expect_true(all(2 * pnorm(-k) < 1 / k^2))
+  # Values -k, 0 and k, with mean 0 and variance 1
+  outer <- 1 / k^2
+  expect_equal(outer * k^2, rep(1, 3))
+})
+
+test_that("the approximations for functions of a variable are correct", {
+  # log(X) for X ~ Gamma(50, 5), with exact mean and variance
+  mu <- 10
+  v <- 2
+  expect_equal(log(mu) - v / (2 * mu^2), digamma(50) - log(5), tolerance = 1e-4)
+  expect_equal(v / mu^2, trigamma(50), tolerance = 0.02)
+})
+
+test_that("the mean and median minimise the expected distances", {
+  minimise <- \(g) {
+    optimise(\(c) quad(\(x) g(x - c) * dgamma(x, 3), 0, Inf), c(1, 5), tol = 1e-7)$minimum
+  }
+  expect_equal(minimise(\(d) d^2), 3, tolerance = 1e-4)
+  expect_equal(minimise(abs), qgamma(0.5, 3), tolerance = 1e-3)
+})
+
+test_that("a Weibull with shape 3.5 is an exception to the order of the averages", {
+  k <- 3.5
+  m <- base::gamma(1 + 1:3 / k)
+  skewness <- (m[3] - 3 * m[1] * m[2] + 2 * m[1]^3) / (m[2] - m[1]^2)^1.5
+  middle <- log(2)^(1 / k)
+  expect_gt(skewness, 0)
+  expect_lt(skewness, 0.05)
+  expect_lt(m[1], middle)
+  expect_lt(middle, ((k - 1) / k)^(1 / k))
+})
