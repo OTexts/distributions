@@ -35,6 +35,7 @@ const allowed = {
   real: (value) => Number.isFinite(value),
   probability: (value) => value > 0 && value <= 1,
   count: (value) => value > 0 && Number.isInteger(value),
+  power: (value) => value > 1 && value < 2, // of a Tweedie distribution
 };
 
 // The slider has a limited range, but any allowed value can be typed in the box
@@ -52,8 +53,9 @@ function parameterInputs(Inputs, spec) {
     input.noValidate = true; // or Enter would reject values between the steps
     const box = input.querySelector("input[type=number]");
     if (p.type === "real") box.removeAttribute("min");
-    else box.min = 0;
+    else box.min = p.type === "power" ? 1 : 0;
     if (p.type === "probability") box.max = 1;
+    else if (p.type === "power") box.max = 2;
     else box.removeAttribute("max");
     return input;
   });
@@ -163,6 +165,7 @@ export function explorer({ Plot, Inputs }, spec) {
     const mean = dist.mean(par);
     const median = dist.quantile(0.5, par);
     const modes = [dist.mode(par)].flat();
+    const zero = dist.zero?.(par); // P(X = 0), for a mixed distribution
 
     const { xlim, top } = axes(() => {
       // Start at 0 until the mean is 8 standard deviations away, then move
@@ -170,7 +173,8 @@ export function explorer({ Plot, Inputs }, spec) {
       const weight = Math.min(1, Math.max(0, mean / (8 * dist.sd(par)) - 1)) || 0;
       let [lower, upper] = dist.axis?.(par) ?? [
         weight * dist.quantile(0.005, par),
-        dist.quantile(0.995, par),
+        // Of the positive values, if the distribution is mixed
+        dist.quantile(1 - 0.005 * (1 - (zero ?? 0)), par),
       ];
       if (spec.discrete && upper === 0) upper = 1; // all the probability is at 0
       // A density which is infinite at a mode has to be cut off somewhere
@@ -180,7 +184,12 @@ export function explorer({ Plot, Inputs }, spec) {
         return Number.isFinite(peak) ? peak : f(lower + inside * (upper - lower));
       };
       const peaks = modes.length > 0 ? modes : [median];
-      return { xlim: [lower, upper], top: 1.08 * Math.max(...peaks.map(height)) };
+      const heights =
+        zero === undefined
+          ? peaks.map(height)
+          : // There can be several peaks, or none if the density is infinite at 0
+            curve(f, [lower, upper]).slice(0.02 * POINTS).map((d) => d.y);
+      return { xlim: [lower, upper], top: 1.08 * Math.max(...heights) };
     });
     // The averages of a count often coincide, so they are marked by points in
     // separate rows below the axis, not by lines
@@ -193,8 +202,9 @@ export function explorer({ Plot, Inputs }, spec) {
     ].sort((a, b) => a.x - b.x); // so the legend matches the order of the lines
     const rows = { Mean: 1, Median: 2, Mode: 3 }; // for a discrete distribution
     const { width, height } = plotSize(plots);
+    const zeroWidth = zero === undefined ? 0 : 115; // a panel beside the density
     const density = themedPlot(Plot, {
-      width,
+      width: width - zeroWidth,
       height,
       ariaLabel: `Probability ${spec.discrete ? "mass" : "density"} function`,
       ariaDescription: `${spec.discrete ? "Probabilities" : "Density"} of ${code(spec, par)}`,
@@ -231,6 +241,24 @@ export function explorer({ Plot, Inputs }, spec) {
           ],
     });
     plots.replaceChildren(density);
+    if (zero !== undefined) {
+      plots.style.display = "flex";
+      plots.prepend(
+        themedPlot(Plot, {
+          width: zeroWidth,
+          height,
+          ariaLabel: "Probability of zero",
+          ariaDescription: `The probability of zero is ${format(zero)}`,
+          x: {
+            domain: [-1, 1],
+            breaks: { major: [0], minor: [], format: String },
+            label: "x",
+          },
+          y: { domain: [0, 1], label: "P(X = 0)" },
+          marks: spikes(Plot, [{ x: 0, y: zero }], colours.curve),
+        })
+      );
+    }
 
     call.textContent = code(spec, par);
     summary.replaceChildren(
@@ -242,7 +270,8 @@ export function explorer({ Plot, Inputs }, spec) {
           `${m.name} ${format(m.x)}`
         )
       ),
-      element("span", "", `Standard deviation ${format(dist.sd(par))}`)
+      element("span", "", `Standard deviation ${format(dist.sd(par))}`),
+      ...(zero === undefined ? [] : [element("span", "", `P(X = 0) = ${format(zero)}`)])
     );
   }
 

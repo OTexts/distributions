@@ -373,11 +373,52 @@ function lgammaSpread(a, h) {
   return sum + (h / 2) * Math.log1p((2 * h) / (a + n - 0.5 - 2 * h));
 }
 
+// A Tweedie variable with a power between 1 and 2 is the sum of a Poisson(lambda) number
+// of Gamma(alpha, beta) variables. There is no closed form, but all the terms of the series
+// are positive, so adding them loses no accuracy
+const tweedieParts = ({ mean, dispersion, power }) => ({
+  lambda: mean ** (2 - power) / (dispersion * (2 - power)),
+  alpha: (2 - power) / (power - 1),
+  beta: mean ** (1 - power) / (dispersion * (power - 1)),
+});
+
+// Add term(n) for n = 1, 2, ... where the terms have a single peak near the start given
+function sumFromPeak(term, peak) {
+  const start = Math.max(1, Math.round(peak));
+  let sum = term(start);
+  for (const step of [1, -1]) {
+    for (let n = start + step; n >= 1; n += step) {
+      const value = term(n);
+      sum += value;
+      if (!(value > 1e-17 * sum)) break;
+    }
+  }
+  return sum;
+}
+
+// The largest term of the density at x
+const tweediePeak = (x, { lambda, alpha, beta }) =>
+  Math.exp((Math.log(lambda) + alpha * Math.log((beta * x) / alpha)) / (1 + alpha));
+
+// P(0 < X <= x) or P(X > x), for x > 0, from the Gamma probabilities for each n
+function tweedieTail(x, par, tail) {
+  const parts = tweedieParts(par);
+  const { lambda, alpha, beta } = parts;
+  const peak = tweediePeak(x, parts);
+  return sumFromPeak(
+    (n) =>
+      Math.exp(n * Math.log(lambda) - lambda - lgamma(n + 1)) *
+      gammaTails(beta * x, n * alpha)[tail],
+    tail === "lower" ? Math.min(peak, lambda) : Math.max(peak, lambda)
+  );
+}
+
 // For each distribution, functions of its parameters, which are given as an
 // object named by the arguments of the distributional constructor. Those with
 // a restriction on their parameters jointly have valid(), and those which don't
 // suit the usual limits of the horizontal axis have axis(). The mode is a list if
-// there can be more or fewer than one
+// there can be more or fewer than one. A mixed distribution has zero(), for P(X = 0),
+// and its pdf() is the density of the positive values
 export const distributions = {
   normal: {
     pdf: (x, { mu, sigma }) => dnorm((x - mu) / sigma) / sigma,
@@ -560,6 +601,68 @@ export const distributions = {
       const limit = 5 * quantile(0.5, par);
       return quantile(0.995, par) > limit ? [0, limit] : undefined;
     },
+  },
+  tweedie: {
+    zero: (par) => Math.exp(-tweedieParts(par).lambda),
+    pdf(x, par) {
+      const { mean, dispersion, power } = par;
+      const parts = tweedieParts(par);
+      const { lambda, alpha, beta } = parts;
+      if (x < 0) return 0;
+      if (x === 0) return alpha < 1 ? Infinity : alpha === 1 ? lambda * beta * Math.exp(-lambda) : 0;
+      if (dispersion * mean ** (power - 2) < 1e-6) {
+        // Millions of terms would be needed, but the saddlepoint approximation is accurate
+        const deviance =
+          (x * (x ** (1 - power) - mean ** (1 - power))) / (1 - power) -
+          (x ** (2 - power) - mean ** (2 - power)) / (2 - power);
+        return Math.exp(-deviance / dispersion) / Math.sqrt(2 * Math.PI * dispersion * x ** power);
+      }
+      const log = (n) =>
+        n * Math.log(lambda) + n * alpha * Math.log(beta * x) - lgamma(n + 1) - lgamma(n * alpha);
+      const peak = Math.max(1, Math.round(tweediePeak(x, parts)));
+      const top = log(peak);
+      return (
+        Math.exp(top - lambda - beta * x - Math.log(x)) *
+        sumFromPeak((n) => Math.exp(log(n) - top), peak)
+      );
+    },
+    cdf: (x, par) =>
+      x < 0 ? 0 : distributions.tweedie.zero(par) + (x === 0 ? 0 : tweedieTail(x, par, "lower")),
+    survival: (x, par) =>
+      x < 0 ? 1 : x === 0 ? -Math.expm1(-tweedieParts(par).lambda) : tweedieTail(x, par, "upper"),
+    quantile(p, par) {
+      const { zero, pdf, cdf, survival } = distributions.tweedie;
+      const { mean, dispersion, power } = par;
+      if (p <= zero(par)) return 0;
+      if (p >= 1) return Infinity;
+      // The Cornish-Fisher expansion, which is accurate when the variation is small
+      const cv = Math.sqrt(dispersion * mean ** (power - 2));
+      const z = distributions.normal.quantile(p, { mu: 0, sigma: 1 });
+      const w =
+        z + (power * cv * (z ** 2 - 1)) / 6 +
+        (power * (2 * power - 1) * cv ** 2 * (z ** 3 - 3 * z)) / 24 -
+        (power ** 2 * cv ** 2 * (2 * z ** 3 - 5 * z)) / 36;
+      let x = mean * Math.max(1 + cv * w, 0.01);
+      if (cv < 0.01) return x;
+      // Newton's method for log(x), or bisection if that goes too far
+      let [lower, upper] = [0, Infinity];
+      for (let i = 0; i < 500; i++) {
+        const error = p < 0.5 ? cdf(x, par) - p : 1 - p - survival(x, par);
+        if (error < 0) lower = x;
+        else upper = x;
+        let next = x * Math.exp(-error / (x * pdf(x, par)));
+        if (!(next > lower && next < upper)) {
+          next =
+            lower === 0 ? x / 100 : upper === Infinity ? 2 * x : Math.sqrt(lower) * Math.sqrt(upper);
+        }
+        if (Math.abs(next - x) <= 1e-14 * x || next < 1e-300) return next;
+        x = next;
+      }
+      return x;
+    },
+    mean: ({ mean }) => mean,
+    mode: () => [], // zero, and any peaks of the density
+    sd: ({ mean, dispersion, power }) => Math.sqrt(dispersion * mean ** power),
   },
   uniform: {
     pdf: (x, { min, max }) => (x < min || x > max ? 0 : 1 / (max - min)),

@@ -6,6 +6,8 @@
 
 source("before-each-chapter.R")
 source("R/finder.R")
+# Loading this prints a message about overwritten methods
+loadNamespace("tweedieDistr")
 entries <- finder_data()
 ojs_define(spec = finder_spec(entries))
 ```

@@ -13,7 +13,7 @@ test_that("JavaScript functions agree with distributional", {
     # The extremes of the sliders and values typed beyond them, as well as the
     # usual test values
     large <- lapply(entry$parameters, \(p) {
-      if (identical(p$type, "probability")) 1 - 1e-4 else 1e4
+      switch(p$type %||% "positive", probability = 1 - 1e-4, power = 1.9, 1e4)
     })
     names(large) <- purrr::map_chr(entry$parameters, "name")
     cases <- c(entry$tests, lapply(corners(entry), as.list), list(large))
@@ -41,7 +41,16 @@ test_that("JavaScript functions agree with distributional", {
       x <- input[[i]]$x
       label <- paste0(name, "(", toString(cases[[i]]), ")")
       js <- output[[i]]
-      expect_equal(js$pdf, dens1(dist, x), tolerance = 1e-8, label = paste(label, "pdf"))
+      # Zero has a probability, not a density, if the distribution is mixed
+      zero <- if (is_mixed(entry)) cdf1(dist, 0) else 0
+      expect_equal(js$zero, zero, tolerance = 1e-8, label = paste(label, "zero"))
+      f <- !is_mixed(entry) | x > 0
+      expect_equal(
+        js$pdf[f],
+        dens1(dist, x[f]),
+        tolerance = 1e-8,
+        label = paste(label, "pdf")
+      )
       expect_equal(js$cdf, cdf1(dist, x), tolerance = 1e-8, label = paste(label, "cdf"))
       expect_equal(
         js$survival,
@@ -49,12 +58,23 @@ test_that("JavaScript functions agree with distributional", {
         tolerance = 1e-8,
         label = paste(label, "survival")
       )
-      expect_equal(
-        js$quantile,
-        unname(x),
-        tolerance = 1e-8,
-        label = paste(label, "quantile")
-      )
+      if (is_mixed(entry)) {
+        # Those from dist_tweedie() have errors of about 1e-4, so use its cdf
+        expect_equal(js$quantile[x == 0], x[x == 0], label = paste(label, "quantile"))
+        expect_equal(
+          cdf1(dist, js$quantile[f]),
+          probs[f],
+          tolerance = 1e-8,
+          label = paste(label, "cdf of quantile")
+        )
+      } else {
+        expect_equal(
+          js$quantile,
+          unname(x),
+          tolerance = 1e-8,
+          label = paste(label, "quantile")
+        )
+      }
       # Use the formulas, tested in test-facts.R, if the moments exist, because some
       # in distributional overflow for large parameters
       moment <- \(fact, default) {

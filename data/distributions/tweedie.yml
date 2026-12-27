@@ -1,0 +1,173 @@
+# See README.md in this folder for the fields
+
+name: Tweedie
+title: Tweedie distribution
+aliases: [Compound Poisson–Gamma distribution]
+part: Univariate continuous
+constructor: dist_tweedie
+notation: '\text{Tweedie}(\mu, \phi, p)'
+parameters:
+  - name: mean
+    symbol: '\mu'
+    label: μ
+    domain: '\mu > 0'
+    range: [0.5, 10]
+    step: 0.1
+    default: 4
+  - name: dispersion
+    symbol: '\phi'
+    label: φ
+    domain: '\phi > 0'
+    range: [0.1, 5]
+    step: 0.1
+    default: 2
+  - name: power
+    symbol: 'p'
+    label: p
+    type: power
+    domain: '1 < p < 2'
+    range: [1.05, 1.95]
+    step: 0.05
+    default: 1.5
+support:
+  tex: 'x \in [0, \infty)'
+  lower: 0
+  upper: .inf
+facts:
+  density:
+    tex: 'f(x) = \dfrac{e^{-\lambda - \beta x}}{x}\displaystyle\sum_{n=1}^\infty \dfrac{\lambda^n(\beta x)^{n\alpha}}{n!\,\Gamma(n\alpha)}'
+    when: 'x > 0'
+    note: 'where $\lambda = \dfrac{\mu^{2 - p}}{\phi(2 - p)}$, $\alpha = \dfrac{2 - p}{p - 1}$ and $\beta = \dfrac{\mu^{1 - p}}{\phi(p - 1)}$'
+    r: |
+      lambda <- mean^(2 - power) / (dispersion * (2 - power))
+      alpha <- (2 - power) / (power - 1)
+      beta <- mean^(1 - power) / (dispersion * (power - 1))
+      n <- 1:2000
+      log_terms <- \(x) n * log(lambda) + n * alpha * log(beta * x) - lfactorial(n) - lgamma(n * alpha)
+      sapply(x, \(x) sum(exp(log_terms(x) - lambda - beta * x)) / x)
+  zero:
+    tex: '\text{P}(X = 0) = e^{-\lambda}'
+    r: exp(-mean^(2 - power) / (dispersion * (2 - power)))
+  cdf:
+    tex: 'F(x) = e^{-\lambda}\left\{ 1 + \displaystyle\sum_{n=1}^\infty \dfrac{\lambda^n}{n!}\,\dfrac{\gamma(n\alpha, \beta x)}{\Gamma(n\alpha)} \right\}'
+    note: 'where $\gamma(a, x)$ is the lower incomplete gamma function'
+    r: |
+      lambda <- mean^(2 - power) / (dispersion * (2 - power))
+      alpha <- (2 - power) / (power - 1)
+      beta <- mean^(1 - power) / (dispersion * (power - 1))
+      n <- 1:2000
+      sapply(x, \(x) exp(-lambda) + sum(dpois(n, lambda) * pgamma(x, n * alpha, beta)))
+  quantile:
+    tex: null
+    note: 'except $Q(q) = 0$ if $q \le e^{-\lambda}$'
+  mean:
+    tex: '\mu'
+    r: mean
+  median:
+    tex: null
+    note: 'except that the median is 0 if $\lambda \le \log 2$'
+  mode:
+    text: 'Zero is the only value with positive probability. The density can have several peaks, and is infinite at zero if $p > \frac32$'
+  variance:
+    tex: '\phi\mu^p'
+    r: dispersion * mean^power
+  skewness:
+    tex: 'p\sqrt{\phi\mu^{p - 2}}'
+    r: power * sqrt(dispersion * mean^(power - 2))
+  kurtosis:
+    tex: 'p(2p - 1)\phi\mu^{p - 2}'
+    r: power * (2 * power - 1) * dispersion * mean^(power - 2)
+  entropy:
+    text: 'Not defined, because the distribution is neither discrete nor continuous'
+  moment:
+    tex: null
+    note: 'but can be found from the cumulants'
+  cumulant:
+    tex: '\dfrac{\lambda\,\Gamma(\alpha + r)}{\beta^r\,\Gamma(\alpha)}'
+    r: |
+      lambda <- mean^(2 - power) / (dispersion * (2 - power))
+      alpha <- (2 - power) / (power - 1)
+      beta <- mean^(1 - power) / (dispersion * (power - 1))
+      lambda * gamma(alpha + r) / (beta^r * gamma(alpha))
+  mgf:
+    tex: 'M(t) = \exp\left[ \lambda\left\{ \left( 1 - \dfrac{t}{\beta} \right)^{-\alpha} - 1 \right\} \right]'
+    when: 't < \beta'
+    r: |
+      lambda <- mean^(2 - power) / (dispersion * (2 - power))
+      alpha <- (2 - power) / (power - 1)
+      beta <- mean^(1 - power) / (dispersion * (power - 1))
+      exp(lambda * ((1 - t / beta)^-alpha - 1))
+    r_t: 0.3 * mean^(1 - power) / (dispersion * (power - 1))
+  cf:
+    tex: '\varphi(t) = \exp\left[ \lambda\left\{ \left( 1 - \dfrac{it}{\beta} \right)^{-\alpha} - 1 \right\} \right]'
+    r: |
+      lambda <- mean^(2 - power) / (dispersion * (2 - power))
+      alpha <- (2 - power) / (power - 1)
+      beta <- mean^(1 - power) / (dispersion * (power - 1))
+      exp(lambda * ((1 - 1i * t / beta)^-alpha - 1))
+    r_t: 0.4
+related:
+  - to: poisson
+    type: Random sum
+    text: 'If $N \sim \text{Poisson}(\lambda)$, then $X$ has the same distribution as the sum of $N$ independent $\text{Gamma}(\alpha, \beta)$ variables, which is 0 if $N = 0$.'
+    lhs: cdf1(X, x)
+    rhs: |
+      lambda <- mean^(2 - power) / (dispersion * (2 - power))
+      alpha <- (2 - power) / (power - 1)
+      beta <- mean^(1 - power) / (dispersion * (power - 1))
+      sapply(x, \(z) {
+        dpois(0, lambda) + sum(sapply(1:500, \(n) dpois(n, lambda) * cdf1(dist_gamma(n * alpha, beta), z)))
+      })
+  - to: poisson
+    type: Limit
+    text: '$X/\phi$ converges to $\text{Poisson}(\mu/\phi)$ as $p \to 1$.'
+    lhs: cdf1(dist_tweedie(mean, dispersion, 1 + 1e-7), dispersion * (0:3 + 0.5))
+    rhs: cdf1(dist_poisson(mean / dispersion), 0:3)
+  - to: gamma
+    type: Limit
+    text: '$X$ converges to $\text{Gamma}(1/\phi, 1/(\phi\mu))$ as $p \to 2$.'
+    lhs: |
+      d <- 1e-6 # 2 - p
+      lambda <- mean^d / (dispersion * d)
+      beta <- mean^(d - 1) / (dispersion * (1 - d))
+      n <- seq(max(0, floor(lambda - 12 * sqrt(lambda))), ceiling(lambda + 12 * sqrt(lambda)))
+      sapply(x, \(z) sum(dpois(n, lambda) * pgamma(z, n * d / (1 - d), beta)))
+    rhs: cdf1(dist_gamma(1 / dispersion, 1 / (dispersion * mean)), x)
+    tolerance: 1.0e-4
+  - to: tweedie
+    type: Scaling
+    text: 'If $c > 0$, then $cX \sim \text{Tweedie}(c\mu, c^{2 - p}\phi, p)$.'
+    lhs: cdf1(X, x / 2.5)
+    rhs: cdf1(dist_tweedie(2.5 * mean, 2.5^(2 - power) * dispersion, power), x)
+  - to: tweedie
+    type: Sum
+    text: 'The sum of $n$ independent $\text{Tweedie}(\mu, \phi, p)$ variables is $\text{Tweedie}(n\mu, n^{1 - p}\phi, p)$.'
+    lhs: |
+      lambda <- mean^(2 - power) / (dispersion * (2 - power))
+      alpha <- (2 - power) / (power - 1)
+      beta <- mean^(1 - power) / (dispersion * (power - 1))
+      exp(3 * lambda * ((1 - c(-1, 0.3))^-alpha - 1)) # the mgf at t / beta
+    rhs: |
+      mu <- 3 * mean
+      phi <- 3^(1 - power) * dispersion
+      lambda <- mu^(2 - power) / (phi * (2 - power))
+      t <- c(-1, 0.3) * mean^(1 - power) / (dispersion * (power - 1))
+      beta <- mu^(1 - power) / (phi * (power - 1))
+      exp(lambda * ((1 - t / beta)^(-(2 - power) / (power - 1)) - 1))
+  - to: tweedie
+    type: Mean
+    text: 'The mean of $n$ independent $\text{Tweedie}(\mu, \phi, p)$ variables is $\text{Tweedie}(\mu, \phi/n, p)$.'
+    lhs: cdf1(dist_tweedie(3 * mean, 3^(1 - power) * dispersion, power), 3 * x)
+    rhs: cdf1(dist_tweedie(mean, dispersion / 3, power), x)
+  - to: normal
+    type: Limit
+    text: '$(X - \mu)/\sqrt{\phi\mu^p}$ converges to $\text{N}(0, 1)$ as $\phi \to 0$.'
+    lhs: cdf1(dist_tweedie(mean, 1e-5, power), mean + qnorm(p) * sqrt(1e-5 * mean^power))
+    rhs: p
+    tolerance: 0.01
+tests:
+  - {mean: 4, dispersion: 2, power: 1.5}
+  - {mean: 1, dispersion: 1, power: 1.5}
+  - {mean: 3, dispersion: 0.5, power: 1.3}
+  - {mean: 0.7, dispersion: 2.5, power: 1.4}
+  - {mean: 6, dispersion: 1.2, power: 1.7}

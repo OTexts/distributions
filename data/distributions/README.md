@@ -9,10 +9,11 @@ Each supplies the key facts table, the interactive figures, the table of related
   `r_otherwise`, for a mean or variance, is its value elsewhere, if **distributional** doesn't give it. Only the JavaScript is compared with it.
   `tex: null` means there is no closed form, and `text` gives a fact in words instead.
   A discrete distribution has `mass` in place of `density`, and can have `pgf`, tested at `r_s`.
+  A mixed distribution, for which zero has positive probability and the other values have a density, has `zero` as well as `density`. Its probability is shown beside the density in the interactive figure.
 - `related`: `text` is displayed. `lhs` and `rhs` are R expressions which the tests check are equal.
   They can use `X` (the distribution), the parameters, `x` and `p`.
 - `parameters`: `title` is an optional name for the slider, in place of `name`. `range` limits the slider only: any allowed value can be typed in the box beside it.
-  `type` gives the allowed values: `positive` (the default), `real`, `probability` or `count`.
+  `type` gives the allowed values: `positive` (the default), `real`, `probability`, `count` or `power` (between 1 and 2).
 - `valid`: an optional R expression for a restriction on the parameters jointly, such as `min < max`.
 - `axes`: optional limits, `xlim` and `ylim`, for a figure that starts with fixed axes. Use these if the distribution would otherwise look the same whatever the parameters.
 - `multivariate: true` for a multivariate distribution. The values of its parameters in `tests` can be vectors and matrices.

@@ -6,6 +6,13 @@ test_that("functions of x agree with distributional", {
   for_each_case(\(entry, name, parameters, label) {
     dist <- make_dist(entry, parameters)
     x <- quantiles(dist, probs)
+    if (is_mixed(entry)) {
+      # Zero has a probability, not a density
+      zero <- do.call(evaluate, c(entry$facts$zero$r, parameters))
+      expect_equal(zero, cdf1(dist, 0), label = paste(label, "zero"))
+      expect_true(zero > 0 && all(cdf1(dist, -1:-2) == 0), label = paste(label, "zero"))
+      x <- quantiles(dist, zero + (1 - zero) * probs)
+    }
     expected <- list(
       density = dens1(dist, x),
       mass = dens1(dist, x),
@@ -111,7 +118,10 @@ test_that("mode, entropy and generating functions agree with integration", {
     facts <- entry$facts
     value <- \(fact, ...) do.call(evaluate, c(facts[[fact]]$r, parameters, list(...)))
 
-    if (is.null(facts$mode$r)) {
+    if (is_mixed(entry)) {
+      # Zero is the only value with positive probability, so there is no formula to test
+      expect_null(facts$mode$r)
+    } else if (is.null(facts$mode$r)) {
       # Every value is a mode
       expect_length(unique(dens1(dist, quantiles(dist, probs))), 1)
     } else if (is_discrete(dist)) {
@@ -127,7 +137,7 @@ test_that("mode, entropy and generating functions agree with integration", {
       )$maximum
       expect_equal(value("mode"), mode, tolerance = 1e-4, label = paste(label, "mode"))
     }
-    if (!is.null(facts$entropy$tex)) {
+    if (!is.null(facts$entropy[["tex"]])) {
       # Where the density or probability is 0, so is its contribution
       entropy <- expectation(dist, \(x) -pmax(density(dist, x, log = TRUE)[[1]], -1e4))
       expect_equal(

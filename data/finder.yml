@@ -187,8 +187,6 @@ distributions:
     shape: [right]
     tails: [light]
     uses: [amounts]
-    variants:
-      Compound Poisson–Gamma: null
   studentised-range:
     summary: The range of several sample means divided by their standard error, used to compare many pairs of means.
     support: positive

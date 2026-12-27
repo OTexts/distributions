@@ -35,13 +35,24 @@ function breaks([lower, upper]) {
   return { major, minor, format: (x) => x.toFixed(digits) };
 }
 
-// Like Plot.plot(), but x and y need a domain and a label. Without y there is no
-// vertical axis, and the vertical scale runs from -1 to 1
+// Every value, or only the multiples of a larger step if the labels would overlap in a
+// narrow figure, which keeps any label at 0
+function labelled({ major, format }, [lower, upper], width) {
+  const step = major[1] - major[0];
+  const spacing = (width * step) / (upper - lower);
+  const longest = Math.max(...major.map((x) => format(x).length));
+  const every = Math.ceil((0.6 * theme.textSize * longest) / spacing) || 1;
+  return every > 1 ? major.filter((x) => Math.round(x / step) % every === 0) : major;
+}
+
+// Like Plot.plot(), but x and y need a domain and a label, and x can have its own
+// breaks. Without y there is no vertical axis, and the vertical scale runs from -1 to 1
 export function themedPlot(Plot, { width, height, x, y, marks, ...options }) {
-  const xBreaks = breaks(x.domain);
+  const xBreaks = x.breaks ?? breaks(x.domain);
   const yBreaks = y && breaks(y.domain);
   const insetX = theme.expand * (width - MARGIN.left - MARGIN.right);
   const insetY = theme.expand * (height - MARGIN.top - MARGIN.bottom);
+  const xLabels = labelled(xBreaks, x.domain, width - MARGIN.left - MARGIN.right - 2 * insetX);
   const major = { stroke: theme.grid, strokeOpacity: 1, strokeWidth: theme.major };
   const minor = { ...major, strokeWidth: theme.minor };
   const axis = {
@@ -71,7 +82,7 @@ export function themedPlot(Plot, { width, height, x, y, marks, ...options }) {
       Plot.ruleX(xBreaks.major, major),
       y && Plot.ruleY(yBreaks.major, major),
       ...marks,
-      Plot.axisX(xBreaks.major, { ...axis, tickFormat: xBreaks.format }),
+      Plot.axisX(xLabels, { ...axis, tickFormat: xBreaks.format }),
       Plot.text([x.label], {
         ...title,
         frameAnchor: "bottom",

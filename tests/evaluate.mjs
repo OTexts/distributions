@@ -16,6 +16,7 @@ const results = cases.map(({ name, parameters, x, p }) => {
     mean: number(d.mean(parameters)),
     sd: number(d.sd(parameters)),
     modes: [d.mode(parameters)].flat(),
+    zero: d.zero?.(parameters) ?? 0,
   };
 });
 console.log(JSON.stringify(results));

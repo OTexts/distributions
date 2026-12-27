@@ -46,7 +46,7 @@ is_discrete <- function(dist) {
 quantiles <- function(dist, p) as.numeric(unlist(quantile(dist, p)))
 
 # E[g(X)] by summation for counts, or by integration, split at quantiles to cope
-# with peaks and long tails
+# with peaks and long tails, plus the contribution of any point mass
 expectation <- function(dist, g, tol = 1e-9) {
   if (is_discrete(dist)) {
     x <- seq(0, 2 * quantiles(dist, 1 - 1e-12) + 20)
@@ -56,13 +56,17 @@ expectation <- function(dist, g, tol = 1e-9) {
     f <- dens1(dist, x)
     ifelse(f == 0, 0, g(x) * f) # g can overflow where the density underflows
   }
+  # A mixed distribution has positive probability at the lower limit of the support
+  lower <- quantiles(dist, 0)
+  mass <- if (is.finite(lower)) cdf1(dist, lower) else 0
   # The first and last are the limits of the support
-  breaks <- quantiles(dist, c(0, 0.001, 0.1, 0.5, 0.9, 0.999, 1))
-  sum(mapply(
+  breaks <- quantiles(dist, mass + (1 - mass) * c(0, 0.001, 0.1, 0.5, 0.9, 0.999, 1))
+  integrals <- mapply(
     \(a, b) quad(integrand, a, b, tol),
     head(breaks, -1),
     tail(breaks, -1)
-  ))
+  )
+  sum(integrals) + if (mass > 0) mass * g(lower) else 0
 }
 
 entries <- distribution_data()

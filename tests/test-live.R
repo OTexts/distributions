@@ -31,6 +31,7 @@ test_that("live R code has the packages that its distributions need", {
   needs <- c(
     dist_pareto = "actuar",
     dist_burr = "actuar",
+    dist_tweedie = "tweedieDistr",
     dist_multivariate_normal = "mvtnorm",
     dist_multivariate_t = "mvtnorm",
     dist_dirichlet = "LaplacesDemon"

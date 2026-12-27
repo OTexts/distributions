@@ -33,6 +33,9 @@ is_multivariate <- function(d) isTRUE(d$multivariate)
 # Whether the outcomes are labels, so that moments are not defined
 has_labels <- function(d) isTRUE(d$labels)
 
+# Whether zero has positive probability, and the other values have a density
+is_mixed <- function(d) "zero" %in% names(d$facts)
+
 # The role of each colour in every chapter, as in js/colours.js. For groups, such
 # as several shapes, use the default discrete scale, which has the same palette
 colours <- c(
@@ -54,12 +57,14 @@ chapter_link <- function(to, name = NULL) {
   paste0("[", name %||% stringr::str_to_sentence(to), "](", file, ")")
 }
 
-# The facts in the order they are always listed. The survival and hazard
+# The facts in the order they are always listed. The probability of zero is only given
+# for mixed distributions, which have a density for the other values. The survival and hazard
 # functions are only given for lifetime distributions, and the probability
 # generating function for counts
 fact_labels <- c(
   density = "Density",
   mass = "Probability mass",
+  zero = "Probability of zero",
   cdf = "Cdf",
   quantile = "Quantile function",
   mean = "Mean",
@@ -85,6 +90,7 @@ fact_labels <- c(
 fact_sections <- c(
   density = "density",
   mass = "density",
+  zero = "support",
   cdf = "cdf",
   quantile = "quantiles",
   mean = "averages",
@@ -106,7 +112,7 @@ fact_sections <- c(
   marginal = "multivariate.qmd#marginal",
   conditional = "multivariate.qmd#conditional"
 )
-optional_facts <- c("density", "mass", "pgf", "survival", "hazard")
+optional_facts <- c("density", "mass", "zero", "pgf", "survival", "hazard")
 multivariate_facts <- c("covariance", "correlation", "marginal", "conditional")
 # These are rarely used, or not defined, for multivariate distributions
 univariate_facts <- c(
