@@ -12,6 +12,7 @@ ojs_define(spec = widget_data("normal"))
 
 The Normal distribution describes quantities that vary symmetrically about an average, with large differences from the average being rare.
 Sums and averages of many independent variables are approximately Normal, which makes the distribution central to statistical inference.
+It is also the usual model for the errors in a linear regression.
 We refer to a Normal distribution with mean $\mu$ and variance $\sigma^2 > 0$ as $\text{N}(\mu, \sigma^2)$.
 Another common name is the [Gaussian distribution](#name).
 The **standard Normal** distribution is $\text{N}(0, 1)$, with density $\phi$ and cdf $\Phi$.
@@ -57,7 +58,7 @@ explorer({Plot, Inputs}, spec)
 
 - The **mean** $\mu$ is the centre of symmetry, and changing $\mu$ shifts the density without altering its shape.
 - The **standard deviation** $\sigma$ controls the spread.
-  The height of the peak is $0.399/\sigma$, and the density changes from curving downwards to curving upwards at $\mu \pm \sigma$.
+  The height of the peak is $1/(\sigma\sqrt{2\pi}) \approx 0.399/\sigma$, and the density changes from curving downwards to curving upwards at $\mu \pm \sigma$.
 
 All Normal distributions have the same shape, so probabilities depend only on the number of standard deviations from the mean, $z = (x - \mu)/\sigma$.
 
@@ -66,6 +67,8 @@ All Normal distributions have the same shape, so probabilities depend only on th
 | $\mu \pm \sigma$     | 0.6827      |   | $\mu \pm 1.645\,\sigma$  | 0.90        |
 | $\mu \pm 2\sigma$    | 0.9545      |   | $\mu \pm 1.960\,\sigma$  | 0.95        |
 | $\mu \pm 3\sigma$    | 0.9973      |   | $\mu \pm 2.576\,\sigma$  | 0.99        |
+
+The first three probabilities are often rounded to give the **68–95–99.7 rule**.
 
 ## Key facts
 
@@ -90,7 +93,7 @@ dist_normal(mu = 10, sigma = 2)
 ```
 
 The arguments can also be named `mean` and `sd`.
-Adding constants to a Normal distribution, multiplying by constants, and adding independent Normal distributions all give another Normal distribution.
+Adding constants to a Normal distribution, multiplying by non-zero constants, and adding independent Normal distributions all give another Normal distribution.
 
 ```{r}
 #| label: arithmetic
@@ -135,7 +138,7 @@ Written formulas usually give the variance, while software usually takes the sta
 
 ## Where it comes from
 
-Let $Y_1,\dots,Y_n$ be independent variables from any distribution with mean $\mu$ and finite variance $\sigma^2$.
+Let $Y_1,\dots,Y_n$ be independent variables from any distribution with mean $\mu$ and finite variance $\sigma^2 > 0$.
 The **central limit theorem** states that as $n \to \infty$,
 $$
   Z_n = \frac{\sum_{i=1}^n Y_i - n\mu}{\sigma\sqrt{n}}
@@ -179,11 +182,12 @@ ggplot() +
 centralLimit({Plot, Inputs})
 ```
 
-The largest difference between the cdf of $Z_n$ and $\Phi$ is at most a constant multiple of $\text{E}|Y - \mu|^3/(\sigma^3\sqrt{n})$, where the constant is the same for all distributions [@Berry1941].
+By the **Berry–Esseen theorem**, the largest difference between the cdf of $Z_n$ and $\Phi$ is at most a constant multiple of $\text{E}|Y - \mu|^3/(\sigma^3\sqrt{n})$, where the constant is the same for all distributions [@Berry1941].
+The theorem was proved independently by Andrew Berry, an American mathematician, and Carl-Gustav Esseen (1918–2001), a Swedish mathematician.
 For sums of Exponential variables, the largest difference is 0.042 when $n = 10$, and 0.030 when $n = 20$.
 For 12 Uniform variables, the largest difference is 0.002.
 
-The theorem does not apply if the variance is infinite.
+The central limit theorem does not apply if the variance is infinite.
 For example, the average of independent [Cauchy](cauchy.qmd) variables has the same Cauchy distribution for every $n$.
 
 ::: {.callout-note collapse="true"}
@@ -202,12 +206,13 @@ The general proof uses characteristic functions, and needs only a finite varianc
 
 ## Properties
 
-**Linear combinations.** If $X_1,\dots,X_n$ are independent and $X_i \sim \text{N}(\mu_i, \sigma_i^2)$, then
+**Linear combinations.** If $X_1,\dots,X_n$ are independent and $X_i \sim \text{N}(\mu_i, \sigma_i^2)$, then for constants $a_1,\dots,a_n$ that are not all zero,
 $$
   \sum_{i=1}^n a_iX_i \sim \text{N}\left( \sum_{i=1}^n a_i\mu_i,\; \sum_{i=1}^n a_i^2\sigma_i^2 \right).
 $$
 If the variables are dependent, a linear combination is still Normal when they have a [Multivariate Normal distribution](multivariate-normal.qmd), but not in general.
 Conversely, if the sum of two independent variables is Normal, both variables must be Normal or constant [@Cramer1936].
+For any positive integer $n$, the sum of $n$ independent $\text{N}(\mu/n, \sigma^2/n)$ variables has the same distribution as $X$, so the distribution is infinitely divisible.
 
 **Central moments.** The odd central moments are zero.
 The even ones are
@@ -225,9 +230,9 @@ $$
   \frac{(n - 1)S^2}{\sigma^2} \sim \chi^2_{n-1}.
 $$
 These results lead to the [Student's *t*](student-t.qmd) and [F](f.qmd) distributions.
-The Normal distribution is the only one for which the sample mean and variance are independent [@Lukacs1942].
+Among variables that are not constant, only Normal variables have a sample mean and variance that are independent [@Lukacs1942].
 
-**Maximum entropy.** Of all distributions on the real line with a given variance, the Normal has the largest entropy [@Shannon1948].
+**Maximum entropy.** Of all distributions on the real line with a given variance, the Normal has the largest entropy [@Shannon1948continued].
 
 **Exponential family.** The log density is
 $$
@@ -251,9 +256,13 @@ $$
 The identity follows from integration by parts, and is named after Charles Stein (1920–2016), an American statistician.
 @Stein1981 uses the identity to estimate the accuracy of estimators of a Normal mean.
 
+**Generating random values.** If $U_1$ and $U_2$ are independent [Uniform](uniform.qmd) variables on $(0, 1)$, and $R = \sqrt{-2\log U_1}$, then $R\cos(2\pi U_2)$ and $R\sin(2\pi U_2)$ are independent $\text{N}(0, 1)$ variables.
+This is the Box–Muller transform [@BoxMuller1958], named after the British statistician George Box (1919–2013) and the American mathematician Mervin Muller (1928–2018), although Raymond Paley and Norbert Wiener gave the result in 1934.
+By default, R uses [inverse transform sampling](uniform.qmd#inverse-transform) instead.
+
 ## Folded, truncated and skewed versions {#variations}
 
-Several distributions for positive or skewed quantities are built from a Normal variable $X \sim \text{N}(\mu, \sigma^2)$.
+Several distributions for positive, bounded or skewed quantities are built from a Normal variable $X \sim \text{N}(\mu, \sigma^2)$.
 
 **Half-Normal.** If $\mu = 0$, then $|X|$ has a half-Normal distribution, with density $2\phi(x/\sigma)/\sigma$ for $x \ge 0$, mean $\sigma\sqrt{2/\pi}$ and variance $\sigma^2(1 - 2/\pi)$.
 The half-Normal is often used as a prior distribution for a standard deviation.
@@ -271,12 +280,18 @@ The density is the sum of the $\text{N}(\mu, \sigma^2)$ and $\text{N}(-\mu, \sig
 $$
   \sigma\sqrt{2/\pi}\,e^{-\mu^2/(2\sigma^2)} + \mu\{1 - 2\Phi(-\mu/\sigma)\}.
 $$
+The variance is $\mu^2 + \sigma^2$ minus the square of the mean.
 
 **Truncated Normal.** If only values between $a$ and $b$ are possible, the density is divided by the probability of that interval.
-With $z_a = (a - \mu)/\sigma$ and $z_b = (b - \mu)/\sigma$, the mean is
+With $z_a = (a - \mu)/\sigma$ and $z_b = (b - \mu)/\sigma$, let
 $$
-  \mu + \sigma\,\frac{\phi(z_a) - \phi(z_b)}{\Phi(z_b) - \Phi(z_a)}.
+  \delta = \frac{\phi(z_a) - \phi(z_b)}{\Phi(z_b) - \Phi(z_a)}.
 $$
+The mean is $\mu + \sigma\delta$, and the variance is
+$$
+  \sigma^2\left\{ 1 + \frac{z_a\phi(z_a) - z_b\phi(z_b)}{\Phi(z_b) - \Phi(z_a)} - \delta^2 \right\}.
+$$
+If $a$ or $b$ is infinite, the terms containing it are zero in both numerators.
 See [Truncated distributions](truncated.qmd).
 
 **Exponentially modified Gaussian.** The sum of $X$ and an independent $\text{Exponential}(\beta)$ variable is skewed to the right, with mean $\mu + 1/\beta$, variance $\sigma^2 + 1/\beta^2$ and density
@@ -284,7 +299,7 @@ $$
   \beta\exp\left\{ -\beta(x - \mu) + \tfrac12\beta^2\sigma^2 \right\}
   \Phi\left( \frac{x - \mu}{\sigma} - \beta\sigma \right).
 $$
-It is used for reaction times and for the shapes of peaks in chromatography.
+This distribution is used for reaction times and for the shapes of peaks in chromatography.
 
 The [Skew-Normal distribution](skew-normal.qmd) and the [Generalised Normal distribution](generalised-normal.qmd) add a shape parameter in other ways.
 
@@ -311,7 +326,8 @@ $$
   \hat\mu = \bar{x} \qquad\text{and}\qquad \hat\sigma^2 = \frac{1}{n}\sum_{i=1}^n (x_i - \bar{x})^2.
 $$
 The estimator $\hat\sigma^2$ has mean $(n - 1)\sigma^2/n$, so $s^2$ is usually preferred because it is unbiased.
-The [Fisher information](estimation.qmd#fisher-information) matrix for $(\mu, \sigma)$ from one observation is diagonal, with elements $1/\sigma^2$ and $2/\sigma^2$, so the standard errors in large samples are approximately $\sigma/\sqrt{n}$ for $\hat\mu$ and $\sigma/\sqrt{2n}$ for $\hat\sigma$.
+The [Fisher information](estimation.qmd#fisher-information) matrix for $(\mu, \sigma)$ from one observation is diagonal, with elements $1/\sigma^2$ and $2/\sigma^2$.
+The standard error of $\hat\mu$ is $\sigma/\sqrt{n}$, and in large samples the standard error of $\hat\sigma$ is approximately $\sigma/\sqrt{2n}$.
 
 ### Confidence intervals
 
@@ -365,15 +381,10 @@ chest_fit
 #| include: false
 
 stopifnot(chest_fit$n == 5732)
-probability <- \(from, to) {
-  diff(cdf(dist_normal(chest_fit$mean, chest_fit$sd), c(from, to))[[1]])
-}
-within <- \(k) {
-  chests |>
-    filter(abs(inches - chest_fit$mean) < k * chest_fit$sd) |>
-    summarise(p = sum(men) / chest_fit$n) |>
-    pull(p)
-}
+# The fit is close
+expected <- chest_fit$n *
+  diff(pnorm(32:48 + 0.5, chest_fit$mean, chest_fit$sd))
+stopifnot(abs(chests$men - expected) < 60)
 ```
 
 @fig-chests compares the counts with those expected from the fitted distribution, $\text{N}(`{r} I(sprintf("%.2f", chest_fit$mean))`, `{r} I(sprintf("%.2f", chest_fit$sd))`^2)$.
@@ -412,10 +423,11 @@ The fit is close, but other body measurements can be noticeably skewed, especial
   The name Gaussian refers to Carl Friedrich Gauss (1777–1855), a German mathematician who derived the distribution in 1809 as a model for errors of observation.
   Gauss was not the first: Abraham De Moivre (1667–1754), a French mathematician who worked in London, found the curve in 1733 as an approximation to the [Binomial distribution](binomial.qmd).
   @Stigler1986 gives a detailed history.
-- **Standard deviation or variance.** The most common mistake is to give software a variance in place of a standard deviation.
+- **Standard deviation or variance.** A common mistake is to give software a variance in place of a standard deviation.
   $\text{N}(10, 4)$ is `dist_normal(10, 2)`.
 - [**Numerical care.**]{#numerical-care} For $x$ more than about 8 standard deviations above the mean, `1 - cdf(dist, x)` is rounded to zero.
   By symmetry, the probability of a value above $x$ is the same as `cdf(dist, 2 * mu - x)`, which is accurate much further into the tail.
+- **Error function.** Some books and software use the error function, $\text{erf}(z) = \frac{2}{\sqrt{\pi}}\int_0^z e^{-t^2}\,dt$, in place of $\Phi(z) = \frac12\{1 + \text{erf}(z/\sqrt{2})\}$.
 - **Outliers.** The sample mean and standard deviation are strongly affected by outliers.
   For data with occasional extreme values, a [Student's *t* distribution](student-t.qmd) often fits better.
 - **Checking.** Methods for assessing whether data are Normal are described in [Choosing and checking](choosing.qmd).

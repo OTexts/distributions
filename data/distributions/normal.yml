@@ -98,6 +98,13 @@ related:
     text: 'If $Z \sim \text{N}(0, 1)$ and $V \sim \chi^2_\nu$ are independent, then $Z/\sqrt{V/\nu} \sim t_\nu$.'
     lhs: sapply(-1:3, \(t) quad(\(v) cdf1(X, mu + sigma * t * sqrt(v / 5)) * dens1(dist_chisq(5), v), 0, Inf))
     rhs: cdf1(dist_student_t(5), -1:3)
+  - to: student-t
+    name: Student's *t*
+    type: Limit
+    text: 'If $Y_\nu \sim t_\nu$, then $Y_\nu$ converges to $\text{N}(0, 1)$ as $\nu \to \infty$.'
+    lhs: cdf1(dist_student_t(1e8), qnorm(p))
+    rhs: cdf1(X, mu + sigma * qnorm(p))
+    tolerance: 1.0e-4
   - to: cauchy
     type: Ratio
     text: 'If $Z_1$ and $Z_2$ are independent $\text{N}(0, 1)$ variables, then $Z_1/Z_2 \sim \text{Cauchy}(0, 1)$.'
