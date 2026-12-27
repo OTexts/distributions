@@ -213,6 +213,9 @@ test_that("claims about versions of a multivariate Poisson are correct", {
   expect_equal(rowSums(shocks), dpois(x, 1.5))
   expect_equal(colSums(shocks), dpois(x, 2.5))
   expect_equal(covariance_of(shocks, x), 0.5)
+  # The largest covariance is when one variable is the shared part alone
+  same <- outer(x, x, \(a, b) dpois(a, 1.5) * dpois(b - a, 1))
+  expect_equal(covariance_of(same, x), 1.5)
 
   # Poisson conditional distributions, with log means 0.5 + theta y and 0.8 + theta x
   log_f <- \(x, y, theta) {

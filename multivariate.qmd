@@ -253,7 +253,7 @@ The [Multivariate Normal](multivariate-normal.qmd) is an exception, because one 
 A multivariate [Poisson distribution](poisson.qmd), for example, can mean any of the following [@Inouye2017].
 
 - **Common shocks.** If $Y_0, Y_1, Y_2$ are independent Poisson variables, then $X_1 = Y_0 + Y_1$ and $X_2 = Y_0 + Y_2$ are Poisson, with covariance equal to the mean of $Y_0$.
-  The covariance cannot be negative.
+  The covariance cannot be negative, or larger than the smaller of the two means.
 - **Mixtures.** The means of independent Poisson variables have a joint distribution of their own, such as a multivariate [Lognormal](lognormal.qmd).
   The marginal distributions are then not Poisson.
 - **Conditional distributions.** Each variable has a Poisson distribution given the others.
