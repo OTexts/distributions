@@ -324,5 +324,5 @@ distributions:
     tails: [light]
     uses: [counts, categories]
     variants:
-      Negative Multinomial: null
+      Negative Multinomial: negative-multinomial
     sketch: 'dist_multinomial(8, list(c(0.3, 0.5, 0.2)))'
