@@ -115,6 +115,12 @@ related:
     text: '$e^X \sim \text{Lognormal}(\mu, \sigma^2)$.'
     lhs: cdf1(X, x)
     rhs: cdf1(dist_lognormal(mu, sigma), exp(x))
+  - to: lognormal
+    type: Limit
+    text: 'If $Y_\sigma \sim \text{Lognormal}(\mu, \sigma^2)$, then $(e^{-\mu}Y_\sigma - 1)/\sigma$ converges to $\text{N}(0, 1)$ as $\sigma \to 0$.'
+    lhs: cdf1(dist_lognormal(mu, 1e-6), exp(mu) * (1 + 1e-6 * qnorm(p)))
+    rhs: p
+    tolerance: 1.0e-5
   - to: uniform
     type: Transformation
     text: '$\Phi\{(X - \mu)/\sigma\} \sim \text{Uniform}(0, 1)$.'

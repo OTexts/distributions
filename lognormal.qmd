@@ -1,3 +1,477 @@
 # Lognormal distribution {#sec-lognormal .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("lognormal"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Lognormal distribution describes positive quantities whose logarithms have a [Normal distribution](normal.qmd).
+It is skewed to the right, and arises when a quantity is the product of many independent effects.
+Applications include incomes, prices, the concentrations of pollutants and minerals, the incubation periods of diseases, and the sizes of cities and firms.
+We refer to a Lognormal distribution with parameters $\mu$ and $\sigma^2 > 0$ as $\text{Lognormal}(\mu, \sigma^2)$, where $\mu$ and $\sigma^2$ are the mean and variance of $\log X$, not of $X$.
+Other names are the log-normal distribution and, less often, the [Galton distribution](#name).
+
+## Density
+
+@fig-lognormal-density shows the density for any $\mu$ and $\sigma$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+mu <- 0
+sigma <- 0.6
+dist <- dist_lognormal(mu, sigma)
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean(dist), median(dist), exp(mu - sigma^2))
+)
+ggplot() +
+  geom_vline(
+    aes(xintercept = x, colour = name),
+    data = averages,
+    linewidth = 0.8
+  ) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(0, 6),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  coord_cartesian(ylim = c(0, 1.5)) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, growthPaths} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-lognormal-density
+//| echo: false
+//| fig-cap: "Density of the Lognormal distribution, with its mean, median and mode."
+
+explorer({Plot, Inputs}, spec)
+```
+
+- The parameter $\mu$ only changes the scale.
+  The median is $e^\mu$, so adding $\log 2 \approx 0.69$ to $\mu$ doubles every value.
+- The parameter $\sigma$ controls the shape.
+  When $\sigma$ is small, the density is almost symmetric and close to Normal.
+  As $\sigma$ increases, the peak moves towards zero and the right tail becomes longer.
+
+For every $\sigma$, the density starts at zero and rises to a single peak.
+If $\sigma$ is large, the rise is so close to zero that the density can appear to be decreasing everywhere.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("lognormal")
+```
+:::
+
+## Using distributional
+
+Create a Lognormal distribution with `dist_lognormal()`.
+The arguments are the mean and *standard deviation* of $\log X$, but the distribution is printed with the *variance*.
+The same distribution is the exponential of a Normal distribution.
+
+```{r}
+#| label: create
+
+dist_lognormal(mu = 1, sigma = 0.5)
+exp(dist_normal(mu = 1, sigma = 0.5))
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_lognormal(mu = 1, sigma = 0.5)
+log(dist)
+mean(dist)
+median(dist)
+quantile(dist, p = c(0.025, 0.975))
+generate(dist, 5)
+```
+
+## Parameterisations
+
+This book uses the mean $\mu$ and variance $\sigma^2$ of $\log X$.
+The alternatives describe $X$ itself.
+
+| Parameters                                                 | $\mu$                     | $\sigma^2$             |
+| :--                                                        | :--                       | :--                    |
+| Median $m$, geometric standard deviation $\sigma_g$        | $\log m$                  | $(\log\sigma_g)^2$     |
+| Mean $\mu_X$, standard deviation $\sigma_X$                 | $\log\mu_X - \frac12\sigma^2$ | $\log(1 + \sigma_X^2/\mu_X^2)$ |
+
+The **geometric standard deviation** is $\sigma_g = e^\sigma$, and the median $e^\mu$ is also the geometric mean of the distribution, $\exp(\text{E}[\log X])$.
+The ratio $\sigma_X/\mu_X$ is the coefficient of variation of $X$.
+If the mean and variance are given for $\log_{10} X$, multiply the mean by $\log 10 \approx 2.303$ and the variance by $(\log 10)^2$ to obtain $\mu$ and $\sigma^2$.
+
+Most software takes $\mu$ and $\sigma$, under various names, but JAGS takes the precision $1/\sigma^2$.
+
+| Software           | Function                                            | Uses                               |
+| :--                | :--                                                 | :--                                |
+| **distributional** | `dist_lognormal(mu, sigma)`                         | $\mu$, $\sigma$                    |
+| Base R             | `dlnorm(x, meanlog, sdlog)`                         | $\mu$, $\sigma$                    |
+| Stan               | `lognormal(mu, sigma)`                              | $\mu$, $\sigma$                    |
+| JAGS               | `dlnorm(mu, tau)`                                   | $\mu$, $1/\sigma^2$                |
+| SciPy              | `lognorm(s, scale=)`                                | `s` $= \sigma$, `scale` $= e^\mu$  |
+| Excel              | `LOGNORM.DIST(x, mean, standard_dev, cumulative)`   | $\mu$, $\sigma$                    |
+
+## Where it comes from
+
+Suppose that a quantity starts at 1, and in each period is multiplied by a positive random factor, so that the size after $n$ periods is $X_n = W_1W_2\cdots W_n$.
+Then
+$$
+  \log X_n = \log W_1 + \dots + \log W_n.
+$$
+If the factors are independent with the same distribution, and $\log W_i$ has mean $\mu_W$ and finite variance $\sigma_W^2 > 0$, then $\log X_n$ is approximately Normal for large $n$, by the [central limit theorem](normal.qmd#where-it-comes-from).
+So the distribution of $X_n$ is approximately $\text{Lognormal}(n\mu_W, n\sigma_W^2)$.
+
+@fig-lognormal-growth shows 500 simulations of this process, where each factor is [Uniform](uniform.qmd) on $(0.7, 1.4)$.
+The upper panel has the first 40 paths, with one highlighted.
+The histogram shows the final sizes of all 500, with the density of the approximating Lognormal distribution.
+
+```{r}
+#| label: growth-code
+#| code-fold: true
+#| message: false
+#| output: false
+
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+library(tidyr)
+
+n_periods <- 20
+growth <- expand_grid(run = 1:500, period = 0:n_periods) |>
+  mutate(
+    factor = if_else(period == 0, 1, runif(n(), 0.7, 1.4)),
+    size = cumprod(factor),
+    .by = run
+  )
+
+# The mean and variance of the log of a factor
+log_moment <- function(r) {
+  integrate(\(u) log(u)^r / 0.7, 0.7, 1.4)$value
+}
+m <- log_moment(1)
+v <- log_moment(2) - m^2
+dist <- dist_lognormal(n_periods * m, sqrt(n_periods * v))
+limit <- quantile(dist, 0.98)
+
+paths <- growth |>
+  filter(run <= 40) |>
+  ggplot(aes(x = period, y = size, group = run)) +
+  geom_line(colour = "#56B4E9", alpha = 0.6) +
+  geom_line(
+    data = \(d) filter(d, run == 40),
+    colour = "#E69F00",
+    linewidth = 1
+  ) +
+  coord_cartesian(ylim = c(0, limit)) +
+  labs(x = "Period", y = "Size")
+
+final_sizes <- growth |>
+  filter(period == n_periods) |>
+  ggplot(aes(x = size)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    binwidth = limit / 30,
+    boundary = 0,
+    fill = "#56B4E9",
+    alpha = 0.6
+  ) +
+  geom_vline(xintercept = median(dist), colour = "#009E73", linewidth = 0.8) +
+  geom_vline(xintercept = mean(dist), colour = "#D55E00", linewidth = 0.8) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(0, limit),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  coord_cartesian(xlim = c(0, limit)) +
+  labs(x = "Size after 20 periods", y = "Density")
+
+paths / final_sizes + plot_layout(heights = c(2, 3))
+```
+
+```{ojs}
+//| label: fig-lognormal-growth
+//| echo: false
+//| fig-cap: "Simulated growth by random factors (top), and the final sizes with the approximating Lognormal density, median and mean (bottom)."
+
+growthPaths({Plot, Inputs})
+```
+
+The mean of each factor is 1.05, so the mean size grows by 5% per period.
+The median of the approximating distribution grows by only about 3%, because $e^{\mu_W} \approx 1.03$.
+The mean is kept above the median by a small number of very large values.
+
+@Galton1879 gave the growth of populations and of capital, where increases are in proportion to size, as reasons to use the geometric mean.
+The multiplicative argument is often called Gibrat's law, after Robert Gibrat (1904–1980), a French engineer and economist who applied the idea to incomes and the sizes of firms in 1931, building on earlier work by the Dutch astronomer Jacobus Kapteyn (1851–1922) [@Sutton1997].
+Its continuous-time version, geometric Brownian motion, is the model for share prices in the Black–Scholes theory of option prices.
+
+## Properties
+
+**Mean, median and mode.** The order is always mode, median, mean, and the ratio of the mean to the median is $e^{\sigma^2/2}$.
+The probability of a value below the mean is $\Phi(\sigma/2)$, which is 0.69 when $\sigma = 1$ and 0.84 when $\sigma = 2$.
+
+**Relative spread.** The coefficient of variation is $\sqrt{e^{\sigma^2} - 1}$, which depends only on $\sigma$, and is close to $\sigma$ when $\sigma$ is small.
+Intervals about the median are formed by multiplying and dividing.
+The interval from $e^\mu/\sigma_g$ to $e^\mu\sigma_g$, where $\sigma_g = e^\sigma$, has probability 0.68, and the interval from $e^\mu/\sigma_g^2$ to $e^\mu\sigma_g^2$ has probability 0.95 [@Limpert2001].
+
+**Generating functions.** All the moments are finite, because $\text{E}[X^r] = \text{E}[e^{r\log X}]$ is the moment generating function of a Normal variable, evaluated at $r$.
+But the [moment generating function](describing.qmd#generating-functions) of $X$ is infinite for every $t > 0$.
+In terms of $z = (\log x - \mu)/\sigma$,
+$$
+  M(t) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^\infty e^{t\exp(\mu + \sigma z) - z^2/2} \,dz,
+$$
+and $t\exp(\mu + \sigma z)$ increases faster than $\frac12z^2$ as $z \to \infty$, so the integral diverges.
+The moments also increase so quickly with $r$ that the series $\sum_r t^r\,\text{E}[X^r]/r!$ diverges for all $t \ne 0$, and can't be used to calculate $M(t)$ or $\varphi(t)$.
+
+[**Moments do not determine the distribution.**]{#moments} Other distributions have exactly the same moments as the Lognormal [@Heyde1963].
+If $f$ is the $\text{Lognormal}(\mu, \sigma^2)$ density and $-1 \le \varepsilon \le 1$, then
+$$
+  f(x)\left\{ 1 + \varepsilon\sin\left( \frac{2\pi(\log x - \mu)}{\sigma^2} \right) \right\}
+$$
+is also a density, and has the same value of $\text{E}[X^r]$ for every integer $r$.
+@fig-lognormal-moments shows an example.
+
+```{r}
+#| label: fig-lognormal-moments
+#| code-fold: true
+#| fig-asp: 0.55
+#| fig-cap: "The Lognormal(0, 1) density (blue), and the density with $\\varepsilon = 0.5$, which has the same moments (orange)."
+#| fig-alt: >-
+#|   Two density curves for x from 0 to 6.
+#|   The Lognormal density rises quickly to a peak near x = 0.4 and then falls smoothly.
+#|   The other density oscillates around the first, with its highest peaks near x = 0.2 and x = 0.5, and lower ones near x = 0.07, x = 1.2 and x = 3.
+
+library(ggplot2)
+
+x <- seq(0.002, 6, by = 0.002)
+f <- density(dist_lognormal(0, 1), x)[[1]]
+labels <- c("Lognormal", "Same moments")
+data.frame(
+  x = rep(x, 2),
+  density = c(f, f * (1 + 0.5 * sin(2 * pi * log(x)))),
+  distribution = factor(rep(labels, each = length(x)), levels = labels)
+) |>
+  ggplot(aes(x = x, y = density, colour = distribution)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = c("#0072B2", "#E69F00")) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
+```
+
+::: {.callout-note collapse="true"}
+## Why the moments are equal
+
+The $r$th moments differ by $\varepsilon\,\text{E}[X^r\sin\{2\pi(\log X - \mu)/\sigma^2\}]$.
+Multiplying the $\text{N}(\mu, \sigma^2)$ density of $Y = \log X$ by $e^{rY}$ gives a constant multiple of the $\text{N}(\mu + r\sigma^2, \sigma^2)$ density.
+So the difference is proportional to
+$$
+  \text{E}\left[ \sin\left( \frac{2\pi(r\sigma^2 + \sigma Z)}{\sigma^2} \right) \right]
+  = \text{E}\left[ \sin\left( \frac{2\pi Z}{\sigma} \right) \right],
+$$
+where $Z \sim \text{N}(0, 1)$, because $r$ is an integer and the sine function has period $2\pi$.
+This is zero, because the sine is an odd function and $Z$ is symmetric about zero.
+:::
+
+**Tails.** The right tail is [heavy](describing.qmd#tails), but lighter than any power law.
+On logarithmic axes, a power-law density is a straight line, while the Lognormal density is a parabola.
+When $\sigma$ is large, the parabola is so wide that the upper tail can look like a straight line, and is hard to distinguish from a [Pareto](pareto.qmd) tail.
+
+**Shares of a total.** Weighting each value by its size gives another Lognormal distribution: $x f(x)/\text{E}[X]$ is the density of $\text{Lognormal}(\mu + \sigma^2, \sigma^2)$.
+If $X$ is an income, the people with incomes above $k$ receive a proportion $\Phi(\sigma - z)$ of the total, where $z = (\log k - \mu)/\sigma$, and the mean of their incomes is
+$$
+  \text{E}[X \mid X > k] = \text{E}[X]\,\frac{\Phi(\sigma - z)}{\Phi(-z)}.
+$$
+
+**Sums.** The sum of independent Lognormal variables is not Lognormal, and its density has no known closed form.
+A common approximation is a Lognormal distribution with the same mean and variance as the sum [@Fenton1960].
+The Lognormal distribution is infinitely divisible [@Thorin1977].
+
+**Exponential family.** The Lognormal is a member of the [exponential family](families.qmd), with natural parameters $\mu/\sigma^2$ and $-1/(2\sigma^2)$, and sufficient statistics $\log x$ and $(\log x)^2$.
+
+**Maximum entropy.** Of all distributions on the positive real line with the same mean and variance of $\log X$, the Lognormal has the largest entropy.
+
+**Hazard.** If $X$ is a lifetime, the [hazard](describing.qmd#hazard) starts at zero, rises to a peak, then decreases towards zero.
+
+## Related distributions
+
+In this table, $X \sim \text{Lognormal}(\mu, \sigma^2)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("lognormal")
+```
+
+## Estimation {#estimation}
+
+Let $x_1,\dots,x_n$ be independent observations, with $y_i = \log x_i$, and let $\bar{y}$ and $s^2$ be the mean and variance of the $y_i$, with divisor $n - 1$.
+General methods are described in [Estimation](estimation.qmd).
+
+Because the $y_i$ are Normal, all the [methods for the Normal distribution](normal.qmd#estimation) apply to $\mu$ and $\sigma^2$, including the Bayesian ones.
+The maximum likelihood estimators are $\hat\mu = \bar{y}$ and $\hat\sigma^2 = (n - 1)s^2/n$, while $s^2$ is unbiased for $\sigma^2$.
+
+**Median.** The estimate is $e^{\bar{y}}$, the geometric mean of the observations.
+Transforming the limits of the interval for $\mu$ gives the exact $1 - \alpha$ confidence interval
+$$
+  \exp\left( \bar{y} \pm t_{n-1,1-\alpha/2}\,\frac{s}{\sqrt{n}} \right),
+$$
+where $t_{\nu,p}$ is the $p$ quantile of the [Student's *t* distribution](student-t.qmd) with $\nu$ degrees of freedom.
+
+**Mean.** The mean of the distribution can be estimated by $\exp(\bar{y} + \frac12s^2)$.
+An approximate confidence interval is
+$$
+  \begin{gathered}
+    \exp\left( \bar{y} + \tfrac12s^2 \pm t_{n-1,1-\alpha/2}\,d \right), \\
+    \text{where}\quad d^2 = \frac{s^2}{n} + \frac{s^4}{2(n - 1)},
+  \end{gathered}
+$$
+a method suggested by Cox, and modified by @Olsson2005 to use quantiles of the $t$ distribution.
+
+The sample mean $\bar{x}$ is an unbiased estimator of the mean, even if the distribution is not Lognormal, but is inefficient when $\sigma$ is large.
+In large samples, the variance of $\bar{x}$ is
+$$
+  \frac{e^{\sigma^2} - 1}{\sigma^2 + \frac12\sigma^4}
+$$
+times that of $\exp(\bar{y} + \frac12s^2)$.
+This ratio is 1.01 when $\sigma = 0.5$, 1.15 when $\sigma = 1$, and 4.47 when $\sigma = 2$.
+
+**Moment estimators.** These use the conversion from the mean and variance [above](#parameterisations), with the mean and variance of the $x_i$ in place of $\mu_X$ and $\sigma_X^2$.
+They are useful when only a mean and standard deviation have been reported.
+
+## Example: house prices
+
+The `Housing` data from the **Ecdat** package [@Ecdat] contain the sale prices, in dollars, of houses in the city of Windsor, Canada, in 1987 [@AnglinGencay1996].
+
+```{r}
+#| label: prices
+#| message: false
+
+library(dplyr)
+
+prices <- as_tibble(Ecdat::Housing)
+price_fit <- prices |>
+  summarise(
+    n = n(),
+    mu = mean(log(price)),
+    sigma = sd(log(price)),
+    dist = dist_lognormal(mu, sigma),
+    median = median(dist),
+    mean = mean(dist)
+  )
+price_fit
+```
+
+```{r}
+#| label: price-numbers
+#| include: false
+
+dollars <- \(x) format(signif(x, 3), big.mark = ",", scientific = FALSE, trim = TRUE)
+percent <- \(x) paste0(round(100 * x), "%")
+z <- (log(prices$price) - price_fit$mu) / price_fit$sigma
+spread <- exp(price_fit$sigma)
+within <- c(mean(abs(z) < 1), mean(abs(z) < 2))
+margin <- qt(0.975, price_fit$n - 1) *
+  sqrt(price_fit$sigma^2 / price_fit$n + price_fit$sigma^4 / (2 * (price_fit$n - 1)))
+interval <- price_fit$mean * exp(c(-1, 1) * margin)
+stopifnot(
+  price_fit$n == 546, # in the caption
+  # The fit is close
+  max(abs(ecdf(z)(z) - pnorm(z))) < 0.04,
+  abs(within - c(0.68, 0.95)) < 0.02,
+  abs(price_fit$median / median(prices$price) - 1) < 0.03,
+  abs(price_fit$mean / mean(prices$price) - 1) < 0.002
+)
+```
+
+As @fig-prices shows, the prices are skewed to the right, while their logarithms are close to Normal.
+The fitted geometric standard deviation is $e^{`{r} I(sprintf("%.2f", price_fit$sigma))`} = `{r} I(sprintf("%.2f", spread))`$, and `{r} percent(within[1])` of the prices are within this factor of the fitted median, while `{r} percent(within[2])` are within the square of the factor.
+
+```{r}
+#| label: fig-prices
+#| code-fold: true
+#| fig-asp: 0.45
+#| fig-cap: "Prices of 546 houses in thousands of dollars, with the fitted Lognormal density (left), and the logarithms of the prices in dollars, with the fitted Normal density (right)."
+#| fig-alt: >-
+#|   Two histograms with fitted density curves.
+#|   On the left, the prices are skewed to the right, with a peak between 40 and 60 thousand dollars and a tail reaching 190 thousand.
+#|   On the right, the logarithms of the prices are symmetric about 11.
+#|   Both curves follow the histograms closely.
+
+library(ggplot2)
+library(patchwork)
+
+histogram <- function(x, dist, binwidth) {
+  ggplot(data.frame(x), aes(x = x)) +
+    geom_histogram(
+      aes(y = after_stat(density)),
+      binwidth = binwidth,
+      boundary = 0,
+      fill = "#56B4E9",
+      alpha = 0.6
+    ) +
+    geom_function(
+      fun = \(x) density(dist, x)[[1]],
+      n = 401,
+      colour = "#0072B2",
+      linewidth = 1
+    )
+}
+# Dividing by 1000 subtracts log(1000) from mu
+thousands <- dist_lognormal(price_fit$mu - log(1000), price_fit$sigma)
+histogram(prices$price / 1000, thousands, 10) +
+  labs(x = "Price (thousands)", y = "Density") +
+  histogram(log(prices$price), log(price_fit$dist), 0.15) +
+  labs(x = "Log price", y = "Density")
+```
+
+The estimated mean price is `{r} dollars(price_fit$mean)` dollars, with a 95% confidence interval from `{r} dollars(interval[1])` to `{r} dollars(interval[2])` dollars.
+The estimated median is lower, at `{r} dollars(price_fit$median)` dollars.
+
+## Notes
+
+- [**Name.**]{#name} The distribution is named after the Normal distribution of $\log X$.
+  Although the name might suggest the logarithm of a Normal variable, it is the *exponential* of a Normal variable that is Lognormal.
+  @Gaddum1945 proposed the word "lognormal".
+  @Galton1879 argued that the geometric mean is often more suitable than the arithmetic mean for biological and social data, and asked Donald McAlister for the corresponding distribution, which was derived by @McAlister1879.
+  McAlister (1854–1934), later spelt MacAlister, was a Scottish physician and mathematician.
+  The name Galton distribution refers to Francis Galton (1822–1911), an English scientist who worked on heredity and statistics.
+- **Transforming back.** The exponential of the mean of $\log X$ is the median of $X$, not the mean.
+  If a model is fitted to logarithms, such as a regression or a forecasting model, the exponential of a predicted mean is therefore a predicted median.
+  If the errors are Normal with variance $\sigma^2$, multiplying by $e^{\sigma^2/2}$ gives the mean.
+- **Mean and variance of the logarithm.** A common mistake is to give software the mean and standard deviation of $X$ in place of those of $\log X$.
+- **Slow convergence.** When $\sigma$ is large, the mean depends on very rare values, and the mean of a sample is usually much too small.
+  If $\sigma = 3$, the mean is 90 times the median, and is exceeded by only 7% of values.
+- **Lower limit.** The **shifted Lognormal** (or three-parameter Lognormal) distribution, $\theta + X$, starts at $\theta$ instead of zero.
+  The likelihood is [unbounded](estimation.qmd#unbounded) when $\theta$ is estimated along with the other parameters [@Hill1963].
+- **Alternatives.** The [Gamma](gamma.qmd) and [Weibull](weibull.qmd) distributions have similar shapes, but lighter right tails, even when the Weibull shape is small.
+  The [Log-logistic distribution](log-logistic.qmd) is close to the Lognormal in the centre, and has a power-law tail.
+- **Further reading.** @Limpert2001 describe examples from many sciences, and @JohnsonKotzBalakrishnan1994 give a comprehensive account.

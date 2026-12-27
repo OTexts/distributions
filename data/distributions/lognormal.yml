@@ -1,0 +1,126 @@
+# See README.md in this folder for the fields
+
+name: Lognormal
+title: Lognormal distribution
+aliases: [Log-normal distribution, Galton distribution]
+part: Univariate continuous
+constructor: dist_lognormal
+notation: '\text{Lognormal}(\mu, \sigma^2)'
+parameters:
+  - name: mu
+    symbol: '\mu'
+    label: μ
+    title: Log mean
+    domain: '-\infty < \mu < \infty'
+    type: real
+    range: [-1, 1.5]
+    step: 0.1
+    default: 0
+  - name: sigma
+    symbol: '\sigma'
+    label: σ
+    title: Log st. dev.
+    domain: '\sigma > 0'
+    range: [0.1, 2]
+    step: 0.1
+    default: 0.6
+axes: {xlim: [0, 6], ylim: [0, 1.5]}
+support:
+  tex: 'x \in (0, \infty)'
+  lower: 0
+  upper: .inf
+facts:
+  density:
+    tex: 'f(x) = \dfrac{1}{x\sigma\sqrt{2\pi}} \exp\left\{ -\dfrac{(\log x - \mu)^2}{2\sigma^2} \right\}'
+    r: exp(-(log(x) - mu)^2 / (2 * sigma^2)) / (x * sigma * sqrt(2 * pi))
+  cdf:
+    tex: 'F(x) = \Phi\left( \dfrac{\log x - \mu}{\sigma} \right)'
+    note: 'where $\Phi$ is the cdf of the [standard Normal distribution](normal.qmd#key-facts)'
+    r: sapply((log(x) - mu) / sigma, \(z) quad(\(t) exp(-t^2 / 2) / sqrt(2 * pi), -Inf, z))
+  quantile:
+    tex: 'Q(p) = \exp\{\mu + \sigma\Phi^{-1}(p)\}'
+    r: exp(mu + sigma * qnorm(p))
+  mean:
+    tex: '\exp(\mu + \tfrac12\sigma^2)'
+    r: exp(mu + sigma^2 / 2)
+  median:
+    tex: 'e^\mu'
+    r: exp(mu)
+  mode:
+    tex: '\exp(\mu - \sigma^2)'
+    r: exp(mu - sigma^2)
+  variance:
+    tex: '\left(e^{\sigma^2} - 1\right) \exp(2\mu + \sigma^2)'
+    r: expm1(sigma^2) * exp(2 * mu + sigma^2)
+  skewness:
+    tex: '\left(e^{\sigma^2} + 2\right) \sqrt{e^{\sigma^2} - 1}'
+    r: (exp(sigma^2) + 2) * sqrt(exp(sigma^2) - 1)
+  kurtosis:
+    tex: 'e^{4\sigma^2} + 2e^{3\sigma^2} + 3e^{2\sigma^2} - 6'
+    r: exp(4 * sigma^2) + 2 * exp(3 * sigma^2) + 3 * exp(2 * sigma^2) - 6
+  entropy:
+    tex: '\mu + \tfrac12\log(2\pi e\sigma^2)'
+    r: mu + log(2 * pi * exp(1) * sigma^2) / 2
+  moment:
+    tex: '\exp(r\mu + \tfrac12r^2\sigma^2)'
+    note: 'for any real $r$'
+    r: exp(r * mu + r^2 * sigma^2 / 2)
+  cumulant:
+    tex: null
+  mgf:
+    text: 'Infinite for all $t > 0$. For $t < 0$, $M(t)$ is finite, but has no closed form'
+  cf:
+    tex: null
+  survival:
+    tex: 'S(x) = \Phi\left( \dfrac{\mu - \log x}{\sigma} \right)'
+    r: pnorm((mu - log(x)) / sigma)
+  hazard:
+    tex: 'h(x) = \dfrac{\phi(z)}{x\sigma\,\Phi(-z)}'
+    note: 'where $z = (\log x - \mu)/\sigma$ and $\phi$ is the density of $\text{N}(0, 1)$'
+    r: dnorm((log(x) - mu) / sigma) / (x * sigma * pnorm(-(log(x) - mu) / sigma))
+related:
+  - to: normal
+    type: Transformation
+    text: '$\log X \sim \text{N}(\mu, \sigma^2)$.'
+    lhs: cdf1(X, x)
+    rhs: cdf1(dist_normal(mu, sigma), log(x))
+  - to: normal
+    type: Limit
+    text: 'As $\sigma \to 0$, $(e^{-\mu}X - 1)/\sigma$ converges to $\text{N}(0, 1)$.'
+    lhs: cdf1(dist_lognormal(mu, 1e-6), exp(mu) * (1 + 1e-6 * qnorm(p)))
+    rhs: p
+    tolerance: 1.0e-5
+  - to: lognormal
+    type: Scaling and powers
+    text: 'If $c > 0$ and $a \ne 0$, then $cX^a \sim \text{Lognormal}(\log c + a\mu, a^2\sigma^2)$. In particular, $1/X \sim \text{Lognormal}(-\mu, \sigma^2)$.'
+    lhs: 1 - cdf1(X, (x / 2.5)^(-1 / 2)) # c = 2.5 and a = -2
+    rhs: cdf1(dist_lognormal(log(2.5) - 2 * mu, 2 * sigma), x)
+  - to: lognormal
+    type: Product and ratio
+    text: 'If $Y \sim \text{Lognormal}(\mu_2, \sigma_2^2)$ is independent of $X$, then $XY \sim \text{Lognormal}(\mu + \mu_2, \sigma^2 + \sigma_2^2)$ and $X/Y \sim \text{Lognormal}(\mu - \mu_2, \sigma^2 + \sigma_2^2)$.'
+    lhs: |
+      c(
+        sapply(x, \(z) quad(\(v) cdf1(X, z / exp(v)) * stats::dnorm(v, 1, 1.5), -Inf, Inf)),
+        sapply(x, \(z) quad(\(v) cdf1(X, z * exp(v)) * stats::dnorm(v, 1, 1.5), -Inf, Inf))
+      )
+    rhs: |
+      c(
+        cdf1(dist_lognormal(mu + 1, sqrt(sigma^2 + 1.5^2)), x),
+        cdf1(dist_lognormal(mu - 1, sqrt(sigma^2 + 1.5^2)), x)
+      )
+  - to: multivariate-normal
+    name: Multivariate Normal
+    type: Transformation
+    text: 'If $(Y_1,\dots,Y_k)$ has a Multivariate Normal distribution, then $(e^{Y_1},\dots,e^{Y_k})$ has a **multivariate Lognormal** distribution, and each $e^{Y_i}$ is Lognormal.'
+    lhs: sapply(x, \(z) quad(\(y) dens1(dist_multivariate_normal(list(c(mu, 0)), list(matrix(c(sigma^2, sigma / 2, sigma / 2, 1), 2))), cbind(log(z), y)), -Inf, Inf) / z)
+    rhs: dens1(X, x)
+  - to: beta
+    name: Logit-Normal
+    type: Transformation
+    text: '$X/(1 + X)$ has a logit-Normal distribution.'
+    lhs: cdf1(X, p / (1 - p))
+    rhs: cdf1(dist_normal(mu, sigma), log(p / (1 - p)))
+tests:
+  - {mu: 0, sigma: 1}
+  - {mu: 1.5, sigma: 0.6}
+  - {mu: -2, sigma: 0.25}

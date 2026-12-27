@@ -19,6 +19,11 @@ test_that("JavaScript functions agree with distributional", {
     cases <- c(entry$tests, lapply(corners(entry), as.list), list(large))
     # Leave out combinations which aren't allowed
     cases <- Filter(\(p) do.call(evaluate, c(entry$valid %||% "TRUE", p)), cases)
+    # and those with quantiles that overflow, because JSON has no infinite numbers
+    cases <- Filter(
+      \(p) all(is.finite(quantiles(make_dist(entry, p), probs))),
+      cases
+    )
     input <- lapply(cases, \(parameters) {
       x <- quantiles(make_dist(entry, parameters), probs)
       list(name = name, parameters = parameters, x = x, p = probs)

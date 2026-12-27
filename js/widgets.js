@@ -1509,3 +1509,98 @@ export function weakestLink({ Plot, Inputs }) {
     );
   });
 }
+
+// ---- Repeated random growth, approaching a Lognormal ----
+
+export function growthPaths({ Plot, Inputs }) {
+  const [low, high] = [0.7, 1.4]; // each factor is Uniform between these
+  const [runs, longest, shown] = [500, 50, 40];
+  // The mean and variance of the log of a factor
+  const integral = (g) => (g(high) - g(low)) / (high - low);
+  const mean = integral((u) => u * Math.log(u) - u);
+  const variance = integral((u) => u * (Math.log(u) ** 2 - 2 * Math.log(u) + 2)) - mean ** 2;
+
+  const simulate = () =>
+    Array.from({ length: runs }, () => {
+      const sizes = [1];
+      for (let i = 0; i < longest; i++) {
+        sizes.push(sizes[i] * (low + (high - low) * Math.random()));
+      }
+      return sizes;
+    });
+  let paths = simulate();
+  const periods = Inputs.range([1, longest], { value: 20, step: 1, label: "Periods n" });
+  const button = Inputs.button("Simulate again", {
+    value: 0,
+    reduce: (count) => ((paths = simulate()), count + 1),
+  });
+
+  return figure([periods, button], (plots, summary) => {
+    const n = periods.value;
+    const par = { mu: n * mean, sigma: Math.sqrt(n * variance) };
+    const { quantile, pdf } = distributions.lognormal;
+    const limits = [0, quantile(0.98, par)];
+    const { width, height } = plotSize(plots);
+    const growth = themedPlot(Plot, {
+      width,
+      height: 0.65 * height,
+      ariaLabel: "Size after each period",
+      ariaDescription: `${shown} simulations of ${n} periods of growth`,
+      x: { domain: [0, n], label: "Period" },
+      y: { domain: limits, label: "Size" },
+      marks: paths.slice(0, shown).map((sizes, run) =>
+        Plot.line(sizes.slice(0, n + 1), {
+          x: (d, i) => i,
+          y: (d) => d,
+          stroke: run === shown - 1 ? colours.event : colours.area,
+          strokeWidth: run === shown - 1 ? 2.5 : 1,
+          strokeOpacity: run === shown - 1 ? 1 : 0.6,
+          clip: true,
+        })
+      ),
+    });
+
+    const binWidth = limits[1] / 30;
+    const counts = Array(30).fill(0);
+    paths.forEach((sizes) => sizes[n] < limits[1] && counts[Math.floor(sizes[n] / binWidth)]++);
+    const bins = counts.map((count, i) => ({
+      x1: i * binWidth,
+      x2: (i + 1) * binWidth,
+      y: count / (runs * binWidth),
+    }));
+    const density = curve((x) => pdf(x, par), limits);
+    const averages = [
+      { name: "Median", x: Math.exp(par.mu), colour: colours.median },
+      { name: "Mean", x: Math.exp(par.mu + par.sigma ** 2 / 2), colour: colours.mean },
+    ];
+    const histogram = themedPlot(Plot, {
+      width,
+      height,
+      ariaLabel: "Histogram of the final sizes",
+      ariaDescription: `${runs} simulations of ${n} periods, with the Lognormal density`,
+      x: { domain: limits, label: `Size after ${n} period${n === 1 ? "" : "s"}` },
+      y: { domain: [0, 1.3 * Math.max(...density.map((d) => d.y))], label: "Density" },
+      marks: [
+        Plot.rect(bins, {
+          x1: "x1",
+          x2: "x2",
+          y1: 0,
+          y2: "y",
+          fill: colours.area,
+          fillOpacity: 0.6,
+          shapeRendering: "crispEdges",
+          clip: true,
+        }),
+        ...averages.map((a) =>
+          Plot.ruleX([a.x], { stroke: a.colour, strokeWidth: 2, clip: true })
+        ),
+        line(Plot, density, colours.curve),
+      ],
+    });
+    plots.replaceChildren(growth, histogram);
+    summary.replaceChildren(
+      item(lineKey(colours.curve), "Lognormal density"),
+      ...averages.map((a) => item(lineKey(a.colour), `${a.name} ${format(a.x)}`))
+    );
+  });
+}

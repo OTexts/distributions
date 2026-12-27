@@ -281,6 +281,23 @@ export const distributions = {
     mode: () => 0,
     sd: ({ rate }) => 1 / rate,
   },
+  lognormal: {
+    pdf(x, { mu, sigma }) {
+      if (!(x > 0) || x === Infinity) return 0;
+      const z = (Math.log(x) - mu) / sigma;
+      // Combined on the log scale, because 1 / x can overflow
+      return Math.exp((-z * z) / 2 - Math.log(x)) / (sigma * Math.sqrt(2 * Math.PI));
+    },
+    cdf: (x, par) => (x > 0 ? distributions.normal.cdf(Math.log(x), par) : 0),
+    survival: (x, par) => (x > 0 ? distributions.normal.survival(Math.log(x), par) : 1),
+    quantile: (p, par) => Math.exp(distributions.normal.quantile(p, par)),
+    mean: ({ mu, sigma }) => Math.exp(mu + sigma ** 2 / 2),
+    mode: ({ mu, sigma }) => Math.exp(mu - sigma ** 2),
+    sd: ({ mu, sigma }) => Math.sqrt(-Math.expm1(-(sigma ** 2))) * Math.exp(mu + sigma ** 2),
+    // Leave out most of a very long tail, or the peak would be too narrow to see
+    axis: ({ mu, sigma }) =>
+      sigma < 0.2 ? undefined : [0, Math.exp(Math.min(mu + Math.min(2.6 * sigma, 3), 200))],
+  },
   uniform: {
     pdf: (x, { min, max }) => (x < min || x > max ? 0 : 1 / (max - min)),
     cdf: (x, { min, max }) => Math.min(1, Math.max(0, (x - min) / (max - min))),
