@@ -166,9 +166,6 @@ However, the distribution is infinitely divisible: for any positive integer $n$,
 
 **Maximum entropy.** Of all continuous distributions on the real line with the same value of $\text{E}\lvert X - \mu\rvert$, for a given $\mu$, the Laplace distribution with location $\mu$ has the largest entropy.
 
-**Characteristic function.** The characteristic function of the standard Laplace distribution is $1/(1 + t^2)$, which is proportional to the [Cauchy](cauchy.qmd) density.
-In turn, the characteristic function of the standard Cauchy distribution, $e^{-\lvert t\rvert}$, is proportional to the Laplace density.
-
 **Exponential family.** The Laplace distribution is a member of the [exponential family](families.qmd) if $\mu$ is known, with sufficient statistic $\lvert x - \mu\rvert$, but not if $\mu$ is unknown.
 
 ## Asymmetric Laplace distribution {#asymmetric}
