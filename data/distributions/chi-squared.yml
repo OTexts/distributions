@@ -25,7 +25,7 @@ facts:
     r: x^(df / 2 - 1) * exp(-x / 2) / (2^(df / 2) * gamma(df / 2))
   cdf:
     tex: 'F(x) = \dfrac{\gamma(\nu/2, x/2)}{\Gamma(\nu/2)}'
-    note: 'where $\gamma(a, z) = \int_0^z t^{a-1}e^{-t}\,dt$ is the lower incomplete gamma function. It is simpler [when $\nu$ is small or even](#integer-df)'
+    note: 'where $\gamma(a, z) = \int_0^z t^{a-1}e^{-t}\,dt$ is the [lower incomplete gamma function](special-functions.qmd#incomplete-gamma). It is simpler [when $\nu$ is small or even](#integer-df)'
     r: 1 - expint::gammainc(df / 2, x / 2) / gamma(df / 2)
   quantile:
     tex: null
@@ -53,7 +53,7 @@ facts:
     r: 12 / df
   entropy:
     tex: '\tfrac{\nu}{2} + \log\left\{ 2\,\Gamma(\tfrac{\nu}{2}) \right\} + (1 - \tfrac{\nu}{2})\,\psi(\tfrac{\nu}{2})'
-    note: 'where $\psi$ is the digamma function'
+    note: 'where $\psi$ is the [digamma function](special-functions.qmd#digamma)'
     r: df / 2 + log(2 * gamma(df / 2)) + (1 - df / 2) * digamma(df / 2)
   moment:
     tex: '\dfrac{2^r\,\Gamma(\nu/2 + r)}{\Gamma(\nu/2)}'

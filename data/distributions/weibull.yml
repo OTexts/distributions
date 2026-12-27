@@ -59,7 +59,7 @@ facts:
     r: (gamma(1 + 4 / shape) - 4 * gamma(1 + 1 / shape) * gamma(1 + 3 / shape) + 6 * gamma(1 + 1 / shape)^2 * gamma(1 + 2 / shape) - 3 * gamma(1 + 1 / shape)^4) / (gamma(1 + 2 / shape) - gamma(1 + 1 / shape)^2)^2 - 3
   entropy:
     tex: '\gamma(1 - 1/\alpha) + \log(\sigma/\alpha) + 1'
-    note: 'where $\gamma \approx 0.5772$ is Euler''s constant'
+    note: 'where $\gamma \approx 0.5772$ is [Euler''s constant](special-functions.qmd#euler)'
     r: -digamma(1) * (1 - 1 / shape) + log(scale / shape) + 1
   moment:
     tex: '\sigma^r\,\Gamma(1 + r/\alpha)'

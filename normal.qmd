@@ -331,7 +331,7 @@ The standard deviation $s$ is slightly biased, with mean
 $$
   \sigma\sqrt{\frac{2}{n - 1}}\,\frac{\Gamma(n/2)}{\Gamma\{(n - 1)/2\}},
 $$
-where $\Gamma$ is the [gamma function](special-functions.qmd).
+where $\Gamma$ is the [gamma function](special-functions.qmd#gamma).
 For example, the mean is $0.940\sigma$ when $n = 5$, and $0.973\sigma$ when $n = 10$.
 
 The [Fisher information](estimation.qmd#fisher-information) matrix for $(\mu, \sigma)$ from one observation is diagonal, with elements $1/\sigma^2$ and $2/\sigma^2$.
@@ -439,7 +439,7 @@ The fit is close, but other body measurements can be noticeably skewed, especial
   $\text{N}(10, 4)$ is `dist_normal(10, 2)`.
 - [**Numerical care.**]{#numerical-care} For $x$ more than about 8 standard deviations above the mean, `1 - cdf(dist, x)` is rounded to zero.
   By symmetry, the probability of a value above $x$ is the same as `cdf(dist, 2 * mu - x)`, which is accurate much further into the tail.
-- **Error function.** Some books and software use the error function, $\text{erf}(z) = \frac{2}{\sqrt{\pi}}\int_0^z e^{-t^2}\,dt$, in place of $\Phi(z) = \frac12\{1 + \text{erf}(z/\sqrt{2})\}$.
+- **Error function.** Some books and software use the [error function](special-functions.qmd#error-function), $\text{erf}(z) = \frac{2}{\sqrt{\pi}}\int_0^z e^{-t^2}\,dt$, in place of $\Phi(z) = \frac12\{1 + \text{erf}(z/\sqrt{2})\}$.
 - **Outliers.** The sample mean and standard deviation are strongly affected by outliers.
   For data with occasional extreme values, a [Student's *t* distribution](student-t.qmd) often fits better.
 - **Checking.** Methods for assessing whether data are Normal are described in [Choosing and checking](choosing.qmd).

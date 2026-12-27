@@ -248,7 +248,7 @@ $$
 which is positive unless $V$ is constant.
 
 [**Horseshoe distribution.**]{#horseshoe} If $\Lambda = \lvert Y\rvert$, where $Y \sim \text{Cauchy}(0, 1)$, and $X \sim \text{N}(0, \lambda^2\tau^2)$ given $\Lambda = \lambda$, then $X$ has a **horseshoe distribution** with scale $\tau > 0$ [@CarvalhoPolsonScott2009].
-The density can be written with an exponential integral:
+The density can be written with an [exponential integral](special-functions.qmd#exponential-integral):
 $$
   f(x) = \frac{e^z}{\tau\sqrt{2\pi^3}} \int_1^\infty \frac{e^{-zt}}{t}\,dt,
 $$

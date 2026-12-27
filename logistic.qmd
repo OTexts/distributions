@@ -250,8 +250,8 @@ $$
   f(z) = \frac{1}{\text{B}(\alpha, \beta)}\,
          \frac{e^{-\beta z}}{(1 + e^{-z})^{\alpha + \beta}},
 $$
-where $\text{B}$ is the [beta function](special-functions.qmd).
-The mean is $\psi(\alpha) - \psi(\beta)$ and the variance is $\psi'(\alpha) + \psi'(\beta)$, where $\psi$ is the digamma function and $\psi'$ the trigamma function.
+where $\text{B}$ is the [beta function](special-functions.qmd#beta).
+The mean is $\psi(\alpha) - \psi(\beta)$ and the variance is $\psi'(\alpha) + \psi'(\beta)$, where $\psi$ is the [digamma function](special-functions.qmd#digamma) and $\psi'$ the trigamma function.
 The shape $\alpha$ controls the left tail and $\beta$ the right tail, with larger values giving lighter tails, as in @fig-generalised-logistic.
 In samples of size $n$ from $\text{Logistic}(0, 1)$, the $r$th smallest value has this distribution with $\alpha = r$ and $\beta = n - r + 1$.
 

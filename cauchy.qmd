@@ -256,7 +256,7 @@ The density is
 $$
   \frac{\text{Re}\{w(z)\}}{\delta\sqrt{2\pi}}, \qquad z = \frac{x - \mu + i\sigma}{\delta\sqrt{2}},
 $$
-where $\text{Re}$ is the real part, $w(z) = e^{-z^2}\text{erfc}(-iz)$ is the Faddeeva function, and $\text{erfc}$ is the complementary error function.
+where $\text{Re}$ is the real part, $w(z) = e^{-z^2}\text{erfc}(-iz)$ is the Faddeeva function, and $\text{erfc}$ is the [complementary error function](special-functions.qmd#error-function).
 The characteristic function is $\exp(i\mu t - \sigma\lvert t\rvert - \delta^2t^2/2)$.
 Like the Cauchy distribution, the Voigt has no mean.
 SciPy provides the density with $\mu = 0$ as `scipy.special.voigt_profile(x, sigma, gamma)`, where `sigma` is $\delta$ and `gamma` is $\sigma$.

@@ -31,7 +31,7 @@ facts:
     r: rate^shape / gamma(shape) * x^(shape - 1) * exp(-rate * x)
   cdf:
     tex: 'F(x) = \dfrac{\gamma(\alpha, \beta x)}{\Gamma(\alpha)}'
-    note: 'where $\gamma(a, z) = \int_0^z t^{a-1}e^{-t}\,dt$ is the lower incomplete gamma function'
+    note: 'where $\gamma(a, z) = \int_0^z t^{a-1}e^{-t}\,dt$ is the [lower incomplete gamma function](special-functions.qmd#incomplete-gamma)'
     r: expint::gammainc(shape, 0) / gamma(shape) - expint::gammainc(shape, rate * x) / gamma(shape)
   quantile:
     tex: null
@@ -58,7 +58,7 @@ facts:
     r: 6 / shape
   entropy:
     tex: '\alpha - \log\beta + \log\Gamma(\alpha) + (1 - \alpha)\psi(\alpha)'
-    note: 'where $\psi$ is the digamma function'
+    note: 'where $\psi$ is the [digamma function](special-functions.qmd#digamma)'
     r: shape - log(rate) + lgamma(shape) + (1 - shape) * digamma(shape)
   moment:
     tex: '\dfrac{\Gamma(\alpha + r)}{\beta^r\,\Gamma(\alpha)}'

@@ -32,7 +32,7 @@ facts:
     r: x^(shape1 - 1) * (1 - x)^(shape2 - 1) * gamma(shape1 + shape2) / (gamma(shape1) * gamma(shape2))
   cdf:
     tex: 'F(x) = I_x(\alpha, \beta)'
-    note: 'where $I_x(\alpha, \beta) = \frac{1}{\text{B}(\alpha, \beta)}\int_0^x t^{\alpha-1}(1 - t)^{\beta-1}\,dt$ is the regularised incomplete beta function'
+    note: 'where $I_x(\alpha, \beta) = \frac{1}{\text{B}(\alpha, \beta)}\int_0^x t^{\alpha-1}(1 - t)^{\beta-1}\,dt$ is the [regularised incomplete beta function](special-functions.qmd#incomplete-beta)'
     # The substitution t = u^2 removes any singularity at zero
     r: sapply(x, \(z) quad(\(u) 2 * u^(2 * shape1 - 1) * (1 - u^2)^(shape2 - 1), 0, sqrt(z))) / beta(shape1, shape2)
   quantile:
@@ -60,7 +60,7 @@ facts:
     r: 6 * ((shape1 - shape2)^2 * (shape1 + shape2 + 1) - shape1 * shape2 * (shape1 + shape2 + 2)) / (shape1 * shape2 * (shape1 + shape2 + 2) * (shape1 + shape2 + 3))
   entropy:
     tex: '\log\text{B}(\alpha, \beta) - (\alpha - 1)\psi(\alpha) - (\beta - 1)\psi(\beta) + (\alpha + \beta - 2)\psi(\alpha + \beta)'
-    note: 'where $\psi$ is the digamma function'
+    note: 'where $\psi$ is the [digamma function](special-functions.qmd#digamma)'
     r: lbeta(shape1, shape2) - (shape1 - 1) * digamma(shape1) - (shape2 - 1) * digamma(shape2) + (shape1 + shape2 - 2) * digamma(shape1 + shape2)
   moment:
     tex: '\dfrac{\text{B}(\alpha + r, \beta)}{\text{B}(\alpha, \beta)}'
@@ -70,7 +70,7 @@ facts:
     tex: null
   mgf:
     tex: 'M(t) = {}_1F_1(\alpha; \alpha + \beta; t)'
-    note: 'where ${}_1F_1(a; b; z) = \sum_{k=0}^\infty \dfrac{\Gamma(a + k)\Gamma(b)}{\Gamma(a)\Gamma(b + k)}\dfrac{z^k}{k!}$ is the confluent hypergeometric function'
+    note: 'where ${}_1F_1(a; b; z) = \sum_{k=0}^\infty \dfrac{\Gamma(a + k)\Gamma(b)}{\Gamma(a)\Gamma(b + k)}\dfrac{z^k}{k!}$ is the [confluent hypergeometric function](special-functions.qmd#hypergeometric)'
     r: sum(exp(lgamma(shape1 + 0:100) + lgamma(shape1 + shape2) - lgamma(shape1) - lgamma(shape1 + shape2 + 0:100) - lfactorial(0:100)) * t^(0:100))
     r_t: 1.5
   cf:

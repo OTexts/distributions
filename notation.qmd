@@ -106,21 +106,23 @@ In addition, $\text{Beta}'(\alpha, \beta)$ is the [Beta prime distribution](beta
 
 ## Special functions {#special-functions}
 
-More details are in [Special functions](special-functions.qmd).
+More details are in [Special functions](special-functions.qmd), including how to calculate each one in R.
 
 | Symbol                                 | Function                                                                                        |
 | :------------------------ | :------------------------------------------------ |
-| $\Gamma(a)$                            | [Gamma function](special-functions.qmd)                                                         |
-| $\gamma(a, z)$, $\Gamma(a, z)$         | [Lower and upper incomplete gamma functions](gamma.qmd#key-facts)                               |
-| $\psi(a)$, $\psi'(a)$                  | [Digamma and trigamma functions](gamma.qmd#properties)                                          |
-| $\text{B}(a, b)$                       | [Beta function](beta.qmd#key-facts)                                                             |
-| $I_z(a, b)$                            | [Regularised incomplete beta function](beta.qmd#key-facts)                                      |
+| $\Gamma(a)$                            | [Gamma function](special-functions.qmd#gamma)                                                   |
+| $\gamma(a, z)$, $\Gamma(a, z)$         | [Lower and upper incomplete gamma functions](special-functions.qmd#incomplete-gamma)            |
+| $\psi(a)$, $\psi'(a)$                  | [Digamma and trigamma functions](special-functions.qmd#digamma)                                 |
+| $\text{B}(a, b)$                       | [Beta function](special-functions.qmd#beta)                                                     |
+| $I_z(a, b)$                            | [Regularised incomplete beta function](special-functions.qmd#incomplete-beta)                   |
 | $\phi(z)$, $\Phi(z)$                   | Density and cdf of the [standard Normal distribution](normal.qmd)                               |
-| $\text{erf}(z)$                        | [Error function](normal.qmd#notes)                                                              |
-| $K_\nu(z)$                             | [Modified Bessel function of the second kind](student-t.qmd#key-facts)                          |
-| ${}_1F_1(a; b; z)$                     | [Confluent hypergeometric function](beta.qmd#key-facts)                                         |
-| $S(r, k)$                              | [Stirling number of the second kind](poisson.qmd#stirling)                                      |
-| $B_r$                                  | [Bernoulli number](uniform.qmd#key-facts)                                                       |
+| $\text{erf}(z)$, $\text{erfc}(z)$      | [Error function, and complementary error function](special-functions.qmd#error-function)        |
+| $K_\nu(z)$, $I_\nu(z)$                 | [Modified Bessel functions of the second and first kinds](special-functions.qmd#bessel)         |
+| $E_1(z)$                               | [Exponential integral](special-functions.qmd#exponential-integral)                              |
+| ${}_1F_1(a; b; z)$, $U(a, b, z)$       | [Confluent hypergeometric functions](special-functions.qmd#hypergeometric)                      |
+| $\zeta(r)$                             | [Riemann zeta function](special-functions.qmd#zeta)                                             |
+| $S(r, k)$                              | [Stirling number of the second kind](special-functions.qmd#stirling)                            |
+| $B_r$                                  | [Bernoulli number](special-functions.qmd#bernoulli)                                             |
 
 ## Operators and constants {#operators}
 
@@ -128,14 +130,14 @@ More details are in [Special functions](special-functions.qmd).
 | :------------------------ | :------------------------------------------------ |
 | $\log x$                               | Natural logarithm                                                                               |
 | $\exp(x)$                              | Exponential function, $e^x$                                                                     |
-| $\binom{n}{x}$                         | Binomial coefficient, $n!/\{x!\,(n - x)!\}$ for integers $0 \le x \le n$                        |
+| $\binom{n}{x}$                         | [Binomial coefficient](special-functions.qmd#binomial-coefficient), $n!/\{x!\,(n - x)!\}$ for integers $0 \le x \le n$ |
 | $\lfloor x \rfloor$, $\lceil x \rceil$ | Largest integer at most $x$, and smallest integer at least $x$                                  |
 | $[a, b)$                               | Interval from $a$ to $b$. A square bracket includes the limit, and a round bracket does not     |
 | $\approx$                              | Is approximately equal to                                                                       |
 | $\propto$                              | Is proportional to                                                                              |
 | $\to$                                  | [Converges to](families.qmd#limits), or tends to                                                |
 | $i$                                    | $\sqrt{-1}$ in a characteristic function, and otherwise an index                                |
-| $\gamma$                               | [Euler's constant](weibull.qmd#properties), about 0.5772                                        |
+| $\gamma$                               | [Euler's constant](special-functions.qmd#euler), about 0.5772                                  |
 
 ## Letters for parameters {#letters}
 

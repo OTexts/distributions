@@ -402,7 +402,7 @@ When $\nu$ is unknown, the maximum likelihood estimate from independent observat
 $$
   \psi(\hat\nu/2) = \frac{1}{n}\sum_{i=1}^n \log(x_i/2),
 $$
-where $\psi$ is the digamma function.
+where $\psi$ is the [digamma function](special-functions.qmd#digamma).
 The variance of $\hat\nu$ is approximately $4/\{n\psi'(\nu/2)\}$ in [large samples](estimation.qmd#fisher-information).
 The sample mean is a simpler unbiased estimator of $\nu$, but its variance, $2\nu/n$, is always larger.
 If the data are a Chi-squared variable multiplied by an unknown constant, fit a [Gamma distribution](gamma.qmd#maximum-likelihood).

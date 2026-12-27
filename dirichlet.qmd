@@ -268,7 +268,7 @@ $$
   \end{aligned}
 $$
 
-**Logarithms.** The mean of $\log X_i$ is $\psi(\alpha_i) - \psi(\alpha_0)$, where $\psi$ is the digamma function.
+**Logarithms.** The mean of $\log X_i$ is $\psi(\alpha_i) - \psi(\alpha_0)$, where $\psi$ is the [digamma function](special-functions.qmd#digamma).
 The log ratio of two parts, $\log(X_i/X_j)$, has mean $\psi(\alpha_i) - \psi(\alpha_j)$ and variance $\psi'(\alpha_i) + \psi'(\alpha_j)$.
 
 **Exponential family.** The Dirichlet distribution is a member of the [exponential family](families.qmd#exponential-family), with natural parameters $\alpha_1,\dots,\alpha_k$ and sufficient statistics $\log x_1,\dots,\log x_k$.

@@ -62,7 +62,7 @@ facts:
     r: log(scale) + 2
   moment:
     tex: '\displaystyle\sum_{k=0}^{\lfloor r/2 \rfloor} \binom{r}{2k}\,\mu^{r-2k}(\pi\sigma)^{2k}\,\lvert(2^{2k} - 2)B_{2k}\rvert'
-    note: 'for $r = 1, 2, \dots$, where $B_0 = 1$, $B_2 = \frac16$, $B_4 = -\frac1{30}, \dots$ are Bernoulli numbers'
+    note: 'for $r = 1, 2, \dots$, where $B_0 = 1$, $B_2 = \frac16$, $B_4 = -\frac1{30}, \dots$ are [Bernoulli numbers](special-functions.qmd#bernoulli)'
     r: sum(sapply(0:floor(r / 2), \(k) choose(r, 2 * k) * location^(r - 2 * k) * (pi * scale)^(2 * k) * abs((2^(2 * k) - 2) * c(1, 1 / 6, -1 / 30)[k + 1])))
   cumulant:
     tex: '\mu \text{ if } r = 1,\quad \dfrac{(2\pi\sigma)^r\,\lvert B_r\rvert}{r} \text{ if } r \text{ is even},\quad 0 \text{ if } r = 3, 5, \dots'

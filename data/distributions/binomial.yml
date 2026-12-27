@@ -32,7 +32,7 @@ facts:
   cdf:
     tex: 'F(x) = \displaystyle\sum_{k=0}^{\lfloor x \rfloor}\dbinom{n}{k}p^k(1 - p)^{n-k} = I_{1-p}(n - \lfloor x \rfloor, \lfloor x \rfloor + 1)'
     when: '0 \le x < n'
-    note: 'where $I_z(a, b)$ is the regularised incomplete beta function'
+    note: 'where $I_z(a, b)$ is the [regularised incomplete beta function](special-functions.qmd#incomplete-beta)'
     r: ifelse(x >= size, 1, pbeta(1 - prob, pmax(size - floor(x), 1e-10), floor(x) + 1))
   quantile:
     tex: null

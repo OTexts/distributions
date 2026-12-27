@@ -548,5 +548,5 @@ Mixing counts with different means gives a variance larger than the mean.
 - [**Law of small numbers.**]{#small-numbers} The name comes from the title of a book by @Bortkiewicz1898, which includes the data on [horse kicks](#prussian-army) used above.
   He was describing a different result: short series of counts with unequal Poisson means tend to look like a sample from a single Poisson distribution [@UnwinVenables2025].
 - [**Stirling numbers.**]{#stirling} The Stirling numbers in the formula for the moments are named after James Stirling (1692–1770), a Scottish mathematician who introduced them in 1730.
-  The number of the second kind, $S(r, k)$, is the number of ways to divide $r$ objects into $k$ groups that are not empty.
+  The [number of the second kind](special-functions.qmd#stirling), $S(r, k)$, is the number of ways to divide $r$ objects into $k$ groups that are not empty.
 - **Further reading.** @JohnsonKempKotz2005 give a comprehensive account.

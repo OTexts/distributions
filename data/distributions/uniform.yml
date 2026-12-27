@@ -66,7 +66,7 @@ facts:
   cumulant:
     tex: '\dfrac{B_r}{r}(b - a)^r'
     when: 'r \ge 2'
-    note: 'where $B_r$ is a Bernoulli number ($B_2 = \frac16$, $B_4 = -\frac{1}{30}$, and $B_r = 0$ for odd $r \ge 3$)'
+    note: 'where $B_r$ is a [Bernoulli number](special-functions.qmd#bernoulli) ($B_2 = \frac16$, $B_4 = -\frac{1}{30}$, and $B_r = 0$ for odd $r \ge 3$)'
     r: if (r == 1) (min + max) / 2 else c(NA, 1 / 6, 0, -1 / 30)[r] / r * (max - min)^r
   mgf:
     tex: 'M(t) = \dfrac{e^{tb} - e^{ta}}{t(b - a)}'

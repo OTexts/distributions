@@ -46,13 +46,13 @@ facts:
     text: '[Multivariate *t*](#conditionals), with more degrees of freedom'
   entropy:
     tex: '\begin{aligned} & \log\left\{ (\nu\pi)^{k/2}\lvert\boldsymbol{\Sigma}\rvert^{1/2}\,\Gamma(\tfrac{\nu}{2})/\Gamma(\tfrac{\nu + k}{2}) \right\} \\ & \quad + \tfrac12(\nu + k)\left\{ \psi(\tfrac{\nu + k}{2}) - \psi(\tfrac{\nu}{2}) \right\} \end{aligned}'
-    note: 'where $\psi$ is the digamma function'
+    note: 'where $\psi$ is the [digamma function](special-functions.qmd#digamma)'
     r: with(list(k = length(mu)), log(sqrt(det(df * pi * sigma)) * gamma(df / 2) / gamma((df + k) / 2)) + (df + k) / 2 * (digamma((df + k) / 2) - digamma(df / 2)))
   mgf:
     text: 'Does not exist. $\text{E}[e^{\boldsymbol{t}^\top\boldsymbol{X}}]$ is infinite for all $\boldsymbol{t} \ne \boldsymbol{0}$'
   cf:
     tex: '\varphi(\boldsymbol{t}) = e^{i\boldsymbol{\mu}^\top\boldsymbol{t}}\,\dfrac{2^{1 - \nu/2}}{\Gamma(\nu/2)}\,s^{\nu/2}K_{\nu/2}(s)'
-    note: 'for $\boldsymbol{t} \ne \boldsymbol{0}$, where $s = \sqrt{\nu\,\boldsymbol{t}^\top\boldsymbol{\Sigma}\boldsymbol{t}}$ and $K$ is the modified Bessel function of the second kind'
+    note: 'for $\boldsymbol{t} \ne \boldsymbol{0}$, where $s = \sqrt{\nu\,\boldsymbol{t}^\top\boldsymbol{\Sigma}\boldsymbol{t}}$ and $K$ is the [modified Bessel function of the second kind](special-functions.qmd#bessel)'
     r: with(list(s = sqrt(df * sum(t * sigma %*% t))), exp(1i * sum(mu * t)) * 2^(1 - df / 2) / gamma(df / 2) * s^(df / 2) * besselK(s, df / 2))
     # The sum over a grid converges slowly for heavy tails, which are tested
     # in test-multivariate-t.R

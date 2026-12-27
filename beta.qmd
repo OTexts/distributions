@@ -239,7 +239,7 @@ hilo(posterior, 95)
 The approximation to the median in the table above is also due to @Kerman2011.
 The relative error is less than 4% when both shapes are at least 1, and less than 1% when both are at least 2.
 
-**Logarithms.** The means of the logarithms involve the digamma function $\psi$:
+**Logarithms.** The means of the logarithms involve the [digamma function](special-functions.qmd#digamma) $\psi$:
 $$
   \text{E}[\log X] = \psi(\alpha) - \psi(\alpha + \beta)
   \qquad\text{and}\qquad

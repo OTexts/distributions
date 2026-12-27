@@ -87,7 +87,7 @@ facts:
     r_when: df > 4
   entropy:
     tex: '\tfrac12(\nu + 1)\left\{ \psi\left( \tfrac{\nu + 1}{2} \right) - \psi\left( \tfrac{\nu}{2} \right) \right\} + \log\left\{ \sigma\sqrt{\nu}\,\text{B}(\tfrac{\nu}{2}, \tfrac12) \right\}'
-    note: 'where $\psi$ is the digamma function'
+    note: 'where $\psi$ is the [digamma function](special-functions.qmd#digamma)'
     r: (df + 1) / 2 * (digamma((df + 1) / 2) - digamma(df / 2)) + log(sigma * sqrt(df) * beta(df / 2, 1 / 2))
   moment:
     tex: '\displaystyle\sum_{k=0}^{\lfloor r/2 \rfloor} \binom{r}{2k}\mu^{r-2k}\sigma^{2k}\nu^k \prod_{j=1}^k \dfrac{2j - 1}{\nu - 2j}'
@@ -101,7 +101,7 @@ facts:
     text: 'Does not exist. $\text{E}[e^{tX}]$ is infinite for all $t \ne 0$'
   cf:
     tex: '\varphi(t) = e^{i\mu t}\,\dfrac{2^{1 - \nu/2}}{\Gamma(\nu/2)}\,s^{\nu/2}K_{\nu/2}(s)'
-    note: 'for $t \ne 0$, where $s = \sigma\sqrt{\nu}\,\lvert t\rvert$ and $K$ is the modified Bessel function of the second kind'
+    note: 'for $t \ne 0$, where $s = \sigma\sqrt{\nu}\,\lvert t\rvert$ and $K$ is the [modified Bessel function of the second kind](special-functions.qmd#bessel)'
     r: exp(1i * mu * t) * 2^(1 - df / 2) / gamma(df / 2) * (sigma * sqrt(df) * abs(t))^(df / 2) * besselK(sigma * sqrt(df) * abs(t), df / 2)
     r_t: 0.7
 related:

@@ -287,7 +287,7 @@ The distribution is infinitely divisible for every $\nu$ [@Grosswald1976].
 This form is used for simulation and for [estimating](#maximum-likelihood) $\mu$ and $\sigma$.
 
 **Maximum entropy.** Of all distributions on the real line with the same value of $\text{E}[\log\{1 + (X - \mu)^2/(\nu\sigma^2)\}]$, the $t_\nu(\mu, \sigma^2)$ distribution has the largest entropy.
-The expected value is $\psi(\frac{\nu+1}{2}) - \psi(\frac{\nu}{2})$, where $\psi$ is the digamma function.
+The expected value is $\psi(\frac{\nu+1}{2}) - \psi(\frac{\nu}{2})$, where $\psi$ is the [digamma function](special-functions.qmd#digamma).
 
 ## Noncentral and generalised versions {#variations}
 
