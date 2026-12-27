@@ -7,8 +7,9 @@
 **/*.quarto_ipynb
 .Rhistory
 .RData
-.claude/settings.local.json
+.claude/
 /tasks/
+/references/
 
 # rig rvenv start
 # rig: commit rproj.lock: yes
