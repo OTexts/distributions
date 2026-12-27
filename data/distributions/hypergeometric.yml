@@ -1,0 +1,165 @@
+# See README.md in this folder for the fields
+
+name: Hypergeometric
+title: Hypergeometric distribution
+part: Univariate discrete
+constructor: dist_hypergeometric
+notation: '\text{Hypergeometric}(m, n, k)'
+parameters:
+  - name: m
+    symbol: 'm'
+    label: 'm'
+    title: Successes
+    domain: 'm \in \{1, 2, \dots\}'
+    type: count
+    range: [1, 50]
+    step: 1
+    default: 15
+  - name: 'n'
+    symbol: 'n'
+    label: 'n'
+    title: Failures
+    domain: 'n \in \{1, 2, \dots\}'
+    type: count
+    range: [1, 50]
+    step: 1
+    default: 25
+  - name: k
+    symbol: 'k'
+    label: 'k'
+    title: Sample size
+    domain: 'k \in \{1, 2, \dots, m + n\}'
+    type: count
+    range: [1, 100]
+    step: 1
+    default: 10
+valid: k <= m + n
+support:
+  tex: 'x \in \{\max(0, k - n), \dots, \min(k, m)\}'
+facts:
+  mass:
+    tex: 'f(x) = \left. \dbinom{m}{x}\dbinom{n}{k - x} \middle/ \dbinom{N}{k} \right.'
+    note: 'where $N = m + n$ is the size of the population'
+    r: choose(m, x) * choose(n, k - x) / choose(m + n, k)
+  cdf:
+    tex: 'F(x) = \displaystyle\sum_{j=0}^{\lfloor x \rfloor} f(j)'
+    when: 'x \ge 0'
+    note: 'where $f(j) = 0$ if $j$ is outside the support'
+    r: sapply(floor(x), \(q) sum(choose(m, 0:q) * choose(n, k - 0:q))) / choose(m + n, k)
+  quantile:
+    tex: null
+  mean:
+    tex: '\dfrac{km}{N}'
+    r: k * m / (m + n)
+  median:
+    tex: null
+    note: 'but it is $\lfloor km/N \rfloor$ or $\lceil km/N \rceil$ [@CooperEllis2010]'
+  mode:
+    tex: '\left\lfloor \dfrac{(m + 1)(k + 1)}{N + 2} \right\rfloor'
+    note: 'If $(m + 1)(k + 1)/(N + 2)$ is an integer, the integer below it is also a mode.'
+    r: floor((m + 1) * (k + 1) / (m + n + 2))
+  variance:
+    tex: '\sigma^2 = \dfrac{kmn(N - k)}{N^2(N - 1)}'
+    r: k * m * n * (m + n - k) / ((m + n)^2 * (m + n - 1))
+  skewness:
+    tex: '\dfrac{(n - m)(N - 2k)}{N(N - 2)\sigma}'
+    when: 'k < N \text{ and } N > 2'
+    r_when: k < m + n && m + n > 2
+    r: |-
+      N <- m + n
+      (n - m) * (N - 2 * k) / (N * (N - 2) * sqrt(k * m * n * (N - k) / (N^2 * (N - 1))))
+  kurtosis:
+    tex: '\dfrac{\{N(N + 1) - 6mn - 6k(N - k)\}/\sigma^2 + 6(5N - 6)}{(N - 2)(N - 3)}'
+    when: 'k < N \text{ and } N > 3'
+    r_when: k < m + n && m + n > 3
+    note: 'If $k < N$ and $N$ is 2 or 3, it is $1/\sigma^2 - 6$.'
+    r: |-
+      N <- m + n
+      v <- k * m * n * (N - k) / (N^2 * (N - 1))
+      ((N * (N + 1) - 6 * m * n - 6 * k * (N - k)) / v + 6 * (5 * N - 6)) / ((N - 2) * (N - 3))
+  entropy:
+    tex: null
+    note: 'but approximately $\tfrac12\log(2\pi e\sigma^2)$ for large $\sigma^2$'
+  moment:
+    tex: '\displaystyle\sum_{j=0}^{\min(r, m, k)} S(r, j)\,j!\,\left. \dbinom{m}{j}\dbinom{k}{j} \middle/ \dbinom{N}{j} \right.'
+    note: 'for $r = 1, 2, \dots$, where $S(r, j)$ is a [Stirling number of the second kind](poisson.qmd#stirling)'
+    r: sum(sapply(0:min(r, m, k), \(j) sum((-1)^(j - 0:j) * choose(j, 0:j) * (0:j)^r) * choose(m, j) * choose(k, j) / choose(m + n, j)))
+  cumulant:
+    tex: null
+  mgf:
+    tex: 'M(t) = G(e^t)'
+    note: 'where $G$ is the probability generating function'
+    r: |-
+      j <- 0:min(m, k)
+      sum(choose(m, j) * choose(k, j) / choose(m + n, j) * (exp(t) - 1)^j)
+    r_t: 0.3
+  cf:
+    tex: '\varphi(t) = G(e^{it})'
+    r: |-
+      j <- 0:min(m, k)
+      sum(choose(m, j) * choose(k, j) / choose(m + n, j) * (exp(1i * t) - 1)^j)
+    r_t: 0.7
+  pgf:
+    tex: 'G(s) = \displaystyle\sum_{j=0}^{\min(m, k)} \left. \dbinom{m}{j}\dbinom{k}{j} \middle/ \dbinom{N}{j} \right. (s - 1)^j'
+    r: |-
+      j <- 0:min(m, k)
+      sum(choose(m, j) * choose(k, j) / choose(m + n, j) * (s - 1)^j)
+    r_s: 0.6
+related:
+  - to: hypergeometric
+    type: Interchange
+    text: 'If $k < N$, then $X \sim \text{Hypergeometric}(k, N - k, m)$.'
+    lhs: dens1(X, x)
+    rhs: dens1(dist_hypergeometric(k, m + n - k, m), x)
+  - to: hypergeometric
+    type: Reflection
+    text: '$k - X \sim \text{Hypergeometric}(n, m, k)$. If $k < N$, then $m - X \sim \text{Hypergeometric}(m, n, N - k)$.'
+    lhs: c(dens1(X, x), dens1(X, x))
+    rhs: c(dens1(dist_hypergeometric(n, m, k), k - x), dens1(dist_hypergeometric(m, n, m + n - k), m - x))
+  - to: bernoulli
+    type: Special case
+    text: '$\text{Hypergeometric}(m, n, 1)$ is $\text{Bernoulli}(m/N)$.'
+    lhs: dens1(dist_hypergeometric(m, n, 1), 0:1)
+    rhs: dens1(dist_bernoulli(m / (m + n)), 0:1)
+  - to: binomial
+    type: Conditional
+    text: 'If $Y_1 \sim \text{Binomial}(m, p)$ and $Y_2 \sim \text{Binomial}(n, p)$ are independent, with $0 < p < 1$, then $Y_1 \mid Y_1 + Y_2 = k \sim \text{Hypergeometric}(m, n, k)$.'
+    lhs: dens1(dist_binomial(m, 0.3), x) * dens1(dist_binomial(n, 0.3), k - x) / dens1(dist_binomial(m + n, 0.3), k)
+    rhs: dens1(X, x)
+  - to: binomial
+    type: Mixture
+    text: 'If $W \sim \text{Binomial}(N, p)$, and $Y$ is the number of successes in a sample of size $k$ from $W$ successes and $N - W$ failures, then $Y \sim \text{Binomial}(k, p)$.'
+    lhs: sapply(0:k, \(y) sum(stats::dbinom(0:(m + n), m + n, 0.3) * stats::dhyper(y, 0:(m + n), (m + n):0, k)))
+    rhs: dens1(dist_binomial(k, 0.3), 0:k)
+  - to: binomial
+    type: Limit
+    text: 'As $N \to \infty$ with $m/N \to p$ and $k$ fixed, the distribution of $X$ converges to $\text{Binomial}(k, p)$.'
+    lhs: cdf1(dist_hypergeometric(m * 1e7, n * 1e7, k), 0:k)
+    rhs: cdf1(dist_binomial(k, m / (m + n)), 0:k)
+  - to: poisson
+    type: Limit
+    text: 'As $N \to \infty$ with $m/N \to 0$, $k/N \to 0$ and $km/N \to \lambda$, the distribution of $X$ converges to $\text{Poisson}(\lambda)$.'
+    # With lambda = m / 10
+    lhs: cdf1(dist_hypergeometric(m * 1e4, 1e9 - m * 1e4, 1e4), 0:5)
+    rhs: cdf1(dist_poisson(m / 10), 0:5)
+    tolerance: 1.0e-4
+  - to: normal
+    type: Limit
+    text: 'As $\sigma^2 \to \infty$, $(X - km/N)/\sigma$ converges to $\text{N}(0, 1)$.'
+    lhs: cdf1(dist_hypergeometric(m * 1e7, n * 1e7, 1e7), 1e7 * m / (m + n) + qnorm(p) * sqrt(1e7 * m * n * (m + n - 1) / (m + n)^3))
+    rhs: p
+    tolerance: 1.0e-3
+  - to: multivariate-hypergeometric
+    name: Multivariate Hypergeometric
+    type: Special case
+    text: '$(X, k - X)$ has a Multivariate Hypergeometric distribution, with $k$ items sampled from groups of sizes $m$ and $n$.'
+    # The probabilities for two groups
+    lhs: dens1(X, x)
+    rhs: choose(m, x) * choose(n, k - x) / choose(m + n, k)
+tests:
+  - {m: 5, 'n': 7, k: 4}
+  - {m: 15, 'n': 25, k: 10}
+  - {m: 8, 'n': 3, k: 9}
+  - {m: 3, 'n': 3, k: 3}
+  - {m: 1, 'n': 2, k: 2}
+  - {m: 2, 'n': 4, k: 6}

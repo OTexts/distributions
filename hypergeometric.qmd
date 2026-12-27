@@ -1,3 +1,441 @@
 # Hypergeometric distribution {#sec-hypergeometric .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("hypergeometric"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Hypergeometric distribution describes the number of successes in a random sample taken *without replacement* from a finite population, such as the number of spades in a hand of 13 cards, or the number of defective items in a sample from a batch.
+It is the basis of [Fisher's exact test](#exact-test) for a $2 \times 2$ table.
+We refer to a Hypergeometric distribution with $m$ successes and $n$ failures in the population, and a sample of size $k$, as $\text{Hypergeometric}(m, n, k)$.
+The size of the population is $N = m + n$.
+
+## Probability mass function
+
+@fig-hypergeometric-mass shows the probability of each number of successes in the sample.
+
+```{r}
+#| label: mass-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+m <- 15
+n <- 25
+k <- 10
+dist <- dist_hypergeometric(m, n, k)
+mass <- data.frame(x = max(0, k - n):min(k, m))
+mass$probability <- density(dist, mass$x)[[1]]
+modes <- mass$x[dplyr::near(mass$probability, max(mass$probability))]
+averages <- data.frame(
+  name = c("Mean", "Median", rep("Mode", length(modes))),
+  x = c(mean(dist), median(dist), modes),
+  y = -c(0.05, 0.1, rep(0.15, length(modes))) * max(mass$probability)
+)
+ggplot(mass, aes(x)) +
+  geom_segment(
+    aes(xend = x, y = 0, yend = probability),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_point(aes(y = probability), colour = "#0072B2", size = 2) +
+  geom_point(aes(y = y, colour = name), data = averages, size = 2.5) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  labs(x = "x", y = "Probability f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, hypergeometricLimit} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-hypergeometric-mass
+//| echo: false
+//| fig-cap: "Probability mass function of the Hypergeometric distribution, with its mean, median and mode marked below the axis."
+
+explorer({Plot, Inputs}, spec)
+```
+
+- The number of **successes** $m$ and the number of **failures** $n$ describe the population.
+  The distribution is symmetric if $m = n$, or if exactly half of the population is sampled.
+- The **sample size** $k$ cannot be larger than $N$.
+  The variance is largest when $k$ is as close as possible to $N/2$, and zero when $k = N$, because the sample is then the whole population.
+- If $k > n$, there must be at least $k - n$ successes in the sample, so small counts are impossible.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("hypergeometric")
+```
+:::
+
+## Using distributional
+
+Create a Hypergeometric distribution with `dist_hypergeometric()`.
+
+```{r}
+#| label: create
+
+dist_hypergeometric(m = 15, n = 25, k = 10)
+density(dist_hypergeometric(m = 15, n = 25, k = 10), 0:3)
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_hypergeometric(m = 15, n = 25, k = 10)
+variance(dist)
+cdf(dist, 4)
+quantile(dist, p = c(0.25, 0.5, 0.75))
+generate(dist, 10)
+```
+
+## Parameterisations
+
+Many books use the size of the population $N$ in place of the number of failures, which is then $N - m$.
+Software differs in this choice, and in the order and names of the arguments: `n` is the number of failures in R, but the number of successes in SciPy.
+
+| Software           | Function                             | Successes | Failures or population | Sample |
+| :--                | :--                                  | :--       | :--                    | :--    |
+| **distributional** | `dist_hypergeometric(m, n, k)`       | `m`       | Failures `n`           | `k`    |
+| Base R             | `dhyper(x, m, n, k)`                 | `m`       | Failures `n`           | `k`    |
+| Stan               | `hypergeometric(N, a, b)`            | `a`       | Failures `b`           | `N`    |
+| SciPy              | `hypergeom(M, n, N)`                 | `n`       | Population `M`         | `N`    |
+| Excel              | `HYPGEOM.DIST(sample_s, number_sample, population_s, number_pop, cumulative)` | `population_s` | Population `number_pop` | `number_sample` |
+
+## Where it comes from
+
+If every sample of size $k$ is equally likely, the probability of $x$ successes is the proportion of samples that contain $x$ of the $m$ successes and $k - x$ of the $n$ failures.
+There are $\binom{N}{k}$ samples, and $\binom{m}{x}\binom{n}{k-x}$ of them have $x$ successes.
+
+If the items are drawn one at a time, each draw is a success with probability $m/N$ when the results of the other draws are unknown.
+The draws are not independent, because each success makes another success less likely.
+If each item were replaced before the next draw, the draws would be independent, and the number of successes would have a [Binomial distribution](binomial.qmd) with size $k$ and probability $m/N$.
+@fig-hypergeometric-limit shows the difference between the two when 40% of the population are successes.
+
+```{r}
+#| label: limit-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+population <- 20
+k <- 10
+m <- 0.4 * population
+x <- 0:k
+probabilities <- data.frame(
+  x,
+  hypergeometric = density(dist_hypergeometric(m, population - m, k), x)[[1]],
+  binomial = density(dist_binomial(k, 0.4), x)[[1]]
+)
+ggplot(probabilities, aes(x)) +
+  geom_segment(
+    aes(xend = x, y = 0, yend = hypergeometric),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_point(aes(y = hypergeometric), colour = "#0072B2", size = 2) +
+  geom_point(aes(y = binomial), colour = "#000000", shape = 1, size = 3) +
+  labs(x = "x", y = "Probability f(x)")
+```
+
+```{ojs}
+//| label: fig-hypergeometric-limit
+//| echo: false
+//| fig-cap: "Hypergeometric distribution for a population of size $N$ with 40% successes (blue), and the Binomial distribution for sampling with replacement (black circles)."
+
+hypergeometricLimit({Plot, Inputs})
+```
+
+The two distributions have the same mean, and are almost the same if the sample is a small fraction of the population.
+
+## Properties
+
+**Finite population correction.** The variance is that of the $\text{Binomial}(k, m/N)$ distribution multiplied by $(N - k)/(N - 1)$, which is approximately the proportion of the population not sampled.
+
+::: {.callout-note collapse="true"}
+## Derivation of the variance
+
+Let $X_i$ be 1 if draw $i$ is a success and 0 otherwise, so that $X = X_1 + \dots + X_k$, and let $p = m/N$.
+Every item is equally likely to be taken at draw $i$, so $\text{Var}(X_i) = p(1 - p)$, and by symmetry each pair of draws has the same covariance $c$.
+If the whole population is drawn, the number of successes is always $m$, so
+$$
+  0 = Np(1 - p) + N(N - 1)c,
+$$
+and $c = -p(1 - p)/(N - 1)$.
+For a sample of size $k$,
+$$
+\begin{aligned}
+  \text{Var}(X) &= kp(1 - p) + k(k - 1)c \\
+                &= kp(1 - p)\,\frac{N - k}{N - 1}.
+\end{aligned}
+$$
+:::
+
+**Successive probabilities.** If $x - 1$ and $x$ are both in the support,
+$$
+  \frac{f(x)}{f(x - 1)} = \frac{(m - x + 1)(k - x + 1)}{x\,(n - k + x)}.
+$$
+
+**Sum of independent variables.** A Hypergeometric variable has the same distribution as a sum of independent [Bernoulli](bernoulli.qmd) variables whose probabilities are usually unequal [@Pitman1997].
+The Hypergeometric distribution is therefore a [Poisson binomial distribution](binomial.qmd#poisson-binomial).
+These variables are not the results of the draws, which are dependent.
+
+## Related sampling schemes {#variations}
+
+### Sampling until enough successes {#negative-hypergeometric}
+
+Suppose items are drawn one at a time, without replacement, until there are $r$ successes, where $1 \le r \le m$.
+The number of failures drawn, $Y$, has a **Negative Hypergeometric** distribution, with probabilities
+$$
+  \text{P}(Y = y) = \frac{\binom{y + r - 1}{y}\binom{N - r - y}{n - y}}{\binom{N}{n}}
+$$
+for $y = 0, 1, \dots, n$.
+The mean and variance are
+$$
+\begin{aligned}
+  \text{E}(Y) &= \frac{rn}{m + 1}, \\
+  \text{Var}(Y) &= \frac{rn(N + 1)(m - r + 1)}{(m + 1)^2(m + 2)}.
+\end{aligned}
+$$
+The distribution is a [Beta-Binomial distribution](beta-binomial.qmd) with size $n$ and shapes $r$ and $m - r + 1$.
+Sampling with replacement would give the [Negative Binomial distribution](negative-binomial.qmd).
+
+### Unequal chances of selection {#noncentral}
+
+Suppose the odds of selecting a success, relative to a failure, are $\omega > 0$.
+Two different distributions are called **Noncentral Hypergeometric**, and both are Hypergeometric when $\omega = 1$ [@Fog2008].
+
+- **Fisher's** distribution applies when every item is selected or not, independently of the others, and the total number selected is then found to be $k$.
+  The probabilities are proportional to $\omega^x f(x)$, where $f$ is the Hypergeometric mass function.
+  Equivalently, if $Y_1 \sim \text{Binomial}(m, p_1)$ and $Y_2 \sim \text{Binomial}(n, p_2)$ are independent, it is the distribution of $Y_1$ given $Y_1 + Y_2 = k$, where $\omega$ is the **odds ratio**,
+  $$
+    \omega = \frac{p_1/(1 - p_1)}{p_2/(1 - p_2)}.
+  $$
+  This distribution was given by @Fisher1935.
+- **Wallenius'** distribution applies when $k$ items are drawn one at a time, and the probability of drawing each remaining item is proportional to its weight, $\omega$ for a success and 1 for a failure.
+  Kenneth Wallenius derived it in his doctoral thesis [@Wallenius1963].
+
+In @fig-noncentral, the same odds move Wallenius' distribution further from the Hypergeometric distribution than Fisher's.
+In R, both are available in the **BiasedUrn** package.
+
+```{r}
+#| label: fig-noncentral
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.5
+#| fig-cap: "Distributions of the number of successes in a sample of size 20 from 15 successes and 25 failures, when all items have equal chances, and when the odds are $\\omega = 3$."
+#| fig-alt: >-
+#|   Probabilities of 0 to 15 successes for three distributions, shown as points joined by lines.
+#|   The Hypergeometric distribution has its peak at 7 and 8, Fisher's at 10, and Wallenius' at 11.
+
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+
+m <- 15
+n <- 25
+k <- 20
+odds <- 3
+x <- 0:m
+equal <- dhyper(x, m, n, k)
+fisher <- equal * odds^x / sum(equal * odds^x)
+# Add one draw at a time, starting with no successes
+wallenius <- as.numeric(x == 0)
+for (draws in 0:(k - 1)) {
+  success <- odds * (m - x) / (odds * (m - x) + n - (draws - x))
+  wallenius <- wallenius * (1 - success) + lag(wallenius * success, default = 0)
+}
+tibble(x, Hypergeometric = equal, Wallenius = wallenius, Fisher = fisher) |>
+  pivot_longer(-x, names_to = "Distribution", values_to = "probability") |>
+  mutate(Distribution = forcats::fct_inorder(Distribution)) |>
+  ggplot(aes(x = x, y = probability, colour = Distribution)) +
+  geom_line() +
+  geom_point(size = 2) +
+  labs(x = "x", y = "Probability f(x)")
+```
+
+## Related distributions
+
+In this table, $X \sim \text{Hypergeometric}(m, n, k)$ with variance $\sigma^2$, and $N = m + n$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("hypergeometric")
+```
+
+## Estimation {#estimation}
+
+Suppose $x$ successes are observed in a sample of known size $k$.
+
+### Unknown number of successes {#successes}
+
+If $N$ is known, a maximum likelihood estimate of $m$ is $\lfloor (N + 1)x/k \rfloor$, or $N$ if $x = k$.
+The estimate $Nx/k$ is unbiased.
+The estimated proportion of successes, $\hat{p} = x/k$, has standard error
+$$
+  \sqrt{\left( 1 - \frac{k}{N} \right)\frac{\hat{p}(1 - \hat{p})}{k - 1}}
+$$
+if $k > 1$, and the square of this expression is an unbiased estimate of $\text{Var}(\hat{p})$.
+
+### Unknown population size {#capture-recapture}
+
+In a **capture–recapture** study, $m$ animals are caught, marked and released.
+Later, $k$ animals are caught, and $x$ of them are marked.
+If the population has not changed, and every sample is equally likely, $x$ has a Hypergeometric distribution with $N$ unknown.
+The **Lincoln–Petersen** estimate is $mk/x$, and rounding it down gives a maximum likelihood estimate.
+Frederick Lincoln (1892–1960) was an American ornithologist, and Johannes Petersen (1860–1928) was a Danish fisheries biologist.
+Whether Petersen used the estimate has been questioned [@GoudieGoudie2007].
+
+If $x = 0$, there is no finite estimate.
+The **Chapman** estimate [@Chapman1951],
+$$
+  \frac{(m + 1)(k + 1)}{x + 1} - 1,
+$$
+is always finite, and is unbiased if $m + k \ge N$.
+
+### Fisher's exact test {#exact-test}
+
+Suppose each of $N$ items is classified in two ways, giving a $2 \times 2$ table.
+
+|              | Sampled | Not sampled         | Total |
+| :--          | :--:    | :--:                | :--:  |
+| **Success**  | $x$     | $m - x$             | $m$   |
+| **Failure**  | $k - x$ | $n - k + x$         | $n$   |
+| **Total**    | $k$     | $N - k$             | $N$   |
+
+If the two classifications are unrelated, $x$ has a Hypergeometric distribution, given the totals.
+**Fisher's exact test** compares $x$ with this distribution, so no large-sample approximation is needed.
+The one-sided p-value for an excess of successes in the sample is $\text{P}(X \ge x)$, and the one-sided test is also called the **Hypergeometric test**.
+For a two-sided test, `fisher.test()` in R adds the probabilities of all counts that are no more likely than $x$.
+Because $X$ is discrete, the probability of rejecting a true hypothesis is usually less than the significance level.
+
+@Fisher1935a illustrated the test with an experiment in which a woman claimed to know, by tasting, whether the milk or the tea had been poured first.
+Given 8 cups, 4 of each kind, the probability of identifying them all correctly by guessing is $1/\binom{8}{4} = 1/70$.
+
+`fisher.test()` also gives the conditional maximum likelihood estimate and confidence interval for the odds ratio $\omega$ of [Fisher's noncentral distribution](#noncentral).
+The estimate usually differs from the sample odds ratio, $x(n - k + x)/\{(m - x)(k - x)\}$.
+
+## Example: admissions at Berkeley {#berkeley}
+
+The data in `UCBAdmissions` give the numbers of men and women who applied for graduate study at the University of California, Berkeley, in 1973, and the numbers admitted, for the six largest departments [@Bickel1975].
+
+```{r}
+#| label: admissions
+#| message: false
+
+library(dplyr)
+
+admissions <- as.data.frame(UCBAdmissions) |>
+  summarise(
+    women = sum(Freq[Gender == "Female"]),
+    men = sum(Freq[Gender == "Male"]),
+    admitted = sum(Freq[Admit == "Admitted"]),
+    women_admitted = Freq[Gender == "Female" & Admit == "Admitted"],
+    .by = Dept
+  ) |>
+  mutate(
+    dist = dist_hypergeometric(women, men, admitted),
+    expected = mean(dist),
+    sd = sqrt(variance(dist)),
+    p_value = apply(UCBAdmissions, 3, \(x) fisher.test(x)$p.value)
+  )
+admissions |> select(-men, -dist)
+```
+
+```{r}
+#| label: admissions-numbers
+#| include: false
+
+z <- with(admissions, (women_admitted - expected) / sd)
+all_women <- sum(admissions$women_admitted) / sum(admissions$women)
+all_men <- with(admissions, sum(admitted - women_admitted) / sum(men))
+test_a <- fisher.test(UCBAdmissions[c("Admitted", "Rejected"), c("Female", "Male"), "A"])
+rates <- with(admissions, admitted / (women + men))
+share <- with(admissions, women / (women + men))
+stopifnot(
+  all(abs(z[-1]) < 1),
+  z[1] > 4,
+  admissions$women_admitted[1] == 89,
+  all(admissions$p_value[-1] > 0.3),
+  all_women < all_men,
+  # The two departments with the highest rates had few women
+  identical(sort(order(-rates)[1:2]), 1:2),
+  all(share[1:2] < 0.12),
+  all(share[-(1:2)] > 0.45)
+)
+```
+
+If admission was unrelated to sex within a department, the number of women admitted, given the totals, has a Hypergeometric distribution.
+@fig-admissions compares these distributions with the numbers observed.
+
+```{r}
+#| label: fig-admissions
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.6
+#| fig-cap: "Number of women admitted to each department (orange lines), and the Hypergeometric distributions if admission was unrelated to sex (blue)."
+#| fig-alt: >-
+#|   Six panels, one for each department, each with a bell-shaped Hypergeometric distribution and a vertical line at the observed number.
+#|   In departments B to F the line is near the centre of the distribution.
+#|   In department A the line is far into the upper tail, at 89, where the probabilities are close to zero.
+
+library(ggplot2)
+library(tidyr)
+
+admissions |>
+  reframe(
+    x = seq(quantile(dist, 0.0001), max(quantile(dist, 0.9999), women_admitted)),
+    probability = density(dist, x)[[1]],
+    .by = Dept
+  ) |>
+  ggplot(aes(x = x, y = probability)) +
+  geom_segment(aes(xend = x, yend = 0), colour = "#0072B2", linewidth = 0.8) +
+  geom_vline(
+    aes(xintercept = women_admitted),
+    data = admissions,
+    colour = "#E69F00",
+    linewidth = 1
+  ) +
+  facet_wrap(vars(Dept), scales = "free") +
+  labs(x = "Women admitted", y = "Probability")
+```
+
+In departments B to F, the observed number is less than one standard deviation from the mean, and Fisher's exact test finds no evidence of a relationship.
+In department A, `{r} admissions$women_admitted[1]` women were admitted, which is `{r} round(z[1], 1)` standard deviations *more* than the mean of `{r} round(admissions$expected[1], 1)`.
+The estimated odds ratio is `{r} round(test_a$estimate, 1)` in favour of women.
+
+If the six departments are combined, only `{r} round(100 * all_women)`% of women were admitted, compared with `{r} round(100 * all_men)`% of men.
+Most women applied to departments with low rates of admission.
+This difference between the combined and separate results is an example of **Simpson's paradox**.
+
+## Notes
+
+- [**Name.**]{#name} The ratio of successive probabilities, $f(x)/f(x - 1)$, is a ratio of polynomials in $x$.
+  A series with this property is called a hypergeometric series, because it extends the geometric series, in which the ratio is constant.
+  Christiaan Huygens (1629–1695), a Dutch mathematician and physicist, posed a problem about sampling without replacement in 1657, and Jacob Bernoulli and Abraham De Moivre later solved such problems [@Sheynin2017].
+  The present name was in use by 1936 [@Gonin1936].
+- **Fisher's exact test.** Ronald Fisher (1890–1962) was a British statistician and geneticist.
+  He published the test in 1934, in the fifth edition of *Statistical Methods for Research Workers*.
+  In the same year, @Yates1934 published the test and credited Fisher with the idea.
+  The name Fisher–Irwin test is also used, because the British statistician Joseph Irwin (1898–1982) published the test too, apparently independently.
+- **Further reading.** @JohnsonKempKotz2005 give a comprehensive account.

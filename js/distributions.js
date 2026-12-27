@@ -206,6 +206,27 @@ function weibullVariation(shape) {
   );
 }
 
+// P(X <= x) and P(X > x) for x inside the support. The smaller tail is summed from x
+// outwards, using the ratios of successive probabilities, until the terms are negligible
+function hypergeometricTails(x, { m, n, k }) {
+  const { pdf, mean } = distributions.hypergeometric;
+  const par = { m, n, k };
+  const below = x < mean(par);
+  let term = pdf(below ? x : x + 1, par);
+  let sum = term;
+  for (let y = below ? x : x + 1; term > 1e-17 * sum; ) {
+    if (below) {
+      term *= (y * (n - k + y)) / ((m - y + 1) * (k - y + 1));
+      y--;
+    } else {
+      y++;
+      term *= ((m - y + 1) * (k - y + 1)) / (y * (n - k + y));
+    }
+    sum += term;
+  }
+  return below ? { lower: sum, upper: 1 - sum } : { lower: 1 - sum, upper: sum };
+}
+
 // For each distribution, functions of its parameters, which are given as an
 // object named by the arguments of the distributional constructor. Those with
 // a restriction on their parameters jointly have valid(), and those which don't
@@ -438,6 +459,40 @@ export const distributions = {
     mean: ({ prob }) => (1 - prob) / prob,
     mode: () => 0,
     sd: ({ prob }) => Math.sqrt(1 - prob) / prob,
+  },
+  hypergeometric: {
+    valid: ({ m, n, k }) => k <= m + n,
+    range: ({ m, n, k }) => [Math.max(0, k - n), Math.min(k, m)],
+    pdf(x, { m, n, k }) {
+      const [lower, upper] = distributions.hypergeometric.range({ m, n, k });
+      if (x < lower || x > upper || !Number.isInteger(x)) return 0;
+      const logChoose = (a, b) => lgamma(a + 1) - lgamma(b + 1) - lgamma(a - b + 1);
+      return Math.exp(logChoose(m, x) + logChoose(n, k - x) - logChoose(m + n, k));
+    },
+    cdf(x, par) {
+      const [lower, upper] = distributions.hypergeometric.range(par);
+      if (x < lower) return 0;
+      return x >= upper ? 1 : hypergeometricTails(Math.floor(x), par).lower;
+    },
+    survival(x, par) {
+      const [lower, upper] = distributions.hypergeometric.range(par);
+      if (x < lower) return 1;
+      return x >= upper ? 0 : hypergeometricTails(Math.floor(x), par).upper;
+    },
+    quantile: (p, par) =>
+      p >= 1
+        ? distributions.hypergeometric.range(par)[1]
+        : countQuantile((x) => distributions.hypergeometric.cdf(x, par), p),
+    mean: ({ m, n, k }) => (k * m) / (m + n),
+    mode: ({ m, n, k }) => countModes(((m + 1) * (k + 1)) / (m + n + 2)),
+    sd: ({ m, n, k }) =>
+      Math.sqrt((((k * m) / (m + n)) * (n / (m + n)) * (m + n - k)) / (m + n - 1)),
+    // All possible values, unless there are too many
+    axis(par) {
+      const [lower, upper] = distributions.hypergeometric.range(par);
+      if (lower === upper) return [lower - 1, upper + 1];
+      return upper - lower <= 30 ? [lower, upper] : undefined;
+    },
   },
   "negative-binomial": {
     pdf(x, { size, prob }) {

@@ -1758,3 +1758,52 @@ export function skewedDensities({ Plot, Inputs }) {
     );
   });
 }
+
+// ---- Hypergeometric distributions approaching a Binomial ----
+
+export function hypergeometricLimit({ Plot, Inputs }) {
+  const { pdf, sd } = distributions.hypergeometric;
+  const prob = 0.4;
+  const population = Inputs.range([20, 500], { value: 20, step: 10, label: "Population N" });
+  const sample = Inputs.range([1, 20], { value: 10, step: 1, label: "Sample size k" });
+
+  return figure([population, sample], (plots, summary) => {
+    const k = sample.value;
+    const m = Math.round(prob * population.value);
+    const par = { m, n: population.value - m, k };
+    const xlim = [0, k];
+    const hypergeometric = mass((x) => pdf(x, par), xlim);
+    const binomial = mass((x) => binomialPmf(x, k, prob), xlim);
+    const { width, height } = plotSize(plots);
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Hypergeometric and Binomial probabilities",
+        ariaDescription: `A sample of ${k} from a population of ${population.value}, without and with replacement`,
+        x: { domain: xlim, label: "x" },
+        y: {
+          domain: [0, 1.08 * Math.max(...[...hypergeometric, ...binomial].map((d) => d.y))],
+          label: "Probability f(x)",
+        },
+        marks: [
+          ...spikes(Plot, hypergeometric, colours.curve),
+          Plot.dot(binomial, {
+            x: "x",
+            y: "y",
+            r: 5,
+            stroke: colours.reference,
+            strokeWidth: 1.5,
+          }),
+        ],
+      })
+    );
+    const key = element("span", "widget-dot");
+    key.style.border = `1.5px solid ${colours.reference}`;
+    summary.replaceChildren(
+      item(dotKey(colours.curve), `Hypergeometric(${m}, ${par.n}, ${k})`),
+      item(key, `Binomial(${k}, ${prob})`),
+      item(`Variances ${format(sd(par) ** 2)} and ${format(k * prob * (1 - prob))}`)
+    );
+  });
+}

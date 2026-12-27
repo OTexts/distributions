@@ -145,6 +145,12 @@ related:
     lhs: cdf1(dist_binomial(1e8, prob), 1e8 * prob + qnorm(p) * sqrt(1e8 * prob * (1 - prob)))
     rhs: p
     tolerance: 1.0e-3
+  - to: hypergeometric
+    type: Limit
+    text: 'As $N \to \infty$ with $m/N \to p$ and $k$ fixed, $\text{Hypergeometric}(m, N - m, k)$ converges to $\text{Binomial}(k, p)$.'
+    lhs: cdf1(dist_hypergeometric(round(1e8 * prob), round(1e8 * (1 - prob)), size), 0:size)
+    rhs: cdf1(X, 0:size)
+    tolerance: 1.0e-5
 tests:
   - {size: 1, prob: 0.4}
   - {size: 6, prob: 0.3}

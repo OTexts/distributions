@@ -221,7 +221,7 @@ trials / histogram + plot_layout(heights = c(1, 4))
 negativeBinomialTrials({Plot, Inputs})
 ```
 
-If items are sampled *without replacement* instead, the number of failures before the $n$th success has a [Negative Hypergeometric distribution](hypergeometric.qmd).
+If items are sampled *without replacement* instead, the number of failures before the $n$th success has a [Negative Hypergeometric distribution](hypergeometric.qmd#negative-hypergeometric).
 
 ### Poisson counts with a varying mean {#mixture}
 
