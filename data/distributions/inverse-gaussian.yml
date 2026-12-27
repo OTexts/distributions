@@ -1,0 +1,145 @@
+# See README.md in this folder for the fields
+
+name: Inverse Gaussian
+title: Inverse Gaussian distribution
+aliases: [Wald distribution, Brownian passage time distribution]
+part: Univariate continuous
+constructor: dist_inverse_gaussian
+notation: '\text{Inverse Gaussian}(\mu, \lambda)'
+parameters:
+  - name: mean
+    symbol: '\mu'
+    label: μ
+    domain: '\mu > 0'
+    range: [0.2, 5]
+    step: 0.1
+    default: 1
+  - name: shape
+    symbol: '\lambda'
+    label: λ
+    domain: '\lambda > 0'
+    range: [0.2, 10]
+    step: 0.1
+    default: 2
+support:
+  tex: 'x \in (0, \infty)'
+  lower: 0
+  upper: .inf
+facts:
+  density:
+    tex: 'f(x) = \sqrt{\dfrac{\lambda}{2\pi x^3}}\,\exp\left\{ -\dfrac{\lambda(x - \mu)^2}{2\mu^2 x} \right\}'
+    r: sqrt(shape / (2 * pi * x^3)) * exp(-shape * (x - mean)^2 / (2 * mean^2 * x))
+  cdf:
+    tex: 'F(x) = \Phi(a) + e^{2\lambda/\mu}\,\Phi(-b)'
+    note: 'where $a = \sqrt{\dfrac{\lambda}{x}}\left(\dfrac{x}{\mu} - 1\right)$, $b = \sqrt{\dfrac{\lambda}{x}}\left(\dfrac{x}{\mu} + 1\right)$, and $\Phi$ is the cdf of $\text{N}(0, 1)$'
+    r: |
+      a <- sqrt(shape / x) * (x / mean - 1)
+      b <- sqrt(shape / x) * (x / mean + 1)
+      pnorm(a) + exp(2 * shape / mean) * pnorm(-b)
+  quantile:
+    tex: null
+  mean:
+    tex: '\mu'
+    r: mean
+  median:
+    tex: null
+  mode:
+    tex: '\mu\left( \sqrt{1 + k^2} - k \right)'
+    note: 'where $k = \dfrac{3\mu}{2\lambda}$'
+    r: mean * (sqrt(1 + (3 * mean / (2 * shape))^2) - 3 * mean / (2 * shape))
+  variance:
+    tex: '\mu^3/\lambda'
+    r: mean^3 / shape
+  skewness:
+    tex: '3\sqrt{\mu/\lambda}'
+    r: 3 * sqrt(mean / shape)
+  kurtosis:
+    tex: '15\mu/\lambda'
+    r: 15 * mean / shape
+  entropy:
+    tex: '\dfrac12\log\dfrac{2\pi e\mu^3}{\lambda} - \dfrac32\, e^{2\lambda/\mu}\,E_1\left(\dfrac{2\lambda}{\mu}\right)'
+    note: 'where $E_1(z) = \int_z^\infty t^{-1}e^{-t}\,dt$ is the exponential integral'
+    r: 0.5 * log(2 * pi * exp(1) * mean^3 / shape) - 1.5 * exp(2 * shape / mean) * expint::expint(2 * shape / mean)
+  moment:
+    tex: '\mu^r\, e^{\lambda/\mu}\sqrt{\dfrac{2\lambda}{\pi\mu}}\,K_{r - 1/2}\left(\dfrac{\lambda}{\mu}\right)'
+    note: 'for any real $r$, where $K$ is the modified Bessel function of the second kind'
+    r: mean^r * exp(shape / mean) * sqrt(2 * shape / (pi * mean)) * besselK(shape / mean, abs(r - 1 / 2))
+  cumulant:
+    tex: '1 \cdot 3 \cdot 5 \cdots (2r - 3)\,\dfrac{\mu^{2r - 1}}{\lambda^{r - 1}}'
+    note: 'for $r = 2, 3, \dots$, and $\mu$ for $r = 1$'
+    r: prod(seq(-1, 2 * r - 3, by = 2)[-1]) * mean^(2 * r - 1) / shape^(r - 1)
+  mgf:
+    tex: 'M(t) = \exp\left\{ \dfrac{\lambda}{\mu}\left( 1 - \sqrt{1 - \dfrac{2\mu^2t}{\lambda}} \right) \right\}'
+    when: 't \le \dfrac{\lambda}{2\mu^2}'
+    r: exp(shape / mean * (1 - sqrt(1 - 2 * mean^2 * t / shape)))
+    r_t: shape / (6 * mean^2)
+  cf:
+    tex: '\varphi(t) = \exp\left\{ \dfrac{\lambda}{\mu}\left( 1 - \sqrt{1 - \dfrac{2i\mu^2t}{\lambda}} \right) \right\}'
+    r: exp(shape / mean * (1 - sqrt(1 - 2i * mean^2 * t / shape)))
+    r_t: 0.7
+  survival:
+    tex: 'S(x) = \Phi(-a) - e^{2\lambda/\mu}\,\Phi(-b)'
+    note: 'where $a$ and $b$ are defined above'
+    r: |
+      a <- sqrt(shape / x) * (x / mean - 1)
+      b <- sqrt(shape / x) * (x / mean + 1)
+      pnorm(-a) - exp(2 * shape / mean) * pnorm(-b)
+  hazard:
+    tex: 'h(x) = f(x)/S(x)'
+    r: |
+      a <- sqrt(shape / x) * (x / mean - 1)
+      b <- sqrt(shape / x) * (x / mean + 1)
+      f <- sqrt(shape / (2 * pi * x^3)) * exp(-shape * (x - mean)^2 / (2 * mean^2 * x))
+      f / (pnorm(-a) - exp(2 * shape / mean) * pnorm(-b))
+related:
+  - to: inverse-gaussian
+    name: Inverse Gaussian
+    type: Scaling
+    text: 'If $c > 0$, then $cX \sim \text{Inverse Gaussian}(c\mu, c\lambda)$.'
+    lhs: cdf1(X, x / 2.5)
+    rhs: cdf1(dist_inverse_gaussian(2.5 * mean, 2.5 * shape), x)
+  - to: inverse-gaussian
+    name: Inverse Gaussian
+    type: Sum
+    text: 'If $X_1,\dots,X_n$ are independent $\text{Inverse Gaussian}(\mu, \lambda)$ variables, then $\sum_i X_i \sim \text{Inverse Gaussian}(n\mu, n^2\lambda)$ and $\bar{X} \sim \text{Inverse Gaussian}(\mu, n\lambda)$.'
+    lhs: sapply(x, \(z) quad(\(y) cdf1(X, z - y) * dens1(X, y), 0, z)) # n = 2
+    rhs: cdf1(dist_inverse_gaussian(2 * mean, 4 * shape), x)
+  - to: chi-squared
+    type: Transformation
+    text: '$\dfrac{\lambda(X - \mu)^2}{\mu^2 X} \sim \chi^2_1$ [@Shuster1968].'
+    # The two values of X where the expression is q
+    lhs: |
+      q <- 1:4
+      u <- mean + mean^2 * q / (2 * shape)
+      upper <- u + sqrt(u^2 - mean^2)
+      cdf1(X, upper) - cdf1(X, mean^2 / upper)
+    rhs: cdf1(dist_chisq(1), 1:4)
+  - to: inverse-gamma
+    name: Inverse Gamma
+    type: Limit
+    text: 'As $\mu \to \infty$ with $\lambda$ fixed, $X$ converges to $\text{Inverse Gamma}(1/2, \lambda/2)$, a [Lévy distribution](inverse-gamma.qmd#levy).'
+    lhs: cdf1(dist_inverse_gaussian(1e8, shape), x)
+    rhs: cdf1(dist_inverse_gamma(1 / 2, scale = shape / 2), x)
+    tolerance: 1.0e-5
+  - to: normal
+    type: Limit
+    text: 'As $\lambda \to \infty$ with $\mu$ fixed, $\sqrt{\lambda/\mu^3}\,(X - \mu)$ converges to $\text{N}(0, 1)$.'
+    lhs: cdf1(dist_inverse_gaussian(mean, 1e10), mean + sqrt(mean^3 / 1e10) * qnorm(p))
+    rhs: p
+    tolerance: 1.0e-4
+  - to: poisson-inverse-gaussian
+    name: Poisson-Inverse Gaussian
+    type: Mixture
+    text: 'If $N \mid X \sim \text{Poisson}(X)$, then $N$ has a Poisson-Inverse Gaussian distribution with mean $\mu$ and shape $\lambda$.'
+    lhs: sapply(0:5, \(n) quad(\(y) stats::dpois(n, y) * dens1(X, y), 0, Inf))
+    rhs: dens1(dist_poisson_inverse_gaussian(mean, shape), 0:5)
+  - to: tweedie
+    type: Special case
+    text: '$X$ has a Tweedie distribution with mean $\mu$, dispersion $1/\lambda$ and power 3 [@Tweedie1984]. The power has to be less than 2 in `dist_tweedie()`.'
+    lhs: variance(X)
+    rhs: mean(X)^3 / shape # dispersion * mean^power
+tests:
+  - {mean: 1, shape: 1}
+  - {mean: 2, shape: 0.7}
+  - {mean: 0.5, shape: 6}
+  - {mean: 3, shape: 10}

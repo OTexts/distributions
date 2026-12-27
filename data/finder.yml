@@ -169,8 +169,8 @@ distributions:
     tails: [light]
     uses: [amounts, times]
     variants:
-      Wald: null
-      Generalised inverse Gaussian: null
+      Wald: wald
+      Generalised inverse Gaussian: generalised
   burr:
     summary: Incomes, insurance claims and lifetimes, with separate parameters for small and large values.
     shape: [right, left]

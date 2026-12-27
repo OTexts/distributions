@@ -1,3 +1,484 @@
+---
+webr:
+  packages: [distributional, actuar]
+  repos:
+    - https://mitchelloharawild.r-universe.dev
+    - https://rconsortium.r-universe.dev
+---
+
 # Inverse Gaussian distribution {#sec-inverse-gaussian .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("inverse-gaussian"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Inverse Gaussian distribution describes the time taken by a randomly moving particle to reach a given point, when it also drifts steadily towards that point.
+The same distribution is used for other positive quantities that are skewed to the right, such as lifetimes, reaction times and insurance claims.
+We refer to an Inverse Gaussian distribution with mean $\mu > 0$ and shape $\lambda > 0$ as $\text{Inverse Gaussian}(\mu, \lambda)$.
+It is also called the [Wald distribution](#wald), and in physics and seismology the Brownian passage time distribution.
+Despite the name, it is not the distribution of the reciprocal of a [Normal](normal.qmd) variable (see the note on the [name](#name)).
+
+## Density
+
+@fig-inverse-gaussian-density shows the density for any mean $\mu$ and shape $\lambda$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+mean <- 1
+shape <- 2
+dist <- dist_inverse_gaussian(mean, shape)
+k <- 3 * mean / (2 * shape)
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean, median(dist), mean * (sqrt(1 + k^2) - k))
+)
+ggplot() +
+  geom_vline(
+    aes(xintercept = x, colour = name),
+    data = averages,
+    linewidth = 0.8
+  ) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(0, quantile(dist, 0.995)),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, firstPassage, hazard} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-inverse-gaussian-density
+//| echo: false
+//| fig-cap: "Density of the Inverse Gaussian distribution, with its mean, median and mode. When the shape is much smaller than the mean, part of the right tail is not shown, and may include the mean."
+
+explorer({Plot, Inputs}, spec)
+```
+
+The density always rises from zero to a single peak, and is skewed to the right.
+
+The shape of the density depends on both parameters, but only through the ratio $\lambda/\mu$.
+
+- If $\lambda/\mu$ is small, there is a sharp peak close to zero and a very long right tail.
+- If $\lambda/\mu$ is large, the density is nearly symmetric, and close to a [Normal](normal.qmd) density.
+
+If $\mu$ is fixed, $\lambda$ is a measure of precision, because the variance is $\mu^3/\lambda$.
+Multiplying both parameters by the same constant changes the scale without changing the shape.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("inverse-gaussian")
+```
+:::
+
+## Using distributional
+
+Create an Inverse Gaussian distribution with `dist_inverse_gaussian()`, which has arguments `mean` and `shape`.
+
+```{r}
+#| label: create
+
+dist_inverse_gaussian(mean = 1, shape = 2)
+```
+
+An infinite mean is allowed, and gives the [Lévy distribution](inverse-gamma.qmd#levy).
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_inverse_gaussian(mean = 1, shape = 2)
+variance(dist)
+cdf(dist, 1)
+quantile(dist, p = c(0.25, 0.5, 0.75))
+generate(dist, 5)
+```
+
+## Parameterisations {#parameterisations}
+
+| Parameters                                       | Conversion to mean $\mu$ and shape $\lambda$ | Variance         |
+| :--                                              | :--                                          | :--              |
+| Mean $\mu$, dispersion $\phi$                    | $\lambda = 1/\phi$                           | $\phi\mu^3$      |
+| Mean $\mu$, coefficient of variation $c$         | $\lambda = \mu/c^2$                          | $c^2\mu^2$       |
+| Distance $d$, drift $v$, variability $\sigma$ (see [below](#where-it-comes-from)) | $\mu = d/v$, $\lambda = d^2/\sigma^2$ | $d\sigma^2/v^3$ |
+
+The dispersion is used in generalised linear models.
+The coefficient of variation is called the **aperiodicity** in models of earthquakes.
+
+| Software           | Function                                | Uses                                               |
+| :--                | :--                                     | :--                                                |
+| **distributional** | `dist_inverse_gaussian(mean, shape)`    | Mean and shape                                     |
+| **actuar**         | `dinvgauss(x, mean, shape, dispersion)` | Mean and shape, or `dispersion = ` by name         |
+| **statmod**        | `dinvgauss(x, mean, shape, dispersion)` | Mean and shape, or `dispersion = ` by name         |
+| Base R             | `glm(family = inverse.gaussian())`      | Mean, and dispersion $1/\lambda$                   |
+| SciPy              | `invgauss(mu, scale=)`                  | `mu` is $\mu/\lambda$, and `scale` is $\lambda$    |
+| NumPy              | `Generator.wald(mean, scale)`           | Mean, and shape although it is called `scale`      |
+
+## Where it comes from {#where-it-comes-from}
+
+Suppose a particle starts at 0, and its position after time $t$ is
+$$
+  vt + \sigma B(t),
+$$
+where $v > 0$ is the drift and $B(t)$ is standard Brownian motion.
+The position is Normal, with mean $vt$ and variance $\sigma^2t$, and movements in separate periods of time are independent.
+Then the time taken to reach a distance $d > 0$ for the first time, called the **first passage time**, is
+$$
+  T \sim \text{Inverse Gaussian}\left( \frac{d}{v},\; \frac{d^2}{\sigma^2} \right).
+$$
+
+@fig-inverse-gaussian-passage simulates this process with $d = 1$.
+The top panel shows 20 paths, each stopped when it reaches 1.
+The histogram shows the times from 500 paths.
+
+```{r}
+#| label: first-passage-code
+#| code-fold: true
+#| message: false
+#| output: false
+
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+library(tidyr)
+
+v <- 1
+sigma <- 0.7
+dist <- dist_inverse_gaussian(1 / v, 1 / sigma^2)
+end <- quantile(dist, 0.98)
+dt <- end / 400
+paths <- expand_grid(path = 1:500, step = 1:400) |>
+  mutate(
+    time = step * dt,
+    position = cumsum(rnorm(n(), v * dt, sigma * sqrt(dt))),
+    previous = lag(position, default = 0),
+    # The probability of reaching 1 between two steps which are both below 1
+    between = exp(-2 * (1 - previous) * (1 - position) / (sigma^2 * dt)),
+    reached = position >= 1 | runif(n()) < between,
+    .by = path
+  ) |>
+  filter(cumsum(lag(reached, default = FALSE)) == 0, .by = path) |>
+  mutate(position = if_else(reached, 1, position))
+
+motion <- paths |>
+  filter(path <= 20) |>
+  ggplot(aes(x = time, y = position, group = path, colour = path == 20)) +
+  geom_hline(yintercept = 1, colour = "#000000") +
+  geom_line(show.legend = FALSE) +
+  scale_colour_manual(values = c("#56B4E9", "#E69F00")) +
+  coord_cartesian(xlim = c(0, end)) +
+  labs(x = "Time", y = "Position")
+
+times <- paths |>
+  filter(reached) |>
+  ggplot(aes(x = time)) +
+  geom_histogram(
+    # Some paths have not reached 1 by the end
+    aes(y = after_stat(count / (500 * width))),
+    binwidth = end / 40,
+    boundary = 0,
+    fill = "#56B4E9",
+    alpha = 0.6
+  ) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(0, end),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  coord_cartesian(xlim = c(0, end)) +
+  labs(x = "Time taken to reach 1", y = "Density")
+
+motion / times + plot_layout(heights = c(3, 4))
+```
+
+```{ojs}
+//| label: fig-inverse-gaussian-passage
+//| echo: false
+//| fig-cap: "Simulated paths of Brownian motion with drift $v$ and variability $\\sigma$, stopped when they reach 1 (top), and the times taken, with the Inverse Gaussian density (bottom). One path is highlighted."
+
+firstPassage({Plot, Inputs})
+```
+
+If $\sigma$ is small, every path is nearly a straight line, and the times are all close to $1/v$.
+If $\sigma$ is large compared with $v$, many paths reach 1 very quickly, but some wander away and take a long time to return.
+
+The two terms of the cdf in the [key facts](#key-facts) have a simple meaning here.
+$\Phi(a)$ is the probability that the particle is at or beyond $d$ at time $x$.
+The other term is the probability that the particle has already reached $d$, but is below $d$ again at time $x$.
+
+If there is no drift, the particle still reaches $d$ eventually, but the mean time is infinite.
+This is the [Lévy distribution](inverse-gamma.qmd#levy), the limit as $\mu \to \infty$ with $\lambda$ fixed.
+
+## Properties
+
+**Relative spread.** The coefficient of variation is $\sqrt{\mu/\lambda}$.
+The skewness is 3 times the coefficient of variation, which is between the values for the [Gamma](gamma.qmd) and [Lognormal](lognormal.qmd) distributions with the same mean and variance.
+
+**Sums and averages.** The sum of independent Inverse Gaussian variables is Inverse Gaussian if $\lambda/\mu^2$ is the same for all of them.
+In the model above, $\lambda/\mu^2 = v^2/\sigma^2$, so the sum is the time taken to cover several distances one after the other, with the same drift and variability.
+It follows that the distribution is [infinitely divisible](families.qmd#infinite-divisibility).
+
+**Reciprocal.** $\text{E}[1/X] = 1/\mu + 1/\lambda$ and $\text{Var}(1/X) = 1/(\mu\lambda) + 2/\lambda^2$.
+
+**Exponential family.** The Inverse Gaussian distribution is a member of the [exponential family](families.qmd#exponential-family), with natural parameters $-\lambda/(2\mu^2)$ and $-\lambda/2$, and sufficient statistics $x$ and $1/x$.
+
+**Generating values.** The variable $\lambda(X - \mu)^2/(\mu^2X)$ has a [Chi-squared](chi-squared.qmd) distribution with 1 degree of freedom.
+Each value of this variable corresponds to two values of $X$, $x \le \mu$ and $\mu^2/x$.
+The method of @MichaelSchucanyHaas1976 for simulating $X$ is to generate a Chi-squared value, and choose $x$ with probability $\mu/(\mu + x)$ and $\mu^2/x$ otherwise.
+
+**Hazard.** The [hazard](describing.qmd#hazard) rises from zero to a peak, and then falls towards $\lambda/(2\mu^2)$, as shown in @fig-inverse-gaussian-hazard.
+If $\lambda/\mu$ is large, the peak is so far into the right tail that the hazard rises over almost all the distribution.
+A Lognormal hazard also rises and then falls, but towards zero.
+
+```{r}
+#| label: hazard-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+mean <- 1
+shape <- 2
+dist <- dist_inverse_gaussian(mean, shape)
+hazard <- \(x) density(dist, x)[[1]] / (1 - cdf(dist, x)[[1]])
+ggplot() +
+  geom_hline(yintercept = shape / (2 * mean^2), colour = "#000000") +
+  geom_function(
+    fun = hazard,
+    xlim = c(0, quantile(dist, 0.999)),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  expand_limits(y = 0) +
+  labs(x = "x", y = "Hazard h(x)")
+```
+
+```{ojs}
+//| label: fig-inverse-gaussian-hazard
+//| echo: false
+//| fig-cap: "Hazard function of the Inverse Gaussian distribution, with its limit $\\lambda/(2\\mu^2)$."
+
+hazard({Plot, Inputs}, spec)
+```
+
+## Special cases and generalisations {#variants}
+
+### Wald {#wald}
+
+The name **Wald distribution** is used by some authors for every Inverse Gaussian distribution, and by others only for those with $\mu = 1$.
+Abraham Wald (1902–1950), who was born in what is now Romania and moved to the United States, founded sequential analysis.
+He obtained the case $\mu = 1$ as the approximate distribution of the number of observations needed to reach a decision in a sequential test, divided by its mean [@Wald1947].
+
+### Generalised Inverse Gaussian {#generalised}
+
+The **Generalised Inverse Gaussian distribution** has an extra parameter $p$, which can be any real number.
+Its density is
+$$
+  f(x) = \frac{(\psi/\chi)^{p/2}}{2K_p(\sqrt{\psi\chi})}\, x^{p - 1}\exp\left\{ -\frac12\left( \psi x + \frac{\chi}{x} \right) \right\},
+  \qquad x > 0,
+$$
+where $\psi > 0$, $\chi > 0$ and $K_p$ is the modified Bessel function of the second kind.
+Its moments, for any real $r$, are
+$$
+  \text{E}[X^r] = \left( \frac{\chi}{\psi} \right)^{r/2} \frac{K_{p+r}(\sqrt{\psi\chi})}{K_p(\sqrt{\psi\chi})}.
+$$
+
+| Case                                  | Distribution                                                                                  |
+| :------                   | :-------------                                                                                           |
+| $p = -\frac12$        | Inverse Gaussian with mean $\sqrt{\chi/\psi}$ and shape $\chi$                                |
+| $p = \frac12$         | Reciprocal of an Inverse Gaussian variable with mean $\sqrt{\psi/\chi}$ and shape $\psi$      |
+| $\chi \to 0$, $p > 0$ | [Gamma](gamma.qmd) with shape $p$ and rate $\psi/2$                                           |
+| $\psi \to 0$, $p < 0$ | [Inverse Gamma](inverse-gamma.qmd) with shape $-p$ and scale $\chi/2$                         |
+
+The reciprocal of a Generalised Inverse Gaussian variable is in the same family, with $p$ replaced by $-p$, and $\psi$ and $\chi$ exchanged.
+All these distributions are infinitely divisible [@BarndorffNielsenHalgreen1977].
+Their main use is as [mixing distributions](mixtures.qmd): if the variance of a Normal variable has a Generalised Inverse Gaussian distribution, and its mean is a linear function of the variance, the result is a [Generalised Hyperbolic distribution](generalised-hyperbolic.qmd).
+There is no constructor in **distributional**, but the **GIGrvg** package has `dgig(x, lambda, chi, psi)` and `rgig(n, lambda, chi, psi)`, where `lambda` is $p$.
+
+## Related distributions
+
+In this table, $X \sim \text{Inverse Gaussian}(\mu, \lambda)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("inverse-gaussian")
+```
+
+## Estimation {#estimation}
+
+Let $x_1,\dots,x_n$ be independent observations with mean $\bar{x}$, and let $r$ be the mean of their reciprocals.
+The maximum likelihood estimates have a closed form [@Tweedie1957]:
+$$
+  \hat\mu = \bar{x} \qquad\text{and}\qquad \frac{1}{\hat\lambda} = r - \frac{1}{\bar{x}}.
+$$
+
+```{r}
+#| label: fit-inverse-gaussian
+
+fit_inverse_gaussian <- function(x) {
+  dist_inverse_gaussian(mean(x), 1 / (mean(1 / x) - 1 / mean(x)))
+}
+```
+
+Their exact distributions are similar to those for a Normal sample, with $1/\lambda$ in the role of the variance.
+
+- $\hat\mu \sim \text{Inverse Gaussian}(\mu, n\lambda)$, with variance $\mu^3/(n\lambda)$.
+- $n\lambda/\hat\lambda \sim \chi^2_{n-1}$, and is independent of $\hat\mu$.
+
+The mean of $\hat\lambda$ is $n\lambda/(n - 3)$ for $n > 3$, so $\hat\lambda$ is too large on average in small samples, and $(n - 3)\hat\lambda/n$ is unbiased.
+A 95% confidence interval for $\lambda$ has limits $\hat\lambda q/n$, where $q$ is the 0.025 or 0.975 quantile of $\chi^2_{n-1}$.
+
+In generalised linear models, the Inverse Gaussian distribution suits data whose variance is proportional to the cube of the mean.
+
+## Example: earthquakes at Parkfield {#example}
+
+The stress on a fault increases steadily as tectonic plates move, with random disturbances, until there is an earthquake.
+If the stress follows Brownian motion with drift, and returns to the same level after each earthquake, then the times between earthquakes are independent Inverse Gaussian variables.
+This is the **Brownian passage time** model [@Ellsworth1999; @Matthews2002].
+
+Six earthquakes with a magnitude of about 6 occurred on the San Andreas fault at Parkfield, California, in 1857, 1881, 1901, 1922, 1934 and 1966 [@Ellsworth1999].
+From these, @BakunLindh1985 predicted that the next one would occur before 1993, and many instruments were installed to record it.
+In fact, it occurred in 2004 [@USGS].
+
+```{r}
+#| label: parkfield
+
+years <- c(1857, 1881, 1901, 1922, 1934, 1966, 2004)
+intervals <- diff(years)
+intervals
+early_fit <- fit_inverse_gaussian(intervals[1:5])
+early_fit
+1 - cdf(early_fit, 38)
+```
+
+```{r}
+#| label: parkfield-numbers
+#| include: false
+
+survival <- \(x, dist) 1 - cdf(dist, x)[[1]]
+by_1993 <- 1 - survival(27, early_fit) / survival(19, early_fit)
+quakes_fit <- fit_inverse_gaussian(intervals)
+par <- parameters(quakes_fit)
+limit <- 1 - exp(-10 * par$s / (2 * par$m^2))
+constant <- 1 - exp(-10 / par$m)
+within_10 <- \(x) 1 - survival(x + 10, quakes_fit) / survival(x, quakes_fit)
+stopifnot(
+  survival(38, early_fit) < 0.05,
+  by_1993 < 0.8,
+  within_10(0) < 0.05,
+  # The probability has passed that of the Exponential within 10 years
+  within_10(10) > constant,
+  within_10(50) > 0.75,
+  abs(within_10(100) - within_10(60)) < 0.02,
+  limit > 0.75
+)
+```
+
+With the distribution fitted to the first five intervals, a gap of more than 38 years had a probability of only `{r} sprintf("%.2f", survival(38, early_fit))`.
+But the prediction was also too confident.
+Given that there was no earthquake by 1985, after 19 years, the fitted probability of one by 1993, after 27 years, was only `{r} sprintf("%.2f", by_1993)`, even ignoring the uncertainty in the estimates.
+
+@fig-parkfield uses all six intervals.
+It shows the probability of an earthquake in the next 10 years, for each number of years since the last one, with three distributions fitted by maximum likelihood.
+
+```{r}
+#| label: fig-parkfield
+#| code-fold: true
+#| message: false
+#| fig-cap: "Estimated probability of an earthquake at Parkfield in the next 10 years, from three distributions fitted to the times between earthquakes."
+#| fig-alt: >-
+#|   Line graph of the probability against years since the last earthquake, from 0 to 100.
+#|   The Exponential line is constant at about 0.34.
+#|   The Inverse Gaussian and Lognormal curves are almost the same up to about 25 years, rising from near 0 to about 0.7.
+#|   The Inverse Gaussian curve then levels off at about 0.77, while the Lognormal curve slowly falls to about 0.67.
+
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+
+log_intervals <- log(intervals)
+fits <- tibble(
+  name = c("Inverse Gaussian", "Lognormal", "Exponential"),
+  dist = c(
+    fit_inverse_gaussian(intervals),
+    dist_lognormal(
+      mean(log_intervals),
+      sqrt(mean((log_intervals - mean(log_intervals))^2))
+    ),
+    dist_exponential(1 / mean(intervals))
+  )
+)
+fits |>
+  reframe(
+    elapsed = 0:100,
+    now = cdf(dist, elapsed)[[1]],
+    later = cdf(dist, elapsed + 10)[[1]],
+    probability = (later - now) / (1 - now),
+    .by = name
+  ) |>
+  ggplot(aes(x = elapsed, y = probability, colour = name)) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(
+    values = c(
+      Exponential = "#000000",
+      "Inverse Gaussian" = "#0072B2",
+      Lognormal = "#E69F00"
+    )
+  ) +
+  expand_limits(y = c(0, 1)) +
+  labs(
+    x = "Years since the last earthquake",
+    y = "Probability in the next 10 years",
+    colour = NULL
+  )
+```
+
+An Exponential distribution, with no memory, gives the same probability of `{r} sprintf("%.2f", constant)` at any time.
+With the Inverse Gaussian, the probability is very small just after an earthquake, and rises as the stress builds up again.
+It levels off above 0.75, because the hazard approaches a limit of $\hat\lambda/(2\hat\mu^2)$.
+Six intervals are far too few to show which distribution fits best, so the case for the Inverse Gaussian here is the physical model.
+
+## Notes
+
+- [**Name.**]{#name} Maurice Tweedie introduced the name [@Tweedie1947].
+  The position of a particle after a fixed time is Normal, or Gaussian.
+  "Inverse" refers to the cumulant generating functions: that of the time taken to cover a unit distance is the inverse of that of the position after a unit of time, apart from signs.
+- [**History.**]{#history} The distribution was derived several times before it was named.
+  In 1900, Louis Bachelier found the distribution of the time when a share price first reaches a given level, for a price without drift [@Bachelier1900].
+  In 1915, the physicists Erwin Schrödinger and Marian Smoluchowski independently added the drift, to analyse experiments that timed the fall of tiny particles through a gas, in order to measure the charge of the electron [@Schrodinger1915; @Smoluchowski1915].
+- **Birnbaum–Saunders.** The [Birnbaum–Saunders distribution](birnbaum-saunders.qmd) is an equal mixture of an Inverse Gaussian distribution and the distribution of the reciprocal of another.
+- **Numerical care.** The factor $e^{2\lambda/\mu}$ in the cdf overflows when $\lambda/\mu$ is more than about 355, although the product with $\Phi(-b)$ is never more than 1.
+  The function `cdf()` avoids this problem, and @GinerSmyth2016 describe accurate methods.
+- **Further reading.** @FolksChhikara1978 review the distribution and its uses, and @JohnsonKotzBalakrishnan1994 have a chapter on it.

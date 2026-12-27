@@ -145,6 +145,12 @@ related:
     text: '$1/X$ has an Inverse Gamma distribution with shape $\nu/2$ and *scale* $1/2$, also called an inverse Chi-squared distribution.'
     lhs: 1 - cdf1(X, 1 / x)
     rhs: cdf1(dist_inverse_gamma(df / 2, scale = 1 / 2), x)
+  - to: inverse-gaussian
+    name: Inverse Gaussian
+    type: Transformation
+    text: 'If $Y$ has an Inverse Gaussian distribution with mean $\mu$ and shape $\lambda$, then $\lambda(Y - \mu)^2/(\mu^2Y) \sim \chi^2_1$ [@Shuster1968].'
+    lhs: cdf1(dist_chisq(1), 0.5) # mu = 1 and lambda = 1, and Y = 1/2 or 2
+    rhs: diff(cdf1(dist_inverse_gaussian(1, 1), c(1 / 2, 2)))
   - to: poisson
     type: Tail probability
     text: 'If $\nu$ is even and $N \sim \text{Poisson}(x/2)$, then $\text{P}(X > x) = \text{P}(N < \nu/2)$.'

@@ -97,6 +97,25 @@ const normalUpper = (z) => {
   return z < 0 ? 1 - tail : tail;
 };
 
+// P(Z > z) / dnorm(z) for z > 0, using an asymptotic series where both are tiny
+const millsRatio = (z) =>
+  z < 25
+    ? normalUpper(z) / dnorm(z)
+    : (1 - (1 - (3 - (15 - 105 / z ** 2) / z ** 2) / z ** 2) / z ** 2) / z;
+
+// P(X <= x) and P(X > x) for an Inverse Gaussian variable. The usual formula for the cdf,
+// Phi(a) + exp(2 * shape / mean) * Phi(-b), overflows when the shape is much larger than
+// the mean, but the second term is dnorm(a) * millsRatio(b)
+function inverseGaussianTails(x, { mean, shape }) {
+  if (x <= 0) return { lower: 0, upper: 1 };
+  if (x === Infinity) return { lower: 1, upper: 0 };
+  const a = Math.sqrt(shape / x) * (x / mean - 1);
+  const b = Math.sqrt(shape / x) * (x / mean + 1);
+  const second = dnorm(a) * millsRatio(b);
+  const upper = a > 0 ? dnorm(a) * (millsRatio(a) - millsRatio(b)) : normalUpper(a) - second;
+  return { lower: normalUpper(-a) + second, upper };
+}
+
 // log(gamma(a + 1/2) / gamma(a)). The difference loses accuracy when a is large, so
 // use its asymptotic series there
 const lgammaHalf = (a) =>
@@ -845,6 +864,46 @@ export const distributions = {
       if (par.shape > 10) return undefined;
       const { quantile, mode } = distributions["inverse-gamma"];
       return [0, Math.min(quantile(0.995, par), 16 * mode(par))];
+    },
+  },
+  "inverse-gaussian": {
+    pdf(x, { mean, shape }) {
+      if (!(x > 0) || x === Infinity) return 0;
+      const z = Math.sqrt(shape / x) * (x / mean - 1);
+      return Math.exp((Math.log(shape) - 3 * Math.log(x) - z * z) / 2) / Math.sqrt(2 * Math.PI);
+    },
+    cdf: (x, par) => inverseGaussianTails(x, par).lower,
+    survival: (x, par) => inverseGaussianTails(x, par).upper,
+    hazardLimit: ({ mean, shape }) => shape / (2 * mean ** 2),
+    // The limit is too far away to show with the peak when the shape is small
+    hazardUpper(par) {
+      const { quantile, mode } = distributions["inverse-gaussian"];
+      return Math.min(quantile(0.999, par), 40 * mode(par));
+    },
+    // Enough for the peak of the hazard, which is above the limit
+    hazardTop(par) {
+      const { pdf, survival, quantile, hazardLimit } = distributions["inverse-gaussian"];
+      const upper = quantile(0.999, par);
+      let top = hazardLimit(par);
+      for (let i = 1; i <= 1000; i++) {
+        const x = upper * (i / 1000) ** 3; // the peak can be close to 0
+        top = Math.max(top, pdf(x, par) / survival(x, par));
+      }
+      return 1.1 * top;
+    },
+    quantile: (p, par) => positiveQuantile((x) => inverseGaussianTails(x, par).lower, p),
+    mean: ({ mean }) => mean,
+    // The same as the formula in the book, but accurate when the shape is small
+    mode({ mean, shape }) {
+      const k = (1.5 * mean) / shape;
+      return mean / (Math.sqrt(1 + k * k) + k);
+    },
+    sd: ({ mean, shape }) => mean * Math.sqrt(mean / shape),
+    // Leave out most of a very long tail, or the peak would be too narrow to see
+    axis(par) {
+      if (par.shape > 10 * par.mean) return undefined;
+      const { quantile, mode } = distributions["inverse-gaussian"];
+      return [0, Math.min(quantile(0.995, par), 40 * mode(par))];
     },
   },
   "chi-squared": {

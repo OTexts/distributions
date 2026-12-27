@@ -302,7 +302,7 @@ export function hazard({ Plot, Inputs }, spec) {
     const h = (x) => dist.pdf(x, par) / dist.survival(x, par);
     const limit = dist.hazardLimit(par);
     const { xlim, ylim } = axes(() => ({
-      xlim: [0, dist.quantile(0.999, par)],
+      xlim: [0, dist.hazardUpper?.(par) ?? dist.quantile(0.999, par)],
       ylim: [0, dist.hazardTop?.(par) ?? 2 * limit],
     }));
     const { width, height } = plotSize(plots);
@@ -1630,6 +1630,114 @@ export function growthPaths({ Plot, Inputs }) {
     summary.replaceChildren(
       item(lineKey(colours.curve), "Lognormal density"),
       ...averages.map((a) => item(lineKey(a.colour), `${a.name} ${format(a.x)}`))
+    );
+  });
+}
+
+// ---- Brownian motion until it first reaches 1, with an Inverse Gaussian time ----
+
+export function firstPassage({ Plot, Inputs }) {
+  const [runs, steps, shown] = [500, 400, 20];
+  // Standard Normal increments, and Uniform variables to decide whether a path reached
+  // 1 between two steps. The same ones are used when the sliders change
+  let random;
+  const simulate = () => {
+    const normal = () =>
+      Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+    random = Array.from({ length: runs }, () => ({
+      z: Float64Array.from({ length: steps }, normal),
+      u: Float64Array.from({ length: steps }, Math.random),
+    }));
+  };
+  simulate();
+  const drift = Inputs.range([0.2, 3], { value: 1, step: 0.1, label: "Drift v" });
+  const spread = Inputs.range([0.2, 2], { value: 0.7, step: 0.1, label: "Variability σ" });
+  const button = Inputs.button([["Simulate again", (n) => (simulate(), n + 1)]], { value: 0 });
+
+  return figure([drift, spread, button], (plots, summary) => {
+    const [v, sigma] = [drift.value, spread.value];
+    const par = { mean: 1 / v, shape: 1 / sigma ** 2 };
+    const { pdf, quantile, mode } = distributions["inverse-gaussian"];
+    const end = Math.min(quantile(0.98, par), 40 * mode(par));
+    const dt = end / steps;
+    const paths = random.map(({ z, u }) => {
+      const path = [{ x: 0, y: 0 }];
+      for (let i = 0; i < steps; i++) {
+        const before = path[i].y;
+        const after = before + v * dt + sigma * Math.sqrt(dt) * z[i];
+        // The probability that a Brownian bridge between two points below 1 reaches 1
+        const reached =
+          after >= 1 || u[i] < Math.exp((-2 * (1 - before) * (1 - after)) / (sigma ** 2 * dt));
+        if (reached) {
+          const time = (i + 0.5) * dt;
+          return { path: [...path, { x: time, y: 1 }], time };
+        }
+        path.push({ x: (i + 1) * dt, y: after });
+      }
+      return { path, time: Infinity };
+    });
+
+    const { width, height } = plotSize(plots);
+    const first = paths.slice(0, shown);
+    const lowest = Math.min(-0.2, ...first.flatMap((d) => d.path.map((p) => p.y)));
+    const motion = themedPlot(Plot, {
+      width,
+      height: 0.75 * height,
+      ariaLabel: "Paths of Brownian motion with drift",
+      ariaDescription: `${shown} simulations with drift ${v} and variability ${sigma}, each stopped when it reaches 1`,
+      x: { domain: [0, end], label: "Time" },
+      y: { domain: [lowest, 1.1], label: "Position" },
+      marks: [
+        ...first.map(({ path }, i) =>
+          Plot.line(path, {
+            x: "x",
+            y: "y",
+            stroke: i === shown - 1 ? colours.event : colours.area,
+            strokeWidth: i === shown - 1 ? 2 : 1,
+            strokeOpacity: i === shown - 1 ? 1 : 0.6,
+            clip: true,
+          })
+        ),
+        Plot.ruleY([1], { stroke: colours.reference }),
+      ],
+    });
+
+    const binWidth = end / 40;
+    const counts = Array(40).fill(0);
+    paths.forEach(({ time }) => time < end && counts[Math.floor(time / binWidth)]++);
+    const bins = counts.map((count, i) => ({
+      x1: i * binWidth,
+      x2: (i + 1) * binWidth,
+      y: count / (runs * binWidth),
+    }));
+    const density = curve((x) => pdf(x, par), [0, end]);
+    const histogram = themedPlot(Plot, {
+      width,
+      height,
+      ariaLabel: "Histogram of the times taken to reach 1",
+      ariaDescription: `${runs} simulations, with the Inverse Gaussian density`,
+      x: { domain: [0, end], label: "Time taken to reach 1" },
+      y: { domain: [0, 1.4 * Math.max(...density.map((d) => d.y))], label: "Density" },
+      marks: [
+        Plot.rect(bins, {
+          x1: "x1",
+          x2: "x2",
+          y1: 0,
+          y2: "y",
+          fill: colours.area,
+          fillOpacity: 0.6,
+          shapeRendering: "crispEdges",
+          clip: true,
+        }),
+        line(Plot, density, colours.curve),
+      ],
+    });
+    plots.replaceChildren(motion, histogram);
+    summary.replaceChildren(
+      item(
+        lineKey(colours.curve),
+        `Inverse Gaussian density with mean ${format(par.mean)} and shape ${format(par.shape)}`
+      )
     );
   });
 }
