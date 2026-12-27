@@ -191,6 +191,21 @@ const countModes = (m) => {
 const geometricUpper = (x, prob) => (x === 0 ? 1 : Math.exp(x * Math.log1p(-prob)));
 const geometricLower = (x, prob) => (x === 0 ? 0 : -Math.expm1(x * Math.log1p(-prob)));
 
+// The variance of a standard Weibull variable, divided by the square of its mean:
+// gamma(1 + 2 / shape) / gamma(1 + 1 / shape)^2 - 1. The difference loses accuracy
+// when the shape is large, so use the series for log(gamma(1 + z)) there
+function weibullVariation(shape) {
+  const z = 1 / shape;
+  if (shape < 100) return Math.expm1(lgamma(1 + 2 * z) - 2 * lgamma(1 + z));
+  const zeta = [Math.PI ** 2 / 6, 1.2020569031595942, Math.PI ** 4 / 90, 1.03692775514337];
+  return Math.expm1(
+    zeta.reduce((sum, c, i) => {
+      const k = i + 2;
+      return sum + ((-1) ** k * c * (2 ** k - 2) * z ** k) / k;
+    }, 0)
+  );
+}
+
 // For each distribution, functions of its parameters, which are given as an
 // object named by the arguments of the distributional constructor. Those with
 // a restriction on their parameters jointly have valid(), and those which don't
@@ -397,6 +412,25 @@ export const distributions = {
     mean: ({ df }) => df,
     mode: ({ df }) => Math.max(0, df - 2),
     sd: ({ df }) => Math.sqrt(2 * df),
+  },
+  weibull: {
+    pdf(x, { shape, scale }) {
+      if (x < 0) return 0;
+      if (x === 0) return shape < 1 ? Infinity : shape === 1 ? 1 / scale : 0;
+      const z = Math.log(x / scale);
+      return Math.exp(Math.log(shape / scale) + (shape - 1) * z - Math.exp(shape * z));
+    },
+    cdf: (x, { shape, scale }) => (x <= 0 ? 0 : -Math.expm1(-((x / scale) ** shape))),
+    survival: (x, { shape, scale }) => (x <= 0 ? 1 : Math.exp(-((x / scale) ** shape))),
+    hazardLimit: ({ shape, scale }) =>
+      shape < 1 ? 0 : shape === 1 ? 1 / scale : Infinity,
+    // Just enough for the hazard at the 0.999 quantile if the shape is 2 or more
+    hazardTop: ({ shape, scale }) =>
+      (shape / scale) * Math.max(2, Math.log(1000) ** (1 - 1 / shape)),
+    quantile: (p, { shape, scale }) => scale * (-Math.log1p(-p)) ** (1 / shape),
+    mean: ({ shape, scale }) => scale * Math.exp(lgamma(1 + 1 / shape)),
+    mode: ({ shape, scale }) => (shape <= 1 ? 0 : scale * (1 - 1 / shape) ** (1 / shape)),
+    sd: (par) => distributions.weibull.mean(par) * Math.sqrt(weibullVariation(par.shape)),
   },
   poisson: {
     // The probability mass function

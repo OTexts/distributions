@@ -151,13 +151,16 @@ test_that("mode, entropy and generating functions agree with integration", {
       )
     }
 
-    t <- facts$cf$r_t
-    # The integrals converge slowly if the tails are heavy
-    cf <- complex(
-      real = expectation(dist, \(x) cos(t * x), tol = 1e-7),
-      imaginary = expectation(dist, \(x) sin(t * x), tol = 1e-7)
-    )
-    expect_equal(value("cf", t = t), cf, tolerance = 1e-5, label = paste(label, "cf"))
+    # Some cfs have no closed form
+    if (!is.null(facts$cf[["tex"]])) {
+      t <- facts$cf$r_t
+      # The integrals converge slowly if the tails are heavy
+      cf <- complex(
+        real = expectation(dist, \(x) cos(t * x), tol = 1e-7),
+        imaginary = expectation(dist, \(x) sin(t * x), tol = 1e-7)
+      )
+      expect_equal(value("cf", t = t), cf, tolerance = 1e-5, label = paste(label, "cf"))
+    }
 
     if ("pgf" %in% names(facts)) {
       s <- facts$pgf$r_s

@@ -1,0 +1,156 @@
+# See README.md in this folder for the fields
+
+name: Weibull
+title: Weibull distribution
+aliases: [Rosin–Rammler distribution, Rosin–Rammler–Sperling–Bennett distribution]
+part: Univariate continuous
+constructor: dist_weibull
+notation: '\text{Weibull}(\alpha, \sigma)'
+parameters:
+  - name: shape
+    symbol: '\alpha'
+    label: α
+    domain: '\alpha > 0'
+    range: [0.5, 8]
+    step: 0.1
+    default: 1.5
+  - name: scale
+    symbol: '\sigma'
+    label: σ
+    domain: '\sigma > 0'
+    range: [0.2, 5]
+    step: 0.1
+    default: 1
+support:
+  tex: 'x \in (0, \infty)'
+  lower: 0
+  upper: .inf
+facts:
+  density:
+    tex: 'f(x) = \dfrac{\alpha}{\sigma}\left(\dfrac{x}{\sigma}\right)^{\alpha-1} e^{-(x/\sigma)^\alpha}'
+    r: shape / scale * (x / scale)^(shape - 1) * exp(-(x / scale)^shape)
+  cdf:
+    tex: 'F(x) = 1 - e^{-(x/\sigma)^\alpha}'
+    r: 1 - exp(-(x / scale)^shape)
+  quantile:
+    tex: 'Q(p) = \sigma\{-\log(1 - p)\}^{1/\alpha}'
+    r: scale * (-log(1 - p))^(1 / shape)
+  mean:
+    tex: '\sigma g_1'
+    note: 'where $g_r = \Gamma(1 + r/\alpha)$'
+    r: scale * gamma(1 + 1 / shape)
+  median:
+    tex: '\sigma(\log 2)^{1/\alpha}'
+    r: scale * log(2)^(1 / shape)
+  mode:
+    tex: '\sigma(1 - 1/\alpha)^{1/\alpha}'
+    when: '\alpha \ge 1'
+    note: 'The density decreases from $x = 0$ when $\alpha < 1$.'
+    r: scale * (1 - 1 / shape)^(1 / shape)
+    r_when: shape >= 1
+  variance:
+    tex: '\sigma^2(g_2 - g_1^2)'
+    r: scale^2 * (gamma(1 + 2 / shape) - gamma(1 + 1 / shape)^2)
+  skewness:
+    tex: '\dfrac{g_3 - 3g_1g_2 + 2g_1^3}{(g_2 - g_1^2)^{3/2}}'
+    r: (gamma(1 + 3 / shape) - 3 * gamma(1 + 1 / shape) * gamma(1 + 2 / shape) + 2 * gamma(1 + 1 / shape)^3) / (gamma(1 + 2 / shape) - gamma(1 + 1 / shape)^2)^1.5
+  kurtosis:
+    tex: '\dfrac{g_4 - 4g_1g_3 + 6g_1^2g_2 - 3g_1^4}{(g_2 - g_1^2)^2} - 3'
+    r: (gamma(1 + 4 / shape) - 4 * gamma(1 + 1 / shape) * gamma(1 + 3 / shape) + 6 * gamma(1 + 1 / shape)^2 * gamma(1 + 2 / shape) - 3 * gamma(1 + 1 / shape)^4) / (gamma(1 + 2 / shape) - gamma(1 + 1 / shape)^2)^2 - 3
+  entropy:
+    tex: '\gamma(1 - 1/\alpha) + \log(\sigma/\alpha) + 1'
+    note: 'where $\gamma \approx 0.5772$ is Euler''s constant'
+    r: -digamma(1) * (1 - 1 / shape) + log(scale / shape) + 1
+  moment:
+    tex: '\sigma^r\,\Gamma(1 + r/\alpha)'
+    when: 'r > -\alpha'
+    r: scale^r * gamma(1 + r / shape)
+  cumulant:
+    tex: null
+  mgf:
+    text: 'No closed form in general. $\text{E}[e^{tX}]$ is finite for all $t$ if $\alpha > 1$, only for $t < 1/\sigma$ if $\alpha = 1$, and only for $t \le 0$ if $\alpha < 1$'
+  cf:
+    text: 'No closed form in general'
+  survival:
+    tex: 'S(x) = e^{-(x/\sigma)^\alpha}'
+    r: exp(-(x / scale)^shape)
+  hazard:
+    tex: 'h(x) = \dfrac{\alpha}{\sigma}\left(\dfrac{x}{\sigma}\right)^{\alpha-1}'
+    r: shape / scale * (x / scale)^(shape - 1)
+related:
+  - to: exponential
+    type: Special case
+    text: '$\text{Weibull}(1, \sigma)$ is $\text{Exponential}(1/\sigma)$.'
+    lhs: cdf1(dist_weibull(1, scale), x)
+    rhs: cdf1(dist_exponential(1 / scale), x)
+  - to: exponential
+    type: Transformation
+    text: '$X^\alpha \sim \text{Exponential}(\sigma^{-\alpha})$, so $(X/\sigma)^\alpha \sim \text{Exponential}(1)$.'
+    lhs: cdf1(X, x^(1 / shape))
+    rhs: cdf1(dist_exponential(scale^-shape), x)
+  - to: rayleigh
+    type: Special case
+    text: '$\text{Weibull}(2, \sigma)$ is Rayleigh with scale $\sigma/\sqrt{2}$.'
+    lhs: cdf1(dist_weibull(2, scale), x)
+    rhs: 1 - exp(-x^2 / (2 * (scale / sqrt(2))^2))
+  - to: weibull
+    type: Power
+    text: 'If $c > 0$ and $q > 0$, then $cX^q \sim \text{Weibull}(\alpha/q, c\sigma^q)$.'
+    lhs: cdf1(X, (x / 2.5)^(1 / 3)) # c = 2.5, q = 3
+    rhs: cdf1(dist_weibull(shape / 3, 2.5 * scale^3), x)
+  - to: weibull
+    type: Minimum
+    text: 'If $X_1,\dots,X_n$ are independent $\text{Weibull}(\alpha, \sigma)$ variables, then $\min_i X_i \sim \text{Weibull}(\alpha, n^{-1/\alpha}\sigma)$.'
+    lhs: 1 - (1 - cdf1(X, x))^4 # n = 4
+    rhs: cdf1(dist_weibull(shape, 4^(-1 / shape) * scale), x)
+  - to: uniform
+    type: Transformation
+    text: '$e^{-(X/\sigma)^\alpha} \sim \text{Uniform}(0, 1)$.'
+    lhs: 1 - cdf1(X, scale * (-log(p))^(1 / shape))
+    rhs: cdf1(dist_uniform(0, 1), p)
+  - to: gumbel
+    type: Transformation
+    text: '$-\log X$ has a Gumbel distribution with location $-\log\sigma$ and scale $1/\alpha$.'
+    lhs: 1 - cdf1(X, exp(-x))
+    rhs: cdf1(dist_gumbel(-log(scale), 1 / shape), x)
+  - to: generalised-extreme-value
+    name: Generalised Extreme Value
+    type: Transformation
+    text: '$-X$ has a Generalised Extreme Value distribution with location $-\sigma$, scale $\sigma/\alpha$ and shape $-1/\alpha$. $1/X$ has one with location $1/\sigma$, scale $1/(\alpha\sigma)$ and shape $1/\alpha$, also called a Fréchet distribution.'
+    lhs: 1 - c(cdf1(X, x), cdf1(X, 1 / x))
+    rhs: c(cdf1(dist_gev(-scale, scale / shape, -1 / shape), -x), cdf1(dist_gev(1 / scale, 1 / (shape * scale), 1 / shape), x))
+  - to: generalised-gamma
+    name: Generalised Gamma
+    type: Special case
+    text: 'If $Y \sim \text{Gamma}(a, 1)$, then $\sigma Y^{1/\alpha}$ has a Generalised Gamma distribution, which is $\text{Weibull}(\alpha, \sigma)$ if $a = 1$ [@Stacy1962].'
+    lhs: cdf1(dist_gamma(1, 1), (x / scale)^shape)
+    rhs: cdf1(X, x)
+  - to: logistic
+    type: Ratio
+    text: 'If $X$ and $Y$ are independent $\text{Weibull}(\alpha, \sigma)$ variables, then $\log(X/Y)$ has a Logistic distribution with location 0 and scale $1/\alpha$.'
+    # Integrate over the quantiles of Y
+    lhs: sapply(x, \(z) quad(\(u) cdf1(X, exp(z) * quantile(X, u)[[1]]), 0, 1))
+    rhs: cdf1(dist_logistic(0, 1 / shape), x)
+  - to: burr
+    type: Mixture
+    text: 'If $B \sim \text{Gamma}(a, 1)$ and $Y \mid B \sim \text{Weibull}(\alpha, \sigma B^{-1/\alpha})$, then $Y$ has a Burr type XII distribution, with $\text{P}(Y > y) = \{1 + (y/\sigma)^\alpha\}^{-a}$.'
+    lhs: sapply(x, \(z) quad(\(b) pweibull(z, shape, scale * b^(-1 / shape)) * dgamma(b, 1.5), 0, Inf)) # a = 1.5
+    rhs: cdf1(dist_burr(1.5, shape, scale = scale), x)
+  - to: gamma
+    type: Limit
+    text: 'If $Y_1,\dots,Y_m$ are independent $\text{Gamma}(\alpha, \beta)$ variables, then $m^{1/\alpha}\min_i Y_i$ converges to $\text{Weibull}(\alpha, \Gamma(\alpha + 1)^{1/\alpha}/\beta)$ as $m \to \infty$.'
+    # m = 1e40 when the shape is 3, with beta = 2
+    lhs: |
+      {
+        s <- gamma(shape + 1)^(1 / shape) / 2
+        z <- s * (-log(1 - p))^(1 / shape)
+        log_m <- shape * log(1e8)
+        1 - exp(-exp(log_m + pgamma(z / 1e8, shape, 2, log.p = TRUE)))
+      }
+    rhs: p
+    tolerance: 1.0e-4
+tests:
+  - {shape: 0.7, scale: 1}
+  - {shape: 1, scale: 2}
+  - {shape: 2, scale: 0.6}
+  - {shape: 3.5, scale: 11}

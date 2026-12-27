@@ -1,3 +1,457 @@
 # Weibull distribution {#sec-weibull .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("weibull"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Weibull distribution describes positive quantities such as lifetimes, the strength of materials and wind speeds.
+As a lifetime distribution, it allows the risk of failure to decrease with age, stay constant or increase.
+It also arises as the approximate distribution of the smallest of many positive values, such as the strength of the weakest link in a chain.
+We refer to a Weibull distribution with shape $\alpha > 0$ and scale $\sigma > 0$ as $\text{Weibull}(\alpha, \sigma)$.
+When used for the sizes of particles, the Weibull is called the [Rosin–Rammler or Rosin–Rammler–Sperling–Bennett distribution](#name).
+
+## Density
+
+@fig-weibull-density shows the density for any shape $\alpha$ and scale $\sigma$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+shape <- 1.5
+scale <- 1
+dist <- dist_weibull(shape, scale)
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean(dist), median(dist), scale * max(0, 1 - 1 / shape)^(1 / shape))
+)
+ggplot() +
+  geom_vline(
+    aes(xintercept = x, colour = name),
+    data = averages,
+    linewidth = 0.8
+  ) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(0, quantile(dist, 0.995)),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, hazard, weakestLink} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-weibull-density
+//| echo: false
+//| fig-cap: "Density of the Weibull distribution, with its mean, median and mode."
+
+explorer({Plot, Inputs}, spec)
+```
+
+The **shape** $\alpha$ controls the form of the density.
+
+- If $\alpha < 1$, the density is unbounded at zero and always decreasing.
+- If $\alpha = 1$, it is the [Exponential](exponential.qmd) density with rate $1/\sigma$.
+- If $\alpha > 1$, it starts at zero and rises to a single peak.
+  The density is skewed to the right for small $\alpha$, nearly symmetric when $\alpha$ is about 3.6, and skewed to the left for larger $\alpha$.
+
+As $\alpha$ increases, the distribution becomes more concentrated around $\sigma$.
+
+The **scale** $\sigma$ stretches the density without changing its shape.
+For any $\alpha$, the probability of a value less than $\sigma$ is $1 - e^{-1} \approx 0.632$, so $\sigma$ is the 63.2% quantile.
+In reliability, $\sigma$ is called the **characteristic life**.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("weibull")
+```
+:::
+
+## Using distributional
+
+Create a Weibull distribution with `dist_weibull()`, which has arguments `shape` and `scale`.
+
+```{r}
+#| label: create
+
+dist_weibull(shape = 1.5, scale = 10)
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_weibull(shape = 1.5, scale = 10)
+mean(dist)
+cdf(dist, 10)
+quantile(dist, p = c(0.25, 0.5, 0.75))
+generate(dist, 5)
+```
+
+## Parameterisations
+
+The shape has the same meaning everywhere, although the symbol is often $k$, $\beta$ or $m$.
+In materials science, the shape is called the **Weibull modulus**.
+The other parameter varies.
+
+| Parameters | Survival function | Conversion to scale $\sigma$ |
+| :-- | :-- | :-- |
+| Shape $\alpha$, rate $\beta$ | $\exp\{-(\beta x)^\alpha\}$ | $\sigma = 1/\beta$ |
+| Shape $\alpha$, multiplier $b$ | $\exp(-bx^\alpha)$ | $\sigma = b^{-1/\alpha}$ |
+| Shape $\alpha$, median $M$ | $2^{-(x/M)^\alpha}$ | $\sigma = M(\log 2)^{-1/\alpha}$ |
+
+The second form is common in medical statistics, because the hazard is proportional to $b$.
+
+| Software | Function | Uses |
+| :-- | :-- | :-- |
+| **distributional** | `dist_weibull(shape, scale)` | Shape and scale |
+| Base R | `dweibull(x, shape, scale)` | Shape and scale |
+| Stan | `weibull(alpha, sigma)` | Shape and scale |
+| JAGS | `dweib(v, lambda)` | Shape, then the multiplier $b$ |
+| SciPy | `weibull_min(c, scale=)` | Shape and scale |
+| NumPy | `Generator.weibull(a)` | Shape, with a scale of 1 |
+| Excel | `WEIBULL.DIST(x, alpha, beta, ...)` | Shape, then scale |
+| **survival** | `survreg(dist = "weibull")` | The intercept is $\log\sigma$, and `scale` is $1/\alpha$ |
+
+## Where it comes from
+
+### A power of an Exponential variable {#power}
+
+If $E \sim \text{Exponential}(1)$, then $\sigma E^{1/\alpha} \sim \text{Weibull}(\alpha, \sigma)$, because
+$$
+  \begin{aligned}
+    \text{P}(\sigma E^{1/\alpha} > x) &= \text{P}\{E > (x/\sigma)^\alpha\} \\
+                                    &= e^{-(x/\sigma)^\alpha}.
+  \end{aligned}
+$$
+With $E = -\log U$, where $U$ is [Uniform](uniform.qmd) on $(0, 1)$, this gives a simple way to generate random values, by the [inverse transform method](uniform.qmd#inverse-transform).
+
+### The weakest link {#weakest-link}
+
+A chain breaks when its weakest link does.
+@Weibull1939 used this idea to explain why large pieces of brittle material tend to break at lower stresses than small ones.
+
+Suppose a chain has $m$ links with independent strengths, each with cdf $F(x) \approx cx^\alpha$ for small positive $x$, where $c > 0$.
+If $Y$ is the strength of the chain, then
+$$
+  \begin{aligned}
+    \text{P}(Y > x) &= \{1 - F(x)\}^m \\
+                    &\approx (1 - cx^\alpha)^m \\
+                    &\approx e^{-mcx^\alpha}.
+  \end{aligned}
+$$
+So the chain has approximately a Weibull strength, with shape $\alpha$ and scale $(mc)^{-1/\alpha}$, whatever the rest of the distribution of the links looks like.
+More precisely, $m^{1/\alpha}Y$ converges to $\text{Weibull}(\alpha, c^{-1/\alpha})$ as $m \to \infty$.
+
+@fig-weibull-weakest-link shows an example where the strength of each link has a [Gamma distribution](gamma.qmd) with shape $\alpha$ and rate 1, so that $c = 1/\Gamma(\alpha + 1)$.
+
+```{r}
+#| label: weakest-link-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+m <- 10
+shape <- 2
+link <- dist_gamma(shape, 1)
+limit <- dist_weibull(shape, (gamma(shape + 1) / m)^(1 / shape))
+exact <- function(x) {
+  m * density(link, x)[[1]] * (1 - cdf(link, x)[[1]])^(m - 1)
+}
+ggplot() +
+  geom_function(aes(colour = "Exact"), fun = exact, n = 401) +
+  geom_function(
+    aes(colour = "Weibull"),
+    fun = \(x) density(limit, x)[[1]],
+    n = 401,
+    linewidth = 1
+  ) +
+  scale_colour_manual(values = c(Exact = "#000000", Weibull = "#0072B2")) +
+  xlim(0, quantile(link, 1 - 0.005^(1 / m))) +
+  labs(x = "Strength of the chain", y = "Density", colour = NULL)
+```
+
+```{ojs}
+//| label: fig-weibull-weakest-link
+//| echo: false
+//| fig-cap: "Density of the strength of a chain of $m$ links with Gamma strengths (black), and its Weibull approximation (blue)."
+
+weakestLink({Plot, Inputs})
+```
+
+Longer chains are weaker, and have distributions closer to the Weibull.
+If $\alpha = 1$, the links are Exponential and the Weibull is exact.
+@FisherTippett1928 showed that only three types of distribution are possible as limits for the smallest of many independent values, after changing the location and scale.
+The Weibull is one of them, and the others are the distributions of $-X$ when $X$ is [Gumbel](gumbel.qmd) or [Fréchet](generalised-extreme-value.qmd).
+
+## Properties
+
+**Hazard.** The [hazard function](describing.qmd#hazard) is proportional to $x^{\alpha-1}$, as shown in @fig-weibull-hazard.
+If $\alpha < 1$, the hazard decreases with age, which suits items with early faults.
+If $\alpha = 1$, the hazard is constant.
+If $\alpha > 1$, the hazard increases, which suits items that wear out, and is a straight line when $\alpha = 2$.
+
+```{r}
+#| label: hazard-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+shape <- 1.5
+scale <- 1
+ggplot() +
+  geom_function(
+    fun = \(x) shape / scale * (x / scale)^(shape - 1),
+    xlim = c(0, qweibull(0.999, shape, scale)),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  coord_cartesian(
+    ylim = c(0, shape / scale * max(2, log(1000)^(1 - 1 / shape)))
+  ) +
+  labs(x = "x", y = "Hazard h(x)")
+```
+
+```{ojs}
+//| label: fig-weibull-hazard
+//| echo: false
+//| fig-cap: "Hazard function of the Weibull distribution, with its limit (black) if that is finite."
+
+hazard({Plot, Inputs}, spec)
+```
+
+**Mean, median and mode.** The order is mode, median, mean when $\alpha < 3.26$, and the reverse when $\alpha > 3.44$.
+The skewness is zero when $\alpha \approx 3.60$, and tends to $-1.14$, the skewness of a Gumbel distribution for minima, as $\alpha \to \infty$.
+
+**Tails.** All positive moments are finite.
+The [right tail](describing.qmd#tails) is heavy if $\alpha < 1$ and light if $\alpha \ge 1$.
+
+**Minimum.** The smallest of $n$ independent Weibull variables with the same shape $\alpha$ and scales $\sigma_1,\dots,\sigma_n$ is Weibull with shape $\alpha$ and scale $(\sum_i\sigma_i^{-\alpha})^{-1/\alpha}$.
+The weakest link approximation is therefore exact for a chain of Weibull links.
+
+**Logarithms.** $-\log X$ has a [Gumbel distribution](gumbel.qmd), with $\text{E}[\log X] = \log\sigma - \gamma/\alpha$ and $\text{Var}(\log X) = \pi^2/(6\alpha^2)$, where $\gamma \approx 0.5772$ is Euler's constant.
+The scale and shape of $X$ become the location and scale of $\log X$, so regression models for lifetimes, such as `survreg()`, often use $\log X$.
+
+**Exponential family.** When $\alpha$ is known, the Weibull distributions form an [exponential family](families.qmd) with sufficient statistic $x^\alpha$.
+When $\alpha$ is unknown they do not, and no statistic of fixed dimension then summarises the data.
+
+## Variants {#variants}
+
+### Three-parameter Weibull {#three-parameter}
+
+If $\mu$ is the smallest possible value, then $\mu + X$ has survival function $\exp[-\{(x - \mu)/\sigma\}^\alpha]$ for $x \ge \mu$.
+In R, use `mu + dist_weibull(shape, scale)`.
+The [likelihood is unbounded](estimation.qmd#unbounded) if $\mu$ is unknown, and the usual large-sample theory [needs a shape greater than 2](estimation.qmd#support-parameter).
+
+### Bi-Weibull {#bi-weibull}
+
+If an item can fail from either of two independent causes, each with a Weibull lifetime, the time to failure is the smaller of the two lifetimes.
+The result is a **bi-Weibull** distribution [@BergerSun1993], with survival function
+$$
+  S(x) = \exp\left\{ -\left(\frac{x}{\sigma_1}\right)^{\alpha_1} - \left(\frac{x}{\sigma_2}\right)^{\alpha_2} \right\}.
+$$
+The hazard is the sum of the two Weibull hazards.
+If one shape is less than 1 and the other is greater than 1, the hazard has a [bathtub shape](describing.qmd#hazard).
+With two or more causes, the distribution is called **poly-Weibull**.
+
+### Rayleigh {#rayleigh}
+
+A Weibull distribution with shape 2 is a [Rayleigh distribution](rayleigh.qmd).
+It is the distribution of the distance from the origin of a point whose two coordinates are independent $\text{N}(0, \tau^2)$ variables.
+The parameter $\tau$ is called the scale of the Rayleigh distribution, but the Weibull scale is $\sigma = \sqrt{2}\,\tau$, so use `dist_weibull(2, sqrt(2) * tau)`.
+
+## Related distributions
+
+In this table, $X \sim \text{Weibull}(\alpha, \sigma)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("weibull")
+```
+
+## Estimation {#estimation}
+
+Let $x_1,\dots,x_n$ be independent observations with mean $\bar{x}$ and variance $s^2$.
+General methods are described in [Estimation](estimation.qmd).
+
+### Maximum likelihood {#maximum-likelihood}
+
+The estimated shape is the solution of
+$$
+  \frac{\sum x_i^{\hat\alpha}\log x_i}{\sum x_i^{\hat\alpha}} - \frac{1}{\hat\alpha}
+  = \frac{1}{n}\sum_{i=1}^n \log x_i,
+$$
+and the estimated scale is $\hat\sigma = \left( \frac{1}{n}\sum x_i^{\hat\alpha} \right)^{1/\hat\alpha}$.
+The left side of the first equation is an increasing function of $\hat\alpha$, so there is a unique solution unless the observations are all equal.
+It has to be found numerically, as in this function.
+
+```{r}
+#| label: fit-weibull
+
+fit_weibull <- function(x) {
+  # Dividing by the maximum prevents overflow
+  y <- x / max(x)
+  shape <- uniroot(
+    \(a) sum(y^a * log(y)) / sum(y^a) - 1 / a - mean(log(y)),
+    c(0.01, 1e3),
+    tol = 1e-8
+  )$root
+  dist_weibull(shape, scale = max(x) * mean(y^shape)^(1 / shape))
+}
+```
+
+The estimated shape is too large on average, by about 17% when $n = 10$ and 3% when $n = 50$, whatever the values of the parameters.
+
+In large samples, the approximate variances are
+$$
+  \begin{aligned}
+    \text{Var}(\hat\alpha) &\approx \frac{6\alpha^2}{\pi^2 n}, \\
+    \text{Var}(\hat\sigma) &\approx \frac{\sigma^2}{n\alpha^2}\left\{ 1 + \frac{6(1 - \gamma)^2}{\pi^2} \right\}.
+  \end{aligned}
+$$
+The standard errors are therefore about $0.78\alpha/\sqrt{n}$ and $1.05\sigma/(\alpha\sqrt{n})$.
+
+### Censored lifetimes {#censored}
+
+Suppose only $d \ge 1$ of the $n$ items have failed by the end of a study, and $x_i$ is the time for which item $i$ was observed, whether or not it failed.
+The sums of $x_i^{\hat\alpha}\log x_i$ and $x_i^{\hat\alpha}$ in the equations above still include every item, but the average of $\log x_i$ is only over the items that failed, and
+$$
+  \hat\sigma = \left( \frac{1}{d}\sum_{i=1}^n x_i^{\hat\alpha} \right)^{1/\hat\alpha}.
+$$
+See [Estimation](estimation.qmd#censoring) for other types of censoring.
+
+### Moment estimators
+
+The ratio of the standard deviation to the mean depends only on the shape, so the moment estimator of $\alpha$ is the solution of
+$$
+  \frac{\Gamma(1 + 2/\hat\alpha)}{\Gamma(1 + 1/\hat\alpha)^2} = 1 + \frac{s^2}{\bar{x}^2},
+$$
+also found numerically, and then $\hat\sigma = \bar{x}/\Gamma(1 + 1/\hat\alpha)$.
+
+### Bayesian inference
+
+If $\alpha$ is known, each $X_i^\alpha$ is Exponential with rate $\sigma^{-\alpha}$, for which the Gamma distribution is the [conjugate prior](exponential.qmd#estimation).
+There is no such simple prior when $\alpha$ is unknown.
+
+## Example: wind speeds in New York
+
+The Weibull distribution is widely used for wind speeds.
+The `airquality` data in R include the wind speed at LaGuardia Airport, New York, in miles per hour, on each day from May to September 1973.
+Each value is the average of the speeds at 7 am and 10 am.
+
+```{r}
+#| label: wind
+#| message: false
+
+library(dplyr)
+
+wind <- airquality |>
+  arrange(Wind) |>
+  mutate(p = (row_number() - 0.5) / n())
+wind_fit <- fit_weibull(wind$Wind)
+wind_fit
+```
+
+Taking logarithms twice gives $\log\{-\log S(x)\} = \alpha\log x - \alpha\log\sigma$, so a graph of $\log\{-\log S(x)\}$ against $\log x$ is a straight line for a Weibull distribution, with slope $\alpha$.
+This graph is called a **Weibull plot**.
+In @fig-weibull-plot, $S(x)$ is estimated by $1 - (i - 0.5)/n$ for the $i$th smallest of the $n$ observations.
+
+```{r}
+#| label: fig-weibull-plot
+#| code-fold: true
+#| fig-asp: 0.65
+#| fig-cap: "Weibull plot of morning wind speeds at LaGuardia Airport, May to September 1973. The line is the Weibull distribution fitted by maximum likelihood."
+#| fig-alt: >-
+#|   Scatterplot of the wind speeds, with a logarithmic horizontal axis from about 2 to 21 miles per hour.
+#|   The points follow the straight line closely above 7 miles per hour, are a little below the line from about 3 to 7, and are below again for the three largest values.
+
+library(ggplot2)
+
+ggplot(wind, aes(x = Wind, y = log(-log(1 - p)))) +
+  geom_function(
+    fun = \(x) log(-log(1 - cdf(wind_fit, x)[[1]])),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_point(colour = "#E69F00") +
+  scale_x_log10(breaks = c(2, 5, 10, 20)) +
+  labs(x = "Wind speed (mph)", y = "log(-log(1 - p))")
+```
+
+```{r}
+#| label: wind-numbers
+#| include: false
+
+shape <- parameters(wind_fit)$shape
+cube_ratio <- gamma(1 + 3 / shape) / gamma(1 + 1 / shape)^3
+observed_ratio <- mean(wind$Wind^3) / mean(wind$Wind)^3
+gamma_shape <- uniroot(
+  \(a) log(a) - digamma(a) - log(mean(wind$Wind)) + mean(log(wind$Wind)),
+  c(0.1, 100)
+)$root
+fits <- c(
+  Weibull = wind_fit,
+  Gamma = dist_gamma(gamma_shape, gamma_shape / mean(wind$Wind)),
+  Lognormal = dist_lognormal(
+    mean(log(wind$Wind)),
+    sqrt(mean((log(wind$Wind) - mean(log(wind$Wind)))^2))
+  )
+)
+log_lik <- purrr::map_dbl(density(fits, wind$Wind, log = TRUE), sum)
+stopifnot(
+  log_lik[1] > log_lik[2],
+  log_lik[2] > log_lik[3],
+  abs(cube_ratio - observed_ratio) < 0.05
+)
+```
+
+The points are close to the line, although speeds of about 3 to 6 mph are less common than in the fitted distribution, and the three largest speeds are higher than expected.
+The maximised log-likelihood is $`{r} I(sprintf("%.1f", log_lik[1]))`$, compared with $`{r} I(sprintf("%.1f", log_lik[2]))`$ for a [Gamma](gamma.qmd) and $`{r} I(sprintf("%.1f", log_lik[3]))`$ for a [Lognormal](lognormal.qmd) distribution, which also have two parameters.
+
+The power in the wind is proportional to the cube of its speed, and $\text{E}[X^3] = \sigma^3\,\Gamma(1 + 3/\alpha)$.
+For the fitted distribution, this is `{r} sprintf("%.2f", cube_ratio)` times the cube of the mean, so using only the mean speed would greatly underestimate the average power.
+The corresponding ratio for the data is `{r} sprintf("%.2f", observed_ratio)`.
+
+## Notes
+
+- [**Name.**]{#name} Waloddi Weibull (1887–1979) was a Swedish engineer, who used the distribution for the strength of materials [@Weibull1939], and then for a wide range of other data [@Weibull1951].
+  He was not the first.
+  @FisherTippett1928 had already derived the distribution of $-X$ as a limit for the largest of many values.
+  Rosin, Rammler, Sperling and Bennett used the distribution for the sizes of particles between 1932 and 1936 [@Stoyan2013].
+- **Theoretical basis.** @Weibull1951 did not claim one.
+  He chose the simplest suitable function, and recommended using it as long as nothing better had been found.
+- [**Alternatives.**]{#alternatives} The [Gamma](gamma.qmd) and [Lognormal](lognormal.qmd) distributions have similar shapes, but different tails and hazards.
+  As age increases, the hazard of a Gamma lifetime tends to a positive constant, and the hazard of a Lognormal lifetime tends to zero.
+  The [Generalised Gamma distribution](generalised-gamma.qmd) includes both the Gamma and the Weibull.
+- **Numerical care.** For very large shapes, the variance, skewness and kurtosis are differences between nearly equal numbers, and lose accuracy.
+- **Further reading.** @JohnsonKotzBalakrishnan1994 give a comprehensive account.

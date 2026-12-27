@@ -5,7 +5,7 @@
 // where spec comes from widget_data() in R/book.R.
 
 import { colours } from "./colours.js";
-import { binomialPmf, distributions, dnorm, multinomialPmf, uniformSumPdf } from "./distributions.js";
+import { binomialPmf, distributions, dnorm, lgamma, multinomialPmf, uniformSumPdf } from "./distributions.js";
 import { themedPlot } from "./theme.js";
 
 const POINTS = 400;
@@ -274,7 +274,7 @@ export function hazard({ Plot, Inputs }, spec) {
     const limit = dist.hazardLimit(par);
     const { xlim, ylim } = axes(() => ({
       xlim: [0, dist.quantile(0.999, par)],
-      ylim: [0, 2 * limit],
+      ylim: [0, dist.hazardTop?.(par) ?? 2 * limit],
     }));
     const { width, height } = plotSize(plots);
     plots.replaceChildren(
@@ -286,7 +286,7 @@ export function hazard({ Plot, Inputs }, spec) {
         x: { domain: xlim, label: "x" },
         y: { domain: ylim, label: "Hazard h(x)" },
         marks: [
-          Plot.ruleY([limit], { stroke: colours.reference, clip: true }),
+          Plot.ruleY([limit].filter(Number.isFinite), { stroke: colours.reference, clip: true }),
           Plot.line(curve(h, xlim), {
             x: "x",
             y: "y",
@@ -300,7 +300,10 @@ export function hazard({ Plot, Inputs }, spec) {
     call.textContent = code(spec, par);
     const key = element("span", "widget-key");
     key.style.borderTop = `2px solid ${colours.reference}`;
-    summary.replaceChildren(element("span", "", key, `Limit ${format(limit)}`));
+    // No line is drawn for an infinite limit, so it has no key
+    summary.replaceChildren(
+      element("span", "", ...(Number.isFinite(limit) ? [key] : []), `Limit ${format(limit)}`)
+    );
   }
 
   const root = element(
@@ -1459,6 +1462,50 @@ export function sumsOfSquares({ Plot, Inputs }) {
             item(`Latest sum of squares ${format(sums[n - 1])}`),
             item(`Mean of ${n} simulation${n === 1 ? "" : "s"} ${format(sums.reduce((a, b) => a + b) / n)}`),
           ])
+    );
+  });
+}
+
+// ---- The strength of a chain, whose links have Gamma strengths ----
+
+export function weakestLink({ Plot, Inputs }) {
+  const links = Inputs.range([1, 200], { value: 10, step: 1, label: "Number of links m" });
+  const power = Inputs.range([1, 5], { value: 2, step: 0.1, label: "Shape α" });
+  const { fix, axes } = fixableAxes(Inputs);
+
+  return figure([links, power, fix], (plots, summary) => {
+    const m = links.value;
+    const shape = power.value;
+    const link = { shape, rate: 1 };
+    const par = { shape, scale: Math.exp((lgamma(shape + 1) - Math.log(m)) / shape) };
+    const { gamma, weibull } = distributions;
+    // The smallest of the strengths is more than x if they all are
+    const exact = (x) => m * gamma.pdf(x, link) * gamma.survival(x, link) ** (m - 1);
+    const limit = (x) => weibull.pdf(x, par);
+    const { xlim, top } = axes(() => {
+      // The quantile of the smallest of m
+      const xlim = [0, gamma.quantile(1 - 0.005 ** (1 / m), link)];
+      const heights = [exact, limit].flatMap((f) => curve(f, xlim).map((d) => d.y));
+      return { xlim, top: 1.08 * Math.max(...heights) };
+    });
+    const { width, height } = plotSize(plots);
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Density of the strength of a chain",
+        ariaDescription: `Density of the smallest of ${m} Gamma strengths with shape ${shape}, and a Weibull density with shape ${shape} and scale ${format(par.scale)}`,
+        x: { domain: xlim, label: "Strength of the chain" },
+        y: { domain: [0, top], label: "Density" },
+        marks: [
+          line(Plot, curve(exact, xlim), colours.reference, 1.5),
+          line(Plot, curve(limit, xlim), colours.curve),
+        ],
+      })
+    );
+    summary.replaceChildren(
+      item(lineKey(colours.reference), "Exact"),
+      item(lineKey(colours.curve), `Weibull(${format(shape)}, ${format(par.scale)})`)
     );
   });
 }
