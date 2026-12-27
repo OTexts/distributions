@@ -108,14 +108,14 @@ generate(dist, 10)
 ## Parameterisations
 
 Almost all books and software use the mean $\lambda$, although the symbol and argument name vary.
-Occasionally, the following two alternative parameterisations are used.
+Two alternatives are sometimes used.
 
 | Parameters                             | Conversion to mean $\lambda$ | Mean       | Variance   |
 | :--                                    | :--                          | :--        | :--        |
 | Rate $\theta$ per unit, over $t$ units | $\lambda = \theta t$         | $\theta t$ | $\theta t$ |
 | Log mean $\eta$                        | $\lambda = e^\eta$           | $e^\eta$   | $e^\eta$   |
 
-The rate is used when counts come from periods or regions of different sizes, and $t$ is called the exposure.
+The rate is used when counts come from periods or regions of different sizes, and $t$ is called the **exposure**.
 Log means are used in Poisson regression, where $\eta$ is a linear function of the predictors, and $\log t$ is included as an offset if the exposures differ.
 
 | Software           | Function                            | Uses       |
@@ -132,7 +132,7 @@ Log means are used in Poisson regression, where $\eta$ is a linear function of t
 ### Events at random times {#poisson-process}
 
 Suppose events occur one at a time, independently, at a constant average rate of $\lambda$ per unit of time.
-This is called a Poisson process.
+This is called a **Poisson process**.
 The times between events have an [Exponential distribution](exponential.qmd) with rate $\lambda$, and the number of events in one unit of time has a $\text{Poisson}(\lambda)$ distribution.
 Over $t$ units of time, the mean is $\lambda t$.
 
@@ -203,8 +203,8 @@ eventCounts({Plot, Inputs})
 
 A count of successes in $n$ independent trials, each with probability $p$, has a [Binomial distribution](binomial.qmd).
 If $n$ is large and $p$ is small, the distribution is close to $\text{Poisson}(np)$, so the individual values of $n$ and $p$ hardly matter.
-This is why rare events are often modelled with a Poisson distribution when the number of trials is unknown.
-The result is called the law of rare events, or the [law of small numbers](#small-numbers).
+Rare events are therefore often modelled with a Poisson distribution when the number of trials is unknown.
+The result is called the **law of rare events**, or the [law of small numbers](#small-numbers).
 
 In @fig-poisson-limit, the mean stays the same as the number of trials increases.
 The Binomial variance is $\lambda(1 - p)$, which is always less than the Poisson variance.
@@ -262,9 +262,9 @@ The limit is therefore $\lambda^x e^{-\lambda}/x!$, the Poisson probability.
 
 ## Properties
 
-**Equal mean and variance.** Both are $\lambda$, so the ratio of variance to mean is 1.
-The coefficient of variation is $1/\sqrt\lambda$, so larger counts vary less relative to their mean.
-Counts with a variance-to-mean ratio larger than 1 are called [overdispersed](#overdispersion), and those with a smaller ratio underdispersed.
+**Equal mean and variance.** Both are $\lambda$, so the ratio of variance to mean, called the **index of dispersion**, is 1.
+The coefficient of variation is $1/\sqrt\lambda$, so counts with a larger mean vary less in relative terms.
+Counts with an index larger than 1 are called [**overdispersed**](#overdispersion), and those with a smaller index **underdispersed**.
 
 **Successive probabilities.** Each probability is a multiple of the one before:
 $$
@@ -275,11 +275,14 @@ The probabilities therefore increase while $x < \lambda$, and decrease once $x >
 **Median.** The median is equal to $\lambda$ when $\lambda$ is an integer.
 
 **Sums.** The sum of independent Poisson variables is another Poisson variable, with mean equal to the sum of their means.
-For any $n$, $X$ is the sum of $n$ independent $\text{Poisson}(\lambda/n)$ variables, so the distribution is infinitely divisible.
-Conversely, if the sum of two independent variables has a Poisson distribution, both variables must have Poisson distributions, apart from a constant added to one and subtracted from the other [@Raikov1937].
+For any positive integer $n$, the sum of $n$ independent $\text{Poisson}(\lambda/n)$ variables has a $\text{Poisson}(\lambda)$ distribution, which is therefore infinitely divisible.
+Conversely, if the sum of two independent variables has a Poisson distribution, and neither variable is constant, both variables must have Poisson distributions, apart from a constant added to one and subtracted from the other [@Raikov1937].
 
 **Thinning.** Suppose each event is recorded with probability $p$, independently of the others.
 The numbers of recorded and unrecorded events have Poisson distributions with means $p\lambda$ and $(1 - p)\lambda$, and are independent of each other.
+
+**Random sums.** If $Y_1, Y_2, \dots$ are independent variables with the same distribution as $Y$, and are independent of $X$, the total $Y_1 + \dots + Y_X$ has a **compound Poisson** distribution, with mean $\lambda\,\text{E}[Y]$ and variance $\lambda\,\text{E}[Y^2]$.
+An example is the total cost of the insurance claims received in a day, where $X$ is the number of claims and $Y$ is the cost of a claim.
 
 **Factorial moments.** For $r = 1, 2, \dots$, these are simpler than the moments about zero:
 $$
@@ -299,11 +302,9 @@ $$
 $$
 so the Poisson distribution is a member of the [exponential family](families.qmd), with natural parameter $\log\lambda$ and sufficient statistic $x$.
 
-**Normal approximation.** For large $\lambda$,
+**Normal approximation.** For large $\lambda$ and $x = 0, 1, 2, \dots$,
 $$
   F(x) \approx \Phi\left( \frac{x + \frac12 - \lambda}{\sqrt\lambda} \right),
-  \qquad
-  x = 0, 1, 2, \dots,
 $$
 where $\Phi$ is the standard [Normal](normal.qmd) cdf.
 The largest error is 0.021 when $\lambda = 10$, and 0.012 when $\lambda = 30$.
@@ -338,11 +339,11 @@ If observation $i$ has exposure $t_i$, so that $X_i \sim \text{Poisson}(\theta t
 
 ### Confidence interval
 
-The total count $T = \sum X_i$ has a $\text{Poisson}(n\lambda)$ distribution, and the relationship with the [Gamma distribution](gamma.qmd) gives an interval for $\lambda$ [@Garwood1936].
-For an observed total $t$, the limits of the $100(1 - \alpha)$% interval are
+The total count $Y = \sum X_i$ has a $\text{Poisson}(n\lambda)$ distribution, and the relationship with the [Gamma distribution](gamma.qmd) gives an interval for $\lambda$ [@Garwood1936].
+For an observed total $y$, the limits of the $100(1 - \alpha)$% interval are
 
-- the $\alpha/2$ quantile of $\text{Gamma}(t, n)$, or 0 if $t = 0$
-- the $1 - \alpha/2$ quantile of $\text{Gamma}(t + 1, n)$.
+- the $\alpha/2$ quantile of $\text{Gamma}(y, n)$, or 0 if $y = 0$
+- the $1 - \alpha/2$ quantile of $\text{Gamma}(y + 1, n)$.
 
 The probability that the interval contains $\lambda$ is at least $1 - \alpha$.
 If no events are observed, the one-sided 95% upper limit is $-\log(0.05)/n$, or approximately $3/n$.
@@ -350,8 +351,8 @@ If no events are observed, the one-sided 95% upper limit is $-\log(0.05)/n$, or 
 ### Bayesian inference
 
 The [Gamma distribution](gamma.qmd) is the [conjugate prior](estimation.qmd#bayesian).
-If the prior for $\lambda$ is $\text{Gamma}(\alpha, \beta)$, the posterior is $\text{Gamma}(\alpha + \sum x_i, \beta + n)$.
-The predictive distribution of a new observation is then [Negative Binomial](negative-binomial.qmd), with size $\alpha + \sum x_i$ and probability $(\beta + n)/(\beta + n + 1)$.
+If the prior for $\lambda$ is $\text{Gamma}(a, b)$, the posterior is $\text{Gamma}(a + \sum x_i, b + n)$.
+The predictive distribution of a new observation is then [Negative Binomial](negative-binomial.qmd), with size $a + \sum x_i$ and probability $(b + n)/(b + n + 1)$.
 
 ### Checking the variance {#dispersion}
 
@@ -532,11 +533,15 @@ Mixing counts with different means gives a variance larger than the mean.
   Poisson did not discuss the uses of the distribution, which became well known only after the book by @Bortkiewicz1898.
 - [**Overdispersion.**]{#overdispersion} Counts often vary more than a Poisson distribution allows, because the rate is not constant or the events are not independent, as with the [drownings](#prussian-army) above.
   The [Negative Binomial](negative-binomial.qmd) and [Poisson-Inverse Gaussian](poisson-inverse-gaussian.qmd) distributions allow for a rate that varies.
-- [**Extra zeros.**]{#extra-zeros} If zeros are more common than $e^{-\lambda}$, a zero-inflated Poisson distribution may be suitable.
+- [**Extra zeros.**]{#extra-zeros} If zeros are more common than $e^{-\lambda}$, a **zero-inflated Poisson** distribution may be suitable.
   See [Inflated distributions](inflated.qmd).
 - [**Missing zeros.**]{#missing-zeros} Sometimes zeros cannot be observed, such as when counting the people in each occupied house.
-  The zero-truncated Poisson distribution has probabilities $f(x)/(1 - e^{-\lambda})$ for $x = 1, 2, \dots$, and mean $\lambda/(1 - e^{-\lambda})$.
-- [**Numerical care.**]{#numerical-care} For large counts, $\lambda^x$ and $x!$ can overflow, so work with log probabilities, using `density(dist, x, log = TRUE)`.
+  The **zero-truncated Poisson** distribution has probabilities $f(x)/(1 - e^{-\lambda})$ for $x = 1, 2, \dots$, and mean $\lambda/(1 - e^{-\lambda})$.
+  See [Truncated distributions](truncated.qmd).
+- **Multivariate versions.** Several joint distributions are called multivariate Poisson.
+  See [Multivariate versions of a distribution](multivariate.qmd#versions).
+- [**Numerical care.**]{#numerical-care} For large counts, $\lambda^x$ and $x!$ can overflow if they are calculated directly.
+  `density()` avoids this, but the probabilities may still be too small to represent, so work with log probabilities, using `density(dist, x, log = TRUE)`.
 - [**Law of small numbers.**]{#small-numbers} The name comes from the title of a book by @Bortkiewicz1898, which includes the data on [horse kicks](#prussian-army) used above.
   He was describing a different result: short series of counts with unequal Poisson means tend to look like a sample from a single Poisson distribution [@UnwinVenables2025].
 - [**Stirling numbers.**]{#stirling} The Stirling numbers in the formula for the moments are named after James Stirling (1692–1770), a Scottish mathematician who introduced them in 1730.

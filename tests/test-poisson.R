@@ -63,6 +63,32 @@ test_that("the approximations are as accurate as stated", {
   }
 })
 
+test_that("the mean and variance of a random sum are correct", {
+  # The sum of X independent Binomial(3, 0.4) variables
+  y <- 0:3
+  for (lambda in c(0.5, 4.3)) {
+    p <- dpois(0:60, lambda)
+    total <- colSums(p * outer(0:60, 0:180, \(n, s) dbinom(s, 3 * n, 0.4)))
+    m <- sum(0:180 * total)
+    expect_equal(m, lambda * sum(y * dbinom(y, 3, 0.4)))
+    expect_equal(sum((0:180 - m)^2 * total), lambda * sum(y^2 * dbinom(y, 3, 0.4)))
+  }
+})
+
+test_that("the predictive distribution is Negative Binomial", {
+  a <- 1.5
+  b <- 0.7
+  x <- c(3, 0, 4, 2, 3)
+  posterior <- dist_gamma(a + sum(x), b + 5)
+  expect_equal(
+    sapply(0:8, \(k) {
+      integrate(\(l) dpois(k, l) * dens1(posterior, l), 0, Inf, rel.tol = 1e-10)$value
+    }),
+    dens1(dist_negative_binomial(a + sum(x), (b + 5) / (b + 6)), 0:8),
+    tolerance = 1e-6
+  )
+})
+
 test_that("the confidence interval agrees with poisson.test()", {
   for (total in c(1, 12, 10097)) {
     interval <- c(
