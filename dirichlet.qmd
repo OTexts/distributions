@@ -177,6 +177,7 @@ An urn contains balls of $k$ colours, with $\alpha_i$ of colour $i$.
 A ball is drawn at random, and put back with another ball of the same colour.
 If this is repeated indefinitely, the proportions of the colours converge to random values, which have a $\text{Dirichlet}(\boldsymbol{\alpha})$ distribution [@BlackwellMacQueen1973].
 This is called a Pólya urn, after the Hungarian mathematician George Pólya (1887–1985), who [studied the case of two colours](negative-binomial.qmd#name) with Florian Eggenberger [@EggenbergerPolya1923].
+The numbers of each colour in the first $n$ draws have a [Dirichlet-Multinomial distribution](dirichlet-multinomial.qmd).
 
 ## Properties
 

@@ -25,6 +25,40 @@ test_that("the urn gives the moments of a Dirichlet distribution", {
   r <- c(2, 0, 1)
   moment <- gamma(total) / gamma(total + sum(r)) * prod(gamma(alpha + r) / gamma(alpha))
   expect_equal(urn, moment)
+  # The numbers of each colour in 3 draws, from every sequence of draws, compared
+  # with a Multinomial distribution averaged over the Dirichlet
+  draws <- as.matrix(expand.grid(1:3, 1:3, 1:3))
+  sequence <- apply(draws, 1, \(d) {
+    balls <- alpha
+    p <- 1
+    for (colour in d) {
+      p <- p * balls[colour] / sum(balls)
+      balls[colour] <- balls[colour] + 1
+    }
+    p
+  })
+  counts <- t(apply(draws, 1, tabulate, nbins = 3))
+  for (y in list(c(3, 0, 0), c(2, 0, 1), c(1, 1, 1))) {
+    from_urn <- sum(sequence[colSums(t(counts) == y) == 3])
+    mixture <- quad(
+      \(a) {
+        sapply(a, \(x1) {
+          quad(
+            \(b) {
+              x <- cbind(x1, (1 - x1) * b, (1 - x1) * (1 - b))
+              f <- dens1(dist_dirichlet(list(alpha)), x)
+              f * apply(x, 1, \(z) dmultinom(y, prob = z)) * (1 - x1)
+            },
+            0,
+            1
+          )
+        })
+      },
+      0,
+      1
+    )
+    expect_equal(from_urn, mixture, tolerance = 1e-6)
+  }
 })
 
 test_that("breaking a stick gives a Dirichlet, or a generalised Dirichlet", {
