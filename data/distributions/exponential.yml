@@ -84,6 +84,11 @@ related:
     text: '$X$ has a Weibull distribution with shape 1 and scale $1/\beta$. If $k > 0$, then $X^{1/k}$ is Weibull with shape $k$ and scale $\beta^{-1/k}$.'
     lhs: c(cdf1(X, x), cdf1(X, x^2)) # k = 2
     rhs: c(cdf1(dist_weibull(1, 1 / rate), x), cdf1(dist_weibull(2, rate^(-1 / 2)), x))
+  - to: rayleigh
+    type: Transformation
+    text: '$\sqrt{X}$ is Rayleigh with scale $1/\sqrt{2\beta}$.'
+    lhs: cdf1(X, x^2)
+    rhs: 1 - exp(-x^2 / (2 * (1 / sqrt(2 * rate))^2))
   - to: exponential
     type: Scaling
     text: 'If $c > 0$, then $cX \sim \text{Exponential}(\beta/c)$.'
@@ -106,14 +111,19 @@ related:
     rhs: cdf1(dist_chisq(2), x)
   - to: laplace
     type: Difference
-    text: 'If $X$ and $Y$ are independent $\text{Exponential}(\beta)$ variables, then $X - Y \sim \text{Laplace}(0, 1/\beta)$.'
-    lhs: sapply(x, \(z) quad(\(y) cdf1(X, z + y) * dens1(X, y), 0, Inf))
-    rhs: cdf1(dist_laplace(0, 1 / rate), x)
+    text: 'If $X$ and $Y$ are independent $\text{Exponential}(\beta)$ variables, then $X - Y \sim \text{Laplace}(0, 1/\beta)$. If $W \sim \text{Laplace}(\mu, 1/\beta)$, then $\lvert W - \mu\rvert \sim \text{Exponential}(\beta)$.'
+    lhs: c(sapply(x, \(z) quad(\(y) cdf1(X, z + y) * dens1(X, y), 0, Inf)), cdf1(X, x))
+    rhs: c(cdf1(dist_laplace(0, 1 / rate), x), sapply(x, \(z) diff(cdf1(dist_laplace(3, 1 / rate), 3 + c(-z, z)))))
   - to: uniform
     type: Transformation
     text: '$e^{-\beta X} \sim \text{Uniform}(0, 1)$.'
     lhs: 1 - cdf1(X, -log(p) / rate)
     rhs: cdf1(dist_uniform(0, 1), p)
+  - to: beta
+    type: Transformation
+    text: '$e^{-X} \sim \text{Beta}(\beta, 1)$.'
+    lhs: 1 - cdf1(X, -log(p))
+    rhs: cdf1(dist_beta(rate, 1), p)
   - to: pareto
     type: Transformation
     text: '$e^X$ has a Pareto type I distribution with shape $\beta$ and minimum 1, and $e^X - 1$ has a Pareto type II distribution with shape $\beta$ and scale 1.'
@@ -124,6 +134,11 @@ related:
     text: '$-\log(\beta X)$ has a Gumbel distribution with location 0 and scale 1.'
     lhs: 1 - cdf1(X, exp(-x) / rate)
     rhs: cdf1(dist_gumbel(0, 1), x)
+  - to: logistic
+    type: Ratio
+    text: 'If $X$ and $Y$ are independent $\text{Exponential}(\beta)$ variables, then $\log(X/Y)$ has a Logistic distribution with location 0 and scale 1.'
+    lhs: sapply(x, \(z) quad(\(y) cdf1(X, y * exp(z)) * dens1(X, y), 0, Inf))
+    rhs: cdf1(dist_logistic(0, 1), x)
   - to: geometric
     type: Rounding
     text: '$\lfloor X \rfloor$ has a Geometric distribution with probability $1 - e^{-\beta}$, counting failures.'

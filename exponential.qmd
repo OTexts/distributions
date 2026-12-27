@@ -10,8 +10,10 @@ ojs_define(spec = widget_data("exponential"))
 
 {{< include _extensions/r-wasm/live/_knitr.qmd >}}
 
-The Exponential distribution describes the time until an event that is equally likely to happen at any moment, such as the decay of a radioactive atom.
-It is also the distribution of the times between events that occur independently at a constant average rate, and the only continuous distribution in which the time already spent waiting has no effect on the time that remains.
+The Exponential distribution describes the time until an event when the time already spent waiting has no effect on the time that remains, such as the time until a radioactive atom decays.
+No other continuous distribution has this property.
+It is also the distribution of the times between events that occur independently at a constant average rate.
+Service times in queues, and the lifetimes of components with a constant failure rate, are often modelled as Exponential.
 We refer to an Exponential distribution with rate $\beta > 0$ as $\text{Exponential}(\beta)$.
 Some authors call it the negative exponential distribution.
 
@@ -105,7 +107,7 @@ generate(dist, 5)
 
 ## Parameterisations
 
-The distribution is described by either its rate or its mean.
+The distribution is described by either its rate, often written as $\lambda$, or its mean.
 
 | Parameter                            | Conversion to rate $\beta$   | Mean              | Variance              |
 | :--                                  | :--                          | :--               | :--                   |
@@ -128,7 +130,10 @@ The distribution is described by either its rate or its mean.
 Suppose events occur independently, one at a time, at a constant average rate of $\beta$ per unit of time.
 The number of events in the next $x$ units of time has a [Poisson distribution](poisson.qmd#poisson-process) with mean $\beta x$, so the probability of waiting longer than $x$ for the first event is
 $$
-  \text{P}(X > x) = \text{P}(\text{no events by time } x) = e^{-\beta x}.
+  \begin{aligned}
+    \text{P}(X > x) &= \text{P}(\text{no events by time } x) \\
+                    &= e^{-\beta x}.
+  \end{aligned}
 $$
 This is the survival function of an $\text{Exponential}(\beta)$ distribution.
 The same argument applies after each event, so the times between events are also Exponential, and independent of each other.
@@ -187,18 +192,19 @@ remainingLife({Plot, Inputs})
 If $X$ has no memory, its survival function satisfies $S(s + x) = S(s)S(x)$.
 Applying this repeatedly gives $S(m/n) = S(1)^{m/n}$ for any positive integers $m$ and $n$.
 Because $S$ never increases and is continuous from the right, $S(x) = S(1)^x$ for all $x > 0$.
+If $S(1)$ were 0 or 1, $X$ would always be zero or infinite, so $0 < S(1) < 1$.
 Setting $\beta = -\log S(1)$ gives $S(x) = e^{-\beta x}$.
-Among distributions on the integers $0, 1, 2, \dots$, the [Geometric distribution](geometric.qmd) has the corresponding property.
+Among distributions on the integers $0, 1, 2, \dots$, only the [Geometric distribution](geometric.qmd) has the corresponding property, $\text{P}(X \ge s + x \mid X \ge s) = \text{P}(X \ge x)$ for integers $s$ and $x$.
 :::
 
 ## Properties
 
 **Constant hazard.** The [hazard function](describing.qmd#hazard) is equal to $\beta$ at all ages, so lack of memory and a constant failure rate are the same property.
-The distribution does not suit items that wear out, or lifetimes with early failures.
+The distribution does not suit items that wear out, or that are more likely to fail when new.
 The [Weibull](weibull.qmd) and [Gamma](gamma.qmd) distributions allow the hazard to increase or decrease.
 
 **Equal mean and standard deviation.** Both are $1/\beta$, so the coefficient of variation is 1.
-The probability of a value less than the mean is $1 - e^{-1} = 0.632$.
+The probability of a value less than the mean is $1 - e^{-1} \approx 0.632$.
 
 **Minimum.** If $X_1,\dots,X_n$ are independent and $X_i \sim \text{Exponential}(\beta_i)$, then $\min_i X_i \sim \text{Exponential}(\sum_i \beta_i)$.
 The probability that $X_j$ is the smallest is $\beta_j/\sum_i\beta_i$, and which variable is the smallest is independent of the value of the minimum.
@@ -219,7 +225,7 @@ $$
 $$
 Sums with unequal rates have a hypoexponential distribution, which is a type of [phase-type distribution](phase-type.qmd).
 
-**Maximum entropy.** Of all distributions on $(0, \infty)$ with a given mean, the Exponential has the largest entropy [@Jaynes1957].
+**Maximum entropy.** Of all distributions on $(0, \infty)$ with a given mean, the Exponential has the largest entropy [@Shannon1948continued].
 
 **Exponential family.** The log density is $\log\beta - \beta x$, so the Exponential distribution is a member of the [exponential family](families.qmd), with natural parameter $-\beta$ and sufficient statistic $x$.
 
@@ -242,7 +248,7 @@ General methods are described in [Estimation](estimation.qmd).
 ### Maximum likelihood
 
 The maximum likelihood estimator is $\hat\beta = 1/\bar{x}$, which is also the moment estimator.
-The mean of $\hat\beta$ is $n\beta/(n - 1)$, so $(n - 1)/(n\bar{x})$ is an unbiased estimator of the rate.
+If $n > 1$, the mean of $\hat\beta$ is $n\beta/(n - 1)$, so $(n - 1)/(n\bar{x})$ is an unbiased estimator of the rate.
 The [Fisher information](estimation.qmd#fisher-information) from one observation is $1/\beta^2$, giving a standard error of approximately $\hat\beta/\sqrt{n}$.
 
 ### Confidence interval
@@ -258,7 +264,7 @@ The reciprocals of the limits give an interval for the mean.
 ### Censored lifetimes {#censored}
 
 In a study of lifetimes, some items often have not failed by the end.
-If $d$ items have failed, and $t$ is the total time for which all the items were observed, then the maximum likelihood estimate of the rate is $\hat\beta = d/t$, with standard error approximately $\hat\beta/\sqrt{d}$.
+If $d$ items have failed, and $t$ is the sum of the times for which each item was observed, whether or not it failed, then the maximum likelihood estimate of the rate is $\hat\beta = d/t$, with standard error approximately $\hat\beta/\sqrt{d}$.
 @EpsteinSobel1953 studied the case where a test of $n$ items stops at the $d$th failure.
 Then $2\beta T \sim \chi^2_{2d}$, and the confidence interval above applies with $d$ in place of $n$.
 
@@ -298,6 +304,12 @@ expected <- cdf(fitted, 1)
 # Lack of memory: gaps of more than two days, less the two days
 later <- gaps$days[gaps$days > 2] - 2
 later_ratio <- sd(later) / mean(later)
+ratio <- gap_fit$sd / gap_fit$mean
+stopifnot(
+  abs(ratio - 1) < 0.1,
+  observed > 1.5 * expected,
+  abs(later_ratio - 1) < abs(ratio - 1)
+)
 ```
 
 The mean and standard deviation are similar, as they should be for an Exponential distribution.
@@ -311,7 +323,7 @@ The mean and standard deviation are similar, as they should be for an Exponentia
 #| fig-alt: >-
 #|   Histogram of the days between earthquakes, with a decreasing curve.
 #|   The bars fall steadily from the left, with a long right tail reaching beyond 150 days.
-#|   The first bar, for gaps of less than 5 days, is well above the curve, and the other bars are close to the curve.
+#|   The first bar, for gaps of less than 5 days, is above the curve, the bar for 35 to 40 days is below, and the other bars are close to the curve.
 
 library(ggplot2)
 
@@ -334,7 +346,7 @@ ggplot(gaps, aes(x = days)) +
 
 A gap of less than one day has a fitted probability of `{r} sprintf("%.3f", expected)`, but `{r} sprintf("%.3f", observed)` of the gaps were that short.
 Some large earthquakes trigger others nearby soon afterwards, so the events are not independent.
-@GardnerKnopoff1974 found that earthquakes in Southern California were consistent with a Poisson process only after the aftershocks had been removed.
+@GardnerKnopoff1974 found that earthquakes in Southern California were consistent with a Poisson process once the aftershocks had been removed.
 
 Lack of memory gives a way to set the short gaps aside.
 If the times are Exponential apart from an excess of short gaps, the gaps of more than two days, less the two days, should also be Exponential.
@@ -346,9 +358,10 @@ For these `{r} length(later)` values, the ratio of the standard deviation to the
   @Pearson1895 referred to the "negative exponential curve", a name that is still sometimes used.
 - **Rate or mean.** Check whether software and books use the rate or the mean.
   `dist_exponential(20)` has a mean of 0.05, not 20.
-- **Shifted Exponential.** If no value can be less than $\theta$, then $\theta + X$ has density $\beta e^{-\beta(x - \theta)}$ for $x \ge \theta$.
-  The maximum likelihood estimates are $\hat\theta = \min_i x_i$ and $\hat\beta = 1/(\bar{x} - \hat\theta)$.
-  The support depends on $\theta$, so the [standard theory](estimation.qmd#support-parameter) does not apply: $\hat\theta - \theta \sim \text{Exponential}(n\beta)$.
-- **Mixtures.** When the rate varies between items, the hazard of a randomly chosen item decreases with age, even though the hazard of each item is constant.
+- **Shifted Exponential.** If the smallest possible value is $\mu$ instead of 0, then $\mu + X$ has density $\beta e^{-\beta(x - \mu)}$ for $x \ge \mu$.
+  The maximum likelihood estimates are $\hat\mu = \min_i x_i$ and $\hat\beta = 1/(\bar{x} - \hat\mu)$.
+  The support depends on $\mu$, so the [standard theory](estimation.qmd#support-parameter) does not apply: $\hat\mu - \mu \sim \text{Exponential}(n\beta)$.
+- **Mixtures.** When the rate varies between items, the lifetime of a randomly chosen item has a [mixture distribution](mixtures.qmd).
+  The hazard of this mixture decreases with age, even though the hazard of each item is constant [@Proschan1963].
   The items with high rates tend to fail first.
 - **Further reading.** @JohnsonKotzBalakrishnan1994 give a comprehensive account.
