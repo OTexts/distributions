@@ -1,3 +1,347 @@
 # Categorical distribution {#sec-categorical .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Categorical distribution describes a single trial with several possible outcomes, such as the party that a voter chooses, the species of a bird, or the next word in a sentence.
+It extends the [Bernoulli distribution](bernoulli.qmd) to more than two outcomes, which are usually labels rather than numbers.
+We refer to a Categorical distribution with probabilities $\boldsymbol{p} = (p_1,\dots,p_k)$ as $\text{Categorical}(\boldsymbol{p})$, and number the categories $1,\dots,k$.
+It is also called the generalised Bernoulli, multinoulli or discrete distribution, and is often confused with the [Multinomial distribution](multinomial.qmd), which describes the counts from several trials.
+
+## Probability mass function
+
+@fig-categorical-mass shows the probabilities for four categories.
+The weights set by the sliders are divided by their total to give the probabilities.
+
+```{r}
+#| label: mass-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+weights <- c(5, 3, 2, 1)
+dist <- dist_categorical(prob = list(weights))
+mass <- data.frame(x = 1:4, probability = density(dist, 1:4)[[1]])
+modes <- subset(mass, probability == max(probability))
+ggplot(mass, aes(x)) +
+  geom_segment(
+    aes(xend = x, y = 0, yend = probability),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_point(aes(y = probability), colour = "#0072B2", size = 2) +
+  geom_point(y = -0.06, data = modes, colour = "#CC79A7", size = 2.5) +
+  coord_cartesian(ylim = c(-0.1, 1)) +
+  labs(x = "Category", y = "Probability")
+```
+
+```{ojs}
+//| echo: false
+
+import {categoricalMass, gumbelMax} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-categorical-mass
+//| echo: false
+//| fig-cap: "Probability mass function of the Categorical distribution with four categories. The mode is marked below the axis in pink."
+
+categoricalMass({Plot, Inputs})
+```
+
+The numbering of unordered categories is arbitrary, so the shape of the plot has no meaning.
+The **entropy** measures how unpredictable the category is, whatever the numbering.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("categorical")
+```
+:::
+
+In the entropy, a category with $p_i = 0$ contributes 0.
+The quantile function is written as $Q(u)$ here, because $p$ is used for the probabilities.
+
+## Using distributional
+
+Create a Categorical distribution with `dist_categorical()`.
+The probabilities are given in a list, with one vector for each distribution, and are rescaled if they don't add to 1.
+The labels are optional, and are also given in a list.
+
+```{r}
+#| label: create
+
+dist <- dist_categorical(
+  prob = list(c(0.5, 0.3, 0.2)),
+  outcomes = list(c("bus", "train", "car"))
+)
+generate(dist, 5)
+density(dist, "train")
+```
+
+The cdf and quantiles are missing (`NA`) unless the outcomes are an ordered factor.
+
+```{r}
+#| label: ordered
+
+sizes <- c("small", "medium", "large")
+ordered_dist <- dist_categorical(
+  prob = list(c(0.5, 0.3, 0.2)),
+  outcomes = list(ordered(sizes, levels = sizes))
+)
+cdf(ordered_dist, "medium")
+quantile(ordered_dist, 0.7)
+```
+
+The mean and variance are always missing, even if the outcomes are numbers.
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_categorical(
+  prob = list(c(0.5, 0.3, 0.2)),
+  outcomes = list(c("bus", "train", "car"))
+)
+density(dist, c("bus", "train", "car"))
+generate(dist, 10)
+```
+
+## Parameterisations
+
+If every $p_i > 0$, the probabilities can be replaced by log weights $\eta_i$, which can take any real values:
+$$
+  p_i = \frac{e^{\eta_i}}{\sum_{j=1}^k e^{\eta_j}}.
+$$
+This conversion is called the softmax function.
+Adding the same constant to every $\eta_i$ has no effect, so one of the log weights is often set to 0.
+The others are then the [log odds](multinomial.qmd#parameterisations) relative to that category.
+
+| Software           | Function                              | Parameters                  | Categories                 |
+| :--                | :--                                   | :--                         | :--                        |
+| **distributional** | `dist_categorical(prob, outcomes)`    | Probabilities, rescaled     | $1,\dots,k$, or labels     |
+| Base R             | `sample(x, size, TRUE, prob)`         | Probabilities, rescaled     | Values in `x`              |
+| Stan               | `categorical(theta)`                  | Probabilities               | $1,\dots,k$                |
+| Stan               | `categorical_logit(beta)`             | Log weights                 | $1,\dots,k$                |
+| NumPy              | `Generator.choice(a, p=)`             | Probabilities               | $0,\dots,a-1$, or labels   |
+| PyTorch            | `Categorical(probs)`                  | Probabilities, rescaled     | $0,\dots,k-1$              |
+| PyTorch            | `Categorical(logits=)`                | Log weights                 | $0,\dots,k-1$              |
+
+: {tbl-colwidths="[18,36,24,22]"}
+
+## Where it comes from
+
+If one member of a population is chosen at random, the group that it belongs to has a Categorical distribution, with probabilities equal to the proportions of the population in each group.
+
+A Categorical variable also arises when the best of several options is chosen.
+Suppose option $i$ has a score $\eta_i + G_i$, where $\eta_i$ is fixed and $G_1,\dots,G_k$ are independent standard [Gumbel](gumbel.qmd) variables, and the option with the largest score is chosen.
+Then option $i$ is chosen with probability $p_i = e^{\eta_i}/\sum_j e^{\eta_j}$.
+@McFadden1974 used this result as the basis of a model for the choices made by consumers, and credits the proof to E. Holman and A. Marley.
+@fig-categorical-gumbel simulates the process for three options.
+
+```{r}
+#| label: gumbel-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+eta <- c(1, 0.5, -0.5)
+noise <- matrix(-log(-log(runif(3 * 500))), nrow = 3)
+scores <- eta + noise
+latest <- data.frame(category = 1:3, eta, score = scores[, 500])
+score_plot <- ggplot(latest, aes(category)) +
+  geom_segment(aes(xend = category, y = eta, yend = score), colour = "grey60") +
+  geom_segment(aes(x = category - 0.2, xend = category + 0.2, y = eta)) +
+  geom_point(
+    aes(y = score),
+    shape = 21,
+    size = 3,
+    stroke = 1,
+    colour = "#E69F00",
+    fill = ifelse(latest$score == max(latest$score), "#E69F00", "white")
+  ) +
+  labs(x = "Category", y = "Score")
+
+chosen <- apply(scores, 2, which.max)
+results <- data.frame(
+  category = 1:3,
+  proportion = tabulate(chosen, 3) / 500,
+  probability = exp(eta) / sum(exp(eta))
+)
+proportion_plot <- ggplot(results, aes(category)) +
+  geom_col(aes(y = proportion), fill = "#56B4E9", alpha = 0.6, width = 0.8) +
+  geom_point(aes(y = probability), colour = "#0072B2", size = 2) +
+  labs(x = "Category", y = "Proportion")
+
+patchwork::wrap_plots(score_plot, proportion_plot, ncol = 1)
+```
+
+```{ojs}
+//| label: fig-categorical-gumbel
+//| echo: false
+//| fig-cap: "The option with the largest score has a Categorical distribution. The top panel shows the latest simulation, with the fixed parts as black lines, the scores as circles joined to them by grey lines, and the largest score filled in. The bottom panel shows the proportion of simulations in which each option was chosen (light blue), and the probabilities (dark blue)."
+
+gumbelMax({Plot, Inputs})
+```
+
+## Properties
+
+### Numerical outcomes {#numbers}
+
+If category $i$ is recorded as a number $x_i$, such as the prize in a lottery, then the outcome $Y$ has a mean and other moments.
+For any function $g$,
+$$
+  \text{E}[g(Y)] = \sum_{i=1}^k p_ig(x_i).
+$$
+For example,
+$$
+  \begin{aligned}
+    \text{E}[Y]   & = \sum_{i=1}^k p_ix_i,                 \\
+    \text{Var}(Y) & = \sum_{i=1}^k p_ix_i^2 - \text{E}[Y]^2.
+  \end{aligned}
+$$
+Every distribution with a finite number of possible values has this form.
+One case is the **empirical distribution** of $n$ observations, which gives probability $1/n$ to each of them (see [Distributions from data](from-data.qmd)).
+
+### Other properties
+
+**Entropy.** The entropy is between 0, when one category has probability 1, and $\log k$, when all the categories are equally likely [@Shannon1948].
+
+**Matching.** Two independent $\text{Categorical}(\boldsymbol{p})$ variables are equal with probability $\sum_i p_i^2$, which is at least $1/k$.
+The probability that they differ, $1 - \sum_i p_i^2$, is used in classification trees as another measure of unpredictability, and is called the Gini impurity.
+
+**Conditioning.** If $X$ is known to be in a subset $A$ of the categories, with $\text{P}(X \in A) > 0$, then $X$ still has a Categorical distribution, with probabilities $p_i/\sum_{j \in A} p_j$ for $i \in A$.
+The relative sizes of these probabilities are the same as before.
+In a model of choices, this means that removing one option increases the probabilities of the others in proportion.
+That is unrealistic if some options are close substitutes, such as two similar bus services [@McFadden1974].
+
+**Exponential family.** Like the [Multinomial](multinomial.qmd#other-properties), the Categorical distribution is a member of the [exponential family](families.qmd#exponential-family) if every $p_i > 0$.
+
+### Simulation
+
+A Categorical variable can be simulated by dividing the interval from 0 to 1 into pieces of lengths $p_1,\dots,p_k$, and finding which piece contains a $\text{Uniform}(0, 1)$ value.
+The method of adding Gumbel noise, shown in @fig-categorical-gumbel, is called the **Gumbel-max trick** [@MaddisonTarlowMinka2014].
+It needs only the log weights, not their total, but uses $k$ random numbers instead of one.
+
+## Related distributions
+
+In this table, $X \sim \text{Categorical}(\boldsymbol{p})$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("categorical")
+```
+
+## Estimation {#estimation}
+
+Suppose $n$ independent observations include $n_i$ in category $i$.
+The likelihood is $p_1^{n_1}\cdots p_k^{n_k}$, which is the Multinomial likelihood without the multinomial coefficient.
+The coefficient does not depend on $\boldsymbol{p}$, so the [Multinomial estimates](multinomial.qmd#estimation), intervals and tests all apply.
+The maximum likelihood estimates are the proportions $\hat{p}_i = n_i/n$.
+
+A category that has not been observed is therefore given probability zero, which is a poor forecast if the category is possible.
+With a [Dirichlet](dirichlet.qmd) prior for $\boldsymbol{p}$, the next observation has a Categorical distribution with probabilities
+$$
+  \frac{\alpha_i + n_i}{\sum_{j=1}^k \alpha_j + n},
+$$
+where $\alpha_1,\dots,\alpha_k > 0$ are the parameters of the prior.
+None of these is zero.
+
+If the probabilities depend on predictors, $\eta_i$ can be a different linear function of the predictors for each category.
+This is **multinomial logistic regression**, or softmax regression, and is used in the example below.
+
+## Example: penguin species
+
+The `penguins` data in R contain measurements of three species of penguin from islands near Palmer Station, Antarctica [@Gorman2014].
+Here the species is predicted from the length of the bill alone, in millimetres, using all the birds for which the bill was measured.
+
+```{r}
+#| label: fit
+
+library(nnet)
+
+fit <- multinom(species ~ bill_len, data = penguins, trace = FALSE)
+bills <- data.frame(bill_len = c(38, 43, 50))
+prob <- predict(fit, bills, type = "probs")
+species <- dist_categorical(
+  prob = asplit(prob, 1),
+  outcomes = rep(list(levels(penguins$species)), 3)
+)
+density(species, "Gentoo")
+```
+
+```{r}
+#| label: penguin-numbers
+#| include: false
+
+entropy <- apply(prob, 1, \(p) -sum(p * log(p)))
+stopifnot(
+  prob[1, "Adelie"] > 0.99,
+  prob[2, c("Adelie", "Gentoo")] > 0.4,
+  prob[2, "Chinstrap"] > 0.1,
+  prob[3, "Adelie"] < 0.001,
+  which.max(entropy) == 2,
+  entropy[1] < 0.05
+)
+```
+
+Each value of the predictor gives a Categorical distribution, so `species` contains three.
+@fig-categorical-penguins shows the probabilities for any length, with the proportions in groups of birds as a check of the model.
+
+```{r}
+#| label: fig-categorical-penguins
+#| code-fold: true
+#| message: false
+#| fig-cap: "Probabilities of the three species given the bill length, from a multinomial logistic regression (lines), and the proportions of birds of each species in groups of width 4 mm (points, with areas proportional to the number of birds in the group)."
+#| fig-alt: "Three curves against bill length from 32 to 60 mm. The probability of Adelie is almost 1 below 40 mm and falls to almost 0 by 47 mm. The probability of Gentoo rises to about 0.7 near 46 mm, then falls slowly. The probability of Chinstrap rises steadily, and is the largest above about 53 mm. The points for the larger groups are mostly close to the curves."
+
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+groups <- penguins |>
+  filter(!is.na(bill_len)) |>
+  mutate(bill_len = 4 * floor(bill_len / 4) + 2) |>
+  count(bill_len, species) |>
+  complete(bill_len, species, fill = list(n = 0)) |>
+  mutate(birds = sum(n), probability = n / birds, .by = bill_len)
+curves <- data.frame(bill_len = seq(32, 60, by = 0.1))
+curves |>
+  bind_cols(predict(fit, curves, type = "probs")) |>
+  pivot_longer(!bill_len, names_to = "species", values_to = "probability") |>
+  ggplot(aes(bill_len, probability, colour = species)) +
+  geom_line(linewidth = 1) +
+  geom_point(aes(size = birds), data = groups) +
+  scale_size_area() +
+  labs(x = "Bill length (mm)", y = "Probability", colour = "Species", size = "Birds")
+```
+
+A bird with a bill of 38 mm is almost certainly an Adelie, and the entropy of the distribution is only `{r} sprintf("%.2f", entropy[1])`.
+At 43 mm, the entropy is `{r} sprintf("%.2f", entropy[2])`, not far below the maximum of $\log 3 \approx 1.10$, because Adelie and Gentoo have similar probabilities and Chinstrap is also possible.
+At 50 mm, the choice is between Chinstrap and Gentoo.
+The probabilities depend on how many birds of each species were measured, so they would not apply where the species are found in other proportions.
+
+## Notes
+
+- [**Name.**]{#name} The name refers to categorical data, which are recorded as categories rather than measurements.
+  "Multinoulli" combines "Multinomial" and "Bernoulli".
+  @GoodfellowBengioCourville2016 credit the word to Gustavo Lacerda, and say that a 2012 textbook by Kevin Murphy made it popular.
+- **Categorical or Multinomial.** In machine learning, "multinomial" often means Categorical.
+  The probability of a sequence of categories and the probability of their counts differ by the multinomial coefficient, so use the same one throughout when comparing models.
+- **Meaningless averages.** Software that stores categories as integers will calculate their mean, but the answer depends on the arbitrary numbering unless the integers are measurements.
+- **Further reading.** @Agresti2013 covers models for categorical data, including multinomial logistic regression.

@@ -1,0 +1,86 @@
+# See README.md in this folder for the fields
+
+name: Categorical
+title: Categorical distribution
+aliases: [Discrete distribution, Generalised Bernoulli distribution, Multinoulli distribution]
+part: Univariate discrete
+labels: true
+constructor: dist_categorical
+notation: '\text{Categorical}(\boldsymbol{p})'
+parameters:
+  - name: prob
+    domain: 'p_1,\dots,p_k \ge 0 \text{ with } \sum_i p_i = 1'
+support:
+  tex: 'x \in \{1, \dots, k\}'
+facts:
+  mass:
+    tex: 'f(x) = p_x'
+    r: prob[x]
+  cdf:
+    tex: 'F(x) = \sum_{i=1}^x p_i'
+    note: 'if the categories are ordered'
+    r: cumsum(prob)[x]
+  quantile:
+    tex: 'Q(u) = \min\{x : F(x) \ge u\}'
+    note: 'if the categories are ordered'
+    r: sapply(p, \(u) which(cumsum(prob) >= u)[1])
+  mean:
+    text: 'Only for [numerical outcomes](#numbers)'
+  median:
+    tex: 'Q(\tfrac12)'
+    note: 'if the categories are ordered'
+    r: which(cumsum(prob) >= 1 / 2)[1]
+  mode:
+    tex: 'x \text{ such that } p_x = \max(p_1,\dots,p_k)'
+    r: which.max(prob)
+  entropy:
+    tex: '-\sum_{i=1}^k p_i\log p_i'
+    r: -sum(prob * log(prob))
+related:
+  - to: bernoulli
+    type: Special case
+    text: 'If $k = 2$, then $X - 1 \sim \text{Bernoulli}(p_2)$.'
+    lhs: dens1(dist_categorical(list(c(0.3, 0.7))), 1:2)
+    rhs: dens1(dist_bernoulli(0.7), 0:1)
+  - to: discrete-uniform
+    name: Discrete Uniform
+    type: Special case
+    text: 'If $p_1 = \dots = p_k = 1/k$, then $X$ has a Discrete Uniform distribution on $\{1,\dots,k\}$.'
+    lhs: dens1(dist_categorical(list(rep(1, 5))), 1:5)
+    rhs: rep(1 / 5, 5)
+  - to: bernoulli
+    type: Indicator
+    text: 'The indicator of $X = i$ has a $\text{Bernoulli}(p_i)$ distribution.'
+    lhs: dens1(X, 1)
+    rhs: dens1(dist_bernoulli(prob[1]), 1)
+  - to: multinomial
+    type: Indicators
+    text: 'The vector with 1 in position $X$ and 0 elsewhere has a $\text{Multinomial}(1, \boldsymbol{p})$ distribution.'
+    lhs: dens1(X, seq_along(prob))
+    rhs: dens1(dist_multinomial(1, list(prob)), diag(length(prob)))
+  - to: multinomial
+    type: Counts
+    text: 'If $X_1,\dots,X_n$ are independent $\text{Categorical}(\boldsymbol{p})$ variables, the numbers in each category have a $\text{Multinomial}(n, \boldsymbol{p})$ distribution.'
+    # n = 2, with both in category 1, or one in each of categories 1 and 2
+    lhs: c(dens1(X, 1)^2, 2 * dens1(X, 1) * dens1(X, 2))
+    rhs: 'dens1(dist_multinomial(2, list(prob)), rbind(2 * diag(length(prob))[1, ], colSums(diag(length(prob))[1:2, ])))'
+  - to: uniform
+    type: Inverse cdf
+    text: 'If $U \sim \text{Uniform}(0, 1)$, then the smallest $x$ with $p_1 + \dots + p_x \ge U$ has a $\text{Categorical}(\boldsymbol{p})$ distribution.'
+    lhs: diff(cdf1(dist_uniform(0, 1), c(0, cumsum(prob))))
+    rhs: dens1(X, seq_along(prob))
+  - to: gumbel
+    type: Position of maximum
+    text: 'If $G_1,\dots,G_k$ are independent standard Gumbel variables and every $p_i > 0$, then the value of $i$ with the largest $\log p_i + G_i$ has a $\text{Categorical}(\boldsymbol{p})$ distribution.'
+    lhs: 'sapply(seq_along(prob), \(i) quad(\(g) dens1(dist_gumbel(log(prob[i]), 1), g) * exp(-(1 - prob[i]) * exp(-g)), -6, 40))'
+    rhs: dens1(X, seq_along(prob))
+  - to: dirichlet
+    type: Mixture
+    text: 'If $\boldsymbol{P} \sim \text{Dirichlet}(\boldsymbol{\alpha})$ and $Y \mid \boldsymbol{P} \sim \text{Categorical}(\boldsymbol{P})$, then $Y \sim \text{Categorical}(\boldsymbol{\alpha}/\sum_i\alpha_i)$.'
+    # P1 has a Beta(2, 3) distribution when alpha = (2, 1, 2)
+    lhs: quad(\(u) u * dens1(dist_beta(2, 3), u), 0, 1)
+    rhs: dens1(dist_categorical(list(c(2, 1, 2))), 1)
+tests:
+  - {prob: [0.5, 0.3, 0.2]}
+  - {prob: [0.1, 0.2, 0.7]}
+  - {prob: [0.1, 0.4, 0.3, 0.2]}

@@ -10,7 +10,7 @@ quad <- function(f, lower, upper, tol = 1e-9) {
 
 # The distribution for an entry at one set of parameters
 make_dist <- function(entry, parameters) {
-  if (is_multivariate(entry)) {
+  if (is_multivariate(entry) || has_labels(entry)) {
     # The constructors take lists of vectors and matrices
     parameters <- lapply(parameters, \(p) if (length(p) > 1) list(p) else p)
   }
@@ -66,7 +66,9 @@ expectation <- function(dist, g, tol = 1e-9) {
 }
 
 entries <- distribution_data()
-univariate <- Filter(Negate(is_multivariate), entries)
+# Distributions of labels have no numerical quantiles or moments, so their facts are
+# tested in their own files
+univariate <- Filter(\(d) !is_multivariate(d) && !has_labels(d), entries)
 multivariate <- Filter(is_multivariate, entries)
 
 # Call test(entry, name, parameters, label) for all parameters of the entries, which

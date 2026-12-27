@@ -30,6 +30,9 @@ distribution_data <- function(name = NULL) {
 
 is_multivariate <- function(d) isTRUE(d$multivariate)
 
+# Whether the outcomes are labels, so that moments are not defined
+has_labels <- function(d) isTRUE(d$labels)
+
 # The role of each colour in every chapter, as in js/colours.js. For groups, such
 # as several shapes, use the default discrete scale, which has the same palette
 colours <- c(
@@ -114,6 +117,8 @@ univariate_facts <- c(
   "moment",
   "cumulant"
 )
+# These need numbers, not labels
+number_facts <- c("variance", "skewness", "kurtosis", "moment", "cumulant", "mgf", "cf")
 
 define <- function(label, section) {
   chapter <- ifelse(grepl("#", section), "", "describing.qmd#")
@@ -137,6 +142,9 @@ format_fact <- function(fact) {
 key_facts <- function(name) {
   d <- distribution_data(name)
   not_needed <- if (is_multivariate(d)) univariate_facts else multivariate_facts
+  if (has_labels(d)) {
+    not_needed <- c(not_needed, number_facts)
+  }
   missing <- setdiff(
     names(fact_labels),
     c(names(d$facts), optional_facts, not_needed)

@@ -1897,3 +1897,145 @@ export function truncation({ Plot, Inputs }) {
     );
   });
 }
+
+// ---- Categorical probabilities, with the entropy ----
+
+export function categoricalMass({ Plot, Inputs }) {
+  const weights = [5, 3, 2, 1].map((value, i) =>
+    Inputs.range([0, 10], { value, step: 0.5, label: `Weight ${i + 1}` })
+  );
+
+  return figure(weights, (plots, summary) => {
+    const w = weights.map((input) => input.value);
+    const total = w.reduce((a, b) => a + b);
+    if (total === 0) {
+      plots.replaceChildren();
+      summary.textContent = "At least one weight must be positive.";
+      return;
+    }
+    const values = w.map((d, i) => ({ x: i + 1, y: d / total }));
+    const modes = values.filter((d, i) => w[i] === Math.max(...w));
+    const entropy = -values.reduce((sum, { y }) => sum + (y > 0 ? y * Math.log(y) : 0), 0);
+    const { width, height } = plotSize(plots);
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Probability mass function",
+        ariaDescription: `Probabilities ${values.map((d) => format(d.y)).join(", ")}`,
+        x: { domain: [1, w.length], label: "Category" },
+        y: { domain: [-0.1, 1], label: "Probability" },
+        marks: [
+          ...spikes(Plot, values, colours.curve),
+          Plot.dot(modes, { x: "x", y: () => -0.06, fill: colours.mode, r: 4.5 }),
+        ],
+      })
+    );
+    summary.replaceChildren(
+      item(`Probabilities ${values.map((d) => format(d.y)).join(", ")}`),
+      item(dotKey(colours.mode), `Mode ${modes.map((d) => d.x).join(", ")}`),
+      item(`Entropy ${format(Math.abs(entropy))} (at most log 4 = ${format(Math.log(4))})`)
+    );
+  });
+}
+
+// ---- The category with the largest score is Categorical ----
+
+export function gumbelMax({ Plot, Inputs }) {
+  const sliders = [1, 0.5, -0.5].map((value, i) =>
+    Inputs.range([-3, 3], { value, step: 0.1, label: `Fixed part η${"₁₂₃"[i]}` })
+  );
+  const k = sliders.length;
+  let tally = Array(k).fill(0);
+  let scores = [];
+  const add = (n) => {
+    for (let i = 0; i < n; i++) {
+      scores = sliders.map((s) => s.value - Math.log(-Math.log(1 - Math.random())));
+      tally[scores.indexOf(Math.max(...scores))]++;
+    }
+  };
+  const restart = () => {
+    tally = Array(k).fill(0);
+    scores = [];
+  };
+  const buttons = Inputs.button(
+    [
+      ["Simulate once", (n) => (add(1), n + 1)],
+      ["Simulate 500 times", (n) => (add(500), n + 1)],
+      ["Start again", (n) => (restart(), n + 1)],
+    ],
+    { value: 0 }
+  );
+  // Earlier simulations were for different probabilities
+  sliders.forEach((s) => s.addEventListener("input", restart));
+
+  return figure([...sliders, buttons], (plots, summary) => {
+    const eta = sliders.map((s) => s.value);
+    const total = eta.reduce((sum, e) => sum + Math.exp(e), 0);
+    const prob = eta.map((e, i) => ({ x: i + 1, y: Math.exp(e) / total }));
+    const best = scores.indexOf(Math.max(...scores));
+    const latest = scores.map((y, i) => ({ x: i + 1, from: eta[i], y }));
+    const { width, height } = plotSize(plots);
+    const x = { domain: [0.5, k + 0.5], label: "Category" };
+    const top = themedPlot(Plot, {
+      width,
+      height: 0.8 * height,
+      ariaLabel: "Scores of the categories in the latest simulation, with the largest filled in",
+      x,
+      y: { domain: [-5, 10], label: "Score" },
+      marks: [
+        Plot.ruleX(latest, { x: "x", y1: "from", y2: "y", stroke: "#999", strokeWidth: 2, clip: true }),
+        Plot.ruleY(eta, {
+          y: (d) => d,
+          x1: (d, i) => i + 0.8,
+          x2: (d, i) => i + 1.2,
+          stroke: colours.reference,
+          strokeWidth: 2,
+        }),
+        Plot.dot(latest, {
+          x: "x",
+          y: "y",
+          r: 6,
+          fill: (d, i) => (i === best ? colours.event : "#fff"),
+          stroke: colours.event,
+          strokeWidth: 2,
+          clip: true,
+        }),
+      ],
+    });
+    const n = tally.reduce((a, b) => a + b);
+    const bars = tally.map((count, i) => ({
+      x1: i + 0.6,
+      x2: i + 1.4,
+      y: count / Math.max(n, 1),
+    }));
+    const bottom = themedPlot(Plot, {
+      width,
+      height: 0.8 * height,
+      ariaLabel: "Proportion of simulations in which each category had the largest score",
+      ariaDescription: `${n} simulations, with probabilities ${prob.map((d) => format(d.y)).join(", ")}`,
+      x,
+      y: { domain: [0, 1], label: "Proportion" },
+      marks: [
+        Plot.rect(bars, {
+          x1: "x1",
+          x2: "x2",
+          y1: 0,
+          y2: "y",
+          fill: colours.area,
+          fillOpacity: 0.6,
+        }),
+        Plot.dot(prob, { x: "x", y: "y", fill: colours.curve, r: 4 }),
+      ],
+    });
+    plots.replaceChildren(top, bottom);
+    summary.replaceChildren(
+      item(dotKey(colours.curve), `Probabilities ${prob.map((d) => format(d.y)).join(", ")}`),
+      item(
+        n === 0
+          ? "Press a button to simulate."
+          : `${n} simulation${n === 1 ? "" : "s"}, with category ${best + 1} the largest in the latest`
+      )
+    );
+  });
+}

@@ -15,6 +15,7 @@ Each supplies the key facts table, the interactive figures, the table of related
 - `valid`: an optional R expression for a restriction on the parameters jointly, such as `min < max`.
 - `axes`: optional limits, `xlim` and `ylim`, for a figure that starts with fixed axes. Use these if the distribution would otherwise look the same whatever the parameters.
 - `multivariate: true` for a multivariate distribution. The values of its parameters in `tests` can be vectors and matrices.
+- `labels: true` for a distribution of labels, such as the Categorical. Its facts leave out the moments and generating functions, and are tested in its own test file.
 - `tests`: parameter values at which everything is checked.
 
 Quote a value that YAML would read as true or false, such as `label: 'n'`. The letters `n` and `y` are not safe without quotes, even as names.
