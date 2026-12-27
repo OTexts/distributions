@@ -347,6 +347,7 @@ ggplot(gaps, aes(x = days)) +
 A gap of less than one day has a fitted probability of `{r} sprintf("%.3f", expected)`, but `{r} sprintf("%.3f", observed)` of the gaps were that short.
 Some large earthquakes trigger others nearby soon afterwards, so the events are not independent.
 @GardnerKnopoff1974 found that earthquakes in Southern California were consistent with a Poisson process once the aftershocks had been removed.
+However, @LuenStark2012 argue that the test used had low power, and other tests reject a Poisson process for a similar catalogue with the aftershocks removed in the same way.
 
 Lack of memory gives a way to set the short gaps aside.
 If the times are Exponential apart from an excess of short gaps, the gaps of more than two days, less the two days, should also be Exponential.
