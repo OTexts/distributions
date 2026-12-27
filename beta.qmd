@@ -341,67 +341,107 @@ The two estimates are positively correlated.
 The likelihood equations involve $\log x_i$ and $\log(1 - x_i)$, so they have no solution if any observation is exactly 0 or 1.
 See the note on [zeros and ones](#zeros).
 
-## Example: seasonal rainfall in Melbourne
-
-The [Gamma chapter](gamma.qmd) describes the monthly rainfall in Melbourne from 1855 to 2010.
-Here we use the proportion of each year's rain that fell in the six cooler months, from April to September.
-The two halves of the year have approximately Gamma distributions with similar rates, so the proportion should be approximately Beta.
+## Example: humidity in Melbourne
 
 ```{r}
-#| label: rain
+#| label: humidity-numbers
+#| include: false
+
+all_days <- readr::read_csv("data/melbourne_humidity.csv")
+total_days <- as.numeric(as.Date("2014-01-01") - as.Date("2000-01-01"))
+missing_days <- total_days - nrow(all_days)
+```
+
+Relative humidity is the amount of water vapour in the air, as a proportion of the largest amount possible at the same temperature.
+The file [`melbourne_humidity.csv`](data/melbourne_humidity.csv) contains the relative humidity, as a percentage, at 3 pm each day from 2000 to 2013 at the Melbourne Regional Office, the station that supplied the rainfall data in the [Gamma chapter](gamma.qmd).
+The data were obtained from the Global Historical Climatology Network [@GHCNh], and `{r} missing_days` of the `{r} format(total_days, big.mark = ",")` days are missing.
+
+Here we compare the afternoons in January and July, the middle of summer and winter.
+
+```{r}
+#| label: humidity
 #| message: false
 
 library(dplyr)
 library(readr)
 
-rain <- read_csv("data/melbourne_rain.csv") |>
-  filter(n() == 12, .by = year) |> # complete years
-  summarise(proportion = sum(rain[month %in% 4:9]) / sum(rain), .by = year)
-rain_fit <- rain |>
-  summarise(n = n(), dist = fit_beta(proportion))
-rain_fit
+humidity <- read_csv("data/melbourne_humidity.csv") |>
+  filter(month %in% c(1, 7)) |>
+  mutate(month = month.name[month], proportion = humidity / 100)
+humidity_fits <- humidity |>
+  summarise(
+    days = n(),
+    dist = fit_beta(proportion),
+    observed = mean(proportion <= 0.3),
+    .by = month
+  ) |>
+  mutate(
+    mean = mean(dist),
+    precision = parameters(dist)$shape1 + parameters(dist)$shape2,
+    fitted = cdf(dist, 0.3)
+  )
+print(humidity_fits, width = Inf)
 ```
 
 ```{r}
-#| label: rain-numbers
+#| label: humidity-checks
 #| include: false
 
-wet_winter <- 1 - cdf(rain_fit$dist, 0.6)
-observed <- mean(rain$proportion > 0.6)
+january <- humidity_fits |> filter(month == "January")
+july <- humidity_fits |> filter(month == "July")
+near_half <- humidity |>
+  filter(month == "January") |>
+  summarise(p = mean(humidity %in% 41:55)) |>
+  pull(p)
+stopifnot(
+  january$mean < july$mean,
+  january$precision < july$precision,
+  near_half > 1.1 * diff(cdf(january$dist, c(0.405, 0.555))[[1]])
+)
 ```
 
 ```{r}
-#| label: fig-rain-proportion
+#| label: fig-humidity
 #| code-fold: true
-#| fig-asp: 0.55
-#| fig-cap: "Proportion of Melbourne's annual rainfall in April to September, 1856–2010, with the fitted Beta density."
+#| fig-asp: 0.5
+#| fig-cap: "Relative humidity at 3 pm in Melbourne in January and July, 2000–2013, with the fitted Beta densities."
 #| fig-alt: >-
-#|   Histogram of proportions between 0.25 and 0.75, with a fitted curve.
-#|   Both are symmetric with a single peak near 0.5, and the curve follows the bars closely.
+#|   Two histograms of relative humidity, each with a fitted density curve.
+#|   In January, the values are spread from about 0.05 to 0.95, and the bars between 0.4 and 0.55 are well above the curve.
+#|   In July, the values are mostly between 0.35 and 0.85, and the bars are closer to the curve, which peaks near 0.6.
 
 library(ggplot2)
 
-ggplot(rain, aes(proportion)) +
+curves <- humidity_fits |>
+  reframe(
+    proportion = seq(0, 1, by = 0.005),
+    density = density(dist, proportion)[[1]],
+    .by = month
+  )
+ggplot(humidity, aes(proportion)) +
   geom_histogram(
     aes(y = after_stat(density)),
     binwidth = 0.05,
-    boundary = 0,
+    boundary = 0.005, # between the recorded values
     fill = "#56B4E9",
     alpha = 0.6
   ) +
-  geom_function(
-    fun = \(x) density(rain_fit$dist, x)[[1]],
-    xlim = c(0, 1),
-    n = 401,
+  geom_line(
+    aes(y = density),
+    data = curves,
     colour = "#0072B2",
     linewidth = 1
   ) +
-  labs(x = "Proportion in April to September", y = "Density")
+  facet_wrap(vars(month)) +
+  labs(x = "Relative humidity", y = "Density")
 ```
 
-The fitted distribution in @fig-rain-proportion has mean `{r} sprintf("%.3f", mean(rain_fit$dist))`, so on average the rain is spread evenly between the two halves of the year.
-The shapes are almost equal, giving a density that is nearly symmetric.
-The fitted probability that more than 60% of the rain falls in the cooler half is `{r} sprintf("%.2f", wet_winter)`, and the observed proportion of years is `{r} sprintf("%.2f", observed)`.
+The fitted means are `{r} sprintf("%.2f", january$mean)` in January and `{r} sprintf("%.2f", july$mean)` in July.
+The precision $\hat\alpha + \hat\beta$ is `{r} sprintf("%.1f", january$precision)` in January and `{r} sprintf("%.1f", july$precision)` in July, so summer afternoons are both drier and more variable.
+Humidity of 30% or less has a fitted probability of `{r} sprintf("%.2f", january$fitted)` in January and `{r} sprintf("%.2f", july$fitted)` in July, and the observed proportions of days are `{r} sprintf("%.2f", january$observed)` and `{r} sprintf("%.2f", july$observed)`.
+
+@fig-humidity shows that the Beta distribution is a reasonable description of the July data.
+In January, more afternoons have humidity near 0.5 than the fitted distribution predicts, and a [mixture](mixtures.qmd) of distributions for different types of weather may fit better.
 
 ## Notes
 
