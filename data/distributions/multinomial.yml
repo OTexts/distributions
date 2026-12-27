@@ -72,6 +72,12 @@ related:
     text: 'If $Y_i \sim \text{Poisson}(\lambda_i)$ are independent for $i = 1,\dots,k$, then $(Y_1,\dots,Y_k) \mid \sum_i Y_i = n$ has a Multinomial distribution with size $n$ and probabilities $\lambda_i/\sum_j\lambda_j$.'
     lhs: apply(x, 1, \(z) prod(stats::dpois(z, 4 * prob))) / dens1(dist_poisson(4), size)
     rhs: dens1(X, x)
+  - to: poisson
+    type: Limit
+    text: 'As $n \to \infty$ with $np_i \to \lambda_i$ for $i = 1,\dots,k - 1$, the counts $X_1,\dots,X_{k-1}$ converge to independent $\text{Poisson}(\lambda_i)$ variables.'
+    lhs: dens1(dist_multinomial(1e7, list(c(1.5, 2, 1e7 - 3.5) / 1e7)), cbind(0:3, 2, 1e7 - 2:5))
+    rhs: dens1(dist_poisson(1.5), 0:3) * dens1(dist_poisson(2), 2)
+    tolerance: 1.0e-5
   - to: dirichlet
     type: Conjugate prior
     text: 'If $\boldsymbol{P} \sim \text{Dirichlet}(\boldsymbol{\alpha})$ and $\boldsymbol{Y} \mid \boldsymbol{P} \sim \text{Multinomial}(n, \boldsymbol{P})$, then $\boldsymbol{P} \mid \boldsymbol{Y} = \boldsymbol{y} \sim \text{Dirichlet}(\boldsymbol{\alpha} + \boldsymbol{y})$.'

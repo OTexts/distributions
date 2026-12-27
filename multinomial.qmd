@@ -198,8 +198,9 @@ related_distributions("multinomial")
 **Without replacement.** The Multinomial applies to sampling with replacement.
 Without replacement, the counts have a [Multivariate Hypergeometric distribution](multivariate-hypergeometric.qmd).
 
-**Negative Multinomial.** If the trials continue until there have been $m$ results in one particular category, the counts in the other categories have a Negative Multinomial distribution, which extends the [Negative Binomial](negative-binomial.qmd).
+[**Negative Multinomial.**]{#negative-multinomial} If the trials continue until there have been $m$ results in one particular category, the counts in the other categories have a Negative Multinomial distribution, which extends the [Negative Binomial](negative-binomial.qmd).
 The total is then random, and the counts are positively correlated.
+The same distribution arises from Poisson counts that are independent given a [Gamma](gamma.qmd) variable, if their means are multiples of that variable.
 
 ## Estimation {#estimation}
 
@@ -216,7 +217,7 @@ $$
   \text{Cov}(\hat{p}_i, \hat{p}_j) = -\frac{p_ip_j}{n}.
 $$
 An interval for a single probability can be found with the [Binomial methods](binomial.qmd#confidence-intervals).
-@Goodman1965 gives intervals that contain all $k$ probabilities at once with a given confidence.
+@Goodman1965 gives intervals for large samples that contain all $k$ probabilities at once with at least a given confidence.
 
 ### Testing given probabilities {#tests}
 

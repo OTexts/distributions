@@ -38,6 +38,16 @@ test_that("the counts of a Negative Multinomial are positively correlated", {
   expect_equal(sum(f), 1)
   covariance <- sum(x[, 1] * x[, 2] * f) - sum(x[, 1] * f) * sum(x[, 2] * f)
   expect_equal(covariance, m * p[1] * p[2] / p0^2)
+  # Poisson counts with means that are multiples of the same Gamma variable, which
+  # has shape m and rate 1
+  mixture <- \(a, b) {
+    g <- \(u) dpois(a, u * p[1] / p0) * dpois(b, u * p[2] / p0) * dgamma(u, m)
+    quad(g, 0, Inf)
+  }
+  few <- which(total <= 4)
+  expect_equal(mapply(mixture, x[few, 1], x[few, 2]), f[few], tolerance = 1e-6)
+  # Each count is Negative Binomial
+  expect_equal(sum(f[x[, 1] == 2]), dnbinom(2, m, p0 / (p0 + p[1])))
 })
 
 test_that("logs are needed for small probabilities", {
