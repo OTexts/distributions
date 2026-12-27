@@ -211,7 +211,7 @@ $$
 $$
 For several parameters, $I(\theta)$ is the matrix with $-\text{E}[\partial^2 \log f(X; \theta) / \partial\theta_j\partial\theta_k]$ in row $j$ and column $k$.
 Under standard conditions, $\partial\log f(X; \theta)/\partial\theta$, called the **score**, has mean zero and variance $I(\theta)$.
-Ronald Fisher (1890–1962), a British statistician and geneticist, developed the idea in the 1920s [@Fisher1925], although Francis Edgeworth had anticipated some of the results in 1908–1909 [@Pratt1976].
+Ronald Fisher (1890–1962), a British statistician and geneticist, developed the idea in the 1920s [@Fisher1925], although Francis Edgeworth had anticipated some of the results on the efficiency of maximum likelihood in 1908–1909 [@Pratt1976].
 
 Under standard conditions, the distribution of $\hat\theta$ in large samples is approximately [Normal](normal.qmd) with mean $\theta$ and variance
 $$
