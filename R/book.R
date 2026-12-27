@@ -179,7 +179,7 @@ key_facts <- function(name) {
         " \\sim ",
         d$notation
       )),
-      paste0("`", d$constructor, "(", toString(arguments), ")`"),
+      paste0("`", d$usage %||% paste0(d$constructor, "(", toString(arguments), ")"), "`"),
       toString(parameters),
       math(d$support$tex),
       purrr::map_chr(facts, format_fact)

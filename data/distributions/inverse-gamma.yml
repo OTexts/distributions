@@ -1,0 +1,154 @@
+# See README.md in this folder for the fields
+
+name: Inverse Gamma
+title: Inverse Gamma distribution
+aliases: [Inverted Gamma distribution, Reciprocal Gamma distribution]
+part: Univariate continuous
+constructor: dist_inverse_gamma
+usage: dist_inverse_gamma(shape, scale = )
+notation: '\text{Inverse Gamma}(\alpha, \beta)'
+parameters:
+  - name: shape
+    symbol: '\alpha'
+    label: α
+    domain: '\alpha > 0'
+    range: [0.5, 10]
+    step: 0.1
+    default: 3
+  # The other argument, `rate`, is the reciprocal of the scale
+  - name: scale
+    symbol: '\beta'
+    label: β
+    domain: '\beta > 0'
+    range: [0.2, 5]
+    step: 0.1
+    default: 1
+support:
+  tex: 'x \in (0, \infty)'
+  lower: 0
+  upper: .inf
+facts:
+  density:
+    tex: 'f(x) = \dfrac{\beta^\alpha}{\Gamma(\alpha)}\, x^{-\alpha-1} e^{-\beta/x}'
+    r: scale^shape / gamma(shape) * x^(-shape - 1) * exp(-scale / x)
+  cdf:
+    tex: 'F(x) = \dfrac{\Gamma(\alpha, \beta/x)}{\Gamma(\alpha)}'
+    note: 'where $\Gamma(a, z) = \int_z^\infty t^{a-1}e^{-t}\,dt$ is the upper incomplete gamma function'
+    r: expint::gammainc(shape, scale / x) / gamma(shape)
+  quantile:
+    tex: null
+  mean:
+    tex: '\dfrac{\beta}{\alpha - 1}'
+    when: '\alpha > 1'
+    note: Otherwise, the mean is infinite
+    r: scale / (shape - 1)
+    r_when: shape > 1
+    r_otherwise: Inf
+  median:
+    tex: null
+    note: 'but it lies between $\beta/\alpha$ and $\beta/(\alpha - \tfrac13)$ if $\alpha > \tfrac13$'
+  mode:
+    tex: '\dfrac{\beta}{\alpha + 1}'
+    r: scale / (shape + 1)
+  variance:
+    tex: '\dfrac{\beta^2}{(\alpha - 1)^2(\alpha - 2)}'
+    when: '\alpha > 2'
+    note: Infinite if $1 < \alpha \le 2$. Otherwise, the variance does not exist
+    r: scale^2 / ((shape - 1)^2 * (shape - 2))
+    r_when: shape > 2
+    r_otherwise: if (shape > 1) Inf else NA_real_
+  skewness:
+    tex: '\dfrac{4\sqrt{\alpha - 2}}{\alpha - 3}'
+    when: '\alpha > 3'
+    note: Infinite if $2 < \alpha \le 3$. Otherwise, the skewness does not exist
+    r: 4 * sqrt(shape - 2) / (shape - 3)
+    r_when: shape > 3
+  kurtosis:
+    tex: '\dfrac{6(5\alpha - 11)}{(\alpha - 3)(\alpha - 4)}'
+    when: '\alpha > 4'
+    note: Infinite if $2 < \alpha \le 4$. Otherwise, the kurtosis does not exist
+    r: 6 * (5 * shape - 11) / ((shape - 3) * (shape - 4))
+    r_when: shape > 4
+  entropy:
+    tex: '\alpha + \log\beta + \log\Gamma(\alpha) - (1 + \alpha)\psi(\alpha)'
+    note: 'where $\psi$ is the digamma function'
+    r: shape + log(scale) + lgamma(shape) - (1 + shape) * digamma(shape)
+  moment:
+    tex: '\beta^r\,\dfrac{\Gamma(\alpha - r)}{\Gamma(\alpha)}'
+    when: 'r < \alpha'
+    note: Otherwise, the moment is infinite
+    r: scale^r * gamma(shape - r) / gamma(shape)
+    r_when: r < shape
+  cumulant:
+    tex: null
+    note: 'and exists only if $r < \alpha$'
+  mgf:
+    tex: 'M(t) = \dfrac{2(-\beta t)^{\alpha/2}}{\Gamma(\alpha)}\,K_\alpha\left(2\sqrt{-\beta t}\right)'
+    when: 't < 0'
+    note: 'where $K_\alpha$ is the modified Bessel function of the second kind. Infinite for all $t > 0$'
+    r: 2 * (-scale * t)^(shape / 2) / gamma(shape) * besselK(2 * sqrt(-scale * t), shape)
+    r_t: -0.7
+  cf:
+    tex: '\varphi(t) = \dfrac{2(-i\beta t)^{\alpha/2}}{\Gamma(\alpha)}\,K_\alpha\left(2\sqrt{-i\beta t}\right)'
+    note: 'for $t \ne 0$'
+    # besselK() doesn't allow complex numbers, so use an integral for K(z)
+    r: |
+      z <- 2 * sqrt(-1i * scale * t)
+      part <- \(f) quad(\(u) f(exp(-z * cosh(u))) * cosh(shape * u), 0, 12)
+      2 * (-1i * scale * t)^(shape / 2) / gamma(shape) * complex(real = part(Re), imaginary = part(Im))
+    r_t: 0.7
+related:
+  - to: gamma
+    type: Transformation
+    text: '$1/X \sim \text{Gamma}(\alpha, \beta)$, where $\beta$ is the *rate* of the Gamma distribution.'
+    lhs: 1 - cdf1(X, 1 / x)
+    rhs: cdf1(dist_gamma(shape, rate = scale), x)
+  - to: inverse-gamma
+    name: Inverse Gamma
+    type: Scaling
+    text: 'If $c > 0$, then $cX \sim \text{Inverse Gamma}(\alpha, c\beta)$.'
+    lhs: cdf1(X, x / 2.5)
+    rhs: cdf1(dist_inverse_gamma(shape, scale = 2.5 * scale), x)
+  - to: chi-squared
+    type: Transformation
+    text: '$2\beta/X \sim \chi^2_{2\alpha}$. If $Y \sim \chi^2_\nu$, then $1/Y \sim \text{Inverse Gamma}(\nu/2, 1/2)$.'
+    lhs: 1 - cdf1(X, 2 * scale / x)
+    rhs: cdf1(dist_chisq(2 * shape), x)
+  - to: exponential
+    type: Transformation
+    text: 'If $\alpha = 1$, then $1/X \sim \text{Exponential}(\beta)$.'
+    lhs: 1 - cdf1(dist_inverse_gamma(1, scale = scale), 1 / x)
+    rhs: cdf1(dist_exponential(scale), x)
+  - to: generalised-extreme-value
+    name: Generalised Extreme Value
+    type: Special case
+    text: '$\text{Inverse Gamma}(1, \beta)$ is a Generalised Extreme Value distribution with location $\beta$, scale $\beta$ and shape 1, also called a Fréchet distribution with shape 1.'
+    lhs: cdf1(dist_inverse_gamma(1, scale = scale), x)
+    rhs: cdf1(dist_gev(scale, scale, 1), x)
+  - to: normal
+    type: Transformation
+    text: 'If $Z \sim \text{N}(0, 1)$ and $c > 0$, then $c/Z^2 \sim \text{Inverse Gamma}(1/2, c/2)$, a [Lévy distribution](#levy).'
+    lhs: 2 * cdf1(dist_normal(0, 1), -sqrt(1.7 / x)) # c = 1.7
+    rhs: cdf1(dist_inverse_gamma(1 / 2, scale = 1.7 / 2), x)
+  - to: inverse-gaussian
+    name: Inverse Gaussian
+    type: Limit
+    text: 'If $Y_\mu \sim \text{Inverse Gaussian}(\mu, \lambda)$, then $Y_\mu$ converges to $\text{Inverse Gamma}(1/2, \lambda/2)$ as $\mu \to \infty$.'
+    lhs: cdf1(dist_inverse_gaussian(1e8, scale), x)
+    rhs: cdf1(dist_inverse_gamma(1 / 2, scale = scale / 2), x)
+    tolerance: 1.0e-5
+  - to: student-t
+    name: Student's *t*
+    type: Mixture
+    text: 'If $Y \mid X \sim \text{N}(\mu, X)$, then $Y \sim t_{2\alpha}(\mu, \beta/\alpha)$.'
+    lhs: sapply(1:4, \(z) quad(\(u) 2 / u^3 * stats::pnorm(z, 0.5, 1 / u) * dens1(X, 1 / u^2), 0, Inf)) # X = 1 / u^2 and mu = 0.5
+    rhs: cdf1(dist_student_t(2 * shape, 0.5, sqrt(scale / shape)), 1:4)
+  - to: cauchy
+    type: Mixture
+    text: 'If $\alpha = \frac12$ and $Y \mid X \sim \text{N}(\mu, X)$, then $Y \sim \text{Cauchy}(\mu, \sqrt{2\beta})$.'
+    lhs: sapply(1:4, \(z) quad(\(u) 2 / u^3 * stats::pnorm(z, 0.5, 1 / u) * dens1(dist_inverse_gamma(1 / 2, scale = scale), 1 / u^2), 0, Inf))
+    rhs: cdf1(dist_cauchy(0.5, sqrt(2 * scale)), 1:4)
+tests:
+  - {shape: 1.6, scale: 1}
+  - {shape: 2.5, scale: 0.4}
+  - {shape: 6.3, scale: 3}

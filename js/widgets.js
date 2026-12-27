@@ -1634,6 +1634,48 @@ export function growthPaths({ Plot, Inputs }) {
   });
 }
 
+// ---- Prior and posterior densities of a Normal variance ----
+
+export function variancePosterior({ Plot, Inputs }) {
+  const [prior, observed] = [1, 2]; // the prior scale, and the average squared deviation
+  const df = Inputs.range([1, 50], { value: 5, step: 1, label: "Prior df ν₀" });
+  const size = Inputs.range([1, 100], { value: 20, step: 1, label: "Sample size n" });
+  const { pdf, quantile, mode } = distributions["inverse-gamma"];
+  const parameters = (nu, value) => ({ shape: nu / 2, scale: (nu * value) / 2 });
+
+  return figure([df, size], (plots, summary) => {
+    const total = df.value + size.value;
+    const value = (df.value * prior + size.value * observed) / total;
+    const before = parameters(df.value, prior);
+    const after = parameters(total, value);
+    const xlim = [0, 5];
+    const top = 1.08 * Math.max(...[before, after].map((par) => pdf(mode(par), par)));
+    const { width, height } = plotSize(plots);
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Prior and posterior densities of a variance",
+        ariaDescription: `Prior with ${df.value} degrees of freedom, and posterior after ${size.value} observations`,
+        x: { domain: xlim, label: "Variance" },
+        y: { domain: [0, top], label: "Density" },
+        marks: [
+          Plot.ruleX([observed], { stroke: colours.event, strokeWidth: 2 }),
+          line(Plot, curve((x) => pdf(x, before), xlim), colours.reference, 1.5),
+          line(Plot, curve((x) => pdf(x, after), xlim), colours.curve),
+        ],
+      })
+    );
+    const interval = [0.025, 0.975].map((p) => quantile(p, after).toFixed(2));
+    summary.replaceChildren(
+      item(lineKey(colours.reference), "Prior"),
+      item(lineKey(colours.curve), "Posterior"),
+      item(lineKey(colours.event), `Average squared deviation ${observed}`),
+      item(`95% credible interval ${interval[0]} to ${interval[1]}`)
+    );
+  });
+}
+
 // ---- The mean and median of a growing sample from a Cauchy distribution ----
 
 export function cauchyAverages({ Plot, Inputs }) {

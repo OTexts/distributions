@@ -32,7 +32,7 @@ The editable cells in this book run in the browser, and need nothing to be insta
 They use the latest development version, which can be newer than the version used for the printed output.
 
 All other R code in the book assumes that the package has been loaded with `library(distributional)`.
-Some distributions also need another package, such as **actuar** for the [Pareto](pareto.qmd) distribution or **mvtnorm** for the [Multivariate Normal](multivariate-normal.qmd).
+Some distributions also need another package, such as **actuar** for the [Pareto](pareto.qmd), [Inverse Gamma](inverse-gamma.qmd) and [Inverse Gaussian](inverse-gaussian.qmd) distributions or **mvtnorm** for the [Multivariate Normal](multivariate-normal.qmd).
 
 ## Vectors of distributions {#vectors}
 

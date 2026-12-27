@@ -109,6 +109,12 @@ related:
     text: '$2\beta X \sim \chi^2_2$.'
     lhs: cdf1(X, x / (2 * rate))
     rhs: cdf1(dist_chisq(2), x)
+  - to: inverse-gamma
+    name: Inverse Gamma
+    type: Transformation
+    text: '$1/X$ has an Inverse Gamma distribution with shape 1 and *scale* $\beta$, also called an [Inverse Exponential distribution](inverse-gamma.qmd#inverse-exponential).'
+    lhs: 1 - cdf1(X, 1 / x)
+    rhs: cdf1(dist_inverse_exponential(1 / rate), x)
   - to: laplace
     type: Difference
     text: 'If $X$ and $Y$ are independent $\text{Exponential}(\beta)$ variables, then $X - Y \sim \text{Laplace}(0, 1/\beta)$. If $W \sim \text{Laplace}(\mu, 1/\beta)$, then $\lvert W - \mu\rvert \sim \text{Exponential}(\beta)$.'

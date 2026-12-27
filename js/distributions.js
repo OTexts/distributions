@@ -820,6 +820,33 @@ export const distributions = {
     mode: ({ shape, rate }) => Math.max(0, (shape - 1) / rate),
     sd: ({ shape, rate }) => Math.sqrt(shape) / rate,
   },
+  "inverse-gamma": {
+    // The reciprocal of a Gamma variable, whose rate is the scale here
+    pdf(x, { shape, scale }) {
+      if (!(x > 0) || x === Infinity) return 0;
+      return Math.exp(
+        shape * Math.log(scale) - (shape + 1) * Math.log(x) - scale / x - lgamma(shape)
+      );
+    },
+    cdf: (x, { shape, scale }) => (x > 0 ? gammaTails(scale / x, shape).upper : 0),
+    survival: (x, { shape, scale }) => (x > 0 ? gammaTails(scale / x, shape).lower : 1),
+    quantile: (p, { shape, scale }) =>
+      scale * positiveQuantile((x) => (x > 0 ? gammaTails(1 / x, shape).upper : 0), p),
+    mean: ({ shape, scale }) => (shape > 1 ? scale / (shape - 1) : Infinity),
+    mode: ({ shape, scale }) => scale / (shape + 1),
+    // NaN where it doesn't exist
+    sd: ({ shape, scale }) =>
+      shape > 2
+        ? scale / ((shape - 1) * Math.sqrt(shape - 2))
+        : shape > 1 ? Infinity : NaN,
+    // The 0.995 quantile is too far away when the shape is small. The usual limits suit
+    // large shapes
+    axis(par) {
+      if (par.shape > 10) return undefined;
+      const { quantile, mode } = distributions["inverse-gamma"];
+      return [0, Math.min(quantile(0.995, par), 16 * mode(par))];
+    },
+  },
   "chi-squared": {
     // The same as a Gamma distribution with shape df / 2 and rate 1 / 2
     pdf: (x, { df }) => distributions.gamma.pdf(x, { shape: df / 2, rate: 0.5 }),

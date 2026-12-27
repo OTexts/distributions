@@ -160,8 +160,9 @@ distributions:
     tails: [power]
     uses: [priors]
     variants:
-      Scaled inverse chi-squared: null
-      Inverse exponential: null
+      Scaled inverse chi-squared: scaled-inverse-chi-squared
+      Inverse exponential: inverse-exponential
+      Lévy: levy
   inverse-gaussian:
     summary: The time taken by Brownian motion with drift to reach a given level.
     shape: [right]

@@ -1,3 +1,428 @@
+---
+webr:
+  packages: [distributional, actuar]
+  repos:
+    - https://mitchelloharawild.r-universe.dev
+    - https://rconsortium.r-universe.dev
+---
+
 # Inverse Gamma distribution {#sec-inverse-gamma .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("inverse-gamma"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Inverse Gamma distribution describes the reciprocal of a [Gamma](gamma.qmd) variable.
+Its main use is in Bayesian statistics, as a prior or posterior distribution for an unknown variance.
+We refer to an Inverse Gamma distribution with shape $\alpha > 0$ and scale $\beta > 0$ as $\text{Inverse Gamma}(\alpha, \beta)$.
+It is also called the inverted Gamma or reciprocal Gamma distribution.
+The [scaled inverse Chi-squared distribution](#scaled-inverse-chi-squared) is the same distribution with different parameters, and the [Inverse Exponential distribution](#inverse-exponential) is the case $\alpha = 1$.
+
+## Density
+
+@fig-inverse-gamma-density shows the density for any shape $\alpha$ and scale $\beta$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+shape <- 3
+scale <- 1
+dist <- dist_inverse_gamma(shape, scale = scale)
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean(dist), median(dist), scale / (shape + 1))
+)
+ggplot() +
+  geom_vline(
+    aes(xintercept = x, colour = name),
+    data = averages,
+    linewidth = 0.8
+  ) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(0, quantile(dist, 0.995)),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, variancePosterior} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-inverse-gamma-density
+//| echo: false
+//| fig-cap: "Density of the Inverse Gamma distribution, with its mean (if finite), median and mode. Part of the right tail is not shown when the shape is small."
+
+explorer({Plot, Inputs}, spec)
+```
+
+The density always rises from zero to a single peak, and is skewed to the right.
+
+The **shape** $\alpha$ controls the right tail, which is heavier for smaller $\alpha$.
+The mean is infinite if $\alpha \le 1$, and there is no finite variance if $\alpha \le 2$.
+As $\alpha$ increases, the density becomes narrower and more symmetric.
+
+The **scale** $\beta$ stretches the density without changing its shape.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("inverse-gamma")
+```
+:::
+
+## Using distributional {#using-distributional}
+
+Create an Inverse Gamma distribution with `dist_inverse_gamma()`, naming the `scale` argument.
+
+```{r}
+#| label: create
+
+dist_inverse_gamma(shape = 3, scale = 2)
+```
+
+The second argument is not the scale but `rate`, which is $1/\beta$, so an unnamed value is taken as the reciprocal of the scale.
+The printed value is always the scale.
+
+```{r}
+#| label: rate
+
+dist_inverse_gamma(3, 2)
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_inverse_gamma(shape = 3, scale = 2)
+mean(dist)
+cdf(dist, 1)
+quantile(dist, p = c(0.25, 0.5, 0.75))
+generate(dist, 5)
+```
+
+## Parameterisations
+
+The name of the second parameter is a frequent source of errors.
+If $Y$ has a Gamma distribution with *rate* $\beta$, then $1/Y$ has an Inverse Gamma distribution with *scale* $\beta$, because multiplying $Y$ by a constant divides $1/Y$ by the same constant.
+Some software calls $\beta$ the rate, after the Gamma distribution, and some, including **distributional**, uses "rate" for $1/\beta$.
+A quick check is the mean, which is $\beta/(\alpha - 1)$ when $\alpha > 1$.
+
+| Software           | Function                                 | Second parameter            |
+| :--                | :--                                      | :--                         |
+| **distributional** | `dist_inverse_gamma(shape, rate, scale)` | $1/\beta$, or `scale = ` $\beta$ by name |
+| **actuar**         | `dinvgamma(x, shape, rate, scale)`       | $1/\beta$, or `scale = ` $\beta$ by name |
+| **invgamma**       | `dinvgamma(x, shape, rate, scale)`       | $\beta$, or `scale = ` $1/\beta$ by name |
+| **extraDistr**     | `dinvgamma(x, alpha, beta)`              | $\beta$                     |
+| **MCMCpack**       | `dinvgamma(x, shape, scale)`             | $\beta$                     |
+| Stan               | `inv_gamma(alpha, beta)`                 | $\beta$                     |
+| SciPy              | `invgamma(a, scale=)`                    | `scale = ` $\beta$ by name  |
+
+## Where it comes from
+
+### The reciprocal of a Gamma variable
+
+Let $Y \sim \text{Gamma}(\alpha, \beta)$ and $X = 1/Y$.
+Then $\text{P}(X \le x) = \text{P}(Y \ge 1/x)$, and differentiating gives
+$$
+  f(x) = \frac{1}{x^2}\,f_Y\left(\frac1x\right)
+       = \frac{\beta^\alpha}{\Gamma(\alpha)}\,x^{-\alpha-1}e^{-\beta/x},
+$$
+where $f_Y$ is the Gamma density.
+
+### An unknown variance {#variance}
+
+Suppose $y_1,\dots,y_n$ are independent observations from a [Normal distribution](normal.qmd) with a known mean $\mu$ and an unknown variance $\sigma^2$.
+If $v = \frac1n\sum(y_i - \mu)^2$, then the likelihood is proportional to
+$$
+  (\sigma^2)^{-n/2}\exp\left( -\frac{nv}{2\sigma^2} \right),
+$$
+which has the form of an Inverse Gamma density in $\sigma^2$.
+The Inverse Gamma distribution is therefore the [conjugate prior](estimation.qmd#bayesian) for $\sigma^2$.
+If the prior is $\text{Inverse Gamma}(\alpha, \beta)$, the posterior is $\text{Inverse Gamma}(\alpha + n/2, \beta + nv/2)$.
+
+The update is easier to understand with the parameters of the [scaled inverse Chi-squared distribution](#scaled-inverse-chi-squared), which are the degrees of freedom $\nu = 2\alpha$ and the scale $\tau^2 = \beta/\alpha$.
+A prior with $\nu_0$ degrees of freedom and scale $\tau_0^2$ has the same effect as $\nu_0$ earlier observations with an average squared deviation of $\tau_0^2$.
+The posterior has $\nu_0 + n$ degrees of freedom, and its scale is the weighted average
+$$
+  \frac{\nu_0\tau_0^2 + nv}{\nu_0 + n}.
+$$
+@fig-inverse-gamma-posterior shows an example where the prior scale is $\tau_0^2 = 1$ and the data have $v = 2$.
+
+```{r}
+#| label: posterior-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+prior_df <- 5
+prior_scale <- 1
+n <- 20
+v <- 2
+prior <- dist_inverse_gamma(prior_df / 2, scale = prior_df * prior_scale / 2)
+posterior <- dist_inverse_gamma(
+  (prior_df + n) / 2,
+  scale = (prior_df * prior_scale + n * v) / 2
+)
+ggplot() +
+  geom_vline(xintercept = v, colour = "#E69F00", linewidth = 0.8) +
+  geom_function(
+    aes(colour = "Prior"),
+    fun = \(x) density(prior, x)[[1]],
+    n = 401
+  ) +
+  geom_function(
+    aes(colour = "Posterior"),
+    fun = \(x) density(posterior, x)[[1]],
+    n = 401,
+    linewidth = 1
+  ) +
+  scale_colour_manual(values = c(Prior = "#000000", Posterior = "#0072B2")) +
+  xlim(0, 5) +
+  labs(x = "Variance", y = "Density", colour = NULL)
+```
+
+```{ojs}
+//| label: fig-inverse-gamma-posterior
+//| echo: false
+//| fig-cap: "Prior (black) and posterior (blue) densities of a Normal variance. The prior has $\\nu_0$ degrees of freedom and a scale of 1, and the average squared deviation of the $n$ observations is 2 (orange)."
+
+variancePosterior({Plot, Inputs})
+```
+
+As $n$ increases, the posterior moves from the prior towards the data, and eventually becomes narrower.
+It can be wider than the prior at first, if $\nu_0$ is large and the data disagree with the prior.
+
+## Properties
+
+**Tail.** The right tail is a [power law](describing.qmd#tails), with $\text{P}(X > x) \approx (\beta/x)^\alpha/\Gamma(\alpha + 1)$ for large $x$.
+Moments of order $\alpha$ and above are therefore infinite.
+The left tail is much lighter, because of the factor $e^{-\beta/x}$, so values close to zero are very unlikely.
+
+**Mean, median and mode.** The order is always mode, median, mean.
+The bounds for the median in the key facts follow from those for the [Gamma distribution](gamma.qmd#properties) [@ChenRubin1986].
+
+**Reciprocal and logarithm.** $\text{E}[1/X] = \alpha/\beta$, $\text{E}[\log X] = \log\beta - \psi(\alpha)$ and $\text{Var}(\log X) = \psi'(\alpha)$, where $\psi$ is the digamma function and $\psi'$ is its derivative.
+
+**Exponential family.** The Inverse Gamma distribution is a member of the [exponential family](families.qmd#exponential-family), with natural parameters $-(\alpha + 1)$ and $-\beta$, and sufficient statistics $\log x$ and $1/x$.
+
+**Mixtures.** A Normal variable whose variance has an Inverse Gamma distribution has a [Student's *t* distribution](student-t.qmd), with $2\alpha$ degrees of freedom.
+The occasional large variance gives the *t* distribution its heavy tails.
+
+## Special cases and variants {#variants}
+
+### Scaled inverse Chi-squared {#scaled-inverse-chi-squared}
+
+If $V \sim \chi^2_\nu$, then $1/V$ has an **inverse Chi-squared distribution** with $\nu$ degrees of freedom, and $\nu\tau^2/V$ has a **scaled inverse Chi-squared distribution** with scale $\tau^2$.
+The second is $\text{Inverse Gamma}(\nu/2, \nu\tau^2/2)$, and the first is the case $\tau^2 = 1/\nu$.
+In R, use `dist_inverse_gamma(nu / 2, scale = nu * tau^2 / 2)`.
+The mean is $\nu\tau^2/(\nu - 2)$ if $\nu > 2$, and the mode is $\nu\tau^2/(\nu + 2)$, so $\tau^2$ lies between them.
+
+Stan has `inv_chi_square(nu)` and `scaled_inv_chi_square(nu, tau)`, where the second argument is $\tau$, not $\tau^2$.
+
+### Inverse Exponential {#inverse-exponential}
+
+If $\alpha = 1$, then $X$ is the reciprocal of an [Exponential](exponential.qmd) variable with rate $\beta$, and has an **Inverse Exponential distribution**.
+The cdf and quantile function are
+$$
+  F(x) = e^{-\beta/x} \qquad\text{and}\qquad Q(p) = -\frac{\beta}{\log p}.
+$$
+The median is $\beta/\log 2 \approx 1.44\beta$, and the mean is infinite.
+
+The constructor `dist_inverse_exponential(rate)` has a `rate` equal to $1/\beta$, as in `dist_inverse_gamma()`.
+So the reciprocal of `dist_exponential(rate = b)` is `dist_inverse_exponential(rate = 1 / b)`, which is the same as `dist_inverse_gamma(shape = 1, scale = b)`.
+
+### Lévy {#levy}
+
+If $\alpha = \frac12$, then $X$ has a **Lévy distribution** with scale $c = 2\beta$.
+Paul Lévy (1886–1971) was a French mathematician, who studied the [stable distributions](stable.qmd), of which this is one.
+It is the distribution of the [time that Brownian motion without drift takes to reach a given level](inverse-gaussian.qmd#where-it-comes-from).
+
+## Related distributions
+
+In this table, $X \sim \text{Inverse Gamma}(\alpha, \beta)$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("inverse-gamma")
+```
+
+## Estimation {#estimation}
+
+Let $x_1,\dots,x_n$ be independent observations with mean $\bar{x}$ and variance $s^2$.
+
+### Maximum likelihood {#maximum-likelihood}
+
+The reciprocals $1/x_i$ are Gamma observations with shape $\alpha$ and rate $\beta$, so the maximum likelihood estimates are those of the [Gamma distribution](gamma.qmd#maximum-likelihood) for the reciprocals.
+If $r$ is the mean of the reciprocals, then $\hat\alpha$ is the solution of
+$$
+  \log\hat\alpha - \psi(\hat\alpha) = \log r + \frac1n\sum_{i=1}^n \log x_i,
+$$
+and $\hat\beta = \hat\alpha/r$.
+
+```{r}
+#| label: fit-inverse-gamma
+
+fit_inverse_gamma <- function(x) {
+  target <- log(mean(1 / x)) + mean(log(x))
+  shape <- uniroot(
+    \(a) log(a) - digamma(a) - target,
+    c(1e-3, 1e4),
+    tol = 1e-8
+  )$root
+  dist_inverse_gamma(shape, scale = shape / mean(1 / x))
+}
+```
+
+The large-sample variances are also the same as for the Gamma distribution.
+
+### Moment estimators
+
+Matching the mean and variance gives
+$$
+  \hat\alpha = 2 + \frac{\bar{x}^2}{s^2} \qquad\text{and}\qquad \hat\beta = \bar{x}(\hat\alpha - 1).
+$$
+These estimators are often poor.
+The estimated shape is always more than 2, whatever the true value, and $s^2$ has no finite variance if $\alpha \le 4$.
+
+## Example: the changing variance of share returns
+
+Shares have calm periods and turbulent ones, and @Praetz1972 explained the heavy tails of share returns by a variance that changes from one period to another.
+The `SP500` data in the **Ecdat** package [@Ecdat] contain the daily log returns of the Standard & Poor's 500 index from January 1981 to April 1991.
+Here we find the variance of the percentage returns in each block of 21 trading days, which is about a month.
+
+```{r}
+#| label: variances
+#| message: false
+
+library(dplyr)
+
+returns <- tibble(return = 100 * Ecdat::SP500$r500) |>
+  mutate(block = (row_number() - 1) %/% 21)
+variances <- returns |>
+  summarise(variance = var(return), days = n(), .by = block) |>
+  filter(days == 21)
+variance_fit <- fit_inverse_gamma(variances$variance)
+variance_fit
+```
+
+```{r}
+#| label: variance-numbers
+#| include: false
+
+x <- variances$variance
+shape <- parameters(variance_fit)$s
+gamma_shape <- uniroot(
+  \(a) log(a) - digamma(a) - log(mean(x)) + mean(log(x)),
+  c(0.1, 100)
+)$root
+fits <- c(
+  "Inverse Gamma" = variance_fit,
+  Lognormal = dist_lognormal(mean(log(x)), sqrt(mean((log(x) - mean(log(x)))^2))),
+  Gamma = dist_gamma(gamma_shape, gamma_shape / mean(x))
+)
+log_lik <- purrr::map_dbl(density(fits, x, log = TRUE), sum)
+minus_log_lik <- \(p) {
+  dist <- dist_student_t(exp(p[1]), p[2], exp(p[3]))
+  -sum(density(dist, returns$return, log = TRUE)[[1]])
+}
+t_df <- exp(optim(c(log(5), 0, 0), minus_log_lik)$par[1])
+crash <- which.min(returns$return)
+stopifnot(
+  nrow(variances) == 132,
+  # In order, and clearly different
+  all(diff(log_lik) < -10),
+  # The most extreme return is in the block with the largest variance
+  returns$block[crash] == variances$block[which.max(x)],
+  exp(returns$return[crash] / 100) - 1 < -0.2,
+  t_df < 2 * shape
+)
+```
+
+The estimated shape is `{r} sprintf("%.2f", shape)`.
+@fig-variances shows the variances with this distribution, and with a [Lognormal distribution](lognormal.qmd) fitted by maximum likelihood.
+
+```{r}
+#| label: fig-variances
+#| code-fold: true
+#| fig-cap: "Variances of the daily returns of the S&P 500 index in blocks of 21 days, 1981–1991, with the fitted Inverse Gamma (blue) and Lognormal (black) densities. The horizontal axis is logarithmic."
+#| fig-alt: >-
+#|   Histogram of 132 variances on a logarithmic scale from 0.1 to 40, with two density curves.
+#|   The histogram rises steeply to a peak near 0.6 and falls more slowly, with single values near 12 and 29.
+#|   The Inverse Gamma curve has the same skewed shape.
+#|   The Lognormal curve is symmetric, and is lower and wider than the histogram.
+
+library(ggplot2)
+
+log_x <- log(variances$variance)
+lognormal_fit <- dist_lognormal(mean(log_x), sqrt(mean((log_x - mean(log_x))^2)))
+# The density of log10(X) at log10(x)
+log_density <- \(x, dist) density(dist, x)[[1]] * x * log(10)
+curves <- tibble(variance = 10^seq(-1, 1.6, by = 0.01)) |>
+  mutate(
+    "Inverse Gamma" = log_density(variance, variance_fit),
+    Lognormal = log_density(variance, lognormal_fit)
+  ) |>
+  tidyr::pivot_longer(-variance, names_to = "fit", values_to = "density")
+ggplot(variances, aes(x = variance)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    binwidth = 0.1,
+    boundary = 0,
+    fill = "#56B4E9",
+    alpha = 0.6
+  ) +
+  geom_line(aes(y = density, colour = fit), data = curves, linewidth = 0.8) +
+  scale_colour_manual(
+    values = c("Inverse Gamma" = "#0072B2", Lognormal = "#000000")
+  ) +
+  scale_x_log10() +
+  labs(x = "Variance", y = "Density", colour = NULL)
+```
+
+The Inverse Gamma distribution fits much better, with a maximised log-likelihood of $`{r} I(sprintf("%.1f", log_lik[1]))`$, compared with $`{r} I(sprintf("%.1f", log_lik[2]))`$ for the Lognormal and $`{r} I(sprintf("%.1f", log_lik[3]))`$ for the Gamma.
+Even so, the largest variance, `{r} sprintf("%.1f", max(x))`, is far larger than expected.
+It comes from the block with the crash of October 1987, when the index fell by more than 20% in one day.
+
+If the daily returns are Normal, given the variance, this model implies that they have a *t* distribution with $2\hat\alpha = `{r} I(sprintf("%.1f", 2 * shape))`$ degrees of freedom.
+Fitting a *t* distribution to the returns directly gives a heavier tail, with `{r} sprintf("%.1f", t_df)` degrees of freedom.
+The simple method used here ignores any changes in the variance within a block, and the sampling error of each variance.
+
+## Notes
+
+- [**Name.**]{#name} "Inverse" refers to the reciprocal of the variable, not to the inverse of a function.
+  @RaiffaSchlaifer1961 called it the "inverted gamma" distribution.
+  It was already known by then: apart from a shift in location, it is Type V in the family of curves defined by Karl Pearson, who added this type in 1901 [@Pearson1901].
+- [**Vague priors.**]{#vague-priors} $\text{Inverse Gamma}(c, c)$ with a small $c$, such as 0.001, has often been used as a prior for a variance about which little is known.
+  @Gelman2006 showed that this is a poor choice for the variance between groups in a hierarchical model, because the results are sensitive to $c$ if that variance could be close to zero.
+  He recommended priors for the standard deviation instead, such as a Uniform or [half-Cauchy](cauchy.qmd#half-cauchy) distribution.
+- **Other conjugate priors.** The Inverse Gamma distribution is also the conjugate prior for the mean of an [Exponential distribution](exponential.qmd), and for the scale of a [Laplace distribution](laplace.qmd#estimation) with known location.
+  The prior for a Normal mean and variance together is the [Normal-Inverse-Gamma distribution](normal-inverse-gamma.qmd), and the prior for a covariance matrix is the [inverse Wishart distribution](wishart.qmd).
+- **Further reading.** @Gelman2006 compares this and other prior distributions for variances in hierarchical models.
