@@ -20,11 +20,12 @@ The joint cdf is
 $$
   F(\boldsymbol{x}) = \text{P}(X_1 \le x_1,\dots,X_k \le x_k).
 $$
-If the variables are continuous, the joint density $f(\boldsymbol{x})$ gives the probability of any region $A$ as an integral,
+If the joint distribution is continuous, the joint density $f(\boldsymbol{x})$ gives the probability of any region $A$ as an integral,
 $$
   \text{P}(\boldsymbol{X} \in A) = \int_A f(\boldsymbol{x})\,d\boldsymbol{x}.
 $$
 If the variables are discrete, the joint mass function is $f(\boldsymbol{x}) = \text{P}(X_1 = x_1,\dots,X_k = x_k)$, and the integral is replaced with a sum.
+Continuous variables do not always have a joint density: if $X$ is continuous and $Y = X$, all the probability is on a line.
 
 The density of two variables is usually drawn with contours.
 The contours in this book enclose [highest density regions](describing.qmd#hdr) with given probabilities, usually 50%, 90% and 99%.
@@ -50,7 +51,7 @@ provided $f_X(x) > 0$.
 As a function of $y$, the conditional density is a slice through the joint density at $x$, rescaled to have an area of 1.
 
 @fig-conditional shows a [bivariate Normal distribution](multivariate-normal.qmd) where both variables have mean 0 and variance 1.
-Moving the line changes the conditional distribution of $Y$, while the marginal distribution stays the same.
+Moving the line changes the conditional distribution of $Y$ (unless the correlation is zero), while the marginal distribution stays the same.
 
 ```{r}
 #| label: conditional-code
@@ -103,8 +104,13 @@ conditionalSlice({Plot, Inputs})
 
 The joint density is the product of a marginal and a conditional density, $f(x, y) = f_X(x)\,f_{Y \mid X}(y \mid x)$.
 This gives a way to simulate from a joint distribution: simulate $X$, then simulate $Y$ given that value of $X$.
+Exchanging the variables gives $f(x, y) = f_Y(y)\,f_{X \mid Y}(x \mid y)$, so the two conditional densities are related by **Bayes' theorem**,
+$$
+  f_{X \mid Y}(x \mid y) = \frac{f_{Y \mid X}(y \mid x)\,f_X(x)}{f_Y(y)},
+$$
+which is the basis of [Bayesian inference](estimation.qmd#bayesian).
 
-The mean and variance of $Y$ can be found from the conditional distributions:
+The **laws of total expectation and total variance** give the mean and variance of $Y$ from the conditional distributions:
 $$
   \begin{aligned}
     \text{E}[Y]   & = \text{E}\{\text{E}[Y \mid X]\},                                  \\
@@ -116,7 +122,8 @@ These results are useful for [mixtures](mixtures.qmd), such as the [Negative Bin
 ## Independence {#independence}
 
 Variables are **independent** if knowing the values of some gives no information about the others.
-Equivalently, the joint density or mass function is the product of the marginal ones:
+Equivalently, the joint cdf is the product of the marginal cdfs.
+The same is true of the density or mass function:
 $$
   f(x_1,\dots,x_k) = f_1(x_1) \times \cdots \times f_k(x_k) \quad\text{for all } \boldsymbol{x}.
 $$
@@ -124,6 +131,10 @@ Every conditional distribution is then equal to the corresponding marginal distr
 
 Variables can be independent in pairs without all being independent.
 For example, if $X$ and $Y$ are the results of two tosses of a fair coin (0 or 1), and $Z = 1$ if the results are different and 0 if not, then every pair is independent, but any two of the variables determine the third.
+
+Variables are **conditionally independent** given $Z$ if they are independent in their conditional distribution for each value of $Z$.
+Neither type of independence implies the other.
+In the example, $X$ and $Y$ are independent, but not conditionally independent given $Z$.
 
 ## Mean, covariance and correlation {#covariance}
 
@@ -144,12 +155,13 @@ The **correlation** is the covariance divided by both standard deviations:
 $$
   \text{Cor}(X, Y) = \frac{\text{Cov}(X, Y)}{\sigma_X\sigma_Y}.
 $$
+The **correlation matrix** has $\text{Cor}(X_i, X_j)$ in row $i$ and column $j$, and ones on the diagonal.
 Correlations are between $-1$ and 1, and do not depend on the units of measurement.
 A correlation of $\pm 1$ means that all the values are on a straight line.
 
 Correlation measures only *linear* association.
 Independent variables with finite variances have zero correlation, but zero correlation does not imply independence, as shown in @fig-uncorrelated.
-The variables on the right are both Normal, but do not have a joint Normal distribution [@MelnickTenenbein1982].
+The variables on the right both have a [Normal distribution](normal.qmd), but do not have a joint Normal distribution [@MelnickTenenbein1982].
 When the joint distribution is [Multivariate Normal](multivariate-normal.qmd), zero correlation does imply independence.
 
 ```{r}
@@ -197,19 +209,21 @@ $$
   \text{Cov}(\boldsymbol{A}\boldsymbol{X} + \boldsymbol{b}) = \boldsymbol{A}\,\text{Cov}(\boldsymbol{X})\,\boldsymbol{A}^\top.
 $$
 For two variables, this gives $\text{Var}(X + Y) = \text{Var}(X) + \text{Var}(Y) + 2\,\text{Cov}(X, Y)$.
-The variance of a sum is the sum of the variances only if the variables are uncorrelated.
+So the variance of $X + Y$ is the sum of the variances if and only if $X$ and $Y$ are uncorrelated.
+With more than two variables, the variances add if every pair is uncorrelated.
 
 The joint distribution is determined by the distributions of all the linear combinations $\boldsymbol{a}^\top\boldsymbol{X}$ [@CramerWold1936].
 
 ## Transformations {#transformations}
 
-Let $\boldsymbol{X}$ have density $f$, and let $\boldsymbol{Y} = g(\boldsymbol{X})$, where $g$ is differentiable and has an inverse.
+Let $\boldsymbol{X}$ have density $f$, and let $\boldsymbol{Y} = g(\boldsymbol{X})$, where $g$ has an inverse, and both $g$ and $g^{-1}$ are differentiable.
 The density of $\boldsymbol{Y}$ is
 $$
   f\{g^{-1}(\boldsymbol{y})\}\left| \det\frac{\partial g^{-1}(\boldsymbol{y})}{\partial \boldsymbol{y}} \right|,
 $$
 where the last factor is the absolute value of the determinant of the matrix of partial derivatives, called the Jacobian.
 The name refers to Carl Jacobi (1804–1851), a German mathematician who published a study of these determinants in 1841.
+They had already appeared in work by Augustin-Louis Cauchy in 1815.
 If $\boldsymbol{Y} = \boldsymbol{A}\boldsymbol{X} + \boldsymbol{b}$ and $\boldsymbol{A}$ has an inverse, the factor is $1/|\det\boldsymbol{A}|$.
 
 ## Generating functions {#generating-functions}
@@ -228,17 +242,18 @@ The variables are independent if and only if $\varphi(\boldsymbol{t})$ is the pr
 Many joint distributions have the same marginal distributions, so there is usually more than one multivariate version of a univariate distribution.
 The [Multivariate Normal](multivariate-normal.qmd) is an exception, because one version is used almost everywhere.
 
-A multivariate Poisson distribution, for example, can mean any of the following [@Inouye2017].
+A multivariate [Poisson distribution](poisson.qmd), for example, can mean any of the following [@Inouye2017].
 
-- **Common shocks.** If $Y_0, Y_1, Y_2$ are independent [Poisson](poisson.qmd) variables, then $X_1 = Y_0 + Y_1$ and $X_2 = Y_0 + Y_2$ are Poisson, with covariance equal to the mean of $Y_0$.
+- **Common shocks.** If $Y_0, Y_1, Y_2$ are independent Poisson variables, then $X_1 = Y_0 + Y_1$ and $X_2 = Y_0 + Y_2$ are Poisson, with covariance equal to the mean of $Y_0$.
   The covariance cannot be negative.
-- **Mixtures.** The means of independent Poisson variables have a joint distribution of their own, such as a multivariate Lognormal.
+- **Mixtures.** The means of independent Poisson variables have a joint distribution of their own, such as a multivariate [Lognormal](lognormal.qmd).
   The marginal distributions are then not Poisson.
 - **Conditional distributions.** Each variable has a Poisson distribution given the others.
-  The marginal distributions are again not Poisson.
-- **Copulas.** Any marginal distributions can be combined with a [copula](copulas.qmd), which describes the dependence separately.
+  The marginal distribution of a variable is again not Poisson, unless that variable is independent of the others.
+  The dependence between two variables, given the others, cannot be positive.
+- **Copulas.** Any marginal distributions can be combined with a [copula](copulas.qmd), which is a joint distribution of [Uniform](uniform.qmd) variables on $(0, 1)$ that describes the dependence.
 
-Always check which version is meant.
+The name alone does not say which version is meant.
 
 ## Using distributional {#using}
 
@@ -270,7 +285,7 @@ cdf(dist, rbind(c(1, 2), c(3, 3)))
 generate(dist, 3)
 ```
 
-Note that `variance()` returns only the variances, while `covariance()` returns the whole matrix.
+`variance()` returns only the variances, while `covariance()` returns the whole matrix.
 
 ## Further reading {#further-reading}
 

@@ -128,3 +128,74 @@ test_that("JavaScript probabilities of the Multinomial are correct", {
   })
   expect_equal(jsonlite::fromJSON(output), c(exact), tolerance = 1e-10)
 })
+
+test_that("the coin example in multivariate.qmd is correct", {
+  p <- array(0, c(2, 2, 2)) # P(X = x, Y = y, Z = z), where Z = 1 if X and Y differ
+  for (x in 0:1) {
+    for (y in 0:1) {
+      p[x + 1, y + 1, (x != y) + 1] <- 1 / 4
+    }
+  }
+  for (pair in list(1:2, c(1, 3), 2:3)) {
+    expect_equal(apply(p, pair, sum), matrix(1 / 4, 2, 2))
+  }
+  given <- p[,, 1] / sum(p[,, 1])
+  expect_false(isTRUE(all.equal(given, rowSums(given) %o% colSums(given))))
+})
+
+test_that("variances of three variables can add when they are correlated", {
+  sigma <- rbind(c(2, 1, -1), c(1, 2, 0), c(-1, 0, 2))
+  expect_true(all(eigen(sigma)$values > 0))
+  expect_equal(sum(sigma), sum(diag(sigma)))
+})
+
+test_that("Bayes' theorem and the laws of total expectation and variance hold", {
+  # X is Gamma with shape 3 and rate 2, and Y given X is Poisson with mean X
+  y <- 0:60
+  f_y <- dnbinom(y, 3, mu = 1.5)
+  expect_equal(sum(y * f_y), 3 / 2)
+  expect_equal(sum((y - 3 / 2)^2 * f_y), 3 / 2 + 3 / 4)
+  expect_equal(dpois(4, 1.2) * dgamma(1.2, 3, 2) / f_y[5], dgamma(1.2, 3 + 4, 2 + 1))
+})
+
+test_that("the density of a transformed vector is correct", {
+  A <- rbind(c(2, 1), c(0.5, -1))
+  mu <- c(1, 2)
+  sigma <- rbind(c(4, 2), c(2, 3))
+  X <- dist_multivariate_normal(list(mu), list(sigma))
+  Y <- dist_multivariate_normal(list(c(A %*% mu)), list(A %*% sigma %*% t(A)))
+  x <- cbind(c(0, 1, 3), c(1, 2, -1))
+  expect_equal(dens1(Y, x %*% t(A)), dens1(X, x) / abs(det(A)))
+})
+
+test_that("claims about versions of a multivariate Poisson are correct", {
+  covariance_of <- function(p, x) {
+    sum(p * (x %o% x)) - sum(rowSums(p) * x) * sum(colSums(p) * x)
+  }
+  # Common shocks with means 0.5, 1 and 2
+  x <- 0:40
+  shocks <- outer(
+    x,
+    x,
+    Vectorize(\(a, b) {
+      y0 <- 0:min(a, b)
+      sum(dpois(y0, 0.5) * dpois(a - y0, 1) * dpois(b - y0, 2))
+    })
+  )
+  expect_equal(rowSums(shocks), dpois(x, 1.5))
+  expect_equal(colSums(shocks), dpois(x, 2.5))
+  expect_equal(covariance_of(shocks, x), 0.5)
+
+  # Poisson conditional distributions, with log means 0.5 + theta y and 0.8 + theta x
+  log_f <- \(x, y, theta) {
+    0.5 * x + 0.8 * y + theta * x * y - lgamma(x + 1) - lgamma(y + 1)
+  }
+  f <- exp(outer(x, x, log_f, theta = -0.3))
+  f <- f / sum(f)
+  expect_equal(f[, 4] / sum(f[, 4]), dpois(x, exp(0.5 - 0.3 * 3)))
+  expect_lt(covariance_of(f, x), 0)
+  marginal <- rowSums(f)
+  expect_gt(max(abs(marginal - dpois(x, sum(x * marginal)))), 0.001)
+  # The sum is infinite if theta is positive
+  expect_gt(log_f(200, 200, 0.1), log_f(100, 100, 0.1) + 1000)
+})
