@@ -177,6 +177,25 @@ export function uniformSumPdf(x, n) {
   return sum;
 }
 
+// Pairs of independent variables X and Y, with the density of their sum
+export const convolutions = {
+  "Gamma + Exponential": {
+    x: (x) => distributions.gamma.pdf(x, { shape: 3, rate: 1 }),
+    y: (y) => distributions.exponential.pdf(y, { rate: 0.5 }),
+    sum: (s) => (s <= 0 ? 0 : 4 * Math.exp(-s / 2) * pgamma(s / 2, 3)),
+  },
+  "Uniform + Uniform": {
+    x: (x) => distributions.uniform.pdf(x, { min: 0, max: 4 }),
+    y: (y) => distributions.uniform.pdf(y, { min: 0, max: 4 }),
+    sum: (s) => uniformSumPdf(s / 4, 2) / 4,
+  },
+  "Uniform + Normal": {
+    x: (x) => distributions.uniform.pdf(x, { min: 0, max: 8 }),
+    y: dnorm,
+    sum: (s) => (normalUpper(s - 8) - normalUpper(s)) / 8,
+  },
+};
+
 // The largest integer up to m > 0, and the one below if m is an integer, apart from
 // rounding error
 const countModes = (m) => {

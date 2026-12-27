@@ -1,3 +1,454 @@
 # Sums and convolutions {#sec-convolved .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+Totals are sums of random variables: the total rainfall in a month, the time taken to finish several tasks, or a measurement plus an error.
+The distribution of the sum of two independent variables is called the **convolution** of their distributions.
+The word also refers to the operation that combines the two densities.
+
+This chapter describes how to find the distribution of a sum, including the sum of a [random number](#random-sums) of variables.
+In **distributional**, independent variables are added with `+` or `sum()`, or with `dist_convolved()`.
+A [mixture](mixtures.qmd#sums) is different: each value comes from only one of the distributions.
+
+## The convolution integral {#convolution}
+
+Let $X$ and $Y$ be independent, and $S = X + Y$.
+If $X = x$, the sum is $s$ only if $Y = s - x$.
+So the density of $S$ is the average of $f_Y(s - x)$ over the distribution of $X$:
+$$
+  f_S(s) = \int_{-\infty}^\infty f_X(x)\,f_Y(s - x)\,dx.
+$$
+The same argument gives the cdf, which only needs one of the variables to have a density:
+$$
+  F_S(s) = \int_{-\infty}^\infty f_X(x)\,F_Y(s - x)\,dx.
+$$
+For variables on the integers, the integral becomes a sum:
+$$
+  \begin{aligned}
+    & \text{P}(S = s) \\
+    & \quad = \sum_x \text{P}(X = x)\,\text{P}(Y = s - x).
+  \end{aligned}
+$$
+If neither variable can be negative, the limits of the integral or sum are $0$ and $s$.
+
+In @fig-convolution, the density of $Y$ is reversed and moved to the right by $s$.
+The area under the product of the two curves is the density of the sum at $s$.
+A Uniform variable plus a Normal variable, such as an exact value plus a small error, has a density with rounded edges.
+
+```{r}
+#| label: convolution-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+library(patchwork)
+
+dist_x <- dist_gamma(shape = 3, rate = 1)
+dist_y <- dist_exponential(rate = 0.5)
+s <- 5
+limits <- c(-4, 12)
+f_x <- \(x) density(dist_x, x)[[1]]
+reversed <- \(x) density(dist_y, s - x)[[1]]
+f_sum <- \(s) density(dist_x + dist_y, s)[[1]]
+top <- ggplot() +
+  stat_function(
+    fun = \(x) f_x(x) * reversed(x),
+    geom = "area",
+    n = 401,
+    fill = "#56B4E9"
+  ) +
+  geom_function(fun = f_x, n = 401, colour = "#0072B2", linewidth = 1) +
+  geom_function(fun = reversed, n = 401, colour = "#E69F00", linewidth = 1) +
+  xlim(limits) +
+  labs(x = "x", y = "Density")
+bottom <- ggplot() +
+  geom_function(fun = f_sum, n = 401, colour = "#0072B2", linewidth = 1) +
+  annotate("point", x = s, y = f_sum(s), shape = 21, size = 4, fill = "#56B4E9") +
+  xlim(limits) +
+  labs(x = "s", y = "Density of X + Y")
+top / bottom
+```
+
+```{ojs}
+//| echo: false
+
+import {convolution} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-convolution
+//| echo: false
+//| fig-cap: >-
+//|   Density of $X$ (blue, top), and of $Y$, reversed and shifted (orange).
+//|   The shaded area under the product of the two is the height of the point on the density of $X + Y$ (bottom).
+//|   The distributions are Gamma with shape 3 and rate 1, Exponential with rate 0.5, Uniform on (0, 4) or on (0, 8), and standard Normal.
+
+convolution({Plot, Inputs})
+```
+
+For a difference $X - Y$, replace $Y$ by $-Y$, which has density $f_Y(-y)$.
+For $aX + bY$, use the densities of the rescaled variables $aX$ and $bY$.
+If $X$ and $Y$ are not independent, $f_X(x)\,f_Y(s - x)$ is replaced by their [joint density](multivariate.qmd#joint) at $(x, s - x)$.
+
+## Properties of a sum {#properties}
+
+Let $S = X_1 + \dots + X_n$, where $X_i$ has mean $\mu_i$ and variance $\sigma_i^2$.
+
+| Property                                              | $S$                                            | Condition         |
+| :----------------- | :---------------------- | :----------- |
+| Mean                                                  | $\sum_i \mu_i$                                 | Any variables with finite means     |
+| Variance                                              | $\sum_i \sigma_i^2$                            | Uncorrelated                        |
+| [Cumulants](describing.qmd#generating-functions)      | Sum of the cumulants                           | Independent                         |
+| [Generating and characteristic functions](describing.qmd#generating-functions) | Product of the functions | Independent                |
+
+If the variables are correlated, the variance is the sum of all the variances and [covariances](multivariate.qmd#covariance):
+$$
+  \begin{aligned}
+    \text{Var}(S) & = \sum_{i=1}^n \sigma_i^2 \\
+                  & \quad + 2\sum_{i < j}\text{Cov}(X_i, X_j).
+  \end{aligned}
+$$
+
+**Skewness and kurtosis.** If $X_i$ has skewness $\gamma_{1i}$ and excess kurtosis $\gamma_{2i}$, and the variables are independent, then $S$ has
+$$
+  \begin{aligned}
+    \text{skewness}        & = \frac{\sum_i \sigma_i^3\gamma_{1i}}{\left( \sum_i \sigma_i^2 \right)^{3/2}}, \\
+    \text{excess kurtosis} & = \frac{\sum_i \sigma_i^4\gamma_{2i}}{\left( \sum_i \sigma_i^2 \right)^2}.
+  \end{aligned}
+$$
+For $n$ variables with the same distribution, these are the original skewness divided by $\sqrt{n}$ and the original excess kurtosis divided by $n$.
+Both tend to zero, as in the [central limit theorem](normal.qmd#where-it-comes-from).
+
+**Quantiles and modes** do not usually add.
+For example, the median of an [Exponential](exponential.qmd) variable with rate 1 is `{r} sprintf("%.3f", qexp(0.5))`, but the median of the sum of two is `{r} sprintf("%.3f", qgamma(0.5, 2))`, not `{r} sprintf("%.3f", 2 * qexp(0.5))`.
+Adding the ends of 90% intervals does not give a 90% interval for the sum.
+For independent variables, it is usually too wide.
+
+**Continuity.** If $X$ and $Y$ are independent and either is continuous, so is $X + Y$, even if the other is discrete.
+
+**Averages.** The average $S/n$ has density $nf_S(ns)$, mean $\sum_i\mu_i/n$ and, for uncorrelated variables, variance $\sum_i\sigma_i^2/n^2$.
+
+## Sums with a known distribution {#known}
+
+For some distributions, including the Normal, Gamma and Poisson, the sum of independent variables has a distribution of the same type.
+These are listed in [Families and relationships](families.qmd#sums).
+In the sums below, the result has a different name.
+All the variables are independent.
+
+| Variables                                                                  | Distribution of the sum or difference          |
+| :------------------------------------- | :--------------------------------- |
+| Exponential, with rates that are all different                             | Hypoexponential, a type of [Phase-type](phase-type.qmd) distribution |
+| [Normal](normal.qmd) and [Exponential](exponential.qmd)                    | Exponentially modified Gaussian                |
+| Normal and [Cauchy](cauchy.qmd)                                            | [Voigt](cauchy.qmd#voigt)                      |
+| [Uniform](uniform.qmd) on $(0, 1)$                                         | [Irwin–Hall](uniform.qmd#properties)           |
+| [Bernoulli](bernoulli.qmd), with different probabilities                   | [Poisson binomial](binomial.qmd#poisson-binomial)               |
+| Difference between two Exponential variables with the same rate            | [Laplace](laplace.qmd)                         |
+| Difference between two [Gumbel](gumbel.qmd) variables with the same scale  | [Logistic](logistic.qmd)                       |
+| Difference between two [Poisson](poisson.qmd) variables                    | [Skellam](skellam.qmd)                         |
+
+Two of these have simple densities.
+For Exponential variables with rates $\beta_1 \ne \beta_2$, the density of the sum, for $s > 0$, is
+$$
+  f_S(s) = \frac{\beta_1\beta_2}{\beta_2 - \beta_1}\left( e^{-\beta_1 s} - e^{-\beta_2 s} \right).
+$$
+For the sum of $\text{N}(\mu, \sigma^2)$ and Exponential variables, with rate $\beta$,
+$$
+  \begin{aligned}
+    f_S(s) & = \beta\exp\left\{ \tfrac12\beta^2\sigma^2 - \beta(s - \mu) \right\} \\
+           & \quad \times \Phi\left( \frac{s - \mu}{\sigma} - \beta\sigma \right),
+  \end{aligned}
+$$
+where $\Phi$ is the standard Normal cdf.
+
+## Using distributional {#using}
+
+```{r}
+#| label: create
+
+total <- dist_gamma(shape = 3, rate = 1) + dist_exponential(0.5)
+total
+c(mean(total), variance(total), median(total))
+cdf(total, 5)
+```
+
+`dist_convolved()` takes two or more distributions, and `sum()` adds the elements of a vector of distributions.
+If `dist_convolved()` is given vectors, it adds matching elements, giving a vector of sums.
+
+The variables are always treated as independent, so `dist + dist` is the sum of two independent variables, not `2 * dist`.
+The operators do not always return a convolution.
+
+- Sums and differences of [Normal](normal.qmd) distributions are Normal, with exact results.
+- Adding a number to a distribution gives a [transformed distribution](transformed.qmd), or a Normal one, with exact quantiles and probabilities.
+- Samples created by `dist_sample()` are not treated as independent by `+`, which adds the values in order if the two samples have the same length.
+  Use `dist_convolved()` for the sum of independent values, with the correction [below](#atoms).
+  The probabilities are still only approximate if the samples are stored as integers.
+- A sample plus another type of distribution is invalid if the sample comes first, so use `dist_convolved()` for these as well.
+
+Sums of multivariate distributions are not supported.
+
+### How results are calculated {#calculations}
+
+The mean and variance are the sums of the means and variances, so they are exact if those of each variable are.
+Skewness and kurtosis are not available.
+All other results use a table of probabilities, on the integers or on a grid, which are combined with a fast Fourier transform.
+
+| Variables                          | Method                                                                      |
+| :--------------- | :----------------------------------------- |
+| All integers                       | Probabilities of the integers, which are exact apart from the tails         |
+| Any others                         | Probabilities of at least 4096 equal intervals, covering the range of all the variables |
+
+For a variable that can take infinitely many values, the table leaves out a probability of $10^{-6}$ in each infinite tail.
+Tail probabilities of the sum smaller than about $10^{-6}$ are therefore unreliable.
+The functions `density()`, `cdf()`, `quantile()` and `generate()` have two arguments that control the accuracy: `n` is the number of intervals, and `tail_p` is the probability left out.
+
+```{r}
+#| label: tails
+
+counts <- dist_poisson(3) + dist_poisson(2)
+cdf(counts, 25, tail = "upper")
+cdf(counts, 25, tail = "upper", tail_p = 1e-12)
+ppois(25, 5, lower.tail = FALSE) # exact
+```
+
+@tbl-accuracy compares probabilities with the exact values.
+Heavy tails and very different scales are the main sources of error, because the intervals are then too wide for the narrow parts of the densities.
+There is a warning when the scales are very different, but not for heavy tails.
+
+```{r}
+#| label: tbl-accuracy
+#| code-fold: true
+#| code-summary: "R code for this table"
+#| warning: false
+#| tbl-cap: "Cumulative probabilities of some sums, using the default number of intervals and $2^{18}$ intervals."
+
+hypoexponential <- \(s, a, b) 1 - (b * exp(-a * s) - a * exp(-b * s)) / (b - a)
+sums <- list(
+  list("10 Exponential, rate 1", sum(rep(dist_exponential(1), 10)), 10, pgamma(10, 10)),
+  list("Poisson, means 3 and 2", dist_poisson(3) + dist_poisson(2), 5, ppois(5, 5)),
+  list(
+    "Exponential, rates 1 and 1000",
+    dist_exponential(1) + dist_exponential(1000),
+    0.01,
+    hypoexponential(0.01, 1, 1000)
+  ),
+  list("2 Cauchy, scale 1", dist_cauchy(0, 1) + dist_cauchy(0, 1), 2, pcauchy(2, 0, 2))
+)
+purrr::map(sums, \(row) {
+  names(row) <- c("Variables", "dist", "s", "exact")
+  tibble::tibble(
+    Variables = row$Variables,
+    `$s$` = row$s,
+    Default = cdf(row$dist, row$s),
+    `$n = 2^{18}$` = cdf(row$dist, row$s, n = 2^18),
+    Exact = row$exact
+  )
+}) |>
+  purrr::list_rbind() |>
+  knitr::kable(digits = 5, align = "lrrrr")
+```
+
+::: {#atoms .callout-warning}
+## Variables with extra probability at the smallest value
+
+An [inflated](inflated.qmd) distribution or a [Tweedie](tweedie.qmd) distribution can have a positive probability at zero, and a density above zero.
+In a sum of these, the probability at zero is lost, without a warning, unless one of the other variables is an integer or can be negative.
+The same happens to the smallest value in a sample.
+Adding a variable that is always zero corrects the probabilities, except at a value with positive probability, where `cdf()` includes only half of it.
+
+```{r}
+#| label: atoms
+
+claim <- dist_inflated(dist_gamma(3, 1), prob = 0.3)
+cdf(claim + claim, 1) # wrong
+cdf(claim + claim + dist_degenerate(0), 1)
+0.3^2 + 2 * 0.3 * 0.7 * pgamma(1, 3) + 0.7^2 * pgamma(1, 6) # exact
+```
+:::
+
+These functions can be tried in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_uniform(0, 1) + dist_exponential(2)
+mean(dist)
+variance(dist)
+quantile(dist, c(0.05, 0.5, 0.95))
+cdf(dist, 1)
+generate(dist, 5)
+```
+
+## Random sums {#random-sums}
+
+The number of variables in a sum can also be random.
+An insurance company pays a random number of claims in a year, and the rainfall in a month is the total for a random number of wet days.
+
+Let $S = Y_1 + \dots + Y_N$, where the $Y_i$ are independent with the same distribution as $Y$, and the count $N$ is independent of all of them.
+If $N = 0$, then $S = 0$.
+The distribution of $S$ is called a **compound distribution**, or a **stopped-sum distribution**.
+Its mean and variance are
+$$
+  \begin{aligned}
+    \text{E}[S]   & = \text{E}[N]\,\text{E}[Y], \\
+    \text{Var}(S) & = \text{E}[N]\,\text{Var}(Y) \\
+                  & \quad + \text{Var}(N)\,\text{E}[Y]^2,
+  \end{aligned}
+$$
+if the means and variances of $N$ and $Y$ are finite.
+The first term of the variance comes from the variation in the $Y_i$, and the second from the variation in how many there are.
+If $N$ is [Poisson](poisson.qmd) with mean $\lambda$, then $S$ has a **compound Poisson distribution**, with variance $\lambda\,\text{E}[Y^2]$.
+Examples are the [Negative Binomial](negative-binomial.qmd) distribution, where $Y$ is [Logarithmic](logarithmic.qmd), and the [Tweedie](tweedie.qmd) distribution with a power between 1 and 2, where $Y$ is [Gamma](gamma.qmd).
+
+::: {.callout-note collapse="true"}
+## Derivation
+
+Given that $N = n$, the total is a sum of $n$ independent variables, with mean $n\,\text{E}[Y]$ and variance $n\,\text{Var}(Y)$.
+The mean of $S$ is the mean of the conditional mean, $\text{E}[N\,\text{E}[Y]] = \text{E}[N]\,\text{E}[Y]$.
+
+By the [law of total variance](multivariate.qmd#conditional), the variance of $S$ is the mean of the conditional variance plus the variance of the conditional mean:
+$$
+  \begin{aligned}
+    \text{Var}(S) & = \text{E}\big[ N\,\text{Var}(Y) \big] \\
+                  & \quad + \text{Var}\big( N\,\text{E}[Y] \big) \\
+                  & = \text{E}[N]\,\text{Var}(Y) \\
+                  & \quad + \text{Var}(N)\,\text{E}[Y]^2.
+  \end{aligned}
+$$
+:::
+
+**Generating functions.** If $G_N$ is the probability generating function of $N$, and $M_Y$ is the moment generating function of $Y$, then $S$ has moment generating function
+$$
+  M_S(t) = G_N\{M_Y(t)\}.
+$$
+The probability that $S = 0$ is $G_N\{\text{P}(Y = 0)\}$ if $Y$ is never negative, which is $\text{P}(N = 0)$ if $Y$ is always positive.
+
+**Wald's equation.** The formula for the mean, $\text{E}[S] = \text{E}[N]\,\text{E}[Y]$, also holds for some counts that depend on the $Y_i$.
+It is enough that the means are finite and that, for every $n$, whether there is an $n$th term is decided by $Y_1,\dots,Y_{n-1}$ alone.
+An example is adding positive variables until the total first exceeds a fixed limit.
+The result is named after the Hungarian-born statistician Abraham Wald (1902–1950) [@Wald1944].
+
+**Calculating the distribution.** The distribution of $S$ is a [mixture](mixtures.qmd) of the distributions of sums of $0, 1, 2, \dots$ variables, with weights $\text{P}(N = n)$.
+When these sums have a known distribution, `dist_mixture()` gives the distribution of $S$, as in the example below.
+If $Y$ takes positive integer values, and $N$ is Poisson, Binomial or Negative Binomial, the probabilities can be found with [Panjer's recursion](families.qmd#panjer).
+Otherwise, $S$ can be simulated.
+
+## Example: rainfall in a month {#example}
+
+The file [`melbourne_daily_rain.csv`](data/melbourne_daily_rain.csv) contains the rainfall in Melbourne, in millimetres, for each day from 1981 to 2010 [@GHCN2012; @GHCNdaily].
+The total for February is the sum of the rain on a random number of wet days.
+
+```{r}
+#| label: rain
+#| message: false
+
+library(dplyr)
+library(readr)
+
+february <- read_csv("data/melbourne_daily_rain.csv") |>
+  mutate(year = lubridate::year(date), month = lubridate::month(date)) |>
+  filter(month == 2)
+totals <- february |>
+  summarise(wet_days = sum(rain > 0), rain = sum(rain), .by = year)
+amounts <- february$rain[february$rain > 0]
+c(mean = mean(totals$wet_days), variance = var(totals$wet_days))
+c(mean = mean(amounts), variance = var(amounts))
+```
+
+```{r}
+#| label: rain-numbers
+#| include: false
+
+mean_n <- mean(totals$wet_days)
+var_n <- var(totals$wet_days)
+mean_y <- mean(amounts)
+var_y <- var(amounts)
+from_amounts <- mean_n * var_y
+from_days <- var_n * mean_y^2
+var_s <- from_amounts + from_days
+fmt <- \(x) format(round(x), big.mark = "")
+stopifnot(
+  var_n > mean_n,
+  from_days / var_s > 0.25,
+  from_days / var_s < 0.4,
+  # "slightly smaller"
+  var_s < var(totals$rain),
+  var_s > 0.9 * var(totals$rain),
+  all(totals$rain > 0)
+)
+```
+
+The formulas for a random sum give a variance of $`{r} fmt(from_amounts)` + `{r} fmt(from_days)` = `{r} fmt(var_s)`$, so about `{r} sprintf("%.0f%%", 100 * from_days / var_s)` of the variance is due to the number of wet days.
+The variance of the `{r} nrow(totals)` observed totals is slightly larger, at `{r} fmt(var(totals$rain))`.
+
+The variance of the number of wet days is larger than the mean, so a [Negative Binomial distribution](negative-binomial.qmd) is used for $N$.
+The rain on a wet day is given a [Gamma distribution](gamma.qmd), so the total for $n$ wet days is also Gamma, with $n$ times the shape.
+Both distributions are fitted by the method of moments, which matches the means and variances above.
+
+```{r}
+#| label: random-sum
+
+mean_days <- mean(totals$wet_days)
+size <- mean_days^2 / (var(totals$wet_days) - mean_days)
+days <- dist_negative_binomial(size, size / (size + mean_days))
+shape <- mean(amounts)^2 / var(amounts)
+rate <- mean(amounts) / var(amounts)
+
+n <- 1:60 # the probability of more than 60 is negligible
+weights <- density(days, c(0, n))[[1]]
+total <- dist_mixture(
+  dist_degenerate(0),
+  !!!lapply(n, \(n) dist_gamma(n * shape, rate)),
+  weights = weights / sum(weights)
+)
+c(mean = mean(total), variance = variance(total))
+quantile(total, c(0.1, 0.5, 0.9))[[1]]
+```
+
+```{r}
+#| label: random-sum-check
+#| include: false
+
+stopifnot(
+  abs(sum(weights) - 1) < 1e-6,
+  abs(variance(total) - var_s) < 0.01,
+  # "close to the observed totals"
+  ks.test(totals$rain, \(q) cdf(total, q)[[1]])$statistic < 0.15
+)
+```
+
+@fig-february shows that this distribution is close to that of the observed totals.
+The model treats the amounts of rain on different days as independent, and allows for wet and dry spells only through the variance of $N$.
+
+```{r}
+#| label: fig-february
+#| code-fold: true
+#| fig-asp: 0.6
+#| fig-cap: "Empirical cdf of the total rainfall in Melbourne in February, 1981–2010 (blue), with the cdf of the random sum (black)."
+#| fig-alt: >-
+#|   The empirical cdf is a step function that rises steeply to about 0.5 at 30 mm, then more slowly to 1 at 167 mm.
+#|   The smooth curve for the random sum follows it closely, without a consistent difference on either side.
+
+library(ggplot2)
+
+ggplot(totals, aes(rain)) +
+  geom_function(fun = \(x) cdf(total, x)[[1]], n = 401, linewidth = 1) +
+  stat_ecdf(colour = "#0072B2", linewidth = 0.8) +
+  xlim(0, 180) +
+  labs(x = "Total rainfall (mm)", y = "Cumulative probability")
+```
+
+## Notes {#notes}
+
+- [**Name.**]{#name} The word for this operation in German is *Faltung*, meaning "folding", which David Hilbert used in 1906.
+  The name suits @fig-convolution, where one density is folded back before it is multiplied by the other.
+  Aurel Wintner used "convolution" as the English translation in 1934, in a paper on sums of Bernoulli variables [@Wintner1934].
+  The operation is much older, and is found in the work of Laplace on sums of independent variables in 1773.
+- **Other names for a random sum.** Older books and papers use "generalised", as in "a Poisson distribution generalised by a Logarithmic distribution".
+  @JohnsonKempKotz2005 [Section 9.1] prefer "stopped-sum", because "generalised" has too many other meanings and "compound" is also used for a [mixture](mixtures.qmd#continuous).
+- **Further reading.** @Ross2024 [Chapter 3] derives the properties of random sums, and @JohnsonKempKotz2005 [Chapter 9] describe the distributions of random sums of counts.

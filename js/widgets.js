@@ -5,7 +5,7 @@
 // where spec comes from widget_data() in R/book.R.
 
 import { colours } from "./colours.js";
-import { binomialPmf, dirichletLevels, dirichletLogPdf, distributions, dnorm, lgamma, multinomialPmf, noncentralFPdf, noncentralFUpper, normalMixtureSummary, pgamma, uniformSumPdf } from "./distributions.js";
+import { binomialPmf, convolutions, dirichletLevels, dirichletLogPdf, distributions, dnorm, lgamma, multinomialPmf, noncentralFPdf, noncentralFUpper, normalMixtureSummary, pgamma, uniformSumPdf } from "./distributions.js";
 import { themedPlot } from "./theme.js";
 
 const POINTS = 400;
@@ -2383,6 +2383,58 @@ export function transformedDensity({ Plot, Inputs }) {
       element("span", "", `Density of X = ${format(f(x))}`),
       element("span", "", `Jacobian = ${format(slope(y))}`),
       element("span", "", `Density of Y = ${format(fY(y))}`)
+    );
+  });
+}
+
+// ---- The density of a sum, as the area under a product of densities ----
+
+export function convolution({ Plot, Inputs }) {
+  const pair = Inputs.select(Object.keys(convolutions), { label: "Distributions of X and Y" });
+  const total = Inputs.range([0, 12], { value: 5, step: 0.1, label: "Sum s" });
+  const xlim = [-4, 12];
+
+  return figure([pair, total], (plots, summary) => {
+    const f = convolutions[pair.value];
+    const s = total.value;
+    const reversed = (x) => f.y(s - x);
+    const { width, height } = plotSize(plots);
+    const panel = (marks, top, label, y, ariaLabel) =>
+      themedPlot(Plot, {
+        width,
+        height: 0.8 * height,
+        ariaLabel,
+        x: { domain: xlim, label },
+        y: { domain: [0, top], label: y },
+        marks,
+      });
+    plots.replaceChildren(
+      panel(
+        [
+          Plot.areaY(curve((x) => f.x(x) * reversed(x), xlim), { x: "x", y: "y", fill: colours.area }),
+          line(Plot, curve(f.x, xlim), colours.curve),
+          line(Plot, curve(reversed, xlim), colours.event),
+        ],
+        0.52,
+        "x",
+        "Density",
+        "Density of X, the density of Y reversed and shifted, and the area under their product"
+      ),
+      panel(
+        [
+          line(Plot, curve(f.sum, xlim), colours.curve),
+          Plot.dot([s], { x: (d) => d, y: f.sum, fill: colours.area, stroke: colours.reference, r: 6 }),
+        ],
+        0.27,
+        "s",
+        "Density of X + Y",
+        "Density of the sum, with a point at s"
+      )
+    );
+    summary.replaceChildren(
+      item(lineKey(colours.curve), "Density of X"),
+      item(lineKey(colours.event), "Density of Y at s − x"),
+      item(dotKey(colours.area), `Area = density of X + Y at ${format(s)} = ${format(f.sum(s))}`)
     );
   });
 }

@@ -12,7 +12,7 @@ source("before-each-chapter.R")
 Applying a function $g$ to a random variable $X$ gives a new random variable, $Y = g(X)$.
 Transformations are used to change units, to make a skewed variable closer to [Normal](normal.qmd), and to construct new distributions from familiar ones.
 This chapter covers functions of one variable, with a short section on products and ratios of two.
-Functions of a vector are covered in [Multivariate distributions](multivariate.qmd#transformations), and sums in [Convolved distributions](convolved.qmd).
+Functions of a vector are covered in [Multivariate distributions](multivariate.qmd#transformations), and sums in [Sums and convolutions](convolved.qmd).
 
 In **distributional**, a transformation is written as ordinary arithmetic, such as `sqrt(dist)` or `2 * dist + 1`, or with `dist_transformed()`.
 Some of the results are exact, but the [mean and variance](#accuracy) are usually approximations.

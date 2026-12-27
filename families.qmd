@@ -182,6 +182,7 @@ $$
   \end{aligned}
 $$
 An example is the total of the claims made on an insurance company in a year.
+[Sums and convolutions](convolved.qmd#random-sums) derives these formulas, and shows how to calculate the distribution.
 The Negative Binomial distribution is compound Poisson with [Logarithmic](logarithmic.qmd) variables, and the [Tweedie distribution](tweedie.qmd) with a power between 1 and 2 is compound Poisson with Gamma variables.
 
 ## Mixtures {#mixtures}
