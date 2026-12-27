@@ -3,6 +3,8 @@
 import { readFileSync } from "node:fs";
 import { distributions } from "../js/distributions.js";
 
+// JSON has no infinite or missing numbers
+const number = (x) => (Number.isFinite(x) ? x : String(x));
 const cases = JSON.parse(readFileSync(0, "utf8"));
 const results = cases.map(({ name, parameters, x, p }) => {
   const d = distributions[name];
@@ -11,8 +13,8 @@ const results = cases.map(({ name, parameters, x, p }) => {
     cdf: x.map((v) => d.cdf(v, parameters)),
     survival: x.map((v) => d.survival(v, parameters)),
     quantile: p.map((v) => d.quantile(v, parameters)),
-    mean: d.mean(parameters),
-    sd: d.sd(parameters),
+    mean: number(d.mean(parameters)),
+    sd: number(d.sd(parameters)),
     modes: [d.mode(parameters)].flat(),
   };
 });

@@ -50,8 +50,19 @@ test_that("JavaScript functions agree with distributional", {
         tolerance = 1e-8,
         label = paste(label, "quantile")
       )
-      expect_equal(js$mean, mean(dist), label = paste(label, "mean"))
-      expect_equal(js$sd, sqrt(variance(dist)), label = paste(label, "sd"))
+      # Use the formulas, tested in test-facts.R, if the moments exist, because some
+      # in distributional overflow for large parameters
+      moment <- \(fact, default) {
+        if (applies(entry$facts[[fact]], cases[[i]])) {
+          do.call(evaluate, c(entry$facts[[fact]]$r, cases[[i]]))
+        } else {
+          default
+        }
+      }
+      expected_mean <- moment("mean", mean(dist))
+      expected_sd <- sqrt(moment("variance", variance(dist)))
+      expect_equal(as.numeric(js$mean), expected_mean, label = paste(label, "mean"))
+      expect_equal(as.numeric(js$sd), expected_sd, label = paste(label, "sd"))
       if (name %in% c("bernoulli", "binomial", "negative-binomial", "poisson")) {
         counts <- seq(0, max(js$modes) + 2)
         f <- dens1(dist, counts)

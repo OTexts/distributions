@@ -4,8 +4,8 @@
 dens1 <- function(dist, x) density(dist, x)[[1]]
 cdf1 <- function(dist, x) cdf(dist, x)[[1]]
 
-quad <- function(f, lower, upper) {
-  integrate(f, lower, upper, rel.tol = 1e-9, subdivisions = 2000)$value
+quad <- function(f, lower, upper, tol = 1e-9) {
+  integrate(f, lower, upper, rel.tol = tol, subdivisions = 2000)$value
 }
 
 # The distribution for an entry at one set of parameters
@@ -22,6 +22,21 @@ evaluate <- function(expr, ...) {
   eval(parse(text = expr), list(...), parent.env(environment()))
 }
 
+# Whether a fact holds for these parameters. Some moments don't always exist
+applies <- function(fact, parameters, ...) {
+  is.null(fact$r_when) || do.call(evaluate, c(fact$r_when, parameters, list(...)))
+}
+
+# The value from distributional, or NULL if it has no method for the distribution
+package_value <- function(f, dist) {
+  tryCatch(f(dist), error = \(e) {
+    if (!grepl("no applicable method", conditionMessage(e))) {
+      stop(e)
+    }
+    NULL
+  })
+}
+
 is_discrete <- function(dist) {
   value <- generate(dist, 1)[[1]]
   is.integer(value) || is.logical(value) # Bernoulli variables are logical
@@ -32,7 +47,7 @@ quantiles <- function(dist, p) as.numeric(unlist(quantile(dist, p)))
 
 # E[g(X)] by summation for counts, or by integration, split at quantiles to cope
 # with peaks and long tails
-expectation <- function(dist, g) {
+expectation <- function(dist, g, tol = 1e-9) {
   if (is_discrete(dist)) {
     x <- seq(0, 2 * quantiles(dist, 1 - 1e-12) + 20)
     return(sum(g(x) * dens1(dist, x)))
@@ -44,7 +59,7 @@ expectation <- function(dist, g) {
   # The first and last are the limits of the support
   breaks <- quantiles(dist, c(0, 0.001, 0.1, 0.5, 0.9, 0.999, 1))
   sum(mapply(
-    \(a, b) quad(integrand, a, b),
+    \(a, b) quad(integrand, a, b, tol),
     head(breaks, -1),
     tail(breaks, -1)
   ))
