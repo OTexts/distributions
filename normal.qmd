@@ -396,7 +396,7 @@ The expected number of men with a measurement of $x$ inches is $n\{F(x + 0.5) - 
 #| fig-asp: 0.55
 #| fig-cap: "Chest measurements of 5732 Scottish militiamen (bars), and the expected numbers from the fitted Normal distribution (points)."
 #| fig-alt: >-
-#|   Bar chart of the number of men with each chest measurement from 33 to 48 inches.
+#|   Histogram of the number of men with each chest measurement from 33 to 48 inches.
 #|   The bars rise to a peak of just under 1100 men at 39 and 40 inches, and fall symmetrically on both sides.
 #|   The points for the fitted Normal distribution are close to the tops of all the bars.
 
@@ -409,7 +409,7 @@ chests |>
         cdf(dist_normal(chest_fit$mean, chest_fit$sd), inches - 0.5)[[1]])
   ) |>
   ggplot(aes(x = inches)) +
-  geom_col(aes(y = men), width = 0.8, fill = "#56B4E9", alpha = 0.6) +
+  geom_col(aes(y = men), width = 1, fill = "#56B4E9", alpha = 0.6) +
   geom_point(aes(y = expected), colour = "#0072B2", size = 2) +
   labs(x = "Chest (inches)", y = "Men")
 ```
