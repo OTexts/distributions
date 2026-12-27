@@ -48,3 +48,48 @@ test_that("the confidence intervals have the properties stated", {
   expect_equal(mean(coverage(wilson)), 0.95, tolerance = 0.005)
   expect_lt(mean(coverage(cbind(p_hat - z * se, p_hat + z * se))), 0.93)
 })
+
+test_that("unequal probabilities make the tails no larger than the Binomial tails", {
+  poisson_binomial <- \(probs) {
+    Reduce(\(f, p) c(f, 0) * (1 - p) + c(0, f) * p, probs, 1)
+  }
+  set.seed(1)
+  for (n in rep(c(2, 5, 12), 50)) {
+    probs <- rbeta(n, 0.5, 0.5)
+    np <- sum(probs)
+    f <- poisson_binomial(probs)
+    g <- dbinom(0:n, n, np / n)
+    lower <- 0:n <= np - 1
+    upper <- 0:n >= np + 1
+    expect_true(all((cumsum(f) <= cumsum(g) + 1e-12)[lower]))
+    expect_true(all((rev(cumsum(rev(f))) <= rev(cumsum(rev(g))) + 1e-12)[upper]))
+  }
+})
+
+test_that("the Agresti-Coull interval has the Wilson centre, and good coverage", {
+  z <- qnorm(0.975)
+  for (n in c(50, 200)) {
+    x <- 0:n
+    # Add z^2 / 2 successes and z^2 / 2 failures
+    size <- n + z^2
+    p_new <- (x + z^2 / 2) / size
+    expect_equal(p_new, (x / n + z^2 / (2 * n)) / (1 + z^2 / n))
+    width <- z * sqrt(p_new * (1 - p_new) / size)
+    p <- seq(0.02, 0.98, by = 0.002)
+    coverage <- sapply(p, \(p) {
+      sum(dbinom(x, n, p) * (p_new - width <= p & p <= p_new + width))
+    })
+    expect_gt(min(coverage), 0.93)
+  }
+})
+
+test_that("the figure code finds one mode or two, as in the key facts", {
+  modes <- \(size, prob) {
+    mass <- dbinom(0:size, size, prob)
+    which(dplyr::near(mass, max(mass))) - 1
+  }
+  expect_equal(modes(10, 0.3), 3)
+  expect_equal(modes(9, 0.3), 2:3)
+  expect_equal(modes(10, 0), 0)
+  expect_equal(modes(10, 1), 10)
+})

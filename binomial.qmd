@@ -29,10 +29,11 @@ prob <- 0.3
 dist <- dist_binomial(size, prob)
 mass <- data.frame(x = 0:size)
 mass$probability <- density(dist, mass$x)[[1]]
+modes <- mass$x[dplyr::near(mass$probability, max(mass$probability))]
 averages <- data.frame(
-  name = c("Mean", "Median", "Mode"),
-  x = c(mean(dist), median(dist), floor((size + 1) * prob)),
-  y = -c(0.05, 0.1, 0.15) * max(mass$probability)
+  name = c("Mean", "Median", rep("Mode", length(modes))),
+  x = c(mean(dist), median(dist), modes),
+  y = -c(0.05, 0.1, rep(0.15, length(modes))) * max(mass$probability)
 )
 ggplot(mass, aes(x)) +
   geom_segment(
@@ -65,7 +66,7 @@ explorer({Plot, Inputs}, spec)
 - The **size** $n$ is the number of trials, and so the largest possible count.
 - The **probability** $p$ controls the location and the shape.
   The distribution is symmetric if $p = 0.5$, skewed to the right if $p < 0.5$, and skewed to the left if $p > 0.5$.
-- As $n$ increases, the skewness decreases and the distribution approaches a [Normal](normal.qmd) shape.
+- As $n$ increases with $0 < p < 1$ fixed, the skewness approaches zero and the distribution approaches a [Normal](normal.qmd) shape.
 
 ## Key facts
 
@@ -200,9 +201,9 @@ The probabilities add to 1 by the binomial theorem, which gives the distribution
 
 ## Properties
 
-**Successive probabilities.** For $0 < p < 1$, each probability is a multiple of the one before:
+**Successive probabilities.** For $0 < p < 1$ and $x = 1,\dots,n$, each probability is a multiple of the one before:
 $$
-  f(x) = \frac{(n - x + 1)\,p}{x\,(1 - p)}\,f(x - 1), \qquad x = 1,\dots,n.
+  f(x) = \frac{(n - x + 1)\,p}{x\,(1 - p)}\,f(x - 1).
 $$
 
 **Variance less than the mean.** The ratio of variance to mean is $1 - p$.
@@ -215,11 +216,9 @@ The largest possible standard deviation is $1/(2\sqrt{n})$, when $p = 0.5$.
 
 **Exponential family.** When $n$ is known, the Binomial distribution is a member of the [exponential family](families.qmd), with natural parameter $\log\{p/(1 - p)\}$ and sufficient statistic $x$.
 
-**Normal approximation.** If $np(1 - p)$ is large,
+**Normal approximation.** If $np(1 - p)$ is large, then for $x = 0, 1,\dots,n$,
 $$
   F(x) \approx \Phi\left( \frac{x + \frac12 - np}{\sqrt{np(1 - p)}} \right),
-  \qquad
-  x = 0, 1,\dots, n,
 $$
 where $\Phi$ is the standard [Normal](normal.qmd) cdf.
 For $p$ between 0.05 and 0.95, the largest error is 0.02 when $np(1 - p) = 10$, and 0.011 when $np(1 - p) = 30$.
@@ -245,8 +244,8 @@ The mean is $\sum p_i = n\bar{p}$, where $\bar{p}$ is the average probability, a
 $$
   \sum_{i=1}^n p_i(1 - p_i) = n\bar{p}(1 - \bar{p}) - \sum_{i=1}^n (p_i - \bar{p})^2.
 $$
-Unequal probabilities therefore make the variance *smaller* than that of $\text{Binomial}(n, \bar{p})$, not larger.
-@Hoeffding1956 compares the tail probabilities of the two distributions.
+Unequal probabilities therefore make the variance *smaller* than that of $\text{Binomial}(n, \bar{p})$.
+The probability of a count of at most $n\bar{p} - 1$, or of at least $n\bar{p} + 1$, is also no larger than for the Binomial [@Hoeffding1956].
 The probabilities can be found by adding one trial at a time.
 
 ```{r}
@@ -276,8 +275,8 @@ Let $z$ be the $1 - \alpha/2$ quantile of $\text{N}(0, 1)$.
 Three intervals are common.
 
 - **Wald**: $\hat{p} \pm z\sqrt{\hat{p}(1 - \hat{p})/n}$.
-  The coverage is often well below $1 - \alpha$, even for large $n$, and @Brown2001 recommend that this interval should not be used.
-  Abraham Wald developed the [general method](estimation.qmd#confidence-intervals) in 1943, but Laplace had used this interval in 1812.
+  The coverage is often well below $1 - \alpha$, even for large $n$.
+  Abraham Wald developed the [general method](estimation.qmd#confidence-intervals) in 1943, but Laplace had used this interval in 1812 [@AgrestiCoull1998].
 - **Wilson** [@Wilson1927]:
   $$
     \frac{1}{1 + z^2/n}\left( \hat{p} + \frac{z^2}{2n}
@@ -290,6 +289,7 @@ Three intervals are common.
   The interval was proposed in 1934 by C. J. Clopper and Egon Pearson (1895–1980), an English statistician and the son of Karl Pearson.
 
 @fig-binomial-coverage shows the coverage of the three intervals.
+In R, `binom.test()` gives the Clopper–Pearson interval, and `prop.test()` with `correct = FALSE` gives the Wilson interval.
 
 ```{r}
 #| label: fig-binomial-coverage
@@ -348,6 +348,10 @@ ggplot(coverage, aes(x = p, y = coverage)) +
   labs(x = "p", y = "Coverage")
 ```
 
+When $n$ is small, @Brown2001 recommend the Wilson interval, or a Bayesian interval with a [Jeffreys prior](beta.qmd#updating).
+For larger $n$, they recommend the simpler **Agresti–Coull** interval, which is the Wald interval after adding $z^2/2$ successes and $z^2/2$ failures to the data.
+The name comes from Alan Agresti and Brent Coull, who proposed the interval in 1998 [@AgrestiCoull1998].
+
 If there are no successes, the one-sided 95% upper limit is $1 - 0.05^{1/n}$, or approximately $3/n$.
 
 ### Bayesian inference
@@ -358,13 +362,13 @@ The number of successes in $m$ future trials then has a [Beta-Binomial distribut
 
 ### Unknown size
 
-If $n$ is also unknown, several counts are needed.
-The moment estimates are $\hat{p} = 1 - s^2/\bar{x}$ and $\hat{n} = \bar{x}/\hat{p}$, which are negative when the sample variance is larger than the sample mean.
+If $n$ is also unknown, several counts are needed, with mean $\bar{x}$ and variance $s^2$.
+The moment estimates are $\hat{p} = 1 - s^2/\bar{x}$ and $\hat{n} = \bar{x}/\hat{p}$, which are negative when $s^2 > \bar{x}$.
 Estimates of $n$ are [highly unstable](estimation.qmd#flat) when $p$ is small.
 
 ## Example: Weldon's dice {#dice}
 
-In 1894, W. F. R. Weldon wrote to Francis Galton with the results of throwing 12 dice 26,306 times, counting the number of dice that showed a 5 or a 6 [@Labby2009].
+In 1894, the English biologist W. F. R. Weldon wrote to Francis Galton with the results of throwing 12 dice 26,306 times, counting the number of dice that showed a 5 or a 6 [@Labby2009].
 @Pearson1900 used these data in the paper that introduced the Chi-squared test.
 
 ```{r}
@@ -407,8 +411,9 @@ stopifnot(sum(dice$throws) == 26306, z_fair > 5, p_value > 0.05)
 
 If the dice were fair, the probability of success would be $1/3$.
 The estimated probability is `{r} sprintf("%.4f", dice_fit$p_hat)`, which is `{r} round(z_fair, 1)` standard errors above $1/3$, so the dice were slightly biased.
+The likely cause is the hollowed-out pips, because the face with six is lighter than the opposite face, which has only one [@Labby2009].
 @fig-dice shows the differences between the observed numbers of throws and the numbers expected from two Binomial distributions.
-The differences are too small to be seen in a plot of the counts themselves.
+The differences are hard to see in a plot of the counts themselves.
 
 ```{r}
 #| label: fig-dice
@@ -419,7 +424,7 @@ The differences are too small to be seen in a plot of the counts themselves.
 #| fig-alt: >-
 #|   Two lines plotted against the number of successes from 0 to 12.
 #|   For fair dice, the differences are negative up to 4 successes, falling to nearly -160 at 4, and positive for 5 or more, with the largest at 5, about 175.
-#|   For the estimated probability, the differences have no clear pattern, and are smaller except at 4 successes.
+#|   For the estimated probability, the differences have no clear pattern, and are mostly much smaller, apart from about -155 at 4 successes.
 
 library(ggplot2)
 library(tidyr)
@@ -458,5 +463,6 @@ The p-value is `{r} sprintf("%.2f", p_value)`, so a Binomial distribution is con
   Pascal had considered equal chances of success and failure in the 17th century, and the general formula was derived by Jacob Bernoulli (1655–1705), for whom the [Bernoulli distribution](bernoulli.qmd#name) is named.
 - [**Overdispersion.**]{#overdispersion} Counts often vary more than a Binomial distribution allows, because the probability changes from one group of trials to another, or because trials in the same group are positively correlated.
   The [Beta-Binomial distribution](beta-binomial.qmd) allows the probability to vary between groups.
-- **Numerical care.** For large $n$, the binomial coefficients can overflow, so work with log probabilities, using `density(dist, x, log = TRUE)`.
+- **Numerical care.** For large $n$, the binomial coefficients can overflow if they are calculated directly.
+  `density()` avoids this, but the probabilities may still be too small to represent, so work with log probabilities, using `density(dist, x, log = TRUE)`.
 - **Further reading.** @JohnsonKempKotz2005 give a comprehensive account.
