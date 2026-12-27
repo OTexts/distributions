@@ -72,6 +72,12 @@ related:
     text: 'If $Y_i \sim \text{Poisson}(\lambda_i)$ are independent for $i = 1,\dots,k$, then $(Y_1,\dots,Y_k) \mid \sum_i Y_i = n$ has a Multinomial distribution with size $n$ and probabilities $\lambda_i/\sum_j\lambda_j$.'
     lhs: apply(x, 1, \(z) prod(stats::dpois(z, 4 * prob))) / dens1(dist_poisson(4), size)
     rhs: dens1(X, x)
+  - to: dirichlet
+    type: Conjugate prior
+    text: 'If $\boldsymbol{P} \sim \text{Dirichlet}(\boldsymbol{\alpha})$ and $\boldsymbol{Y} \mid \boldsymbol{P} \sim \text{Multinomial}(n, \boldsymbol{P})$, then $\boldsymbol{P} \mid \boldsymbol{Y} = \boldsymbol{y} \sim \text{Dirichlet}(\boldsymbol{\alpha} + \boldsymbol{y})$.'
+    # Relative to the density at the first point, when alpha = (2, 1, 2) and y = (n - 1, 0, 1)
+    lhs: with(list(z = unname(rbind(c(0.2, 0.3, 0.5), c(0.5, 0.3, 0.2), prob))), with(list(f = dens1(dist_dirichlet(list(c(2, 1, 2))), z) * apply(z, 1, \(q) stats::dmultinom(c(size - 1, 0, 1), prob = q))), f / f[1]))
+    rhs: with(list(z = unname(rbind(c(0.2, 0.3, 0.5), c(0.5, 0.3, 0.2), prob))), with(list(f = dens1(dist_dirichlet(list(c(size + 1, 1, 3))), z)), f / f[1]))
   - to: dirichlet-multinomial
     name: Dirichlet-Multinomial
     type: Mixture

@@ -117,7 +117,7 @@ related:
   - to: beta
     name: Logit-Normal
     type: Transformation
-    text: '$X/(1 + X)$ has a logit-Normal distribution.'
+    text: '$X/(1 + X)$ has a Logit-Normal distribution.'
     lhs: cdf1(X, p / (1 - p))
     rhs: cdf1(dist_normal(mu, sigma), log(p / (1 - p)))
 tests:

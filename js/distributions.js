@@ -206,6 +206,49 @@ function weibullVariation(shape) {
   );
 }
 
+// Log density of a Dirichlet distribution, where x adds to 1
+export function dirichletLogPdf(x, alpha) {
+  return alpha.reduce(
+    (sum, a, i) => sum - lgamma(a) + (a === 1 ? 0 : (a - 1) * Math.log(x[i])),
+    lgamma(alpha.reduce((a, b) => a + b))
+  );
+}
+
+// The log density on the edges of the highest density regions of a Dirichlet
+// distribution with three parts. The probabilities are found on a grid of
+// y = (log(x1 / x3), log(x2 / x3)), which has a smooth density even if that of x
+// is infinite at the edges
+export function dirichletLevels(alpha, probabilities) {
+  const last = alpha[2];
+  const n = 200;
+  const axis = (a) => {
+    const spread = 6 * Math.sqrt(1 / a + 1 / last);
+    const lower = Math.log(a / last) - 8 / a - spread;
+    const step = (8 / a + 8 / last + 2 * spread) / n;
+    return Array.from({ length: n }, (_, i) => lower + (i + 0.5) * step);
+  };
+  const columns = axis(alpha[1]);
+  const cells = axis(alpha[0]).flatMap((y1) =>
+    columns.map((y2) => {
+      const top = Math.max(0, y1, y2);
+      const total = top + Math.log(Math.exp(-top) + Math.exp(y1 - top) + Math.exp(y2 - top));
+      const logs = [y1 - total, y2 - total, -total];
+      const sum = (powers) => powers.reduce((s, a, i) => s + a * logs[i], 0);
+      // The probability is only needed up to a constant
+      return { height: sum(alpha.map((a) => a - 1)), mass: Math.exp(sum(alpha)) };
+    })
+  );
+  cells.sort((a, b) => b.height - a.height);
+  const total = cells.reduce((s, cell) => s + cell.mass, 0);
+  const constant = dirichletLogPdf([1, 1, 1], alpha);
+  let i = 0;
+  let sum = cells[0].mass;
+  return probabilities.map((p) => {
+    while (sum < p * total && i < cells.length - 1) sum += cells[++i].mass;
+    return constant + cells[i].height;
+  });
+}
+
 // Properties of a mixture of N(0, 1), with weight w, and N(mu, sigma^2)
 export function normalMixtureSummary({ w, mu, sigma }) {
   const parts = [

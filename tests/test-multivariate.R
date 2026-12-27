@@ -6,6 +6,15 @@ support_grid <- function(name, parameters) {
     n <- parameters$size
     x <- as.matrix(expand.grid(0:n, 0:n, 0:n))
     list(x = unname(x[rowSums(x) == n, ]), area = 1)
+  } else if (name == "dirichlet") {
+    # Even steps in log(x1 / x3) and log(x2 / x3), centred on the mode if there is
+    # one, where the density is smooth with light tails
+    alpha <- parameters$alpha
+    centre <- if (all(alpha > 1)) alpha - 1 else alpha
+    z <- seq(-150, 150) * 0.3
+    y <- expand.grid(centre[1] * exp(z), centre[2] * exp(z), centre[3])
+    x <- unname(as.matrix(y / rowSums(y)))
+    list(x = x, area = 0.3^2 * x[, 1] * x[, 2] * x[, 3])
   } else {
     # A sum over a grid is very accurate for a smooth density with light tails
     sd <- sqrt(diag(parameters$sigma))
@@ -21,7 +30,7 @@ test_that("formulas for multivariate distributions are correct", {
     grid <- support_grid(name, parameters)
     x <- grid$x
     f <- dens1(X, x)
-    average <- \(g) sum(g * f) * grid$area
+    average <- \(g) sum(g * f * grid$area)
     value <- \(fact, ...) {
       do.call(evaluate, c(entry$facts[[fact]]$r, parameters, list(...)))
     }
@@ -46,7 +55,7 @@ test_that("formulas for multivariate distributions are correct", {
     )
     expect_equal(value("correlation"), cov2cor(v), label = paste(label, "correlation"))
 
-    if (!is.null(entry$facts$mode$r)) {
+    if (!is.null(entry$facts$mode$r) && applies(entry$facts$mode, parameters)) {
       mode <- value("mode")
       expect_equal(dens1(X, rbind(mode)), max(f), label = paste(label, "mode"))
     }

@@ -1,3 +1,501 @@
+---
+webr:
+  packages: [distributional, LaplacesDemon]
+  repos:
+    - https://mitchelloharawild.r-universe.dev
+    - https://rconsortium.r-universe.dev
+---
+
 # Dirichlet distribution {#sec-dirichlet .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Dirichlet distribution describes proportions that add to 1, such as the shares of a household's budget spent on food, housing and everything else.
+It extends the [Beta distribution](beta.qmd) to more than two parts.
+In Bayesian statistics, it is the usual prior distribution for the probabilities of several categories.
+We refer to a Dirichlet distribution of $k \ge 2$ proportions, with parameters $\boldsymbol{\alpha} = (\alpha_1,\dots,\alpha_k)$, as $\text{Dirichlet}(\boldsymbol{\alpha})$ or $\text{Dirichlet}(\alpha_1,\dots,\alpha_k)$.
+It is also called the Multivariate Beta distribution, although other distributions share that name.
+
+## Density
+
+Three proportions that add to 1 can be plotted as a point in a triangle, called a ternary diagram.
+Each proportion is 1 at one corner and 0 on the opposite side.
+@fig-dirichlet-density shows the [highest density regions](describing.qmd#hdr) of the distribution in this triangle.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(dplyr)
+library(ggplot2)
+
+alpha <- c(2, 3, 4)
+dist <- dist_dirichlet(list(alpha))
+height <- sqrt(3) / 2
+# Each position (h, v) in the triangle gives three proportions
+grid <- expand.grid(h = seq(0, 1, by = 0.002), v = seq(0, height, by = 0.002)) |>
+  mutate(x3 = v / height, x2 = h - x3 / 2, x1 = 1 - x2 - x3) |>
+  filter(x1 > 0, x2 > 0, x3 > 0)
+grid$density <- density(dist, as.matrix(grid[c("x1", "x2", "x3")]))[[1]]
+# The density at the edges of the regions, from simulated values
+simulated <- density(dist, generate(dist, 1e5)[[1]])[[1]]
+levels <- quantile(simulated, 1 - c(0.99, 0.9, 0.5))
+regions <- grid |>
+  mutate(region = cut(density, c(levels, Inf), c("99%", "90%", "50%"))) |>
+  filter(!is.na(region))
+mean <- alpha / sum(alpha)
+mode <- (alpha - 1) / (sum(alpha) - 3)
+points <- data.frame(rbind(mean, mode))
+# Lines where one proportion is p
+p <- 1:4 / 5
+lines <- data.frame(
+  h = c(p / 2, p, 1 - p),
+  v = c(p, 0 * p, 0 * p) * height,
+  h_end = c(1 - p / 2, (1 + p) / 2, (1 - p) / 2),
+  v_end = c(p, 1 - p, 1 - p) * height
+)
+corners <- data.frame(h = c(0, 1, 0.5), v = c(0, 0, height), label = paste0("x", 1:3, " = 1"))
+ggplot(regions) +
+  geom_raster(aes(h, v, alpha = region), fill = "#0072B2") +
+  geom_segment(aes(h, v, xend = h_end, yend = v_end), data = lines, colour = "white") +
+  geom_polygon(aes(h, v), data = corners, fill = NA, colour = "black") +
+  geom_text(aes(h, v, label = label), data = corners, vjust = c(1.5, 1.5, -0.5)) +
+  geom_point(
+    aes(X2 + X3 / 2, X3 * height),
+    data = points,
+    colour = c("#D55E00", "#CC79A7"),
+    size = 3
+  ) +
+  scale_alpha_manual(values = c(0.3, 0.6, 1)) +
+  coord_equal() +
+  labs(x = NULL, y = NULL, alpha = "Probability")
+```
+
+```{ojs}
+//| echo: false
+
+import {dirichletDensity} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-dirichlet-density
+//| echo: false
+//| fig-cap: "Highest density regions of the Dirichlet distribution with three parts, containing 50% (dark blue), 90% (dark and medium blue) and 99% (all blue areas) of the probability. The mean is marked in orange-red, and the mode in pink if all the parameters are greater than 1. The white lines are where one proportion is 0.2, 0.4, 0.6 or 0.8."
+
+dirichletDensity({Plot, Inputs})
+```
+
+- The **shapes** $\alpha_1,\dots,\alpha_k$ control the mean of each proportion, which is $\alpha_i/\alpha_0$.
+- The **total** $\alpha_0 = \alpha_1 + \dots + \alpha_k$ controls the spread.
+  Multiplying all the shapes by the same number greater than 1 keeps the mean, and moves the distribution closer to the mean.
+- If all the shapes are greater than 1, there is a single mode inside the triangle.
+  If $\alpha_i < 1$, the density is infinite along the side where $x_i = 0$, except near a corner in some cases.
+- If all the shapes are 1, the density is constant, and there are no regions of higher density.
+
+Because the last proportion is determined by the others, the density is defined on the first $k - 1$ proportions, with $x_k = 1 - x_1 - \dots - x_{k-1}$.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("dirichlet")
+```
+:::
+
+## Using distributional
+
+Create a Dirichlet distribution with `dist_dirichlet()`.
+The parameters are given in a list, with one vector for each distribution.
+The **LaplacesDemon** package must be installed to find densities or simulate.
+
+```{r}
+#| label: create
+
+dist <- dist_dirichlet(list(c(2, 3, 4)))
+mean(dist)
+density(dist, cbind(0.2, 0.3, 0.5))
+```
+
+`density()` doesn't check that the proportions add to 1.
+`quantile()` gives quantiles of the marginal distributions, and `cdf()` estimates the joint cdf by simulation.
+
+The functions that apply to every multivariate distribution are described in [Multivariate distributions](multivariate.qmd#using).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_dirichlet(list(c(2, 3, 4)))
+mean(dist)
+covariance(dist)
+generate(dist, 5)
+```
+
+## Parameterisations
+
+| Parameters                                                      | Conversion to $\boldsymbol{\alpha}$  |
+| :--                                                             | :--                                  |
+| Mean $\boldsymbol{m}$, total $\alpha_0$                         | $\alpha_0\boldsymbol{m}$             |
+| One value $\alpha$, for a [symmetric distribution](#symmetric)  | $(\alpha,\dots,\alpha)$              |
+
+The total is also called the precision or the concentration, although "concentration" can also mean the single value $\alpha$ of a symmetric distribution, or each of the values $\alpha_1,\dots,\alpha_k$.
+Some books describe only $k - 1$ of the proportions, so the values add to less than 1, and there is one more parameter than there are variables.
+
+| Software           | Function                       | Uses                  |
+| :--                | :--                            | :--                   |
+| **distributional** | `dist_dirichlet(alpha)`        | $\boldsymbol{\alpha}$ |
+| **LaplacesDemon**  | `ddirichlet(x, alpha)`         | $\boldsymbol{\alpha}$ |
+| Stan               | `dirichlet(alpha)`             | $\boldsymbol{\alpha}$ |
+| SciPy              | `dirichlet(alpha)`             | $\boldsymbol{\alpha}$ |
+
+## Where it comes from
+
+### Proportions of a total {#proportions}
+
+Suppose $Y_1,\dots,Y_k$ are independent variables with [Gamma distributions](gamma.qmd) that have shapes $\alpha_1,\dots,\alpha_k$ and the same rate.
+Then the proportions of the total,
+$$
+  X_i = \frac{Y_i}{Y_1 + \dots + Y_k},
+$$
+have a $\text{Dirichlet}(\boldsymbol{\alpha})$ distribution.
+They are independent of the total, which has a Gamma distribution with shape $\alpha_0$.
+This gives a simple way to simulate from the distribution.
+
+### Drawing from an urn {#urn}
+
+An urn contains balls of $k$ colours, with $\alpha_i$ of colour $i$.
+A ball is drawn at random, and put back with another ball of the same colour.
+If this is repeated indefinitely, the proportions of the colours converge to random values, which have a $\text{Dirichlet}(\boldsymbol{\alpha})$ distribution [@BlackwellMacQueen1973].
+This is called a Pólya urn, after the Hungarian mathematician George Pólya (1887–1985), who [studied the case of two colours](negative-binomial.qmd#name) with Florian Eggenberger [@EggenbergerPolya1923].
+
+## Properties
+
+### Merging parts {#merging}
+
+If parts are merged, the new proportions have a Dirichlet distribution, with the parameters of the merged parts added together.
+For example, if $(X_1, X_2, X_3, X_4) \sim \text{Dirichlet}(\boldsymbol{\alpha})$, then
+$$
+  \begin{aligned}
+    & (X_1, X_2, X_3 + X_4) \\
+    & \quad \sim \text{Dirichlet}(\alpha_1, \alpha_2, \alpha_3 + \alpha_4).
+  \end{aligned}
+$$
+Merging all parts except one gives the marginal distribution, $X_i \sim \text{Beta}(\alpha_i, \alpha_0 - \alpha_i)$.
+
+### Conditional distributions {#conditionals}
+
+Given $X_1 = x_1$, the other proportions must add to $1 - x_1$.
+After rescaling them to add to 1, they have a Dirichlet distribution with the remaining parameters:
+$$
+  \begin{aligned}
+    & \left. \frac{(X_2,\dots,X_k)}{1 - x_1} \;\right|\; X_1 = x_1 \\
+    & \quad \sim \text{Dirichlet}(\alpha_2,\dots,\alpha_k),
+  \end{aligned}
+$$
+if $k > 2$.
+The right side doesn't depend on $x_1$, so the relative sizes of the other parts are independent of $X_1$.
+The same is true of any part, or any subset of the parts.
+
+The proportions can therefore be simulated one at a time, by breaking pieces from a stick.
+Let $Z_1,\dots,Z_{k-1}$ be independent, with $Z_i \sim \text{Beta}(\alpha_i, \alpha_{i+1} + \dots + \alpha_k)$.
+Then
+$$
+  \begin{aligned}
+    X_1 & = Z_1,                  \\
+    X_2 & = (1 - Z_1)Z_2,         \\
+    X_3 & = (1 - Z_1)(1 - Z_2)Z_3,
+  \end{aligned}
+$$
+and so on, with $X_k$ the length that is left.
+
+### Symmetric distributions {#symmetric}
+
+If all the shapes have the same value $\alpha$, the distribution is called **symmetric**.
+Every proportion then has mean $1/k$, and $\alpha$ controls how equal the proportions are.
+@fig-symmetric shows simulated examples.
+When $\alpha$ is much less than 1, most of the total is in a few of the parts, and the others are nearly 0.
+When $\alpha$ is large, all the parts are close to $1/k$.
+The constant density at $\alpha = 1$ doesn't mean that the proportions are nearly equal.
+
+```{r}
+#| label: fig-symmetric
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.6
+#| fig-cap: "Three simulated sets of ten proportions (rows) from symmetric Dirichlet distributions with $\\alpha = 0.1$, 1 and 10 (columns)."
+#| fig-alt: >-
+#|   A grid of nine bar charts, each with ten bars.
+#|   On the left, where alpha is 0.1, one or a few bars are tall and most are too short to see.
+#|   In the centre, where alpha is 1, the heights are very uneven.
+#|   On the right, where alpha is 10, all the bars have similar heights.
+
+library(dplyr)
+library(ggplot2)
+
+expand.grid(set = 1:3, part = 1:10, alpha = c(0.1, 1, 10)) |>
+  mutate(
+    proportion = c(generate(dist_dirichlet(list(rep(alpha[1], 10))), 3)[[1]]),
+    .by = alpha
+  ) |>
+  ggplot(aes(part, proportion)) +
+  geom_col(fill = "#56B4E9", width = 0.8) +
+  facet_grid(vars(set), vars(alpha), labeller = labeller(alpha = label_both)) +
+  scale_x_continuous(breaks = 1:10, minor_breaks = NULL) +
+  labs(x = "Part", y = "Proportion")
+```
+
+### Other properties
+
+**Correlation.** All the correlations are negative, because a larger share for one part leaves less for the others.
+They depend on the shapes only through the means, so the total $\alpha_0$ has no effect.
+In a symmetric distribution, every correlation is $-1/(k - 1)$.
+
+[**Moments.**]{#moments} For any $r_1,\dots,r_k \ge 0$ with total $r_0$,
+$$
+  \begin{aligned}
+    & \text{E}[X_1^{r_1}\cdots X_k^{r_k}] \\
+    & \quad = \frac{\Gamma(\alpha_0)}{\Gamma(\alpha_0 + r_0)} \prod_{i=1}^k \frac{\Gamma(\alpha_i + r_i)}{\Gamma(\alpha_i)}.
+  \end{aligned}
+$$
+
+**Logarithms.** The mean of $\log X_i$ is $\psi(\alpha_i) - \psi(\alpha_0)$, where $\psi$ is the digamma function.
+The log ratio of two parts, $\log(X_i/X_j)$, has mean $\psi(\alpha_i) - \psi(\alpha_j)$ and variance $\psi'(\alpha_i) + \psi'(\alpha_j)$.
+
+**Exponential family.** The Dirichlet distribution is a member of the [exponential family](families.qmd#exponential-family), with natural parameters $\alpha_1,\dots,\alpha_k$ and sufficient statistics $\log x_1,\dots,\log x_k$.
+
+## More flexible distributions {#extensions}
+
+The Dirichlet distribution has only $k$ parameters.
+Once the means are given, a single number determines all the variances, and no correlation can be positive.
+Two alternatives are more flexible.
+
+**Generalised Dirichlet distribution.** @ConnorMosimann1969 allow any parameters for the Beta distributions used to break the stick in [the construction above](#conditionals), $Z_i \sim \text{Beta}(a_i, b_i)$.
+There are $2(k - 1)$ parameters, and parts after the first can be positively correlated.
+The distribution depends on the order of the parts, and is a Dirichlet distribution if $b_i = a_{i+1} + b_{i+1}$ for $i = 1,\dots,k - 2$.
+
+**Logistic-Normal distribution.** Let $\boldsymbol{Y} \sim \text{N}_{k-1}(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ have a [Multivariate Normal distribution](multivariate-normal.qmd), and let
+$$
+  X_i = \frac{e^{Y_i}}{1 + \sum_{j=1}^{k-1} e^{Y_j}}
+$$
+for $i = 1,\dots,k - 1$, with $X_k = 1 - X_1 - \dots - X_{k-1}$.
+Then $\boldsymbol{X}$ has a Logistic-Normal distribution [@AitchisonShen1980].
+Equivalently, the log ratios $\log(X_i/X_k)$ are Multivariate Normal, so the model can be fitted with the usual Normal methods.
+There are $(k - 1)(k + 2)/2$ parameters.
+With $k = 2$, it is the [Logit-Normal distribution](beta.qmd#variations).
+No Dirichlet distribution is Logistic-Normal.
+
+## Related distributions
+
+In this table, $\boldsymbol{X} \sim \text{Dirichlet}(\boldsymbol{\alpha})$.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("dirichlet")
+```
+
+## Estimation {#estimation}
+
+Let $\boldsymbol{x}_1,\dots,\boldsymbol{x}_n$ be independent observations, where $x_{ti}$ is proportion $i$ of observation $t$.
+General methods are described in [Estimation](estimation.qmd).
+
+### Method of moments {#moment-estimators}
+
+Let $\bar{x}_i$ and $s_i^2$ be the sample mean and variance of proportion $i$.
+The mean gives $\hat{\alpha}_i = \hat{\alpha}_0\bar{x}_i$, and each variance gives a different estimate of the total,
+$$
+  \frac{\bar{x}_i(1 - \bar{x}_i)}{s_i^2} - 1.
+$$
+These can be combined with a geometric mean, as suggested by Gerd Ronning in 1989 [see @Minka2012].
+
+### Maximum likelihood {#maximum-likelihood}
+
+The likelihood depends on the data only through the means of the logarithms, $\frac{1}{n}\sum_t \log x_{ti}$.
+The estimates satisfy
+$$
+  \psi(\hat{\alpha}_i) - \psi(\hat{\alpha}_0) = \frac{1}{n}\sum_{t=1}^n \log x_{ti}
+$$
+for $i = 1,\dots,k$, where $\hat{\alpha}_0 = \sum_i\hat{\alpha}_i$.
+There is no closed form, but the log-likelihood has only one maximum, so a numerical search is reliable (unless all the observations are the same, when there is no finite estimate).
+@Minka2012 gives fast algorithms.
+This function returns the fitted distribution, for data with an observation in each row.
+
+```{r}
+#| label: fit
+
+fit_dirichlet <- function(x) {
+  mean_logs <- colMeans(log(x))
+  log_likelihood <- function(log_alpha) {
+    alpha <- exp(log_alpha)
+    lgamma(sum(alpha)) - sum(lgamma(alpha)) + sum((alpha - 1) * mean_logs)
+  }
+  fit <- optim(
+    log(10 * colMeans(x)),
+    log_likelihood,
+    method = "BFGS",
+    control = list(fnscale = -1, reltol = 1e-12)
+  )
+  dist_dirichlet(list(exp(fit$par)))
+}
+```
+
+### Bayesian inference {#bayesian}
+
+The Dirichlet distribution is the [conjugate prior](estimation.qmd#bayesian) for the probabilities of a [Multinomial](multinomial.qmd#estimation) or [Categorical](categorical.qmd) distribution.
+If the prior is $\text{Dirichlet}(\boldsymbol{\alpha})$ and the observed counts are $y_1,\dots,y_k$ with total $n$, the posterior is $\text{Dirichlet}(\alpha_1 + y_1,\dots,\alpha_k + y_k)$.
+So $\alpha_i$ acts like a number of earlier observations in category $i$.
+The posterior mean,
+$$
+  \begin{aligned}
+    & \frac{\alpha_i + y_i}{\alpha_0 + n} \\
+    & \quad = \frac{\alpha_0}{\alpha_0 + n}\cdot\frac{\alpha_i}{\alpha_0}
+    + \frac{n}{\alpha_0 + n}\cdot\frac{y_i}{n},
+  \end{aligned}
+$$
+is a weighted average of the prior mean and the observed proportion.
+
+## Example: rainfall through the year
+
+The [Gamma chapter](gamma.qmd) uses the monthly rainfall in Melbourne from 1855 to 2010.
+Here we find the proportion of each year's rain that fell in January–April, May–August and September–December.
+The rainfall in 1855 is left out, because the records start in April.
+
+```{r}
+#| label: rain
+#| message: false
+
+library(dplyr)
+library(readr)
+library(tidyr)
+
+shares <- read_csv("data/melbourne_rain.csv") |>
+  filter(n() == 12, .by = year) |>
+  mutate(period = cut(month, c(0, 4, 8, 12), c("jan_apr", "may_aug", "sep_dec"))) |>
+  summarise(rain = sum(rain), .by = c(year, period)) |>
+  mutate(share = rain / sum(rain), .by = year) |>
+  pivot_wider(id_cols = year, names_from = period, values_from = share)
+x <- as.matrix(shares[-1])
+rain_fit <- fit_dirichlet(x)
+parameters(rain_fit)$alpha[[1]]
+```
+
+```{r}
+#| label: rain-numbers
+#| include: false
+
+alpha <- parameters(rain_fit)$alpha[[1]]
+# The maximised log-likelihoods of the Dirichlet and Logistic-Normal distributions
+extra_log_likelihood <- function(x) {
+  n <- nrow(x)
+  k <- ncol(x)
+  y <- log(x[, -k] / x[, k])
+  v <- cov(y) * (n - 1) / n
+  logistic_normal <- -n / 2 * (log(det(2 * pi * v)) + k - 1) - sum(log(x))
+  logistic_normal - sum(density(fit_dirichlet(x), x, log = TRUE)[[1]])
+}
+extra <- extra_log_likelihood(x)
+quarters <- read_csv("data/melbourne_rain.csv") |>
+  filter(n() == 12, .by = year) |>
+  mutate(period = (month - 1) %/% 3) |>
+  summarise(rain = sum(rain), .by = c(year, period)) |>
+  mutate(share = rain / sum(rain), .by = year) |>
+  pivot_wider(id_cols = year, names_from = period, values_from = share)
+q <- as.matrix(quarters[-1])
+quarters_fit <- fit_dirichlet(q)
+extra_quarters <- extra_log_likelihood(q)
+sd_observed <- apply(q, 2, sd)
+sd_fitted <- sqrt(c(variance(quarters_fit)))
+regions <- c(0.5, 0.9)
+simulated <- density(rain_fit, generate(rain_fit, 1e5)[[1]])[[1]]
+inside <- sapply(regions, \(p) {
+  sum(density(rain_fit, x)[[1]] > quantile(simulated, 1 - p))
+})
+stopifnot(
+  nrow(x) == 155,
+  identical(range(shares$year), c(1856, 2010)),
+  abs(inside / nrow(x) - regions) < 0.05,
+  abs(apply(x, 2, sd) / sqrt(c(variance(rain_fit))) - 1) < 0.11,
+  which.max(alpha) == 3,
+  extra > 2,
+  which.min(sd_observed) == 3,
+  # Allowing for the extra parameters, as in the AIC
+  extra_quarters - 5 > 2 * (extra - 2)
+)
+```
+
+The shapes are similar, so on average the rain is spread fairly evenly over the year, with slightly more in the last four months.
+@fig-rain-shares shows the `{r} nrow(x)` years, with contours of the fitted density.
+The 50% and 90% contours should enclose about `{r} round(0.5 * nrow(x))` and `{r} round(0.9 * nrow(x))` points, and the actual numbers are `{r} inside[1]` and `{r} inside[2]`.
+
+```{r}
+#| label: fig-rain-shares
+#| code-fold: true
+#| warning: false
+#| fig-asp: 0.8
+#| fig-cap: "Proportions of the annual rainfall in Melbourne that fell in three periods, for each year from 1856 to 2010 (light blue), with contours of the fitted Dirichlet density enclosing 50% and 90% of the probability (dark blue)."
+#| fig-alt: >-
+#|   A triangle with a point for each year, and two nested contours with rounded triangular shapes around its centre.
+#|   The points are thickest near the centre of the triangle, and none is close to a side.
+
+library(ggplot2)
+
+height <- sqrt(3) / 2
+grid <- expand.grid(h = seq(0, 1, by = 0.005), v = seq(0, height, by = 0.005)) |>
+  mutate(x3 = v / height, x2 = h - x3 / 2, x1 = 1 - x2 - x3)
+inside <- with(grid, x1 > 0 & x2 > 0 & x3 > 0)
+grid$density <- NA
+grid$density[inside] <- density(
+  rain_fit,
+  as.matrix(grid[inside, c("x1", "x2", "x3")])
+)[[1]]
+simulated <- density(rain_fit, generate(rain_fit, 1e5)[[1]])[[1]]
+corners <- data.frame(
+  h = c(0, 1, 0.5),
+  v = c(0, 0, height),
+  label = c("All in January–April", "All in May–August", "All in September–December")
+)
+ggplot(shares, aes(may_aug + sep_dec / 2, sep_dec * height)) +
+  geom_polygon(aes(h, v), data = corners, fill = NA, colour = "black") +
+  geom_point(colour = "#56B4E9", size = 2) +
+  geom_contour(
+    aes(h, v, z = density),
+    data = grid,
+    breaks = quantile(simulated, 1 - c(0.5, 0.9)),
+    colour = "#0072B2",
+    linewidth = 0.8
+  ) +
+  geom_text(aes(h, v, label = label), data = corners, vjust = c(1.5, 1.5, -0.5)) +
+  coord_equal(xlim = c(-0.1, 1.1), ylim = c(-0.05, 0.92)) +
+  scale_x_continuous(breaks = NULL) +
+  scale_y_continuous(breaks = NULL) +
+  labs(x = NULL, y = NULL)
+```
+
+For these three periods, the standard deviations of the fitted distribution differ from those of the data by about 10% or less.
+With four periods of three months, the Dirichlet distribution does not fit as well.
+The standard deviation of the proportion in July–September is `{r} sprintf("%.3f", sd_observed[3])`, but the fitted distribution has `{r} sprintf("%.3f", sd_fitted[3])`.
+The maximised log-likelihood of a [Logistic-Normal distribution](#extensions) is then greater by `{r} sprintf("%.1f", extra_quarters)`, with five more parameters.
+The Logistic-Normal distribution also fits the three periods better, but the log-likelihood is only `{r} sprintf("%.1f", extra)` greater, with two more parameters.
+
+## Notes
+
+- [**Name.**]{#name} Lejeune Dirichlet (1805–1859) was a German mathematician, best known for his work on number theory.
+  In 1839 he published the integral that gives the constant $1/\text{B}(\boldsymbol{\alpha})$ in the density.
+  The distribution is older, and appears in a memoir on probability by Pierre-Simon Laplace, in the volume of the Paris Academy of Sciences for 1778 [@GuptaRichards2001].
+- [**Zeros.**]{#zeros} The distribution gives no probability to a proportion of exactly 0.
+  A single zero in the data means that the shapes cannot be estimated by maximum likelihood, because $\log 0 = -\infty$.
+- **Many categories.** The **Dirichlet process** extends the distribution to an unlimited number of categories, and is used as a prior for an unknown distribution [@Ferguson1973].
+- **Numerical care.** The largest Gamma variable in the [construction above](#proportions) can be too small to represent if all the shapes are close to 0.
+  `generate()` then returns missing values.
+- **Further reading.** @KotzBalakrishnanJohnson2000 give a comprehensive account.

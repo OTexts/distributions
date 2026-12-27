@@ -269,7 +269,7 @@ The natural parameters are $\alpha - 1$ and $\beta - 1$, and the sufficient stat
   This approximation to the mean comes from the Program Evaluation and Review Technique (PERT) for planning projects [@Malcolm1959].
 - **Noncentral Beta distribution.** If $Y_1$ has a noncentral [Chi-squared distribution](chi-squared.qmd#noncentral), and $Y_2$ is independent with a Chi-squared distribution, then $Y_1/(Y_1 + Y_2)$ has a noncentral Beta distribution.
   The noncentral Beta distribution is used to find the power of F tests.
-- **Logit-Normal distribution.** If $\log\{X/(1 - X)\}$ is [Normal](normal.qmd), $X$ has a logit-Normal distribution.
+- **Logit-Normal distribution.** If $\log\{X/(1 - X)\}$ is [Normal](normal.qmd), $X$ has a Logit-Normal distribution.
   The shapes are similar to those of the Beta, but the density is always zero at 0 and 1, and the mean has no closed form in general.
 - **Continuous Bernoulli distribution.** The density is proportional to $\lambda^x(1 - \lambda)^{1-x}$ for $0 \le x \le 1$, where $0 < \lambda < 1$.
   This distribution is used in neural networks for data scaled to this interval [@LoaizaGanem2019].

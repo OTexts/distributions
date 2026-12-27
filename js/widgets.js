@@ -5,7 +5,7 @@
 // where spec comes from widget_data() in R/book.R.
 
 import { colours } from "./colours.js";
-import { binomialPmf, distributions, dnorm, lgamma, multinomialPmf, noncentralFPdf, noncentralFUpper, normalMixtureSummary, pgamma, uniformSumPdf } from "./distributions.js";
+import { binomialPmf, dirichletLevels, dirichletLogPdf, distributions, dnorm, lgamma, multinomialPmf, noncentralFPdf, noncentralFUpper, normalMixtureSummary, pgamma, uniformSumPdf } from "./distributions.js";
 import { themedPlot } from "./theme.js";
 
 const POINTS = 400;
@@ -2329,6 +2329,90 @@ export function normalMixture({ Plot, Inputs }) {
       item(`Standard deviation ${format(mixture.sd)}`),
       item(`Skewness ${mixture.skewness.toFixed(2)}`),
       item(`Excess kurtosis ${mixture.kurtosis.toFixed(2)}`)
+    );
+  });
+}
+
+// ---- The density of a Dirichlet distribution with three parts, on a triangle ----
+
+export function dirichletDensity({ Plot, Inputs }) {
+  const inputs = [2, 3, 4].map((value, i) =>
+    Inputs.range([0.2, 10], { value, step: 0.1, label: `Shape α${"₁₂₃"[i]}` })
+  );
+  // For 50%, 90% and 99%. The last two are colours.curve at 60% and 30% opacity on the
+  // grey background, because Plot.raster ignores the opacity of a colour
+  const blues = [colours.curve, "#5EA2C9", "#A5C7DA"];
+  const top = Math.sqrt(3) / 2;
+  const point = ([, x2, x3]) => ({ x: x2 + x3 / 2, y: top * x3 });
+  const corners = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(point);
+  // Lines where one part is 0.2, 0.4, 0.6 or 0.8
+  const grid = [0, 1, 2].flatMap((part) =>
+    [0.2, 0.4, 0.6, 0.8].map((value) =>
+      [0, 1].map((end) => {
+        const x = [0, 0, 0];
+        x[part] = value;
+        x[(part + 1 + end) % 3] = 1 - value;
+        return point(x);
+      })
+    )
+  );
+
+  return figure(inputs, (plots, summary) => {
+    const alpha = inputs.map((input) => input.value);
+    const total = alpha.reduce((a, b) => a + b);
+    const uniform = alpha.every((a) => a === 1);
+    const levels = dirichletLevels(alpha, LEVELS);
+    const fill = (h, v) => {
+      const x3 = v / top;
+      const x2 = h - x3 / 2;
+      const x = [1 - x2 - x3, x2, x3];
+      if (Math.min(...x) <= 0) return undefined;
+      const density = dirichletLogPdf(x, alpha);
+      return uniform ? blues[2] : blues[levels.findIndex((level) => density >= level)];
+    };
+    const mean = alpha.map((a) => a / total);
+    const mode = alpha.every((a) => a > 1) && alpha.map((a) => (a - 1) / (total - 3));
+    const dot = (x, colour) =>
+      Plot.dot([point(x)], { x: "x", y: "y", r: 4.5, fill: colour, stroke: "white" });
+    const width = Math.min(plotSize(plots).width, 560);
+    const margin = { marginLeft: 30, marginRight: 30, marginTop: 28, marginBottom: 28 };
+    plots.replaceChildren(
+      Plot.plot({
+        ...margin,
+        width,
+        height: Math.round((width - 60) * top + 56),
+        ariaLabel: "Density of a Dirichlet distribution with three parts",
+        ariaDescription: `Parameters ${alpha.join(", ")}`,
+        style: { fontFamily: "Fira Sans, sans-serif", fontSize: "15px", margin: "auto" },
+        x: { domain: [0, 1], axis: null },
+        y: { domain: [0, top], axis: null },
+        color: { type: "identity" },
+        marks: [
+          Plot.line([...corners, corners[0]], { x: "x", y: "y", fill: "#EBEBEB" }),
+          Plot.raster({ fill, x1: 0, x2: 1, y1: 0, y2: top, pixelSize: 0.5 }),
+          grid.map((line) =>
+            Plot.line(line, { x: "x", y: "y", stroke: "white", strokeOpacity: 0.6, strokeWidth: 1 })
+          ),
+          Plot.line([...corners, corners[0]], { x: "x", y: "y", stroke: "#333333" }),
+          ...corners.map((corner, i) =>
+            Plot.text([corner], {
+              x: "x",
+              y: "y",
+              text: () => `x${"₁₂₃"[i]} = 1`,
+              dy: i === 2 ? -14 : 16,
+            })
+          ),
+          dot(mean, colours.mean),
+          ...(mode ? [dot(mode, colours.mode)] : []),
+        ],
+      })
+    );
+    const list = (x) => x.map(format).join(", ");
+    summary.replaceChildren(
+      item(dotKey(colours.mean), `Mean (${list(mean)})`),
+      ...(mode ? [item(dotKey(colours.mode), `Mode (${list(mode)})`)] : []),
+      ...(uniform ? [item("The density is constant")] : []),
+      item(`Total α₀ = ${format(total)}`)
     );
   });
 }

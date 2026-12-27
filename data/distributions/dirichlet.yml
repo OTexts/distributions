@@ -1,0 +1,109 @@
+# See README.md in this folder for the fields
+
+name: Dirichlet
+title: Dirichlet distribution
+aliases: [Multivariate Beta distribution]
+part: Multivariate continuous
+multivariate: true
+constructor: dist_dirichlet
+notation: '\text{Dirichlet}(\boldsymbol{\alpha})'
+parameters:
+  - name: alpha
+    domain: '\alpha_1,\dots,\alpha_k > 0 \text{ with total } \alpha_0 = \sum_i \alpha_i'
+support:
+  tex: 'x_1,\dots,x_k \in (0, 1) \text{ with } \sum_i x_i = 1'
+facts:
+  density:
+    tex: 'f(\boldsymbol{x}) = \dfrac{1}{\text{B}(\boldsymbol{\alpha})}\, x_1^{\alpha_1 - 1}\cdots x_k^{\alpha_k - 1}'
+    note: 'where $\text{B}(\boldsymbol{\alpha}) = \dfrac{\Gamma(\alpha_1)\cdots\Gamma(\alpha_k)}{\Gamma(\alpha_0)}$ is the multivariate beta function'
+    r: apply(x, 1, \(z) gamma(sum(alpha)) / prod(gamma(alpha)) * prod(z^(alpha - 1)))
+  mean:
+    tex: '\text{E}[X_i] = \alpha_i/\alpha_0'
+    r: alpha / sum(alpha)
+  mode:
+    tex: 'x_i = \dfrac{\alpha_i - 1}{\alpha_0 - k}'
+    when: '\alpha_1,\dots,\alpha_k > 1'
+    r: (alpha - 1) / (sum(alpha) - length(alpha))
+    r_when: all(alpha > 1)
+  covariance:
+    tex: '\text{Var}(X_i) = \dfrac{\alpha_i(\alpha_0 - \alpha_i)}{\alpha_0^2(\alpha_0 + 1)} \text{ and } \text{Cov}(X_i, X_j) = -\dfrac{\alpha_i\alpha_j}{\alpha_0^2(\alpha_0 + 1)} \text{ for } i \ne j'
+    r: (diag(alpha * sum(alpha)) - alpha %o% alpha) / (sum(alpha)^2 * (sum(alpha) + 1))
+  correlation:
+    tex: '\text{Cor}(X_i, X_j) = -\sqrt{\dfrac{\alpha_i\alpha_j}{(\alpha_0 - \alpha_i)(\alpha_0 - \alpha_j)}} \text{ for } i \ne j'
+    r: with(list(o = alpha / (sum(alpha) - alpha)), -sqrt(o %o% o) + diag(1 + o))
+  marginal:
+    text: '$X_i \sim \text{Beta}(\alpha_i, \alpha_0 - \alpha_i)$. Subsets of the variables are [Dirichlet](#merging) once the other parts are merged'
+  conditional:
+    text: '[Dirichlet](#conditionals), after rescaling'
+  entropy:
+    tex: '\log\text{B}(\boldsymbol{\alpha}) + (\alpha_0 - k)\psi(\alpha_0) - \sum_{i=1}^k (\alpha_i - 1)\psi(\alpha_i)'
+    note: 'where $\psi$ is the digamma function'
+    r: sum(lgamma(alpha)) - lgamma(sum(alpha)) + (sum(alpha) - length(alpha)) * digamma(sum(alpha)) - sum((alpha - 1) * digamma(alpha))
+  mgf:
+    tex: 'M(\boldsymbol{t}) = \sum_{r_1=0}^\infty\cdots\sum_{r_k=0}^\infty \text{E}[X_1^{r_1}\cdots X_k^{r_k}]\,\dfrac{t_1^{r_1}\cdots t_k^{r_k}}{r_1!\cdots r_k!}'
+    note: 'where the means of the products are [given below](#moments)'
+    r: with(list(g = expand.grid(0:12, 0:12, 0:12)), sum(apply(g, 1, \(r) gamma(sum(alpha)) / gamma(sum(alpha + r)) * prod(gamma(alpha + r) / gamma(alpha) * t^r / factorial(r)))))
+  cf:
+    tex: '\varphi(\boldsymbol{t}) = M(i\boldsymbol{t})'
+    r: with(list(g = expand.grid(0:12, 0:12, 0:12)), sum(apply(g, 1, \(r) gamma(sum(alpha)) / gamma(sum(alpha + r)) * prod(gamma(alpha + r) / gamma(alpha) * (1i * t)^r / factorial(r)))))
+related:
+  - to: beta
+    type: Special case
+    text: 'If $k = 2$, then $X_1 \sim \text{Beta}(\alpha_1, \alpha_2)$ and $X_2 = 1 - X_1$.'
+    lhs: dens1(dist_dirichlet(list(alpha[1:2])), cbind(p, 1 - p))
+    rhs: dens1(dist_beta(alpha[1], alpha[2]), p)
+  - to: beta
+    type: Marginal
+    text: '$X_i \sim \text{Beta}(\alpha_i, \alpha_0 - \alpha_i)$.'
+    # The substitution x2 = (1 - x1) sin(u)^2 removes any singularity
+    lhs: sapply(p, \(z) quad(\(u) dens1(X, cbind(z, (1 - z) * sin(u)^2, (1 - z) * cos(u)^2)) * (1 - z) * 2 * sin(u) * cos(u), 0, pi / 2))
+    rhs: dens1(dist_beta(alpha[1], sum(alpha[2:3])), p)
+  - to: dirichlet
+    type: Merged parts
+    text: 'If $k > 2$, then $(X_1,\dots,X_{k-2}, X_{k-1} + X_k) \sim \text{Dirichlet}(\alpha_1,\dots,\alpha_{k-2}, \alpha_{k-1} + \alpha_k)$.'
+    # Four parts, at the point where the last two add to 0.5
+    lhs: quad(\(u) dens1(dist_dirichlet(list(c(alpha, 1.5))), cbind(0.2, 0.3, sin(u)^2 / 2, cos(u)^2 / 2)) * sin(u) * cos(u), 0, pi / 2)
+    rhs: dens1(dist_dirichlet(list(c(alpha[1:2], alpha[3] + 1.5))), cbind(0.2, 0.3, 0.5))
+  - to: gamma
+    type: Proportions
+    text: 'If $Y_i \sim \text{Gamma}(\alpha_i, \beta)$ are independent for $i = 1,\dots,k$, then $(Y_1,\dots,Y_k)/\sum_i Y_i \sim \text{Dirichlet}(\boldsymbol{\alpha})$.'
+    lhs: apply(x, 1, \(z) quad(\(s) s^2 * dens1(dist_gamma(alpha[1], 2), s * z[1]) * dens1(dist_gamma(alpha[2], 2), s * z[2]) * dens1(dist_gamma(alpha[3], 2), s * z[3]), 0, Inf))
+    rhs: dens1(X, x)
+  - to: normal
+    type: Proportions
+    text: 'If $Z_1,\dots,Z_k$ are independent $\text{N}(0, 1)$ variables, then $(Z_1^2,\dots,Z_k^2)/\sum_i Z_i^2 \sim \text{Dirichlet}(\frac12,\dots,\frac12)$.'
+    # The density of a squared Normal variable at y is that of the variable at sqrt(y), divided by sqrt(y)
+    lhs: quad(\(s) 2 * s^2 * dens1(dist_normal(0, 1), s * sqrt(0.2)) * dens1(dist_normal(0, 1), s * sqrt(0.3)) * dens1(dist_normal(0, 1), s * sqrt(0.5)), 0, Inf) / sqrt(0.2 * 0.3 * 0.5)
+    rhs: dens1(dist_dirichlet(list(rep(1 / 2, 3))), cbind(0.2, 0.3, 0.5))
+  - to: uniform
+    type: Spacings
+    text: 'If $k - 1$ independent $\text{Uniform}(0, 1)$ variables divide the interval $(0, 1)$ into $k$ parts, then the lengths of the parts, from left to right, have a $\text{Dirichlet}(1,\dots,1)$ distribution.'
+    # There are two orders of the variables which give these lengths
+    lhs: 2 * dens1(dist_uniform(0, 1), 0.2) * dens1(dist_uniform(0, 1), 0.2 + 0.3)
+    rhs: dens1(dist_dirichlet(list(c(1, 1, 1))), cbind(0.2, 0.3, 0.5))
+  - to: multinomial
+    type: Posterior
+    text: 'If $\boldsymbol{Y} \mid \boldsymbol{X} \sim \text{Multinomial}(n, \boldsymbol{X})$, then $\boldsymbol{X} \mid \boldsymbol{Y} = \boldsymbol{y} \sim \text{Dirichlet}(\boldsymbol{\alpha} + \boldsymbol{y})$.'
+    # Relative to the density at the first point
+    lhs: with(list(f = dens1(X, x) * apply(x, 1, \(z) stats::dmultinom(c(2, 0, 1), prob = z))), f / f[1])
+    rhs: with(list(f = dens1(dist_dirichlet(list(alpha + c(2, 0, 1))), x)), f / f[1])
+  - to: dirichlet-multinomial
+    name: Dirichlet-Multinomial
+    type: Mixture
+    text: 'If $\boldsymbol{Y} \mid \boldsymbol{X} \sim \text{Multinomial}(n, \boldsymbol{X})$, then $\boldsymbol{Y}$ has a Dirichlet-Multinomial distribution.'
+    # P(Y1 = 3) when n = 3, from the marginal distribution of X1
+    lhs: quad(\(u) 2 * u^7 * dens1(dist_beta(alpha[1], sum(alpha[2:3])), u^2), 0, 1)
+    rhs: gamma(sum(alpha)) * gamma(alpha[1] + 3) / (gamma(sum(alpha) + 3) * gamma(alpha[1]))
+  - to: multivariate-normal
+    name: Multivariate Normal
+    type: Limit
+    text: 'Let $\boldsymbol{m} = \boldsymbol{\alpha}/\alpha_0$. As $\alpha_0 \to \infty$ with $\boldsymbol{m}$ fixed, $\sqrt{\alpha_0}(\boldsymbol{X} - \boldsymbol{m})$ converges to a Multivariate Normal distribution with mean $\boldsymbol{0}$ and covariance matrix $\text{diag}(\boldsymbol{m}) - \boldsymbol{m}\boldsymbol{m}^\top$, which is singular.'
+    # The first two of three parts
+    lhs: with(list(m = alpha / sum(alpha)), 1e-8 * dens1(dist_dirichlet(list(1e8 * m)), rbind(m + c(0.1, -0.2, 0.1) / 1e4)))
+    rhs: with(list(m = alpha[1:2] / sum(alpha)), dens1(dist_multivariate_normal(list(c(0, 0)), list(diag(m) - m %o% m)), cbind(0.1, -0.2)))
+    tolerance: 1.0e-3
+tests:
+  - {alpha: [2, 3, 4]}
+  - {alpha: [1, 1, 1]}
+  - {alpha: [0.5, 0.8, 2]}
+  - {alpha: [6.5, 1.5, 3]}
