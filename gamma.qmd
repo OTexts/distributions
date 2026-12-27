@@ -11,7 +11,7 @@ ojs_define(spec = widget_data("gamma"))
 {{< include _extensions/r-wasm/live/_knitr.qmd >}}
 
 The Gamma distribution describes positive quantities whose values are skewed to the right, such as waiting times, rainfall totals and insurance claims.
-It arises when a quantity is the sum of several independent [Exponential](exponential.qmd) waiting times with the same rate, but its flexible shape makes it useful much more widely.
+It arises when a quantity is the sum of several independent [Exponential](exponential.qmd) waiting times with the same rate, but the flexible shape suits many other positive quantities too.
 We refer to a Gamma distribution with shape $\alpha > 0$ and rate $\beta > 0$ as $\text{Gamma}(\alpha, \beta)$.
 When the shape parameter is an integer, it is also called the [Erlang distribution](#name).
 
@@ -76,7 +76,7 @@ The **shape** $\alpha$ controls the form of the density.
 The **rate** $\beta$ only changes the scale.
 Doubling the rate halves every value, while the density keeps its shape.
 
-The Lognormal and Weibull distributions have [similar shapes](#alternatives).
+The [Lognormal](lognormal.qmd) and [Weibull](weibull.qmd) distributions have [similar shapes](#alternatives).
 
 ## Key facts
 
@@ -100,8 +100,6 @@ The parameters can be specified as either `shape` and `rate`, or `shape` and `sc
 dist_gamma(shape = 3, rate = 0.5)
 dist_gamma(shape = 3, scale = 2)
 ```
-
-When the shape is large, work with [log densities](#numerical-care).
 
 The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
 Some are used in this editable example.
@@ -255,11 +253,11 @@ The cube root of $X$ is approximately Normal [@WilsonHilferty1931], which gives 
 $$
   \text{median} \approx \frac{\alpha}{\beta}\left( 1 - \frac{1}{9\alpha} \right)^3.
 $$
-The error is 1.3% when $\alpha = 1$ and less than 0.5% when $\alpha \ge 2$, but the approximation is poor when $\alpha$ is well below 1.
+The error is 1.3% when $\alpha = 1$ and less than 0.5% when $\alpha \ge 2$, but the approximation breaks down for small $\alpha$, and is negative when $\alpha < 1/9$.
 
 **Sums.** The sum of independent Gamma variables with the *same rate* is another Gamma variable, with shape equal to the sum of their shapes.
 If the rates differ, the sum does not have a Gamma distribution.
-Conversely, for any $n$, $X$ is the sum of $n$ independent $\text{Gamma}(\alpha/n, \beta)$ variables, so the distribution is infinitely divisible.
+Consequently, for any positive integer $m$, the sum of $m$ independent $\text{Gamma}(\alpha/m, \beta)$ variables has the same distribution as $X$, so the distribution is infinitely divisible.
 
 **Proportions.** If $X$ and $Y$ are independent Gamma variables with the same rate, then the proportion $X/(X + Y)$ is independent of the total $X + Y$.
 Only Gamma variables have this property, among independent positive variables that are not constant [@Lukacs1955].
@@ -271,7 +269,10 @@ $$
 
 **Exponential family.** The log density is
 $$
-  \log f(x) = (\alpha - 1)\log x - \beta x + \alpha\log\beta - \log\Gamma(\alpha).
+  \begin{aligned}
+    \log f(x) = {} & (\alpha - 1)\log x - \beta x \\
+                   & + \alpha\log\beta - \log\Gamma(\alpha).
+  \end{aligned}
 $$
 The parameters and $x$ only occur together in the first two terms, each of which is a function of the parameters multiplied by a function of $x$.
 This makes the Gamma distribution a member of the [exponential family](families.qmd).
@@ -357,7 +358,7 @@ $$
   \log\hat\alpha - \psi(\hat\alpha) = \log\bar{x} - \frac{1}{n}\sum_{i=1}^n \log x_i,
 $$
 and the estimated rate is $\hat\beta = \hat\alpha/\bar{x}$.
-The equation for $\hat\alpha$ has to be solved numerically, as in this function.
+The equation for $\hat\alpha$ has a unique solution unless the observations are all equal, but has to be solved numerically, as in this function.
 
 ```{r}
 #| label: fit-gamma
@@ -384,10 +385,10 @@ $$
 $$
 The approximate variances in large samples are
 $$
-  \text{Var}(\hat\alpha) \approx \frac{\alpha}{n\{\alpha\psi'(\alpha) - 1\}}
-  \qquad
-  \text{and}\qquad \text{Var}(\hat\beta)
-  \approx \frac{\beta^2\psi'(\alpha)}{n\{\alpha\psi'(\alpha) - 1\}}.
+  \begin{aligned}
+    \text{Var}(\hat\alpha) & \approx \frac{\alpha}{n\{\alpha\psi'(\alpha) - 1\}}, \\
+    \text{Var}(\hat\beta)  & \approx \frac{\beta^2\psi'(\alpha)}{n\{\alpha\psi'(\alpha) - 1\}}.
+  \end{aligned}
 $$
 The two estimates are positively correlated, strongly so when $\alpha$ is large.
 
@@ -398,20 +399,17 @@ Two other pairs of estimators also avoid a numerical solution.
 @Thom1958 approximated the equation for the maximum likelihood estimate of the shape, giving
 $$
   \hat\alpha \approx \frac{1 + \sqrt{1 + 4d/3}}{4d},
-  \qquad
-  \text{where}\quad d = \log\bar{x} - \frac{1}{n}\sum_{i=1}^n \log x_i,
 $$
-and then $\hat\beta = \hat\alpha/\bar{x}$.
+where $d = \log\bar{x} - \frac{1}{n}\sum_{i=1}^n \log x_i$, and then $\hat\beta = \hat\alpha/\bar{x}$.
 This is within 1% of the maximum likelihood estimate when $\hat\alpha \ge 1$, but 4% too large when $\hat\alpha = 0.5$, and worse for smaller values.
 
 @YeChen2017 derived estimators from the likelihood equations of the [Generalised Gamma distribution](generalised-gamma.qmd).
-They amount to replacing the covariance in $\text{Cov}(X, \log X) = 1/\beta$ by its sample version:
+The method amounts to replacing the covariance in $\text{Cov}(X, \log X) = 1/\beta$ by its sample version:
 $$
   \frac{1}{\hat\beta} = \frac{1}{n}\sum_{i=1}^n x_i\log x_i
-                        - \bar{x}\,\frac{1}{n}\sum_{i=1}^n \log x_i
-  \qquad
-  \text{and}\qquad \hat\alpha = \hat\beta\bar{x}.
+                        - \bar{x}\,\frac{1}{n}\sum_{i=1}^n \log x_i,
 $$
+and then $\hat\alpha = \hat\beta\bar{x}$.
 These are almost as accurate as the maximum likelihood estimators.
 Using the divisor $n - 1$ in the sample covariance makes the estimator of $1/\beta$ unbiased.
 
@@ -465,15 +463,18 @@ winter <- rain_fits |> filter(month == "Aug")
 observed <- rain |>
   summarise(p = mean(rain > 100), .by = month) |>
   tibble::deframe()
+no_rain <- read_csv("data/melbourne_rain.csv") |> filter(rain == 0)
 stopifnot(
   which.min(rain_fits$shape) == 2,
-  which.max(rain_fits$shape) == 8
+  which.max(rain_fits$shape) == 8,
+  abs(summer$mean / winter$mean - 1) < 0.1,
+  identical(c(no_rain$year, no_rain$month), c(1923, 4))
 )
 ```
 
 The average rainfall is much the same in late summer and late winter, `{r} round(summer$mean)` mm in February and `{r} round(winter$mean)` mm in August.
 The fitted shapes differ: `{r} round(summer$shape, 1)` in February and `{r} round(winter$shape, 1)` in August.
-Winter months are reliably damp, while summer months are often dry and occasionally very wet.
+As @fig-rain shows, winter months are reliably damp, while summer months are often dry and occasionally very wet.
 
 ```{r}
 #| label: fig-rain
@@ -519,14 +520,19 @@ The observed proportions were `{r} sprintf("%.2f", observed[["Feb"]])` and `{r} 
 ## Notes
 
 - [**Name.**]{#name} The distribution is named after the gamma function $\Gamma(\alpha)$ in its density.
-  The name became usual in the 1930s and 1940s; until then it was known as Type III, from the family of curves defined by @Pearson1895.
+  The name became standard in the 1930s and 1940s; until then it was usually known as Type III, from the family of curves defined by @Pearson1895.
+  A Gamma distribution with an added location parameter is still called a **Pearson type III** distribution.
   Agner Krarup Erlang (1878–1929) was a Danish mathematician and engineer at the Copenhagen Telephone Company, who studied waiting times in telephone networks by dividing them into Exponential stages.
-  The Gamma distribution was already known, so his contribution was the use of integer shapes, not the distribution itself.
+  The Gamma distribution was already known, so Erlang applied the distribution rather than discovering it.
 - [**Zeros.**]{#zeros} The Gamma distribution gives no probability to zero.
   If the data include exact zeros, such as days without rain, model them separately.
   An [inflated distribution](inflated.qmd), from `dist_inflated()`, adds a probability at zero.
 - [**Alternatives.**]{#alternatives} The [Lognormal](lognormal.qmd) and [Weibull](weibull.qmd) distributions have similar shapes.
   The Lognormal has a heavier right tail than the Gamma.
   The Weibull tail is heavier when its shape is less than 1, and lighter when it is more than 1.
-- [**Numerical care.**]{#numerical-care} For large $\alpha$, both $\Gamma(\alpha)$ and $x^{\alpha-1}$ can overflow, so work with log densities, using `density(dist, x, log = TRUE)`.
+- [**Numerical care.**]{#numerical-care} When $\alpha$ is more than about 171, $\Gamma(\alpha)$ overflows, so the formula for the density can't be evaluated directly.
+  The functions `density()` and `dgamma()` avoid this problem.
+  A density far into a tail, or the product of many densities, can still be rounded to 0, so compute likelihoods from log densities, using `density(dist, x, log = TRUE)`.
+  When $\alpha$ is very small, simulated values can also be rounded to 0.
+  This happens to almost half of them when $\alpha = 0.001$.
 - **Further reading.** @JohnsonKotzBalakrishnan1994 give a comprehensive account.

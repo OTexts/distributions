@@ -92,7 +92,7 @@ related:
     rhs: cdf1(dist_exponential(rate), x)
   - to: chi-squared
     type: Special case
-    text: '$\text{Gamma}(\nu/2, 1/2)$ is $\chi^2_\nu$.'
+    text: '$\text{Gamma}(\nu/2, 1/2)$ is $\chi^2_\nu$, so $2\beta X \sim \chi^2_{2\alpha}$.'
     lhs: cdf1(dist_gamma(shape / 2, 1 / 2), x)
     rhs: cdf1(dist_chisq(shape), x)
   - to: gamma
