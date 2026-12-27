@@ -1,0 +1,143 @@
+# See README.md in this folder for the fields
+
+name: Cauchy
+title: Cauchy distribution
+aliases: [Lorentz distribution, Cauchy–Lorentz distribution, Breit–Wigner distribution]
+part: Univariate continuous
+constructor: dist_cauchy
+notation: '\text{Cauchy}(\mu, \sigma)'
+parameters:
+  - name: location
+    symbol: '\mu'
+    label: μ
+    title: Location
+    domain: '-\infty < \mu < \infty'
+    type: real
+    range: [-5, 5]
+    step: 0.1
+    default: 0
+  - name: scale
+    symbol: '\sigma'
+    label: σ
+    title: Scale
+    domain: '\sigma > 0'
+    range: [0.5, 5]
+    step: 0.1
+    default: 1
+axes: {xlim: [-10, 10], ylim: [0, 0.7]}
+support:
+  tex: 'x \in (-\infty, \infty)'
+  lower: -.inf
+  upper: .inf
+facts:
+  density:
+    tex: 'f(x) = \dfrac{1}{\pi\sigma} \left\{ 1 + \left( \dfrac{x - \mu}{\sigma} \right)^2 \right\}^{-1}'
+    r: 1 / (pi * scale * (1 + ((x - location) / scale)^2))
+  cdf:
+    tex: 'F(x) = \dfrac12 + \dfrac{1}{\pi}\arctan\left( \dfrac{x - \mu}{\sigma} \right)'
+    r: 1 / 2 + atan((x - location) / scale) / pi
+  quantile:
+    tex: 'Q(p) = \mu + \sigma\tan\left\{ \pi\left( p - \tfrac12 \right) \right\}'
+    r: location + scale * tan(pi * (p - 1 / 2))
+  # None of the moments exist, so r_when is never true
+  mean:
+    text: Does not exist
+    r_when: 'FALSE'
+  median:
+    tex: '\mu'
+    r: location
+  mode:
+    tex: '\mu'
+    r: location
+  variance:
+    text: Does not exist
+    r_when: 'FALSE'
+  skewness:
+    text: Does not exist
+    r_when: 'FALSE'
+  kurtosis:
+    text: Does not exist
+    r_when: 'FALSE'
+  entropy:
+    tex: '\log(4\pi\sigma)'
+    r: log(4 * pi * scale)
+  moment:
+    text: 'Does not exist if $r$ is odd, and is infinite if $r$ is even'
+    note: 'for $r = 1, 2, \dots$'
+    r_when: 'FALSE'
+  cumulant:
+    text: Does not exist
+    r_when: 'FALSE'
+  mgf:
+    text: 'Does not exist. $\text{E}[e^{tX}]$ is infinite for all $t \ne 0$'
+  cf:
+    tex: '\varphi(t) = \exp(i\mu t - \sigma\lvert t\rvert)'
+    r: exp(1i * location * t - scale * abs(t))
+    r_t: 0.02 # the numerical integral does not converge for larger values
+related:
+  - to: cauchy
+    type: Location and scale
+    text: 'If $c \ne 0$, then $a + cX \sim \text{Cauchy}(a + c\mu, \lvert c\rvert\sigma)$. In particular, $(X - \mu)/\sigma \sim \text{Cauchy}(0, 1)$.'
+    lhs: 1 - cdf1(X, (x - 3) / -2) # a = 3 and c = -2
+    rhs: cdf1(dist_cauchy(3 - 2 * location, 2 * scale), x)
+  - to: cauchy
+    type: Sum
+    text: 'If $X_1,\dots,X_n$ are independent and $X_i \sim \text{Cauchy}(\mu_i, \sigma_i)$, then $\sum_i X_i \sim \text{Cauchy}(\sum_i \mu_i, \sum_i \sigma_i)$.'
+    lhs: sapply(x, \(z) quad(\(p) cdf1(X, z - quantiles(dist_cauchy(1, 0.7), p)), 0, 1)) # n = 2
+    rhs: cdf1(dist_cauchy(location + 1, scale + 0.7), x)
+  - to: cauchy
+    type: Reciprocal
+    text: '$1/X \sim \text{Cauchy}\left( \dfrac{\mu}{\mu^2 + \sigma^2}, \dfrac{\sigma}{\mu^2 + \sigma^2} \right)$.'
+    # P(1 / X <= z) for positive z
+    lhs: cdf1(X, 0) + 1 - cdf1(X, 1 / c(0.2, 1, 5))
+    rhs: cdf1(dist_cauchy(location / (location^2 + scale^2), scale / (location^2 + scale^2)), c(0.2, 1, 5))
+  - to: student-t
+    name: Student's *t*
+    type: Special case
+    text: '$\text{Cauchy}(\mu, \sigma)$ is the Student''s *t* distribution $t_1(\mu, \sigma^2)$.'
+    lhs: cdf1(X, x)
+    rhs: cdf1(dist_student_t(1, location, scale), x)
+  - to: uniform
+    type: Transformation
+    text: 'If $\Theta \sim \text{Uniform}(-\frac{\pi}{2}, \frac{\pi}{2})$, then $\mu + \sigma\tan\Theta \sim \text{Cauchy}(\mu, \sigma)$.'
+    lhs: cdf1(dist_uniform(-pi / 2, pi / 2), atan((x - location) / scale))
+    rhs: cdf1(X, x)
+  - to: normal
+    type: Ratio
+    text: 'If $Z_1$ and $Z_2$ are independent $\text{N}(0, 1)$ variables, then $\mu + \sigma Z_1/Z_2 \sim \text{Cauchy}(\mu, \sigma)$.'
+    # Z1 / |Z2| has the same distribution
+    lhs: sapply((x - location) / scale, \(z) quad(\(u) 2 * cdf1(dist_normal(0, 1), z * u) * stats::dnorm(u), 0, Inf))
+    rhs: cdf1(X, x)
+  - to: inverse-gamma
+    name: Inverse Gamma
+    type: Mixture
+    text: 'If $W$ has an Inverse Gamma distribution with shape $\frac12$ and *scale* $\sigma^2/2$, and $Y \mid W \sim \text{N}(\mu, W)$, then $Y \sim \text{Cauchy}(\mu, \sigma)$.'
+    lhs: sapply(x, \(z) quad(\(u) 2 / u^3 * stats::pnorm(z, location, 1 / u) * dens1(dist_inverse_gamma(1 / 2, scale = scale^2 / 2), 1 / u^2), 0, Inf)) # W = 1 / u^2
+    rhs: cdf1(X, x)
+  - to: f
+    name: F
+    type: Square
+    text: 'If $X \sim \text{Cauchy}(0, 1)$, then $X^2 \sim \text{F}(1, 1)$.'
+    lhs: cdf1(X, location + scale * sqrt(1:4)) - cdf1(X, location - scale * sqrt(1:4))
+    rhs: cdf1(dist_f(1, 1), 1:4)
+  - to: beta
+    type: Transformation
+    text: 'If $X \sim \text{Cauchy}(0, 1)$, then $1/(1 + X^2) \sim \text{Beta}(\frac12, \frac12)$, the arcsine distribution.'
+    lhs: 1 - cdf1(X, location + scale * sqrt(1 / p - 1)) + cdf1(X, location - scale * sqrt(1 / p - 1))
+    rhs: cdf1(dist_beta(1 / 2, 1 / 2), p)
+  - to: generalised-extreme-value
+    name: Generalised extreme value
+    type: Limit
+    text: 'If $M_n$ is the largest of $n$ independent $\text{Cauchy}(\mu, \sigma)$ variables, then $\pi M_n/(n\sigma)$ converges in distribution as $n \to \infty$ to the Fréchet distribution with cdf $e^{-1/x}$ for $x > 0$.'
+    lhs: exp(1e9 * log(cdf1(X, 1e9 * scale * c(0.5, 1, 3) / pi)))
+    rhs: cdf1(dist_gev(1, 1, 1), c(0.5, 1, 3))
+  - to: multivariate-t
+    name: Multivariate *t*
+    type: Marginal
+    text: 'If $\boldsymbol{X}$ has a Multivariate *t* distribution with 1 degree of freedom, then each of its elements has a Cauchy distribution.'
+    lhs: sapply(x, \(z) quad(\(y) dens1(dist_multivariate_t(1, list(c(location, 0)), list(matrix(c(scale^2, scale / 2, scale / 2, 1), 2))), cbind(z, y)), -Inf, Inf))
+    rhs: dens1(X, x)
+tests:
+  - {location: 0, scale: 1}
+  - {location: 1.5, scale: 0.6}
+  - {location: -2, scale: 1.4}

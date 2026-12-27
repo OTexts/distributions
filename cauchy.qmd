@@ -1,3 +1,508 @@
 # Cauchy distribution {#sec-cauchy .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+ojs_define(spec = widget_data("cauchy"))
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The Cauchy distribution is symmetric and bell-shaped, but its tails are so heavy that it has no mean or variance.
+It is the distribution of the ratio of two independent Normal variables with zero means, and describes the shape of spectral lines in physics.
+In statistics, the Cauchy distribution is used as a prior distribution, as a model for data with extreme outliers, and to show how standard results fail when moments do not exist.
+We refer to a Cauchy distribution with location $\mu$ and scale $\sigma > 0$ as $\text{Cauchy}(\mu, \sigma)$.
+The **standard** Cauchy distribution is $\text{Cauchy}(0, 1)$.
+In physics, the Cauchy distribution is called the [Lorentz, Cauchy–Lorentz or Breit–Wigner distribution](#name).
+
+## Density
+
+@fig-cauchy-density shows the density for any location $\mu$ and scale $\sigma$.
+
+```{r}
+#| label: density-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+dist <- dist_cauchy(location = 0, scale = 1)
+ggplot() +
+  # The median and mode are equal
+  geom_vline(xintercept = median(dist), colour = "#009E73", linewidth = 0.8) +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(-10, 10),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  labs(x = "x", y = "Density f(x)")
+```
+
+```{ojs}
+//| echo: false
+
+import {explorer, cauchyAverages} from "./js/widgets.js"
+```
+
+```{ojs}
+//| label: fig-cauchy-density
+//| echo: false
+//| fig-cap: "Density of the Cauchy distribution. The median and mode are equal, and the mean does not exist."
+
+explorer({Plot, Inputs}, spec)
+```
+
+- The **location** $\mu$ is the centre of symmetry.
+- The **scale** $\sigma$ stretches the distribution.
+  The quartiles are $\mu - \sigma$ and $\mu + \sigma$, so $\sigma$ is half the interquartile range.
+  The maximum density is $1/(\pi\sigma)$, and the density at $\mu \pm \sigma$ is half as high.
+
+About 6.3% of values are more than $10\sigma$ from $\mu$, and 0.6% are more than $100\sigma$ away.
+
+## Key facts
+
+::: {.key-facts}
+```{r}
+#| label: key-facts
+#| echo: false
+
+key_facts("cauchy")
+```
+:::
+
+## Using distributional
+
+Create a Cauchy distribution with `dist_cauchy()`.
+Neither argument has a default value.
+
+```{r}
+#| label: create
+
+dist_cauchy(location = 0, scale = 1)
+dist_cauchy(location = 10, scale = 2)
+```
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+The mean and variance are `NA`, because they do not exist.
+
+```{webr}
+#| echo: true
+dist <- dist_cauchy(location = 10, scale = 2)
+mean(dist)
+variance(dist)
+cdf(dist, 13)
+quantile(dist, p = c(0.25, 0.5, 0.75))
+hilo(dist, 95)
+generate(dist, 5)
+```
+
+## Parameterisations
+
+| Parameters                                | Conversion to $\mu$  | Conversion to $\sigma$   |
+| :--                                       | :--                  | :--                      |
+| Location $\mu$, precision $\tau$          | $\mu$                | $\sigma = 1/\sqrt{\tau}$ |
+| Location $\mu$, full width at half the maximum $h$ | $\mu$       | $\sigma = h/2$           |
+| Lower quartile $q_1$, upper quartile $q_3$ | $\mu = (q_1 + q_3)/2$ | $\sigma = (q_3 - q_1)/2$ |
+
+Physicists often use the full width.
+
+| Software           | Function                       | Parameters                                    |
+| :--                | :--                            | :--                                           |
+| **distributional** | `dist_cauchy(location, scale)` | Location and scale                            |
+| Base R             | `dcauchy(x, location, scale)`  | Location and scale                            |
+| Stan               | `cauchy(mu, sigma)`            | Location and scale                            |
+| JAGS               | `dt(mu, tau, 1)`               | Location and precision                        |
+| SciPy              | `cauchy(loc, scale)`           | Location and scale                            |
+| Excel              | `T.DIST(x, 1, cumulative)`     | None: uses the *t* distribution with $\nu = 1$ |
+
+## Where it comes from
+
+**A random direction.** Imagine a lighthouse at a distance $\sigma$ from a straight shore, opposite the point $\mu$.
+It sends out flashes in random directions.
+If a flash makes an angle $\Theta$ with the line from the lighthouse to the nearest point of the shore, and reaches the shore, it arrives at $X = \mu + \sigma\tan\Theta$.
+All directions towards the shore are equally likely, so $\Theta$ is [Uniform](uniform.qmd) on $(-\frac{\pi}{2}, \frac{\pi}{2})$, and
+$$
+  \begin{aligned}
+    \text{P}(X \le x) & = \text{P}\left( \Theta \le \arctan\frac{x - \mu}{\sigma} \right) \\
+                      & = \frac12 + \frac{1}{\pi}\arctan\left( \frac{x - \mu}{\sigma} \right),
+  \end{aligned}
+$$
+which is the Cauchy cdf.
+In @fig-lighthouse, the angles between the flashes are equal, but the distances between the points where they reach the shore increase quickly.
+Those in directions almost parallel to the shore arrive very far away, which explains the heavy tails.
+
+```{r}
+#| label: fig-lighthouse
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.4
+#| fig-cap: "Flashes (black lines) from a lighthouse at height 1, with equal angles between them, and the points (orange) where they reach the shore. Four of the 24 flashes arrive beyond the ends of the figure."
+#| fig-alt: >-
+#|   Straight lines spread out from one point above a horizontal axis.
+#|   Where they meet the axis, the points are close together below the lighthouse, and further and further apart towards both ends.
+
+library(dplyr)
+library(ggplot2)
+
+tibble(angle = pi * (ppoints(24, a = 0.5) - 0.5), x = tan(angle)) |>
+  ggplot(aes(x = x, y = 0)) +
+  geom_segment(aes(x = 0, y = 1, xend = x, yend = 0), linewidth = 0.3) +
+  geom_point(size = 2.5, colour = "#E69F00") +
+  scale_y_continuous(breaks = NULL) +
+  coord_cartesian(xlim = c(-4, 4)) +
+  labs(x = "Point on the shore", y = NULL)
+```
+
+**A ratio.** If $Z_1$ and $Z_2$ are independent $\text{N}(0, 1)$ variables, the point $(Z_2, Z_1)$ is in a random direction from the origin, because their [joint density](multivariate-normal.qmd) is the same in every direction.
+Therefore $Z_1/Z_2$, the tangent of the angle, has a standard Cauchy distribution.
+Extreme values occur when $Z_2$ is close to zero.
+More generally, if two continuous variables are independent, their ratio has no mean if the density of the denominator is positive and continuous at zero.
+
+## Properties
+
+**No mean.** For large $\lvert x\rvert$, the density is approximately $\sigma/(\pi x^2)$, so $\int_0^\infty xf(x)\,dx = \infty$ and $\int_{-\infty}^0 xf(x)\,dx = -\infty$.
+Their sum is not defined, despite the symmetry about $\mu$.
+If $-1 < r < 1$, then
+$$
+  \text{E}\lvert X - \mu\rvert^r = \frac{\sigma^r}{\cos(\pi r/2)},
+$$
+but this moment is infinite if $r \ge 1$.
+
+[**Averages.**]{#averages} If $X_1,\dots,X_n$ are independent $\text{Cauchy}(\mu, \sigma)$ variables, then their mean also has a $\text{Cauchy}(\mu, \sigma)$ distribution, whatever the value of $n$.
+The average of a million observations is no more accurate than one observation.
+The law of large numbers and the [central limit theorem](normal.qmd#where-it-comes-from) do not apply, because the first needs a finite mean and the second a finite variance.
+@fig-cauchy-averages shows the mean and median of the first $n$ observations as $n$ increases.
+The mean jumps whenever there is an extreme observation, but the median settles down to zero.
+
+```{r}
+#| label: averages-code
+#| code-fold: true
+#| message: false
+#| output: false
+
+library(dplyr)
+library(ggplot2)
+
+tibble(
+  n = 1:1000,
+  x = generate(dist_cauchy(0, 1), 1000)[[1]],
+  mean = cummean(x),
+  median = sapply(n, \(n) median(x[1:n]))
+) |>
+  ggplot(aes(x = n)) +
+  geom_line(aes(y = mean, colour = "Mean"), linewidth = 0.8) +
+  geom_line(aes(y = median, colour = "Median"), linewidth = 0.8) +
+  scale_colour_manual(values = c(Mean = "#D55E00", Median = "#009E73")) +
+  labs(x = "Number of observations n", y = "Average", colour = NULL)
+```
+
+```{ojs}
+//| label: fig-cauchy-averages
+//| echo: false
+//| fig-cap: "The mean and median of the first $n$ observations in a sample from a standard Cauchy distribution."
+
+cauchyAverages({Plot, Inputs})
+```
+
+::: {.callout-note collapse="true"}
+## Derivation of the distribution of the mean
+
+The characteristic function of $X_i/n$ is
+$$
+  \varphi(t/n) = \exp(i\mu t/n - \sigma\lvert t\rvert/n).
+$$
+The variables are independent, so the characteristic function of their mean is the product of $n$ of these,
+$$
+  \{\varphi(t/n)\}^n = \exp(i\mu t - \sigma\lvert t\rvert) = \varphi(t),
+$$
+which is the characteristic function of each observation.
+:::
+
+**Stability.** A distribution is called [stable](stable.qmd) if the sum of independent variables with this distribution has the same distribution, apart from a change of location and scale.
+The [Normal](normal.qmd) and Cauchy distributions are the best-known examples.
+
+**Ratios of linear functions.** For any constants with $ad \ne bc$, $(aX + b)/(cX + d)$ also has a Cauchy distribution.
+Its parameters are simple when the pair $(\mu, \sigma)$ is written as the complex number $\zeta = \mu + i\sigma$ [@McCullagh1992].
+The new location is the real part of $(a\zeta + b)/(c\zeta + d)$, and the new scale is the absolute value of the imaginary part.
+
+**Maximum entropy.** Of all distributions on the real line with $\text{E}[\log\{1 + (X - \mu)^2/\sigma^2\}] = \log 4$, the $\text{Cauchy}(\mu, \sigma)$ distribution has the largest entropy.
+
+## Half-Cauchy, Voigt and slash distributions {#variations}
+
+[**Half-Cauchy.**]{#half-cauchy} If $X \sim \text{Cauchy}(0, \sigma)$, then $\lvert X\rvert$ has a half-Cauchy distribution, with density
+$$
+  \frac{2}{\pi\sigma\{1 + (x/\sigma)^2\}}, \qquad x \ge 0.
+$$
+The median is $\sigma$, and the mean is infinite.
+The half-Cauchy distribution is used as a prior for the standard deviations in hierarchical models [@Gelman2006].
+It allows values near zero, and its heavy tail does not rule out large values.
+By symmetry, [truncating](truncated.qmd) the $\text{Cauchy}(0, \sigma)$ distribution to positive values gives the same distribution.
+
+```{r}
+#| label: half-cauchy
+
+half_cauchy <- dist_truncated(dist_cauchy(0, 2), lower = 0)
+quantile(half_cauchy, c(0.5, 0.95))
+```
+
+[**Voigt.**]{#voigt} The sum of independent $\text{Cauchy}(\mu, \sigma)$ and $\text{N}(0, \delta^2)$ variables has a Voigt distribution, named after the German physicist Woldemar Voigt (1850–1919).
+The main use is for spectral lines, which are blurred by several physical effects, some approximately Normal and others Cauchy.
+The density is
+$$
+  \frac{\text{Re}\{w(z)\}}{\delta\sqrt{2\pi}}, \qquad z = \frac{x - \mu + i\sigma}{\delta\sqrt{2}},
+$$
+where $\text{Re}$ is the real part, $w(z) = e^{-z^2}\text{erfc}(-iz)$ is the Faddeeva function, and $\text{erfc}$ is the complementary error function.
+The characteristic function is $\exp(i\mu t - \sigma\lvert t\rvert - \delta^2t^2/2)$.
+Like the Cauchy distribution, the Voigt has no mean.
+SciPy provides the density with $\mu = 0$ as `scipy.special.voigt_profile(x, sigma, gamma)`, where `sigma` is $\delta$ and `gamma` is $\sigma$.
+
+[**Slash.**]{#slash} If $Z \sim \text{N}(0, 1)$ and $U \sim \text{Uniform}(0, 1)$ are independent, then $Z/U$ has a slash distribution [@RogersTukey1972], with density
+$$
+  \frac{1 - e^{-x^2/2}}{x^2\sqrt{2\pi}}, \qquad x \ne 0,
+$$
+and $1/(2\sqrt{2\pi})$ at zero.
+The tails decrease at the same rate as those of the Cauchy distribution, so there is no mean, but the peak is less sharp.
+The slash distribution is mainly used in simulations, to test statistical methods on data with extreme outliers.
+
+The generalised Cauchy distribution is described with [Student's *t* distribution](student-t.qmd#variations).
+
+## Related distributions
+
+In this table, $X \sim \text{Cauchy}(\mu, \sigma)$ unless stated otherwise.
+
+```{r}
+#| label: related
+#| echo: false
+
+related_distributions("cauchy")
+```
+
+## Estimation {#estimation}
+
+Let $x_1,\dots,x_n$ be independent observations from $\text{Cauchy}(\mu, \sigma)$.
+General methods are described in [Estimation](estimation.qmd).
+The sample mean and variance are useless as estimators, however large the sample.
+
+### Quantile estimators
+
+The sample median estimates $\mu$, and half the interquartile range of the sample estimates $\sigma$.
+In large samples, both estimators are approximately Normal with standard error $\pi\sigma/(2\sqrt{n})$.
+
+### Maximum likelihood estimators {#maximum-likelihood}
+
+The estimates satisfy
+$$
+  \begin{aligned}
+    \sum_{i=1}^n \frac{x_i - \hat\mu}{\hat\sigma^2 + (x_i - \hat\mu)^2} & = 0, \\
+    \sum_{i=1}^n \frac{\hat\sigma^2}{\hat\sigma^2 + (x_i - \hat\mu)^2} & = \frac{n}{2},
+  \end{aligned}
+$$
+and there are formulas for them if $n$ is 3 or 4 [@Ferguson1978].
+For larger samples, they are found numerically, starting from the quantile estimates.
+
+```{r}
+#| label: fit-cauchy
+
+fit_cauchy <- function(x) {
+  make_dist <- \(par) dist_cauchy(par[1], exp(par[2]))
+  fit <- optim(
+    c(median(x), log(IQR(x) / 2)),
+    \(par) -log_likelihood(make_dist(par), list(x)),
+    control = list(reltol = 1e-12)
+  )
+  stopifnot(fit$convergence == 0)
+  make_dist(fit$par)
+}
+```
+
+The [Fisher information](estimation.qmd#fisher-information) from one observation is $1/(2\sigma^2)$ for each parameter, and zero between them.
+In large samples, the standard error of both estimators is therefore approximately $\sigma\sqrt{2/n}$, which is 10% less than for the quantile estimators.
+
+If $\sigma$ is known, the likelihood for $\mu$ can have [several local maxima](estimation.qmd#several-maxima), so a numerical search can stop at the wrong one.
+This is less of a problem when both parameters are estimated: if $n \ge 3$ and the observations are all different, the likelihood has only one maximum [@Copas1975].
+@fig-cauchy-likelihood shows an example with five observations.
+
+```{r}
+#| label: fig-cauchy-likelihood
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.5
+#| fig-cap: "Log-likelihood for the location of a Cauchy distribution, given the five observations marked at the bottom (orange). It has two local maxima if the scale is known to be 1 (blue), and one if the scale is estimated separately for each location (black)."
+#| fig-alt: >-
+#|   Two curves, with observations marked at -6, -5, 0, 1 and 6.
+#|   The blue curve has its highest peak near 0, and a lower peak near -5.
+#|   The black curve is higher and smoother, with a single peak near 0.
+
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+
+x <- c(-6, -5, 0, 1, 6)
+log_lik <- \(mu, sigma) sum(dcauchy(x, mu, sigma, log = TRUE))
+tibble(mu = seq(-10, 10, by = 0.05)) |>
+  rowwise() |>
+  mutate(
+    "Known to be 1" = log_lik(mu, 1),
+    Estimated = optimize(\(s) log_lik(mu, s), c(0.01, 100), maximum = TRUE)$objective
+  ) |>
+  ungroup() |>
+  pivot_longer(-mu, names_to = "scale", values_to = "log_lik") |>
+  ggplot(aes(x = mu, y = log_lik)) +
+  geom_line(aes(colour = scale), linewidth = 1) +
+  geom_rug(aes(x = x, y = NULL), data = tibble(x), colour = "#E69F00", linewidth = 1) +
+  scale_colour_manual(values = c("#000000", "#0072B2")) +
+  labs(x = "Location", y = "Log-likelihood", colour = "Scale")
+```
+
+## Example: changes in the US budget balance
+
+The file [`us_surplus.csv`](data/us_surplus.csv) contains the surplus of the US federal government in each fiscal year from 1929 to 2025, as a percentage of gross domestic product (GDP) [@FRED].
+Negative values are deficits.
+In about half the years, the surplus changes by less than 1% of GDP, but wars and economic crises cause much larger changes.
+
+```{r}
+#| label: surplus
+#| message: false
+
+library(dplyr)
+library(readr)
+
+budget <- read_csv("data/us_surplus.csv") |>
+  mutate(change = surplus - lag(surplus)) |>
+  filter(!is.na(change))
+fits <- c(
+  Normal = dist_normal(mean(budget$change), sd(budget$change)),
+  Cauchy = fit_cauchy(budget$change)
+)
+fits
+```
+
+```{r}
+#| label: surplus-numbers
+#| include: false
+
+changes <- budget$change
+n <- length(changes)
+fitted <- parameters(fits[2])
+estimates <- c(fitted$location, fitted$scale)
+error <- fitted$scale * sqrt(2 / n)
+outside <- \(k) unname(n * (cdf(fits, -k) + 1 - cdf(fits, k)))
+extreme <- budget$year[abs(changes) > 10]
+# The degrees of freedom of a t distribution
+fit_t <- optim(
+  c(estimates[1], log(estimates[2]), 0),
+  \(par) -sum(dt((changes - par[1]) / exp(par[2]), exp(par[3]), log = TRUE) - par[2]),
+  control = list(maxit = 5000, reltol = 1e-12)
+)
+df <- exp(fit_t$par[3])
+stopifnot(
+  n == 96,
+  abs(mean(abs(changes) < 1) - 0.5) < 0.05,
+  # The largest changes are due to the war, its end, and COVID-19
+  setequal(extreme, c(1943, 1946, 2020)),
+  # The quantile estimates are close to the maximum likelihood estimates
+  abs(c(median(changes), IQR(changes) / 2) - estimates) < error / 2,
+  # The Normal distribution predicts too few extremes, and the Cauchy too many
+  outside(10)[1] < 0.2,
+  length(extreme) < outside(10)[2],
+  outside(20)[2] > 2,
+  sum(abs(changes) > 20) == 0,
+  # The Normal fits the centre badly
+  outside(2)[1] > 2 * sum(abs(changes) > 2),
+  outside(2)[2] < 1.3 * sum(abs(changes) > 2),
+  df > 1.5, df < 2,
+  # Large changes occur close together
+  acf(abs(changes), lag.max = 1, plot = FALSE)$acf[2] > 2 / sqrt(n),
+  fit_t$convergence == 0
+)
+```
+
+The estimated location is `{r} sprintf("%.2f", estimates[1])`, and the estimated scale is `{r} sprintf("%.2f", estimates[2])`, each with a standard error of about `{r} sprintf("%.2f", error)`.
+@fig-surplus shows that the Cauchy distribution matches the sharp peak, but the Normal distribution does not.
+The Normal distribution has to be wide enough to include the few very large changes, so its density is too low in the centre and too high on either side.
+
+```{r}
+#| label: fig-surplus
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.5
+#| fig-cap: "Histogram of the yearly changes in the US federal surplus, 1930–2025, with the fitted Cauchy (blue) and Normal (black) densities."
+#| fig-alt: >-
+#|   A histogram with a tall narrow peak at zero, and a few isolated bars as far as -14 and 14.
+#|   The Cauchy density follows the peak closely.
+#|   The Normal density is less than half as high at zero, and above most of the bars between about 2 and 8 on both sides.
+
+library(ggplot2)
+
+ggplot(budget, aes(x = change)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    binwidth = 1,
+    boundary = 0.5,
+    fill = "#56B4E9",
+    alpha = 0.6
+  ) +
+  geom_function(
+    aes(colour = "Normal"),
+    fun = \(x) density(fits[1], x)[[1]],
+    n = 401,
+    linewidth = 0.8
+  ) +
+  geom_function(
+    aes(colour = "Cauchy"),
+    fun = \(x) density(fits[2], x)[[1]],
+    n = 401,
+    linewidth = 1
+  ) +
+  scale_colour_manual(values = c(Cauchy = "#0072B2", Normal = "#000000")) +
+  labs(x = "Change in surplus (% of GDP)", y = "Density", colour = NULL)
+```
+
+The table gives the number of years, out of `{r} n`, in which the change was more than 2%, 10% and 20% of GDP in either direction, and the numbers expected from each distribution.
+
+```{r}
+#| label: surplus-table
+#| code-fold: true
+#| code-summary: "R code for this table"
+
+library(tibble)
+
+limits <- c(2, 10, 20)
+expected <- \(dist) {
+  nrow(budget) * sapply(limits, \(k) cdf(dist, -k) + 1 - cdf(dist, k))
+}
+tibble(
+  `Change of more than` = paste0(limits, "%"),
+  Observed = sapply(limits, \(k) sum(abs(budget$change) > k)),
+  Normal = expected(fits[1]),
+  Cauchy = expected(fits[2])
+) |>
+  knitr::kable(digits = 1)
+```
+
+The changes of more than 10% were in 1943 and 1946, during and after the Second World War, and in 2020, the first year of the COVID-19 pandemic.
+The Normal tails are much too light, with only `{r} sprintf("%.1f", outside(10)[1])` changes of this size expected.
+The Cauchy tails are too heavy, with `{r} sprintf("%.0f", outside(20)[2])` changes of more than 20% expected, when there were none.
+A [Student's *t* distribution](student-t.qmd#maximum-likelihood) fitted to the same data has `{r} sprintf("%.1f", df)` degrees of freedom, which is a compromise.
+All three models treat the changes as independent, but the large ones tend to occur close together.
+
+## Notes
+
+- [**Name.**]{#name} The distribution is named after the French mathematician Augustin-Louis Cauchy (1789–1857), who used it in 1853.
+  Another French mathematician, Siméon Denis Poisson (1781–1840), had already done so in 1824, as an example where the average of many observations is no better than one [@Stigler1974].
+  The other names come from physics: Hendrik Lorentz (1853–1928) was Dutch, and studied spectral lines, while Gregory Breit (1899–1981) and Eugene Wigner (1902–1995), who both moved from Europe to the United States, used the same curve for the capture of neutrons by atomic nuclei [@BreitWigner1936].
+- **Witch of Agnesi.** The curve is much older than its use in probability.
+  The Italian mathematician Maria Agnesi (1718–1799) included it in her calculus textbook of 1748, as *la versiera*.
+  Her English translator, John Colson, confused this word with the Italian for "witch", and the curve is still called the witch of Agnesi.
+- **Averages are not always better.** Taking the mean of repeated measurements is not safe if each one is a ratio whose denominator can be close to zero.
+  The ratio of the means, or the median of the ratios, is better.
+- [**Numerical care.**]{#numerical-care} For large $x$, `1 - cdf(dist, x)` loses accuracy, and is eventually rounded to zero.
+  By symmetry, `cdf(dist, 2 * mu - x)`, where `mu` is the location, is the same probability, computed accurately.
+  In the current version of **distributional**, adding two Cauchy distributions with `+` gives an inaccurate approximation, so use the formula in the table of [related distributions](#related-distributions).
+- **Several variables.** The [Multivariate *t* distribution](multivariate-t.qmd) with 1 degree of freedom is a multivariate Cauchy distribution.
+- **Further reading.** @JohnsonKotzBalakrishnan1994 give a comprehensive account.

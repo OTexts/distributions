@@ -1604,3 +1604,51 @@ export function growthPaths({ Plot, Inputs }) {
     );
   });
 }
+
+// ---- The mean and median of a growing sample from a Cauchy distribution ----
+
+export function cauchyAverages({ Plot, Inputs }) {
+  const size = 1000;
+  let averages;
+  const simulate = () => {
+    const sorted = [];
+    let total = 0;
+    averages = Array.from({ length: size }, (_, i) => {
+      const x = Math.tan(Math.PI * (Math.random() - 0.5));
+      total += x;
+      const place = sorted.findIndex((value) => value > x);
+      sorted.splice(place < 0 ? i : place, 0, x);
+      const middle = (sorted[i >> 1] + sorted[(i + 1) >> 1]) / 2;
+      return { n: i + 1, mean: total / (i + 1), median: middle };
+    });
+  };
+  simulate();
+  const button = Inputs.button([["Simulate again", (n) => (simulate(), n + 1)]], { value: 0 });
+
+  return figure([button], (plots, summary) => {
+    const { width, height } = plotSize(plots);
+    const path = (name) => averages.map((d) => ({ x: d.n, y: d[name] }));
+    // The axis always includes -2 to 2, so that small changes don't look large
+    const values = averages.flatMap((d) => [d.mean, d.median]);
+    const domain = [Math.min(-2, ...values), Math.max(2, ...values)];
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Mean and median of the first n observations, against n",
+        ariaDescription: `A sample of ${size} from a standard Cauchy distribution`,
+        x: { domain: [0, size], label: "Number of observations n" },
+        y: { domain, label: "Average" },
+        marks: [
+          line(Plot, path("mean"), colours.mean),
+          line(Plot, path("median"), colours.median),
+        ],
+      })
+    );
+    const last = averages.at(-1);
+    summary.replaceChildren(
+      item(lineKey(colours.mean), `Mean of all ${size} observations ${last.mean.toFixed(2)}`),
+      item(lineKey(colours.median), `Median ${last.median.toFixed(2)}`)
+    );
+  });
+}

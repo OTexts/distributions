@@ -272,6 +272,25 @@ export const distributions = {
     sd: ({ sigma }) => sigma * Math.SQRT2,
     axis: ({ mu, sigma }) => [mu - 6 * sigma, mu + 6 * sigma],
   },
+  cauchy: {
+    pdf: (x, { location, scale }) => {
+      const z = (x - location) / scale;
+      return 1 / (Math.PI * scale * (1 + z * z));
+    },
+    // Accurate in both tails, unlike 1/2 + atan(z) / pi
+    cdf: (x, { location, scale }) => Math.atan2(1, (location - x) / scale) / Math.PI,
+    survival: (x, { location, scale }) => Math.atan2(1, (x - location) / scale) / Math.PI,
+    quantile(p, { location, scale }) {
+      if (p <= 0) return -Infinity;
+      if (p >= 1) return Infinity;
+      if (p === 0.5) return location;
+      return location + (p < 0.5 ? -1 / Math.tan(Math.PI * p) : 1 / Math.tan(Math.PI * (1 - p))) * scale;
+    },
+    mean: () => NaN, // doesn't exist
+    mode: ({ location }) => location,
+    sd: () => NaN,
+    axis: ({ location, scale }) => [location - 6 * scale, location + 6 * scale],
+  },
   exponential: {
     pdf: (x, { rate }) => (x < 0 ? 0 : rate * Math.exp(-rate * x)),
     cdf: (x, { rate }) => (x < 0 ? 0 : -Math.expm1(-rate * x)),
