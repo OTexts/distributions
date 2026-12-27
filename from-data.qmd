@@ -1,3 +1,439 @@
 # Distributions from data {#sec-from-data .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+A distribution can be defined directly by data, without assuming that it belongs to a named family.
+The data may be a sample of observations, a set of quantiles or cumulative probabilities, or a density calculated at a grid of points.
+Such distributions are used when no standard distribution [fits well](choosing.qmd), to represent the output of a simulation, and for forecasts or expert opinions that are given as percentiles.
+
+| What is known | Function | Method |
+| :------ | :--------- | :-------- |
+| A sample | `dist_sample(x)` | Each observation has the same probability |
+| Quantiles | `dist_quantile(x, quantile)`, `dist_percentile(x, percentile)` | Straight lines between points on the cdf |
+| Cumulative probabilities | `dist_cdf(x, cdf)` | Straight lines between points on the cdf |
+| A density at several points | `dist_density(x, density)` | Straight lines between points on the density |
+
+: Functions that create a distribution from data. {#tbl-from-data}
+
+Every argument is a list, with one vector for each distribution.
+
+## Samples {#sample}
+
+The **empirical distribution** of the observations $x_1,\dots,x_n$ gives probability $1/n$ to each observation, and is discrete whatever distribution the data came from.
+The examples use the lengths of 272 eruptions of the geyser Old Faithful, in minutes, from the `faithful` data in R, which are described in the [Mixtures chapter](mixtures.qmd#example).
+The intervals and standard errors below treat the eruptions as independent, although long and short eruptions tend to alternate.
+
+```{r}
+#| label: sample
+
+eruptions <- faithful$eruptions
+n <- length(eruptions)
+dist <- dist_sample(list(eruptions))
+dist
+cdf(dist, 3)
+hilo(dist, 80)
+```
+
+`mean()` gives the sample mean, but some other results are not those of the empirical distribution itself.
+
+- `variance()` gives the sample variance with divisor $n - 1$, not the variance of the empirical distribution, which has divisor $n$.
+- `quantile()` interpolates between the observations, unless `type = 1` is used (see [below](#sample-quantiles)).
+- `density()` gives a [kernel density estimate](#kernel), even if the data are counts.
+  For the proportion of observations equal to 2, use `mean(x == 2)`, where `x` contains the data.
+- **Arithmetic** between two samples pairs their values, instead of treating the distributions as independent.
+  So `dist - dist` is always zero, unlike the difference between [other distributions](distributional.qmd#arithmetic).
+  Pairing is useful when row $i$ of each sample comes from the same simulation.
+
+If each element of the list is a matrix, `dist_sample()` creates a [multivariate distribution](multivariate.qmd), where each row is an observation.
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{ojs}
+//| echo: false
+
+import {kernelDensity} from "./js/widgets.js"
+```
+
+```{webr}
+#| echo: true
+dist <- dist_sample(list(faithful$eruptions))
+mean(dist)
+variance(dist)
+quantile(dist, c(0.25, 0.5, 0.75))
+hdr(dist, 50)
+generate(dist, 5)
+```
+
+### Empirical cdf {#ecdf}
+
+The cdf of the empirical distribution is the **empirical cdf**, also called the sample cdf or the empirical distribution function:
+$$
+  \hat{F}(x) = \frac{1}{n} \sum_{i=1}^n I(x_i \le x),
+$$
+where $I(x_i \le x)$ is 1 if $x_i \le x$, and 0 otherwise.
+The empirical cdf is a step function, which increases by $1/n$ at each observation, or by a multiple of $1/n$ if several are equal.
+
+For independent observations from a distribution with cdf $F$, the number that are at most $x$ has a [Binomial distribution](binomial.qmd):
+$$
+  n\hat{F}(x) \sim \text{Binomial}(n, F(x)).
+$$
+So $\hat{F}(x)$ is an unbiased estimator of $F(x)$, with variance $F(x)\{1 - F(x)\}/n$, and a [Binomial confidence interval](binomial.qmd#confidence-intervals) can be used for $F(x)$ at any single point.
+
+An interval for a single point does not apply to the whole curve, because the largest error over all $x$ is usually bigger than the error at a point chosen in advance.
+For any $c > 0$,
+$$
+  \text{P}\Big\{ \sup_x\, \lvert\hat{F}(x) - F(x)\rvert > c \Big\} \le 2e^{-2nc^2},
+$$
+which is called the **Dvoretzky–Kiefer–Wolfowitz inequality** [@DvoretzkyKieferWolfowitz1956].
+The original paper had an unspecified constant in place of the 2, which is due to @Massart1990.
+Aryeh Dvoretzky (1916–2008) was an Israeli mathematician, and Jack Kiefer (1924–1981) and Jacob Wolfowitz (1910–1981) were American statisticians.
+
+Setting the right side to 0.05 gives $c = 1.358/\sqrt{n}$, so the band $\hat{F}(x) \pm 1.358/\sqrt{n}$ contains the whole of $F$ with a probability of at least 0.95.
+The same limit is used in the [Kolmogorov test](choosing.qmd#kolmogorov).
+@fig-ecdf shows both types of interval.
+
+```{r}
+#| label: fig-ecdf
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.55
+#| fig-cap: "Empirical cdf of the lengths of Old Faithful eruptions (blue). The dark band shows approximate 95% confidence intervals for each value of $F(x)$ separately, and the light band contains the whole of $F$ with 95% confidence."
+#| fig-alt: >-
+#|   A step function rises steeply from 0 to about 0.35 between 1.6 and 2.4 minutes, is nearly flat until 3.3 minutes, then rises steeply to 1 at 5.1 minutes.
+#|   A narrow dark band around the function disappears at both ends.
+#|   A light band has a constant width of 0.08 on each side, except where it is cut off at 0 and 1.
+
+library(ggplot2)
+
+ecdf_data <- data.frame(x = seq(1.4, 5.3, by = 0.005))
+ecdf_data$p <- cdf(dist, ecdf_data$x)[[1]]
+ecdf_data$margin <- 1.96 * sqrt(ecdf_data$p * (1 - ecdf_data$p) / n)
+band <- function(margin, alpha) {
+  geom_ribbon(
+    aes(ymin = pmax(p - {{ margin }}, 0), ymax = pmin(p + {{ margin }}, 1)),
+    fill = "#56B4E9",
+    alpha = alpha
+  )
+}
+ggplot(ecdf_data, aes(x = x, y = p)) +
+  band(1.358 / sqrt(n), alpha = 0.3) +
+  band(margin, alpha = 0.6) +
+  geom_step(colour = "#0072B2", linewidth = 0.8) +
+  labs(x = "Length of eruption (minutes)", y = "Cumulative probability")
+```
+
+As $n$ increases, the largest error of $\hat{F}$ tends to zero with probability 1, which is called the **Glivenko–Cantelli theorem**.
+The Ukrainian mathematician Valery Glivenko (1897–1940) and the Italian mathematician Francesco Cantelli (1875–1966) both published the result in 1933, in the same volume as the paper by @Kolmogorov1933.
+
+### Sample quantiles {#sample-quantiles}
+
+Applying the [definition of a quantile](describing.qmd#quantiles) to the empirical cdf gives $x_{(k)}$, the $k$th smallest observation, where $k$ is the smallest integer with $k \ge np$.
+This choice is given by `type = 1`.
+Most software instead interpolates between observations, and @HyndmanFan1996 compare nine definitions, which are numbered in the same way in R.
+The default is `type = 7`, in which $x_{(k)}$ is the quantile for $p = (k - 1)/(n - 1)$.
+Hyndman and Fan recommend `type = 8`, which is approximately median-unbiased for any continuous distribution.
+Differences between the definitions are only important in small samples, or for extreme quantiles.
+
+Large-sample results for quantiles are given in [Estimation](estimation.qmd#moments).
+For a confidence interval that is valid for any continuous distribution and any sample size, let $B$ be the number of observations that are at most the true quantile $Q(p)$, so that $B \sim \text{Binomial}(n, p)$.
+Then $x_{(r)} \le Q(p) < x_{(s+1)}$ whenever $r \le B \le s$, and the coverage of the interval from $x_{(r)}$ to $x_{(s+1)}$ is $\text{P}(r \le B \le s)$.
+This code finds a 95% interval for the median.
+
+```{r}
+#| label: median-interval
+
+count <- dist_binomial(n, 0.5)
+r <- quantile(count, 0.025)
+s <- quantile(count, 0.975)
+sort(eruptions)[c(r, s + 1)]
+```
+
+```{r}
+#| label: median-numbers
+#| include: false
+
+stopifnot(
+  r + s == n,
+  cdf(count, s) - cdf(count, r - 1) >= 0.95
+)
+```
+
+The sample median is `{r} median(eruptions)` minutes.
+The endpoints are the observations with ranks `{r} r` and `{r} s + 1`, and the coverage is `{r} sprintf("%.1f", 100 * (cdf(count, s) - cdf(count, r - 1)))`%.
+
+### Bootstrap samples {#bootstrap}
+
+`generate()` samples from the observations with replacement, which is the basis of the **bootstrap** [@Efron1979].
+The variation of a statistic between bootstrap samples of size $n$ estimates its variation between samples from the true distribution.
+For example, this is a standard error for the median.
+
+```{r}
+#| label: bootstrap
+
+resamples <- generate(rep(dist, 1000), n)
+sd(median(dist_sample(resamples)))
+```
+
+## Kernel density estimates {#kernel}
+
+A **kernel density estimate** spreads the probability of each observation over nearby values:
+$$
+  \hat{f}(x) = \frac{1}{nh} \sum_{i=1}^n K\left( \frac{x - x_i}{h} \right),
+$$
+where the **kernel** $K$ is a density that is symmetric about zero, and $h > 0$ is the **bandwidth**.
+The method was introduced by @Rosenblatt1956 and @Parzen1962.
+With the standard Normal density as the kernel, which is the default in R, the estimate is a [mixture](mixtures.qmd) of $n$ Normal distributions with equal weights, where component $i$ is $\text{N}(x_i, h^2)$.
+Its mean is the sample mean, and its variance is $h^2$ more than the variance of the empirical distribution.
+
+The choice of bandwidth matters much more than the choice of kernel.
+@fig-kernel shows the effect of the bandwidth.
+
+```{r}
+#| label: kernel-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+
+estimate <- density(faithful$eruptions, bw = "nrd0")
+ggplot(faithful, aes(x = eruptions)) +
+  geom_line(
+    aes(x = x, y = y),
+    data = data.frame(x = estimate$x, y = estimate$y),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_rug(colour = "#E69F00", alpha = 0.4) +
+  labs(x = "Length of eruption (minutes)", y = "Density")
+```
+
+```{r}
+#| label: kernel-data
+#| include: false
+
+ojs_define(
+  geyser = list(
+    x = faithful$eruptions,
+    label = "Length of eruption (minutes)",
+    range = c(0.02, 1),
+    bandwidths = list(
+      default = round(bw.nrd0(faithful$eruptions), 3),
+      "Sheather–Jones" = round(bw.SJ(faithful$eruptions), 3)
+    )
+  )
+)
+```
+
+```{ojs}
+//| label: fig-kernel
+//| echo: false
+//| fig-cap: "Kernel density estimate for the lengths of Old Faithful eruptions, with a Normal kernel. The lines on the axis are the observations. The buttons give the default bandwidth in R, and the bandwidth of Sheather and Jones."
+
+kernelDensity({Plot, Inputs}, geyser)
+```
+
+- A small bandwidth follows individual observations, and gives many false peaks.
+- A large bandwidth hides real features, and makes the peaks too low and wide.
+- The default in R is $0.9\min(\text{SD}, \text{IQR}/1.34)\,n^{-1/5}$, where SD is the standard deviation and IQR is the interquartile range [@Silverman1986].
+  This rule often gives too large a bandwidth when there are several peaks.
+- The method of @SheatherJones1991 is usually better, and is recommended in R's own documentation.
+
+Use the `bw` argument to change the bandwidth.
+
+```{r}
+#| label: bandwidth
+
+density(dist, 3)
+density(dist, 3, bw = "SJ")
+```
+
+An estimate from `density()` can also be made into a distribution, using `dist_density()`.
+All the properties of the result agree with the estimated density, whereas `dist_sample()` uses the density estimate only for `density()`, and for `hdr()` unless the data are stored as integers.
+
+```{r}
+#| label: kernel-distribution
+
+estimate <- density(eruptions, bw = "SJ")
+smooth <- dist_density(list(estimate$x), list(estimate$y))
+smooth
+hdr(smooth, 50)
+```
+
+The same function can be used for any density calculated at a grid of points, such as a [posterior density](estimation.qmd#bayesian).
+The density is assumed to be zero outside the grid, and is rescaled if its integral is not 1, with a warning if the difference is more than 1%.
+
+**Limits.** If the data have a lower limit, such as zero, the estimate gives some probability to values below the limit.
+One solution for positive data is to estimate the density of $\log X$, and then transform the result with `exp()`.
+
+## Quantiles and cumulative probabilities {#quantiles}
+
+Forecasts and expert opinions are often given as a few percentiles.
+For example, this distribution has a 10th percentile of 12, a median of 18 and a 90th percentile of 28.
+
+```{r}
+#| label: percentile
+
+forecast <- dist_percentile(
+  list(c(12, 15, 18, 22, 28)),
+  list(c(10, 25, 50, 75, 90))
+)
+quantile(forecast, c(0.4, 0.5, 0.95))
+cdf(forecast, c(5, 20))
+```
+
+The first argument contains the values, and the second contains the percentages.
+In `dist_quantile()`, the second argument, called `quantile`, contains probabilities.
+`dist_cdf()` takes the same arguments in the same order, and gives the same distribution.
+
+The cdf is a straight line between each pair of points, so between those points the distribution is [Uniform](uniform.qmd).
+Nothing is known about the tails, so quantiles and probabilities beyond the points are missing.
+If the smallest and largest possible values are known, include them with probabilities of 0 and 1.
+Otherwise, a named distribution can be fitted by [quantile matching](estimation.qmd#moments), and used for the tails.
+
+The different types of distribution calculate their properties in different ways.
+
+| Property | `dist_sample()` | `dist_quantile()`, `dist_cdf()` | `dist_density()` |
+| :---- | :------ | :-------- | :------ |
+| Cdf | Exact | Interpolated, missing beyond the points | Exact |
+| Quantiles | Interpolated | Interpolated, missing beyond the points | Exact |
+| Density | Kernel estimate | Kernel estimate from 1000 simulated values | Interpolated |
+| Mean | Exact | Approximate | Exact |
+| Variance | Divisor $n - 1$ | Not available | Exact |
+| Simulation | Exact | Only between the smallest and largest points | Exact |
+
+: How each property is calculated. For `dist_density()`, "exact" means exact for the interpolated density. {#tbl-methods}
+
+Three of the results for `dist_quantile()` and `dist_cdf()` need care.
+
+- **Mean.** This is found from a smooth curve through the points, not the straight lines, and the curve is extended to probabilities of 0 and 1.
+  The mean can be very inaccurate if the points do not cover nearly all of the distribution.
+- **Density.** The values change each time, because the simulated values are different.
+- **Simulated values.** With probabilities from 0.1 to 0.9, the lowest 10% and highest 10% of the distribution are never simulated.
+
+## Censored data {#kaplan-meier}
+
+Lifetimes are often [censored](estimation.qmd#censoring): the study ends, or a patient leaves, before the event of interest occurs.
+The empirical cdf is not then available, because the exact values of some observations are unknown.
+Leaving out the censored values, or treating them as events, would make lifetimes seem too short.
+
+Let $t_1 < t_2 < \cdots$ be the distinct times at which events were observed, with $d_j$ events at time $t_j$.
+Let $n_j$ be the number at risk, which means that neither an event nor censoring has occurred before $t_j$.
+The **Kaplan–Meier estimate** of the survival function, also called the product-limit estimate, is
+$$
+  \hat{S}(t) = \prod_{j:\, t_j \le t} \left( 1 - \frac{d_j}{n_j} \right).
+$$
+Each factor estimates the probability of surviving time $t_j$, given survival until then.
+A censored observation contributes to $n_j$ for as long as it was observed, and an observation censored at $t_j$ is counted in $n_j$.
+With no censoring, $\hat{S}(t) = 1 - \hat{F}(t)$.
+The estimate assumes that the censoring times give no information about the lifetimes.
+
+An approximate variance is given by **Greenwood's formula**,
+$$
+  \text{Var}\{\hat{S}(t)\} \approx \hat{S}(t)^2 \sum_{j:\, t_j \le t} \frac{d_j}{n_j(n_j - d_j)}.
+$$
+The English epidemiologist Major Greenwood (1880–1949) derived the formula in a report on the survival of cancer patients [@Greenwood1926].
+
+The Kaplan–Meier estimate is named after the Americans Edward Kaplan (1920–2006) and Paul Meier (1924–2011), who published it in a joint paper [@KaplanMeier1958].
+
+### Example: remission from leukaemia {#remission}
+
+The `gehan` data in the **MASS** package are from a clinical trial with 42 leukaemia patients who were in remission [@Gehan1965].
+The time until a relapse was recorded in weeks, for 21 patients treated with the drug 6-mercaptopurine (6-MP) and 21 controls.
+The patients were in matched pairs, but the pairs are ignored here.
+The remission of 12 treated patients had not ended when they were last observed.
+The **survival** package calculates the estimates.
+
+```{r}
+#| label: remission
+
+library(survival)
+
+km <- survfit(Surv(time, cens) ~ treat, data = MASS::gehan)
+km
+```
+
+@fig-remission shows the estimates, along with [Exponential distributions](exponential.qmd) fitted by maximum likelihood.
+With censored data, the estimated rate is the number of events divided by the total time observed.
+
+```{r}
+#| label: fig-remission
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.55
+#| fig-cap: "Kaplan–Meier estimates of the probability of still being in remission (steps), with a cross for each censored time, and the fitted Exponential survival functions (smooth curves)."
+#| fig-alt: >-
+#|   Two decreasing step functions that start at 1.
+#|   The function for the controls falls quickly, to about 0.4 at 8 weeks and 0 at 23 weeks.
+#|   The function for the 6-MP group falls slowly, to about 0.45 at 23 weeks, then is flat until 35 weeks, with crosses for the censored times.
+#|   The Exponential curves follow the steps in both groups.
+
+library(dplyr)
+library(ggplot2)
+
+groups <- c("6-MP", "control")
+steps <- tibble(
+  time = km$time,
+  survival = km$surv,
+  censored = km$n.censor > 0,
+  treat = rep(groups, km$strata)
+) |>
+  bind_rows(tibble(time = 0, survival = 1, censored = FALSE, treat = groups))
+exponential <- MASS::gehan |>
+  summarise(dist = dist_exponential(sum(cens) / sum(time)), .by = treat) |>
+  reframe(
+    time = seq(0, 35, by = 0.1),
+    survival = cdf(dist, time, tail = "upper")[[1]],
+    .by = treat
+  )
+ggplot(steps, aes(x = time, y = survival, colour = treat)) +
+  geom_line(data = exponential, linewidth = 0.5) +
+  geom_step(linewidth = 1) +
+  geom_point(data = filter(steps, censored), shape = 4, size = 2.5) +
+  scale_colour_manual(values = c("6-MP" = "#0072B2", control = "#E69F00")) +
+  labs(x = "Time (weeks)", y = "Survival S(t)", colour = "Treatment")
+```
+
+```{r}
+#| label: remission-numbers
+#| include: false
+
+treated <- summary(km["treat=6-MP"])
+stopifnot(
+  sum(MASS::gehan$cens[MASS::gehan$treat == "6-MP"] == 0) == 12,
+  treated$surv[treated$time == 22] > 0.5,
+  treated$surv[treated$time == 23] < 0.5
+)
+```
+
+Because the longest times in the 6-MP group are censored, the estimate never reaches zero, and nothing is known about the distribution beyond 35 weeks.
+The mean cannot be estimated without assuming a distribution, but the median is 23 weeks, the first time when the estimate is 0.5 or less.
+
+The estimate can be made into a distribution with `dist_cdf()`, using the times of the events.
+
+```{r}
+#| label: km-distribution
+
+treated <- summary(km["treat=6-MP"])
+remission <- dist_cdf(
+  list(c(0, treated$time)),
+  list(c(0, 1 - treated$surv))
+)
+quantile(remission, c(0.25, 0.5, 0.75))
+```
+
+The interpolation replaces the steps with straight lines, so the quantiles are smaller than those of the step function.
+The 0.75 quantile is missing, because the estimated cdf only reaches `{r} sprintf("%.2f", 1 - min(treated$surv))`.
+For the same reason, `mean(remission)` has no useful meaning.
+
+## Further reading {#further-reading}
+
+@Silverman1986 is a clear introduction to density estimation.
+@VenablesRipley2002 cover density estimation and survival analysis, with R code.

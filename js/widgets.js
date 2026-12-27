@@ -2436,6 +2436,66 @@ export function normalMixture({ Plot, Inputs }) {
   });
 }
 
+// ---- Kernel density estimates with different bandwidths ----
+
+// `x` has the observations, and `bandwidths` has named values for the buttons, one
+// of them called default
+export function kernelDensity({ Plot, Inputs }, { x, label, bandwidths, range }) {
+  const bandwidth = Inputs.range(range, {
+    value: bandwidths.default,
+    step: 0.005,
+    label: "Bandwidth h",
+  });
+  const buttons = Inputs.button(
+    Object.keys(bandwidths).map((name) => [
+      `${name[0].toUpperCase()}${name.slice(1)}`,
+      () => {
+        bandwidth.value = bandwidths[name];
+        bandwidth.dispatchEvent(new Event("input", { bubbles: true }));
+      },
+    ])
+  );
+  const margin = 0.2 * (Math.max(...x) - Math.min(...x));
+  const xlim = [Math.min(...x) - margin, Math.max(...x) + margin];
+
+  return figure([bandwidth, buttons], (plots, summary) => {
+    const h = bandwidth.value;
+    const estimate = curve(
+      (at) => x.reduce((sum, xi) => sum + dnorm((at - xi) / h), 0) / (x.length * h),
+      xlim
+    );
+    const peaks = estimate.filter(
+      (d, i) => i > 0 && i < POINTS && d.y > estimate[i - 1].y && d.y >= estimate[i + 1].y
+    ).length;
+    const { width, height } = plotSize(plots);
+    const top = 1.08 * Math.max(0.6, ...estimate.map((d) => d.y));
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Kernel density estimate",
+        ariaDescription: `Bandwidth ${h}, with ${x.length} observations marked on the axis`,
+        x: { domain: xlim, label },
+        y: { domain: [0, top], label: "Density" },
+        marks: [
+          line(Plot, estimate, colours.curve),
+          Plot.ruleX(x, {
+            y1: 0,
+            y2: 0.04 * top,
+            stroke: colours.event,
+            strokeOpacity: 0.4,
+          }),
+        ],
+      })
+    );
+    summary.replaceChildren(
+      item(lineKey(colours.curve), `Estimate, h = ${format(h)}`),
+      item(lineKey(colours.event), "Observations"),
+      item(`Number of peaks: ${peaks}`)
+    );
+  });
+}
+
 // ---- The density of a Dirichlet distribution with three parts, on a triangle ----
 
 export function dirichletDensity({ Plot, Inputs }) {

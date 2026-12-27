@@ -200,6 +200,7 @@ sqrt(dist_gamma(3, 1))
 
 Distributions are treated as *independent* when they are added or subtracted, or when a vector of distributions is added with `sum()`.
 Even `dist - dist` is the difference between two independent variables with the same distribution, not zero.
+The exception is two [samples](from-data.qmd#sample) from `dist_sample()`, whose values are paired.
 
 ```{r}
 #| label: sums
@@ -235,7 +236,7 @@ Other functions create a new distribution from existing ones, and most of the fu
 | `dist_inflated()`                        | Extra probability at one value                     | [Inflated](inflated.qmd)                   |
 | `dist_mixture()`                         | Weighted average of several distributions          | [Mixtures](mixtures.qmd)                   |
 | `dist_convolved()`                       | Sum of independent variables, as with `+`          | [Convolved](convolved.qmd)                 |
-| `dist_sample()`, `dist_quantile()`, `dist_density()`, `dist_cdf()` | Distribution given by data, quantiles, a density or a cdf | [From data](from-data.qmd) |
+| `dist_sample()`, `dist_quantile()`, `dist_percentile()`, `dist_density()`, `dist_cdf()` | Distribution given by data, quantiles, a density or a cdf | [From data](from-data.qmd) |
 
 : Functions that create a distribution from other distributions, or from data. {#tbl-building}
 
