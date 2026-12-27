@@ -13,7 +13,6 @@ Most of them describe one distribution each, with the same layout.
 ## Finding a distribution {#finding}
 
 The distributions are grouped in the sidebar by the values they can take, such as the real line or positive values.
-Faded names are chapters that haven't been written yet.
 The search box is at the top of the sidebar.
 On a phone, the sidebar opens from the button at the top left of the page, and the magnifying glass at the top right opens the search box.
 
