@@ -40,6 +40,11 @@ test_that("the conjugate priors for a probability are correct", {
   a3 <- a + 3
   b3 <- b + sum(x)
   check(a3, b3, dgeom, x, 0:5, \(y) beta(a3 + 1, b3 + y) / beta(a3, b3))
+  # Negative Binomial with size 4
+  a4 <- a + 3 * 4
+  check(a4, b3, \(x, p) dnbinom(x, 4, p), x, 0:5, \(y) {
+    choose(y + 3, y) * beta(a4 + 4, b3 + y) / beta(a4, b3)
+  })
 })
 
 test_that("the conjugate priors for a rate are correct", {
@@ -130,4 +135,42 @@ test_that("the size of a Negative Binomial has a finite estimate only if overdis
   over <- c(0, 1, 9, 2, 0)
   expect_gt(best(under), 11.9)
   expect_lt(best(over), 5)
+})
+
+test_that("quantiles give the parameters of a Cauchy distribution", {
+  X <- dist_cauchy(3, 2)
+  expect_equal(median(X), 3)
+  expect_equal((quantile(X, 0.75) - quantile(X, 0.25)) / 2, 2)
+})
+
+test_that("the error of the largest of n Uniform observations is approximately Exponential", {
+  n <- 1e4
+  x <- c(0.1, 1, 3)
+  # P(n(theta - max)/theta > x), where P(max <= m) = (m/theta)^n
+  expect_equal((1 - x / n)^n, 1 - pexp(x), tolerance = 1e-3)
+})
+
+test_that("the likelihood is unbounded for a Normal mixture and a three-parameter Weibull", {
+  x <- c(1.2, 2.5, 3.1, 4.8)
+  sd <- 10^-(2:6 * 10)
+  mixture <- purrr::map_dbl(
+    sd,
+    \(s) sum(log(0.5 * dnorm(x, x[1], s) + 0.5 * dnorm(x, 3, 1)))
+  )
+  expect_equal(diff(mixture), rep(10 * log(10), 4), tolerance = 1e-6)
+  weibull <- \(shape) {
+    purrr::map_dbl(
+      sd,
+      # The smallest observation is sd above the lower limit
+      \(s) sum(dweibull(c(s, x[-1] - x[1]), shape, 2, log = TRUE))
+    )
+  }
+  for (shape in c(0.2, 0.5, 0.9)) {
+    expect_equal(
+      diff(weibull(shape)),
+      rep((1 - shape) * 10 * log(10), 4),
+      tolerance = 1e-3
+    )
+  }
+  expect_true(all(diff(weibull(1.5)) < 0))
 })
