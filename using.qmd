@@ -21,6 +21,8 @@ Many distributions have several names.
 The search box looks through the text of every chapter, so it also finds other names.
 For example, a search for "Erlang" leads to the [Gamma distribution](gamma.qmd).
 If the name is unknown, the [distribution finder](finder.qmd) looks up distributions by their properties.
+The [relationship map](relationship-map.qmd) shows which distributions are related, and the [comparison tool](comparison.qmd) draws two of them together.
+The [property tables](property-tables.qmd) and [software names](software-names.qmd) list every distribution in the book.
 
 ## Layout of a chapter {#layout}
 

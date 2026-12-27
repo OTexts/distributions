@@ -10,27 +10,27 @@ import { themedPlot } from "./theme.js";
 
 const POINTS = 400;
 
-// ---- Helpers ----
+// ---- Helpers, some of which are also used in lookup.js ----
 
-function element(tag, className, ...children) {
+export function element(tag, className, ...children) {
   const node = document.createElement(tag);
   if (className) node.className = className;
   node.append(...children);
   return node;
 }
 
-const format = (x) =>
+export const format = (x) =>
   Number.isFinite(x)
     ? String(Math.abs(x) >= 1000 ? Math.round(x) : +x.toPrecision(3))
     : x > 0 ? "∞" : "–";
 
-const code = (spec, parameters) =>
+export const code = (spec, parameters) =>
   `${spec.constructor}(${spec.parameters
     .map((p) => `${p.name} = ${parameters[p.name]}`)
     .join(", ")})`;
 
 // The values which each type of parameter can take. Most must be positive
-const allowed = {
+export const allowed = {
   positive: (value) => value > 0,
   real: (value) => Number.isFinite(value),
   probability: (value) => value > 0 && value <= 1,
@@ -39,7 +39,7 @@ const allowed = {
 };
 
 // The slider has a limited range, but any allowed value can be typed in the box
-function parameterInputs(Inputs, spec) {
+export function parameterInputs(Inputs, spec) {
   const valid = ({ valueAsNumber: value }, p) =>
     allowed[p.type ?? "positive"](value) || value === p.range[0];
   const inputs = spec.parameters.map((p) => {
@@ -86,7 +86,7 @@ function fixableAxes(Inputs, current) {
 }
 
 // Redraw when an input changes, or when the width of the figure does
-function connect(root, inputs, draw) {
+export function connect(root, inputs, draw) {
   inputs.forEach((input) => input.addEventListener("input", draw));
   let width = 0;
   new ResizeObserver(([entry]) => {
@@ -98,12 +98,12 @@ function connect(root, inputs, draw) {
   return root;
 }
 
-function plotSize(plots) {
+export function plotSize(plots) {
   const width = plots.clientWidth || 700;
   return { width, height: Math.min(300, 0.6 * width) };
 }
 
-function curve(f, [lower, upper]) {
+export function curve(f, [lower, upper]) {
   return Array.from({ length: POINTS + 1 }, (_, i) => {
     // Start just above 0, where a density can be infinite
     const x = lower + (upper - lower) * Math.max(i / POINTS, 1e-4);
@@ -112,7 +112,7 @@ function curve(f, [lower, upper]) {
 }
 
 // The values of a mass function at the integers on an axis
-function mass(f, [lower, upper]) {
+export function mass(f, [lower, upper]) {
   const first = Math.ceil(lower);
   const count = Math.floor(upper) - first + 1;
   const step = Math.ceil(count / POINTS); // more spikes than this would overlap
@@ -127,13 +127,13 @@ const spikes = (Plot, values, stroke) => [
   Plot.dot(values, { x: "x", y: "y", fill: stroke, r: 3.5, clip: true }),
 ];
 
-function lineKey(colour) {
+export function lineKey(colour) {
   const key = element("span", "widget-key");
   key.style.borderTop = `3px solid ${colour}`;
   return key;
 }
 
-function dotKey(colour) {
+export function dotKey(colour) {
   const key = element("span", "widget-dot");
   key.style.background = colour;
   return key;

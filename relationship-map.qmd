@@ -1,3 +1,53 @@
 # Relationship map {#sec-relationship-map .unnumbered}
 
-To be completed.
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+source("R/finder.R")
+source("R/lookup.R")
+distributions <- book_distributions()
+ojs_define(spec = map_spec(distributions))
+```
+
+This map links the distributions in the book that are related to each other, through special cases, limits, transformations, sums, mixtures and so on.
+Clicking a line shows the relationship in words, and clicking a name opens the chapter.
+
+```{ojs}
+//| echo: false
+//| output: false
+
+import {relationshipMap} from "./js/lookup.js"
+```
+
+```{ojs}
+//| label: map
+//| echo: false
+
+relationshipMap({Inputs}, spec)
+```
+
+Choosing a distribution from the menu highlights the distributions related to it, and lists them below the map.
+With a keyboard, press Tab to reach the map, the arrow keys to move between the names, Enter to open a chapter, and Tab again for the list of related distributions.
+
+The position of a distribution has no meaning, except that related distributions tend to be close together.
+Some lines stand for several relationships.
+Relationships with distributions that are only mentioned in the book are not shown, but are listed under Related distributions in each chapter.
+The ideas behind them are in [Families and relationships](families.qmd).
+
+## Relationships in words {#words}
+
+The same relationships are listed here for each distribution, which is called $X$ (or $\boldsymbol{X}$ if it is multivariate).
+Any symbols that are not defined here are defined in its chapter.
+
+::: {.map-list}
+
+```{r}
+#| label: list
+#| echo: false
+
+map_list(distributions)
+```
+
+:::
