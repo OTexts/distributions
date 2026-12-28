@@ -535,10 +535,6 @@ section:has(> .front) > h1 {
     font-weight: 600;
   }
 
-  .front-find {
-    color: $front-ink;
-  }
-
   .btn:hover {
     border-color: $front-ink;
     background: $front-ink;

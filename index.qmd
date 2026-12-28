@@ -26,7 +26,7 @@ The Interactive Encyclopedia of Probability Distributions
 A reference for commonly used probability distributions, using the [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package for R.
 The encyclopedia will grow over time, starting with the distributions implemented in the package.
 
-[Start reading](`{r} first_chapter()`){.btn .front-start} [Find a distribution](finder.qmd){.btn .front-find}
+[Start reading](`{r} first_chapter()`){.btn .front-start}
 
 [Last updated `{r} format(Sys.Date(), "%-d %B %Y")`]{.front-updated}
 ::::
