@@ -7,6 +7,8 @@
 source("before-each-chapter.R")
 ```
 
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
 A **truncated distribution** is the conditional distribution of a variable, given that its value is between two limits.
 Truncated distributions arise when values outside the limits are impossible, or are never recorded.
 For example, an insurance company does not hear about losses smaller than the excess on a policy, and a survey of people leaving a shop does not include those who made no visit.
@@ -182,6 +184,19 @@ c(mean = mu, variance = sum((x - mu)^2 * prob))
 
 Numerical integration can also fail, usually when the density is concentrated in a small part of a wide interval, so check that the results are plausible.
 For a [mixed](describing.qmd#support) distribution, the integral leaves out any value with positive probability, so the mean and variance are wrong unless that value is 0.
+
+The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
+Some are used in this editable example.
+
+```{webr}
+#| echo: true
+dist <- dist_truncated(dist_normal(10, 2), lower = 9, upper = 14)
+mean(dist)
+variance(dist)
+cdf(dist, 10)
+quantile(dist, c(0.25, 0.5, 0.75))
+generate(dist, 5)
+```
 
 ## Simulation and extreme limits {#tails}
 
