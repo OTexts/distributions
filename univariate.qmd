@@ -346,10 +346,23 @@ $$
 With 3 subtracted, the value for a [Normal distribution](normal.qmd) is zero.
 Some authors and software use "kurtosis" for the value before 3 is subtracted.
 This book and the `kurtosis()` function in **distributional** always use the excess.
-The smallest possible value is $-2$, for a variable that takes two values with equal probability.
 
-Kurtosis is often wrongly described as a measure of how peaked a distribution is.
-Values within one standard deviation of the mean usually contribute very little to the kurtosis, which mostly reflects the tails [@Westfall2014].
+Let $Z = (X - \mu)/\sigma$.
+Then $\text{E}[Z^2] = 1$ and
+$$
+  \gamma_2 = \text{Var}(Z^2) - 2,
+$$
+so kurtosis measures the spread of $Z^2$ around 1, or equivalently the spread of $X$ around the two points $\mu \pm \sigma$ [@Moors1986].
+
+- **Low kurtosis** means that values many standard deviations from the mean are very rare or impossible.
+  A distribution with $\gamma_2 < 0$ is **platykurtic**, such as the [Uniform](uniform.qmd).
+  The smallest possible value is $-2$, when $X$ takes two values with equal probability, each one standard deviation from the mean.
+- **High kurtosis** means that some values are many standard deviations from the mean, even if they are rare.
+  A distribution with $\gamma_2 > 0$ is **leptokurtic**, such as the [Laplace](laplace.qmd).
+
+Kurtosis is mostly determined by the tails.
+Values more than two standard deviations from the mean contribute 55% of $\text{E}[Z^4]$ for a Normal distribution and 84% for a Laplace, while those within one standard deviation contribute less than 4% for either.
+Kurtosis is therefore not a measure of how peaked a distribution is, although it is often described that way [@Westfall2014].
 
 @fig-skewness-kurtosis compares distributions which differ in skewness and kurtosis, but not in mean or variance.
 

@@ -65,6 +65,21 @@ test_that("the examples of skewness and kurtosis are correct", {
   )
 })
 
+test_that("the contributions to the kurtosis are as stated", {
+  # E[|Z|^r] over values between `from` and `to` standard deviations from the mean
+  part <- \(f, r, from, to = Inf) 2 * quad(\(z) z^r * f(z), from, to)
+  laplace <- \(z) exp(-sqrt(2) * abs(z)) / sqrt(2)
+  expect_equal(round(part(dnorm, 4, 2) / 3, 2), 0.55)
+  expect_equal(round(part(laplace, 4, 2) / 6, 2), 0.84)
+  expect_lt(part(dnorm, 4, 0, 1) / 3, 0.04)
+  expect_lt(part(laplace, 4, 0, 1) / 6, 0.04)
+  # Var(Z^2) - 2 is the excess kurtosis
+  for (f in c(dnorm, laplace)) {
+    expect_equal(part(f, 2, 0), 1, tolerance = 1e-6)
+  }
+  expect_equal(2 * quad(\(z) (z^2 - 1)^2 * laplace(z), 0, Inf) - 2, 3, tolerance = 1e-6)
+})
+
 test_that("moments and cumulants are derivatives of the generating functions", {
   mgf <- \(t) (1 - t)^-3
   cf <- \(t) mgf(1i * t)
