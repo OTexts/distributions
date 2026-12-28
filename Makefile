@@ -76,7 +76,7 @@ $(call mention,planned-chapters): data/planned-chapters.txt
 # ---- The book ----
 
 SOURCES := $(CHAPTERS) $(DATA) $(wildcard *.R *.lua R/*.R js/* figs/* data/*.*) book.scss \
-  _quarto.yml references.bib references.csl rproj.lock .htaccess $(shell find _extensions -type f)
+  _quarto.yml references.bib rproj.lock .htaccess $(shell find _extensions -type f)
 
 # Quarto keeps the results of the R code in _freeze, and runs a chapter's code again only if
 # its .qmd file has changed. It doesn't notice changes to the other files that the code uses,
