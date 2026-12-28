@@ -121,3 +121,28 @@ test_that("the page has what the live R cell needs", {
     chapter
   )
 })
+
+test_that("intervals and regions of discrete distributions have at least the size requested", {
+  x <- 0:200
+  dists <- c(
+    dist_poisson(c(0.3, 4)),
+    dist_binomial(10, 0.3),
+    dist_geometric(0.2),
+    dist_negative_binomial(3, 0.4)
+  )
+  for (i in seq_along(dists)) {
+    f <- density(dists[i], x)[[1]]
+    for (size in c(50, 80, 95)) {
+      interval <- hilo(dists[i], size)
+      expect_gte(sum(f[x >= interval$lower & x <= interval$upper]), size / 100)
+      expect_lte(sum(f[x < interval$lower]), (1 - size / 100) / 2)
+      expect_lte(sum(f[x > interval$upper]), (1 - size / 100) / 2)
+      # These distributions have one peak, so the region is unbroken
+      region <- unlist(hdr(dists[i], size))
+      inside <- x >= region[["lower"]] & x <= region[["upper"]]
+      expect_gte(sum(f[inside]), size / 100)
+      # Without the least likely value, the probability is too small
+      expect_lt(sum(f[inside]) - min(f[inside]), size / 100)
+    }
+  }
+})

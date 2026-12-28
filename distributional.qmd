@@ -155,7 +155,8 @@ hdr(dist, 80)
 hilo(dist, 80)$lower
 ```
 
-For a discrete distribution, the probability of the interval is usually larger than the size requested.
+For a discrete distribution, there is usually no region with exactly the probability requested, so `hilo()` and `hdr()` both give a region with at least that probability.
+An 80% interval from `hilo()` leaves out a probability of at most 10% in each tail, and an 80% region from `hdr()` satisfies the inequality in the [definition](univariate.qmd#hdr).
 
 ### Simulation {#simulation}
 
@@ -186,7 +187,8 @@ The package has no function for fitting a distribution to data, but `log_likelih
 
 ## Arithmetic and comparisons {#arithmetic}
 
-Arithmetic applies to the random variables, not to their densities.
+Arithmetic applies to the random variables that the distributions describe.
+For example, adding two distributions gives the distribution of the sum of two variables, not a [mixture](mixtures.qmd) of the two distributions.
 Adding a constant to a distribution, or multiplying by one, gives the distribution of the shifted or rescaled variable.
 Functions such as `exp()`, `log()` and `sqrt()` give the distribution of the transformed variable.
 The result is a named distribution in a few cases, mainly for Normal and [Lognormal](lognormal.qmd) distributions, and otherwise a [transformed distribution](transformed.qmd), printed as `t()`.
@@ -379,4 +381,4 @@ dist + 1
 mean(dist > 5)
 ```
 
-The [help pages](https://pkg.mitchelloharawild.com/distributional/dev/reference/) describe every argument, and [Function index](function-index.qmd) links each function to the chapter where it is explained.
+The [help pages](https://pkg.mitchelloharawild.com/distributional/dev/reference/) describe every argument, and the [Function index](function-index.qmd) links each function to the chapter where it is explained.
