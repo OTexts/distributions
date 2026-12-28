@@ -20,6 +20,7 @@ book:
       chapters:
         - using.qmd
         - univariate.qmd
+        - multivariate.qmd
         - distributional.qmd
         - families.qmd
         - estimation.qmd
@@ -66,7 +67,6 @@ book:
         - poisson-inverse-gaussian.qmd
     - part: "Multivariate continuous"
       chapters:
-        - multivariate.qmd
         - multivariate-normal.qmd
         - multivariate-t.qmd
         - dirichlet.qmd
