@@ -13,6 +13,7 @@ book:
     affiliation: "Monash University, Australia"
     url: "https://robjhyndman.com"
   site-url: "https://OTexts.com/distributions"
+  bread-crumbs: false # the sidebar shows the same thing
   chapters:
     - index.qmd
     - part: "Introduction"

@@ -62,6 +62,16 @@ nav[role="doc-toc"] .nav-link,
   color: $theme-text !important;
 }
 
+// Without breadcrumbs, Quarto moves the title into the top bar on phones. Keep it on the
+// page instead
+.quarto-secondary-nav-title {
+  display: none;
+}
+
+#title-block-header h1.title {
+  display: block !important;
+}
+
 // Warning shown when JavaScript is off (js/no-javascript.html)
 .no-javascript {
   position: sticky;
