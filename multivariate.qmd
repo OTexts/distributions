@@ -12,7 +12,8 @@ Properties of a single variable are defined in [Univariate distributions](univar
 
 ## Joint distributions {#joint}
 
-Let $\boldsymbol{X} = (X_1,\dots,X_k)^\top$ be a vector of $k$ random variables, measured on the same item or at the same time.
+Let $\boldsymbol{X} = (X_1,\dots,X_k)^\top$ be a **random vector**, whose elements are $k$ random variables.
+The elements can be any variables that are considered together, such as the height and weight of a person, or the maximum temperatures in several cities.
 Vectors and matrices are written in bold.
 The **joint distribution** describes the probabilities of all possible combinations of values.
 
@@ -25,6 +26,11 @@ $$
   \text{P}(\boldsymbol{X} \in A) = \int_A f(\boldsymbol{x})\,d\boldsymbol{x}.
 $$
 If the variables are discrete, the joint mass function is $f(\boldsymbol{x}) = \text{P}(X_1 = x_1,\dots,X_k = x_k)$, and the integral is replaced with a sum.
+If there is a joint density, it can usually be found by differentiating the joint cdf with respect to each variable in turn:
+$$
+  f(\boldsymbol{x})
+  = \frac{\partial^k F(\boldsymbol{x})}{\partial x_1 \cdots \partial x_k}.
+$$
 Continuous variables do not always have a joint density: if $X$ is continuous and $Y = X$, all the probability is on a line.
 
 The density of two variables is usually drawn with contours.
@@ -39,6 +45,62 @@ $$
   f_X(x) = \int_{-\infty}^\infty f(x, y)\,dy.
 $$
 The joint distribution determines the marginal distributions, but the marginal distributions do not determine the joint distribution.
+A combination of values can be very unlikely even if each value is common in its marginal distribution, such as the height of an adult with the weight of a young child, in a population that includes both.
+
+## Quantiles and highest density regions {#quantiles}
+
+Vectors have no natural order, so there is no single definition of a multivariate quantile [@Serfling2002].
+Three choices are described here.
+
+**Marginal quantiles** are the $p$ quantiles of each variable separately.
+If the variables are continuous, the probability that they are all less than their marginal $p$ quantiles is at most $p$, and is only $p^k$ if they are independent.
+
+The **equicoordinate quantile** is the single value $q$ for which
+$$
+  \text{P}(X_1 \le q,\dots,X_k \le q) = p.
+$$
+This is the $p$ quantile of the largest of the variables, so is only useful when all the variables are on the same scale.
+Equicoordinate quantiles are used to find critical values when several hypotheses are tested together.
+
+**Highest density regions** contain a given probability, and the boundary has the role of a quantile.
+These regions are defined in the same way as for one variable, and can also be in several separate parts.
+The density value of the contour that encloses probability $1 - \alpha$ is the $\alpha$ quantile of the univariate random variable $f(\boldsymbol{X})$, so this density value can be estimated by simulating values of $\boldsymbol{X}$ [@Hyndman1996].
+@fig-mixture-hdr shows an example using a [mixture](mixtures.qmd) of two bivariate Normal distributions.
+The 50% region is in two parts, one around each mode, while the 90% and 99% regions are unbroken.
+
+```{r}
+#| label: fig-mixture-hdr
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.65
+#| fig-cap: >-
+#|   Highest density regions of an equal mixture of two bivariate Normal distributions, with contours enclosing 50%, 90% and 99% of the probability.
+#| fig-alt: >-
+#|   Contours of a density with two peaks.
+#|   The 50% contour is in two separate parts: an ellipse sloping upwards around (0, 0), and a rounder shape around (4, 1).
+#|   The 90% and 99% contours are each a single curve surrounding both peaks.
+
+library(ggplot2)
+
+mixture <- dist_mixture(
+  dist_multivariate_normal(list(c(0, 0)), list(rbind(c(1, 0.5), c(0.5, 1)))),
+  dist_multivariate_normal(list(c(4, 1)), list(diag(2))),
+  weights = c(0.5, 0.5)
+)
+grid <- expand.grid(x = seq(-4, 8, by = 0.05), y = seq(-4, 5, by = 0.05))
+grid$density <- density(mixture, as.matrix(grid))[[1]]
+# The density on each contour is a quantile of the density at simulated values
+simulated <- generate(mixture, 10000)[[1]]
+levels <- quantile(density(mixture, simulated)[[1]], 1 - c(0.5, 0.9, 0.99))
+ggplot(grid, aes(x, y)) +
+  geom_contour(
+    aes(z = density),
+    breaks = levels,
+    colour = "#0072B2",
+    linewidth = 0.8
+  ) +
+  coord_equal()
+```
 
 ## Conditional distributions {#conditional}
 
@@ -254,7 +316,6 @@ Setting some elements of $\boldsymbol{s}$ to one gives the function for the marg
 ## Multivariate versions of a distribution {#versions}
 
 Many joint distributions have the same marginal distributions, so there is usually more than one multivariate version of a univariate distribution.
-The [Multivariate Normal](multivariate-normal.qmd) is an exception, because one version is used almost everywhere.
 
 A multivariate [Poisson distribution](poisson.qmd), for example, can mean any of the following [@Inouye2017].
 
@@ -268,6 +329,8 @@ A multivariate [Poisson distribution](poisson.qmd), for example, can mean any of
 - **Copulas.** Any marginal distributions can be combined with a [copula](copulas.qmd), which is a joint distribution of [Uniform](uniform.qmd) variables on $(0, 1)$ that describes the dependence.
 
 The name alone does not say which version is meant.
+
+An exception is the [Multivariate Normal](multivariate-normal.qmd) distribution, which always refers to the same distribution, even though other joint distributions can have Normal marginal distributions, such as the one on the right of @fig-uncorrelated.
 
 ## Using distributional {#using}
 
@@ -298,6 +361,20 @@ density(dist, cbind(1, 2))
 cdf(dist, rbind(c(1, 2), c(3, 3)))
 generate(dist, 3)
 ```
+
+`quantile()` returns [marginal or equicoordinate quantiles](#quantiles), with one row for each probability.
+The Multivariate Normal and Multivariate *t* have both types, chosen with the argument `kind`.
+The default is `"marginal"` for the Multivariate Normal, but `"equicoordinate"` for the Multivariate *t*, which has [errors in some cases](multivariate-t.qmd#cdf-problems).
+The equicoordinate quantile is repeated in every column.
+
+```{r}
+#| label: quantiles
+
+quantile(dist, c(0.5, 0.9), kind = "marginal")
+quantile(dist, c(0.5, 0.9), kind = "equicoordinate")
+```
+
+The Dirichlet and Multinomial have only marginal quantiles, and ignore `kind`.
 
 `variance()` returns only the variances, while `covariance()` returns the whole matrix.
 

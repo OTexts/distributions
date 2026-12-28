@@ -248,3 +248,66 @@ test_that("derivatives of the joint generating functions give moments and margin
   G <- sum(apply(x, 1, dmultinom, prob = p) * 0.7^x[, 1])
   expect_equal(G, sum(dbinom(0:4, 4, 0.5) * 0.7^(0:4)))
 })
+
+test_that("the joint density is the mixed derivative of the joint cdf", {
+  dist <- dist_multivariate_normal(list(c(1, 2)), list(rbind(c(4, 2), c(2, 3))))
+  F <- \(x, y) cdf(dist, cbind(x, y))[[1]]
+  h <- 0.05
+  mixed <- F(2 + h, 1 + h) - F(2 + h, 1 - h) - F(2 - h, 1 + h) + F(2 - h, 1 - h)
+  expect_equal(mixed / (4 * h^2), dens1(dist, cbind(2, 1)), tolerance = 1e-3)
+})
+
+test_that("the threshold of a highest density region is a quantile of f(X)", {
+  # The density on the contour of a bivariate Normal which encloses 1 - alpha
+  # of the probability is alpha times the density at the mean
+  dist <- dist_multivariate_normal(list(c(1, 2)), list(rbind(c(4, 2), c(2, 3))))
+  withr::local_seed(1)
+  f <- dens1(dist, generate(dist, 1e5)[[1]])
+  alpha <- c(0.5, 0.1, 0.01)
+  peak <- dens1(dist, cbind(1, 2))
+  expect_equal(unname(quantile(f, alpha)) / peak, alpha, tolerance = 0.03)
+})
+
+test_that("quantiles of multivariate distributions are as described", {
+  mu <- list(c(1, 2))
+  sigma <- list(rbind(c(4, 2), c(2, 3)))
+  normal <- dist_multivariate_normal(mu, sigma)
+  # The default quantiles of the Multivariate t are wrong unless the means are zero
+  t <- dist_multivariate_t(5, list(c(0, 0)), sigma)
+  q <- \(dist, ...) unname(quantile(dist, 0.9, ...))
+  expect_equal(c(q(normal, kind = "marginal")), qnorm(0.9, mu[[1]], sqrt(c(4, 3))))
+  # The defaults differ
+  expect_equal(q(normal), q(normal, kind = "marginal"))
+  expect_equal(q(t), q(t, kind = "equicoordinate"), tolerance = 1e-3)
+  expect_gt(max(abs(q(t) - q(t, kind = "marginal"))), 0.1)
+  for (dist in list(normal, t)) {
+    same <- c(q(dist, kind = "equicoordinate"))
+    expect_equal(same[1], same[2])
+    expect_equal(c(cdf(dist, rbind(same))), 0.9, tolerance = 1e-3)
+    # The probability below all the marginal quantiles is less than p
+    expect_lt(c(cdf(dist, rbind(c(q(dist, kind = "marginal"))))), 0.9)
+  }
+  for (dist in list(
+    dist_multinomial(4, list(c(0.5, 0.3, 0.2))),
+    dist_dirichlet(list(1:3))
+  )) {
+    expect_equal(q(dist, kind = "equicoordinate"), q(dist))
+  }
+})
+
+test_that("only the 50% region of the mixture is in two parts", {
+  mixture <- dist_mixture(
+    dist_multivariate_normal(list(c(0, 0)), list(rbind(c(1, 0.5), c(0.5, 1)))),
+    dist_multivariate_normal(list(c(4, 1)), list(diag(2))),
+    weights = c(0.5, 0.5)
+  )
+  x <- seq(-4, 8, by = 0.1)
+  y <- seq(-4, 5, by = 0.1)
+  f <- dens1(mixture, as.matrix(expand.grid(x, y)))
+  ordered <- sort(f, decreasing = TRUE)
+  parts <- sapply(c(0.5, 0.9, 0.99), \(p) {
+    level <- ordered[which(cumsum(ordered) * 0.01 >= p)[1]]
+    length(contourLines(x, y, matrix(f, length(x)), levels = level))
+  })
+  expect_equal(parts, c(2, 1, 1))
+})
