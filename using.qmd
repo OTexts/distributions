@@ -1,6 +1,6 @@
 # Using this book {#sec-using .unnumbered}
 
-This is a reference book, so the chapters can be read in any order.
+This is a reference book, so the chapters can largely be read in any order, although some of the introduction chapters are needed to understand the later chapters.
 
 ## Finding a distribution {#finding}
 

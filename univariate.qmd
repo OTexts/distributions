@@ -8,7 +8,7 @@ source("before-each-chapter.R")
 ```
 
 This chapter defines the key properties of each distribution, along with the terms used to describe distributions throughout the book.
-It covers distributions of a single variable; joint distributions, covariance and correlation are in [Multivariate distributions](multivariate.qmd).
+It covers univariate distributions (i.e., of a single variable); joint distributions, covariance and correlation are in [Multivariate distributions](multivariate.qmd).
 
 ## Random variables and support {#support}
 
@@ -292,8 +292,8 @@ There are exceptions: a [Weibull distribution](weibull.qmd) with shape 3.5 has a
 The **variance** is the mean squared distance from the mean, and the **standard deviation** $\sigma$ is its square root:
 $$
   \begin{aligned}
-    \sigma^2 = \text{Var}(X) & = \text{E}[(X - \mu)^2] \\
-                              & = \text{E}[X^2] - \mu^2.
+    \sigma^2 = \text{Var}(X) & = \text{E}[(X - \mu)^2]  \\
+                             & = \text{E}[X^2] - \mu^2.
   \end{aligned}
 $$
 The standard deviation has the same units as $X$.
@@ -321,7 +321,7 @@ $$
 If $g$ is smooth and most values of $X$ are close to $\mu$, then
 $$
   \begin{aligned}
-    \text{E}[g(X)]            & \approx g(\mu) + \tfrac12 g''(\mu)\,\sigma^2, \\
+    \text{E}[g(X)]     & \approx g(\mu) + \tfrac12 g''(\mu)\,\sigma^2, \\
     \text{Var}\{g(X)\} & \approx g'(\mu)^2\sigma^2.
   \end{aligned}
 $$
