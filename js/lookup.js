@@ -570,6 +570,7 @@ export function relationshipMap({ Inputs }, { nodes, edges, groups, types }) {
 
   let chosen = null; // the distribution in the menu
   let edge = null; // the relationship which is shown in words
+  let nearby = []; // the lines where the map was clicked, which can be on top of each other
   let pointed = null; // the node or edge under the pointer
   let current = nodes[0].id; // the node which the Tab key goes to
   let boxes = new Map();
@@ -611,37 +612,46 @@ export function relationshipMap({ Inputs }, { nodes, edges, groups, types }) {
     });
   }
 
+  // Buttons to choose which relationship is shown
+  function edgeButtons(choices, name) {
+    const buttons = choices.map((e) => {
+      const button = element("button", "", name(e));
+      button.type = "button";
+      button.setAttribute("aria-pressed", e === edge);
+      button.addEventListener("click", () => {
+        const position = [...button.parentNode.children].indexOf(button);
+        edge = e;
+        update();
+        // The buttons have been replaced
+        panel.querySelectorAll("button")[position]?.focus({ preventScroll: true });
+      });
+      return button;
+    });
+    return element("div", "map-buttons", ...buttons);
+  }
+
   function describe() {
     const parts = [];
+    const names = (e) => [e.a, e.b].map((id) => byId.get(id).name);
     if (chosen) {
       const link = element("a", "", byId.get(chosen).name);
       link.href = byId.get(chosen).href;
-      const buttons = usable()
+      const related = usable()
         .filter((e) => e.a === chosen || e.b === chosen)
-        .sort((e, f) => byId.get(other(e, chosen)).name.localeCompare(byId.get(other(f, chosen)).name))
-        .map((e) => {
-          const button = element("button", "", byId.get(other(e, chosen)).name);
-          button.type = "button";
-          button.setAttribute("aria-pressed", e === edge);
-          button.addEventListener("click", () => {
-            const position = [...button.parentNode.children].indexOf(button);
-            edge = e;
-            update();
-            // The buttons have been replaced
-            panel.querySelectorAll("button")[position]?.focus({ preventScroll: true });
-          });
-          return button;
-        });
+        .sort((e, f) => byId.get(other(e, chosen)).name.localeCompare(byId.get(other(f, chosen)).name));
       parts.push(
-        element("p", "map-heading", link, buttons.length > 0 ? " is related to" : " has no relationships of this type"),
-        element("div", "map-buttons", ...buttons)
+        element("p", "map-heading", link, related.length > 0 ? " is related to" : " has no relationships of this type"),
+        edgeButtons(related, (e) => byId.get(other(e, chosen)).name)
       );
+    } else if (nearby.length > 1) {
+      parts.push(
+        element("p", "map-heading", "Lines close to this point"),
+        edgeButtons(nearby, (e) => names(e).join(" \u2013 "))
+      );
+    } else if (edge) {
+      parts.push(element("p", "map-heading", names(edge).join(" and ")));
     }
     if (edge) {
-      if (!chosen) {
-        const names = [edge.a, edge.b].map((id) => byId.get(id).name);
-        parts.push(element("p", "map-heading", names.join(" and ")));
-      }
       const [from, to] = chosen ? [chosen, other(edge, chosen)] : [edge.a, edge.b];
       parts.push(element("div", "map-rows", ...copyRows(from, to), ...copyRows(to, from)));
     }
@@ -661,6 +671,7 @@ export function relationshipMap({ Inputs }, { nodes, edges, groups, types }) {
     if (edge && (!usable().includes(edge) || (chosen && edge.a !== chosen && edge.b !== chosen))) {
       edge = null;
     }
+    nearby = nearby.includes(edge) ? nearby.filter((e) => usable().includes(e)) : [];
     highlight();
     describe();
   }
@@ -717,21 +728,23 @@ export function relationshipMap({ Inputs }, { nodes, edges, groups, types }) {
       names
     );
 
-    // The closest line to the pointer, which is easier than hitting a thin line
+    // The lines close to the pointer, which is easier than hitting a thin line. The closest
+    // is first, followed by any that are almost as close
     const closest = (event, reach) => {
-      if (event.target.closest("a")) return null;
+      if (event.target.closest("a")) return [];
       const { left, top } = root.getBoundingClientRect();
       const point = [event.clientX - left, event.clientY - top];
       const distances = usable()
         .filter((e) => !chosen || e.a === chosen || e.b === chosen)
-        .map((e) => [distanceToEdge(point, boxes.get(e.a), boxes.get(e.b)), e]);
-      const best = distances.reduce((a, b) => (b[0] < a[0] ? b : a), [reach, null]);
-      return best[1];
+        .map((e) => [distanceToEdge(point, boxes.get(e.a), boxes.get(e.b)), e])
+        .filter(([d]) => d < reach)
+        .sort((a, b) => a[0] - b[0]);
+      return distances.filter(([d]) => d < distances[0][0] + 5).map(([, e]) => e);
     };
     root.addEventListener("pointermove", (event) => {
       if (event.pointerType === "touch") return;
       const link = event.target.closest("a");
-      const next = link ? [...drawn.nodes].find(([, node]) => node === link)[0] : closest(event, 8);
+      const next = link ? [...drawn.nodes].find(([, node]) => node === link)[0] : closest(event, 8)[0] ?? null;
       root.style.cursor = next ? "pointer" : "";
       if (next !== pointed) {
         pointed = next;
@@ -744,7 +757,8 @@ export function relationshipMap({ Inputs }, { nodes, edges, groups, types }) {
     });
     root.addEventListener("click", (event) => {
       if (event.target.closest("a")) return; // opens the chapter
-      edge = closest(event, 20);
+      nearby = closest(event, 20);
+      edge = nearby[0] ?? null;
       if (!edge) menu.value = chosen = null; // a click on the background
       update();
     });

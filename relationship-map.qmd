@@ -13,6 +13,7 @@ ojs_define(spec = map_spec(distributions))
 
 This map links the distributions in the book that are related to each other, through special cases, limits, transformations, sums, mixtures and so on.
 Clicking a line shows the relationship in words, and clicking a name opens the chapter.
+Where several lines are close together, buttons below the map give a choice between the relationships.
 
 ```{ojs}
 //| echo: false
