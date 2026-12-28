@@ -49,7 +49,7 @@ $(TESTS): .tests/%: tests/test-%.R $$(wildcard $$*.qmd data/distributions/$$*.ym
 	@mv $@.started $@
 
 # Tests that read all the chapters, which are quick
-$(addprefix .tests/,chapters colours function-index links live navigation notation \
+$(addprefix .tests/,chapters colours front-page function-index links live navigation notation \
   software-names special-functions): $(CHAPTERS) $(NAMES)
 
 # Tests that use the data for all the distributions
@@ -61,6 +61,7 @@ $(call mention,distributions\.js|evaluate_js|evaluate\.mjs): js/distributions.js
 $(call mention,widgets\.js): js/widgets.js
 $(call mention,colours\.js): js/colours.js
 $(call mention,R/finder\.R): R/finder.R data/finder.yml _quarto.yml
+$(call mention,R/front-page\.R): R/front-page.R
 $(call mention,R/lookup\.R): R/lookup.R data/software.yml
 $(call mention,R/navigation\.R): R/navigation.R
 $(call mention,planned-chapters): data/planned-chapters.txt

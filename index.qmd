@@ -1,5 +1,5 @@
 ---
-date-modified: today
+page-layout: full
 ---
 
 # Home {.unnumbered .unlisted}
@@ -8,15 +8,47 @@ date-modified: today
 #| label: setup
 #| include: false
 
+source("before-each-chapter.R")
 source("R/navigation.R")
+source("R/front-page.R")
 ```
 
-::: {.otexts-cover}
-[In development · Free to read online]{.eyebrow}
+::::: {.front}
+:::: {.front-text}
+[In development · Free to read online]{.front-eyebrow}
 
-A reference for commonly-used probability distributions, using the [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package for R.
+::: {.front-title aria-hidden="true"}
+The Interactive Encyclopedia of Probability Distributions
+:::
 
-The encyclopedia will grow over time, starting with the distributions implemented in the [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package for R.
+[Rob J Hyndman](https://robjhyndman.com){.front-author}
 
-[Start reading](`{r} first_chapter()`){.btn .btn-primary}
+A reference for commonly used probability distributions, using the [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package for R.
+The encyclopedia will grow over time, starting with the distributions implemented in the package.
+
+[Start reading](`{r} first_chapter()`){.btn .front-start} [Find a distribution](finder.qmd){.btn .front-find}
+
+[Last updated `{r} format(Sys.Date(), "%-d %B %Y")`]{.front-updated}
+::::
+
+```{r}
+#| label: art
+#| echo: false
+
+front_page_art()
+```
+:::::
+
+::: {.front-tools}
+[**Distribution finder**\
+Search by name, support, shape and use](finder.qmd)
+
+[**Relationship map**\
+See how the distributions are connected](relationship-map.qmd)
+
+[**Choosing and checking**\
+Choose a distribution for data, and check the fit](choosing.qmd)
+
+[**The distributional package**\
+Work with distributions in R](distributional.qmd)
 :::
