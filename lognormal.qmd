@@ -246,7 +246,7 @@ Intervals about the median are formed by multiplying and dividing.
 The interval from $e^\mu/\sigma_g$ to $e^\mu\sigma_g$, where $\sigma_g = e^\sigma$, has probability 0.68, and the interval from $e^\mu/\sigma_g^2$ to $e^\mu\sigma_g^2$ has probability 0.95 [@Limpert2001].
 
 **Generating functions.** All the moments are finite, because $\text{E}[X^r] = \text{E}[e^{r\log X}]$ is the moment generating function of a Normal variable, evaluated at $r$.
-But the [moment generating function](describing.qmd#generating-functions) of $X$ is infinite for every $t > 0$.
+But the [moment generating function](univariate.qmd#generating-functions) of $X$ is infinite for every $t > 0$.
 In terms of $z = (\log x - \mu)/\sigma$,
 $$
   M(t) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^\infty e^{t\exp(\mu + \sigma z) - z^2/2} \,dz,
@@ -302,7 +302,7 @@ where $Z \sim \text{N}(0, 1)$, because $r$ is an integer and the sine function h
 This is zero, because the sine is an odd function and $Z$ is symmetric about zero.
 :::
 
-**Tails.** The right tail is [heavy](describing.qmd#tails), but lighter than any power law.
+**Tails.** The right tail is [heavy](univariate.qmd#tails), but lighter than any power law.
 On logarithmic axes, a power-law density is a straight line, while the Lognormal density is a parabola.
 When $\sigma$ is large, the parabola is so wide that the upper tail can look like a straight line, and is hard to distinguish from a [Pareto](pareto.qmd) tail.
 
@@ -320,7 +320,7 @@ The Lognormal distribution is infinitely divisible [@Thorin1977].
 
 **Maximum entropy.** Of all distributions on the positive real line with the same mean and variance of $\log X$, the Lognormal has the largest entropy.
 
-**Hazard.** If $X$ is a lifetime, the [hazard](describing.qmd#hazard) starts at zero, rises to a peak, then decreases towards zero.
+**Hazard.** If $X$ is a lifetime, the [hazard](univariate.qmd#hazard) starts at zero, rises to a peak, then decreases towards zero.
 
 ## Related distributions
 

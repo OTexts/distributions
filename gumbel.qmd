@@ -199,7 +199,7 @@ This is exact for $x > 0$, and the probability $e^{-\lambda}$ below zero is the 
 
 ## Properties
 
-**Tails.** The [right tail](describing.qmd#tails) is like that of an Exponential distribution, with $\text{P}(X > x) \approx e^{-(x - \mu)/\sigma}$ for large $x$.
+**Tails.** The [right tail](univariate.qmd#tails) is like that of an Exponential distribution, with $\text{P}(X > x) \approx e^{-(x - \mu)/\sigma}$ for large $x$.
 The left tail decreases much faster, because of the exponential inside an exponential.
 Only 0.06% of values are more than $2\sigma$ below $\mu$, but 12.7% are more than $2\sigma$ above.
 

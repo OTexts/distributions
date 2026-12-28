@@ -196,7 +196,7 @@ Among distributions on the integers $0, 1, 2, \dots$, only the [Geometric distri
 
 ## Properties
 
-**Constant hazard.** The [hazard function](describing.qmd#hazard) is equal to $\beta$ at all ages, so lack of memory and a constant failure rate are the same property.
+**Constant hazard.** The [hazard function](univariate.qmd#hazard) is equal to $\beta$ at all ages, so lack of memory and a constant failure rate are the same property.
 The distribution does not suit items that wear out, or that are more likely to fail when new.
 The [Weibull](weibull.qmd) and [Gamma](gamma.qmd) distributions allow the hazard to increase or decrease.
 

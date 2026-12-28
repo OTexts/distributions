@@ -27,7 +27,7 @@ It is also called the Multivariate Beta distribution, although other distributio
 
 Three proportions that add to 1 can be plotted as a point in a triangle, called a ternary diagram.
 Each proportion is 1 at one corner and 0 on the opposite side.
-@fig-dirichlet-density shows the [highest density regions](describing.qmd#hdr) of the distribution in this triangle.
+@fig-dirichlet-density shows the [highest density regions](univariate.qmd#hdr) of the distribution in this triangle.
 
 ```{r}
 #| label: density-code

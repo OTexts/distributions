@@ -41,7 +41,7 @@ The method of moments chooses the parameters so that the moments of the distribu
 For one parameter, the mean is usually matched to the sample mean $\bar{x}$.
 For two parameters, the variance is also matched to the sample variance $s^2$.
 The sample mean and variance are unbiased for any distribution with a finite variance $\sigma^2$.
-The variance of $\bar{x}$ is $\sigma^2/n$, and the variance of $s^2$ is $\sigma^4\{2/(n - 1) + \gamma_2/n\}$ if the [excess kurtosis](describing.qmd#skewness-kurtosis) $\gamma_2$ is finite.
+The variance of $\bar{x}$ is $\sigma^2/n$, and the variance of $s^2$ is $\sigma^4\{2/(n - 1) + \gamma_2/n\}$ if the [excess kurtosis](univariate.qmd#skewness-kurtosis) $\gamma_2$ is finite.
 Karl Pearson (1857–1936), an English statistician, introduced the method in 1894 to fit a mixture of two [Normal distributions](normal.qmd) [@Pearson1894].
 
 The estimators are often simple formulas, and make good starting values for other methods, but have some disadvantages.

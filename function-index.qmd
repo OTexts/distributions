@@ -61,24 +61,24 @@ All of these functions except `has_symmetry()` and `variates()` are introduced i
 
 | Function                               | Explained in                                                                                       |
 | :------------------------------------- | :------------------------------------------------------------------------------------------------- |
-| `cdf(dist, q, tail, log)`              | [Distribution function](describing.qmd#cdf), [Values and distributions](distributional.qmd#values) |
+| `cdf(dist, q, tail, log)`              | [Distribution function](univariate.qmd#cdf), [Values and distributions](distributional.qmd#values) |
 | `covariance(dist)`                     | [Mean, covariance and correlation](multivariate.qmd#covariance)                                    |
-| `density(dist, at, log)`               | [Density and mass functions](describing.qmd#density), [Values and distributions](distributional.qmd#values) |
+| `density(dist, at, log)`               | [Density and mass functions](univariate.qmd#density), [Values and distributions](distributional.qmd#values) |
 | `family(dist)`                         | [Functions of a distribution](distributional.qmd#functions)                                        |
 | `generate(dist, times)`                | [Simulation](distributional.qmd#simulation)                                                        |
 | `has_symmetry(dist)`                   | Whether the distribution is symmetric, judged from its type or a skewness of exactly zero. This can be wrong: the result is `FALSE` for `2 * dist_uniform(0, 1)` and `TRUE` for `dist_student_t(5, ncp = 1)` |
-| `hdr(dist, size, n)`                   | [Highest density regions](describing.qmd#hdr), [Intervals and regions](distributional.qmd#intervals), [Accuracy](distributional.qmd#accuracy) |
+| `hdr(dist, size, n)`                   | [Highest density regions](univariate.qmd#hdr), [Intervals and regions](distributional.qmd#intervals), [Accuracy](distributional.qmd#accuracy) |
 | `hilo(dist, size)`                     | [Intervals and regions](distributional.qmd#intervals)                                              |
-| `kurtosis(dist)`                       | [Skewness and excess kurtosis](describing.qmd#skewness-kurtosis)                                   |
+| `kurtosis(dist)`                       | [Skewness and excess kurtosis](univariate.qmd#skewness-kurtosis)                                   |
 | `likelihood(dist, sample, log)`        | [Likelihood](distributional.qmd#likelihood)                                                        |
 | `log_likelihood(dist, sample)`         | [Likelihood](distributional.qmd#likelihood), [Numerical fitting](estimation.qmd#numerical-fitting) |
-| `mean(dist)`                           | [Mean, median and mode](describing.qmd#averages), [Accuracy](distributional.qmd#accuracy)          |
-| `median(dist)`                         | [Mean, median and mode](describing.qmd#averages)                                                   |
+| `mean(dist)`                           | [Mean, median and mode](univariate.qmd#averages), [Accuracy](distributional.qmd#accuracy)          |
+| `median(dist)`                         | [Mean, median and mode](univariate.qmd#averages)                                                   |
 | `parameters(dist)`                     | [Functions of a distribution](distributional.qmd#functions)                                        |
-| `quantile(dist, p, tail, log)`         | [Quantile function](describing.qmd#quantiles), [Values and distributions](distributional.qmd#values) |
-| `skewness(dist)`                       | [Skewness and excess kurtosis](describing.qmd#skewness-kurtosis)                                   |
-| `support(dist)`                        | [Random variables and support](describing.qmd#support)                                             |
-| `variance(dist)`                       | [Variance and other moments](describing.qmd#moments), [Accuracy](distributional.qmd#accuracy)      |
+| `quantile(dist, p, tail, log)`         | [Quantile function](univariate.qmd#quantiles), [Values and distributions](distributional.qmd#values) |
+| `skewness(dist)`                       | [Skewness and excess kurtosis](univariate.qmd#skewness-kurtosis)                                   |
+| `support(dist)`                        | [Random variables and support](univariate.qmd#support)                                             |
+| `variance(dist)`                       | [Variance and other moments](univariate.qmd#moments), [Accuracy](distributional.qmd#accuracy)      |
 | `variates(dist)`                       | Names of the variables in a multivariate distribution, or `NULL` if they have none. The names are set with `variates(dist) <- value` |
 
 ## Operators and tests {#operators}

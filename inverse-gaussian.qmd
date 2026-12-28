@@ -252,7 +252,7 @@ It follows that the distribution is [infinitely divisible](families.qmd#infinite
 Each value of this variable corresponds to two values of $X$, $x \le \mu$ and $\mu^2/x$.
 The method of @MichaelSchucanyHaas1976 for simulating $X$ is to generate a Chi-squared value, and choose $x$ with probability $\mu/(\mu + x)$ and $\mu^2/x$ otherwise.
 
-**Hazard.** The [hazard](describing.qmd#hazard) rises from zero to a peak, and then falls towards $\lambda/(2\mu^2)$, as shown in @fig-inverse-gaussian-hazard.
+**Hazard.** The [hazard](univariate.qmd#hazard) rises from zero to a peak, and then falls towards $\lambda/(2\mu^2)$, as shown in @fig-inverse-gaussian-hazard.
 If $\lambda/\mu$ is large, the peak is so far into the right tail that the hazard rises over almost all the distribution.
 A Lognormal hazard also rises and then falls, but towards zero.
 

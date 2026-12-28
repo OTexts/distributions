@@ -6,7 +6,7 @@
 # - shape: every shape the density or mass function can have (symmetric, right or left,
 #   for the direction of the skewness), depending on the parameters.
 # - tails: every kind of tail it can have (light, heavy or power), as defined in
-#   describing.qmd#tails. If the two tails differ, give the heavier.
+#   univariate.qmd#tails. If the two tails differ, give the heavier.
 #   For a multivariate distribution, shape and tails describe the marginal distributions.
 # - uses: from the list below.
 # - variants: other distributions covered in the chapter, with the section, or null for

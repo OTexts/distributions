@@ -87,7 +87,7 @@ $$
   \Gamma(a, z) &= \int_z^\infty t^{a-1}e^{-t}\,dt.
 \end{aligned}
 $$
-Dividing by $\Gamma(a)$ gives the *regularised* functions, which are the cdf and [survival function](describing.qmd#hazard) of a [Gamma distribution](gamma.qmd) with shape $a$ and rate 1.
+Dividing by $\Gamma(a)$ gives the *regularised* functions, which are the cdf and [survival function](univariate.qmd#hazard) of a [Gamma distribution](gamma.qmd) with shape $a$ and rate 1.
 
 - $\gamma(a, z) + \Gamma(a, z) = \Gamma(a)$
 - $\Gamma(a + 1, z) = a\,\Gamma(a, z) + z^ae^{-z}$
@@ -117,8 +117,8 @@ The higher derivatives, $\psi^{(m)}$, are called **polygamma functions**.
 - $\psi(a) \approx \log a - 1/(2a)$ and $\psi'(a) \approx 1/a + 1/(2a^2)$ for large $a$
 
 These functions are needed for the logarithm of a variable.
-If $X$ has a [Gamma distribution](gamma.qmd) with shape $\alpha$ and rate 1, then $\log X$ has mean $\psi(\alpha)$, variance $\psi'(\alpha)$ and $r$th [cumulant](describing.qmd#generating-functions) $\psi^{(r-1)}(\alpha)$.
-They also appear in the [entropy](describing.qmd#entropy) and in [maximum likelihood estimation](estimation.qmd#maximum-likelihood).
+If $X$ has a [Gamma distribution](gamma.qmd) with shape $\alpha$ and rate 1, then $\log X$ has mean $\psi(\alpha)$, variance $\psi'(\alpha)$ and $r$th [cumulant](univariate.qmd#generating-functions) $\psi^{(r-1)}(\alpha)$.
+They also appear in the [entropy](univariate.qmd#entropy) and in [maximum likelihood estimation](estimation.qmd#maximum-likelihood).
 
 @fig-gamma shows the gamma and digamma functions.
 

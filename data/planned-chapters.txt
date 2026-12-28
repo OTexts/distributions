@@ -12,7 +12,6 @@ choosing
 convolved
 conway-maxwell-poisson
 copulas
-describing
 dirichlet
 dirichlet-multinomial
 discrete-uniform
@@ -70,6 +69,7 @@ triangular
 truncated
 tweedie
 uniform
+univariate
 using
 von-mises
 weibull

@@ -121,7 +121,7 @@ generate(dist, 5)
 ### Inverse transform sampling {#inverse-transform}
 
 Computers generate pseudo-random numbers that behave like independent $\text{Uniform}(0, 1)$ variables, and convert them to other distributions.
-If $U \sim \text{Uniform}(0, 1)$ and $Q$ is the [quantile function](describing.qmd#quantiles) of any distribution, then $Q(U)$ has that distribution.
+If $U \sim \text{Uniform}(0, 1)$ and $Q$ is the [quantile function](univariate.qmd#quantiles) of any distribution, then $Q(U)$ has that distribution.
 
 In @fig-uniform-inverse, each Uniform value $u$ on the vertical axis is converted to the value $x$ where the cdf is equal to $u$.
 The steep part of the cdf receives the most values, which is where the density is highest.

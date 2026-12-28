@@ -30,8 +30,8 @@ To find a distribution from its properties, use the [distribution finder](finder
 
 ## Summary {#summary}
 
-The [skewness](describing.qmd#skewness-kurtosis) is "none" if the distribution is symmetric.
-It depends on the parameters if more than one value is given, and so do the [tails](describing.qmd#tails).
+The [skewness](univariate.qmd#skewness-kurtosis) is "none" if the distribution is symmetric.
+It depends on the parameters if more than one value is given, and so do the [tails](univariate.qmd#tails).
 For a multivariate distribution, they are those of the [marginal distributions](multivariate.qmd#marginal).
 
 ::: {.wide-table .sortable}

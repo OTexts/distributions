@@ -52,7 +52,7 @@ colours <- c(
 
 math <- function(x) paste0("$", x, "$")
 
-# Link to a chapter, or to a section such as "describing#cdf". links.lua removes the
+# Link to a chapter, or to a section such as "univariate#cdf". links.lua removes the
 # link if the chapter hasn't been written
 chapter_link <- function(to, name = NULL) {
   file <- sub("(#|$)", ".qmd\\1", to)
@@ -88,7 +88,7 @@ fact_labels <- c(
   marginal = "Marginal distributions",
   conditional = "Conditional distributions"
 )
-# The section which defines each one, in describing.qmd unless a chapter is given
+# The section which defines each one, in univariate.qmd unless a chapter is given
 fact_sections <- c(
   density = "density",
   mass = "density",
@@ -131,7 +131,7 @@ univariate_facts <- c(
 number_facts <- c("variance", "skewness", "kurtosis", "moment", "cumulant", "mgf", "cf")
 
 define <- function(label, section) {
-  chapter <- ifelse(grepl("#", section), "", "describing.qmd#")
+  chapter <- ifelse(grepl("#", section), "", "univariate.qmd#")
   paste0("[", label, "](", chapter, section, ")")
 }
 

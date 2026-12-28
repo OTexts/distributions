@@ -266,7 +266,7 @@ $$
 
 ## Properties
 
-**Tails.** The tails follow a [power law](describing.qmd#tails).
+**Tails.** The tails follow a [power law](univariate.qmd#tails).
 For $T \sim t_\nu$ and large $t$,
 $$
   \text{P}(T > t) \approx \frac{\nu^{\nu/2-1}}{\text{B}(\frac{\nu}{2}, \frac12)}\,t^{-\nu}.

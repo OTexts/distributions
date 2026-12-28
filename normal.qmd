@@ -201,7 +201,7 @@ For example, the average of independent [Cauchy](cauchy.qmd) variables has the s
 ::: {.callout-note collapse="true"}
 ## Derivation of the limit
 
-Assume that each $Y_i$ has a moment generating function that is finite around zero, and let $\kappa_3, \kappa_4, \dots$ be the later [cumulants](describing.qmd#generating-functions) of $Y_i$.
+Assume that each $Y_i$ has a moment generating function that is finite around zero, and let $\kappa_3, \kappa_4, \dots$ be the later [cumulants](univariate.qmd#generating-functions) of $Y_i$.
 Cumulants of independent variables add, and dividing a variable by $\sigma\sqrt{n}$ divides its $r$th cumulant by $(\sigma\sqrt{n})^r$.
 The first two cumulants of $Z_n$ are therefore 0 and 1, and for $r \ge 3$ the $r$th cumulant is
 $$

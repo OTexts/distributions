@@ -14,10 +14,10 @@ Any other symbol, or a different meaning for one of these, is defined in the cha
 
 | Symbol                                                    | Meaning                                                                                        |
 | :------------------------ | :------------------------------------------------ |
-| $X$, $Y$, $Z$                                             | [Random variables](describing.qmd#support). $Z$ often has a standard distribution, with location 0 and scale 1 |
+| $X$, $Y$, $Z$                                             | [Random variables](univariate.qmd#support). $Z$ often has a standard distribution, with location 0 and scale 1 |
 | $x$, $y$, $z$                                             | Values of the variables with the matching capital letters                                      |
 | $U$                                                       | A variable with a [Uniform distribution](uniform.qmd) on $(0, 1)$                              |
-| $X \sim \text{N}(0, 1)$                                   | $X$ [has the distribution](describing.qmd#support) $\text{N}(0, 1)$                            |
+| $X \sim \text{N}(0, 1)$                                   | $X$ [has the distribution](univariate.qmd#support) $\text{N}(0, 1)$                            |
 | $Y \mid X = x$                                            | $Y$, [given that](multivariate.qmd#conditional) $X = x$                                        |
 | $X_{(1)} \le \dots \le X_{(n)}$                           | [Order statistics](families.qmd#order-statistics), which are $X_1,\dots,X_n$ in increasing order |
 
@@ -25,15 +25,15 @@ Any other symbol, or a different meaning for one of these, is defined in the cha
 
 | Symbol                                 | Meaning                                                                                         |
 | :------------------------ | :------------------------------------------------ |
-| $f(x)$                                 | [Density](describing.qmd#density) of a continuous distribution, or probability mass function of a discrete distribution |
+| $f(x)$                                 | [Density](univariate.qmd#density) of a continuous distribution, or probability mass function of a discrete distribution |
 | $f(x; \theta)$                         | The same function, showing the parameter or parameters $\theta$ |
-| $F(x)$                                 | [Cumulative distribution function](describing.qmd#cdf) (cdf), $\text{P}(X \le x)$               |
-| $Q(p)$                                 | [Quantile function](describing.qmd#quantiles), written $Q(u)$ if $p$ is a parameter |
-| $S(x)$                                 | [Survival function](describing.qmd#hazard), $1 - F(x)$                                          |
-| $h(x)$                                 | [Hazard function](describing.qmd#hazard)                                                        |
-| $M(t)$                                 | [Moment generating function](describing.qmd#generating-functions) (mgf)                         |
-| $\varphi(t)$                           | [Characteristic function](describing.qmd#generating-functions)                                  |
-| $G(s)$                                 | [Probability generating function](describing.qmd#generating-functions)                          |
+| $F(x)$                                 | [Cumulative distribution function](univariate.qmd#cdf) (cdf), $\text{P}(X \le x)$               |
+| $Q(p)$                                 | [Quantile function](univariate.qmd#quantiles), written $Q(u)$ if $p$ is a parameter |
+| $S(x)$                                 | [Survival function](univariate.qmd#hazard), $1 - F(x)$                                          |
+| $h(x)$                                 | [Hazard function](univariate.qmd#hazard)                                                        |
+| $M(t)$                                 | [Moment generating function](univariate.qmd#generating-functions) (mgf)                         |
+| $\varphi(t)$                           | [Characteristic function](univariate.qmd#generating-functions)                                  |
+| $G(s)$                                 | [Probability generating function](univariate.qmd#generating-functions)                          |
 | $f_X(x)$, $Q_X(p)$, $M_X(t)$           | Functions for the variable $X$, when there is more than one variable                            |
 | $f_{Y \mid X}(y \mid x)$               | [Conditional density](multivariate.qmd#conditional) of $Y$ given $X = x$                        |
 
@@ -42,17 +42,17 @@ Any other symbol, or a different meaning for one of these, is defined in the cha
 | Symbol                                 | Meaning                                                                                         |
 | :------------------------ | :------------------------------------------------ |
 | $\text{P}(X \le x)$                    | Probability that $X \le x$                                                                      |
-| $\text{E}[X]$                          | [Mean](describing.qmd#averages), or expected value, also written $\mu$                          |
-| $\text{Var}(X)$                        | [Variance](describing.qmd#moments), also written $\sigma^2$, where $\sigma$ is the standard deviation |
+| $\text{E}[X]$                          | [Mean](univariate.qmd#averages), or expected value, also written $\mu$                          |
+| $\text{Var}(X)$                        | [Variance](univariate.qmd#moments), also written $\sigma^2$, where $\sigma$ is the standard deviation |
 | $\mu_X$, $\sigma_X$, or $\mu_i$, $\sigma_i$ | Values of $\mu$ and $\sigma$ for $X$, or for $X_i$, when there is more than one variable |
 | $\text{Cov}(X, Y)$                     | [Covariance](multivariate.qmd#covariance)                                                       |
 | $\text{Cor}(X, Y)$                     | [Correlation](multivariate.qmd#covariance)                                                      |
-| $\text{E}[X^r]$                        | [$r$th moment about zero](describing.qmd#moments)                                               |
-| $\mu_r$                                | [$r$th central moment](describing.qmd#moments), $\text{E}[(X - \mu)^r]$                         |
-| $\gamma_1$                             | [Skewness](describing.qmd#skewness-kurtosis)                                                    |
-| $\gamma_2$                             | [Excess kurtosis](describing.qmd#skewness-kurtosis), which is zero for a Normal distribution    |
-| $\kappa_r$                             | [$r$th cumulant](describing.qmd#generating-functions)                                           |
-| $H(X)$                                 | [Entropy](describing.qmd#entropy), using natural logarithms                                     |
+| $\text{E}[X^r]$                        | [$r$th moment about zero](univariate.qmd#moments)                                               |
+| $\mu_r$                                | [$r$th central moment](univariate.qmd#moments), $\text{E}[(X - \mu)^r]$                         |
+| $\gamma_1$                             | [Skewness](univariate.qmd#skewness-kurtosis)                                                    |
+| $\gamma_2$                             | [Excess kurtosis](univariate.qmd#skewness-kurtosis), which is zero for a Normal distribution    |
+| $\kappa_r$                             | [$r$th cumulant](univariate.qmd#generating-functions)                                           |
+| $H(X)$                                 | [Entropy](univariate.qmd#entropy), using natural logarithms                                     |
 
 In a distribution with a location $\mu$ and a scale $\sigma$, such as the [Cauchy](cauchy.qmd) or [Logistic](logistic.qmd), these need not be the mean and standard deviation.
 For a [Lognormal](lognormal.qmd) variable $X$, they are the mean and standard deviation of $\log X$.
@@ -150,18 +150,18 @@ These are the usual roles of each letter.
 | $m$                                    | A second size or sample size, when $n$ has another meaning |
 | $n$                                    | Sample size, or the size of a [Binomial](binomial.qmd), [Negative Binomial](negative-binomial.qmd) or [Multinomial](multinomial.qmd) distribution |
 | $p$                                    | Probability of success, or any other probability, as in $Q(p)$ |
-| $\alpha$                               | [Shape](describing.qmd#parameters)                                                              |
-| $\beta$                                | [Rate](describing.qmd#parameters), or the second shape of a [Beta distribution](beta.qmd)       |
+| $\alpha$                               | [Shape](univariate.qmd#parameters)                                                              |
+| $\beta$                                | [Rate](univariate.qmd#parameters), or the second shape of a [Beta distribution](beta.qmd)       |
 | $\delta$                               | Small width, or the noncentrality parameter of a [*t* distribution](student-t.qmd#noncentral)   |
 | $\eta$                                 | [Natural parameter](families.qmd#exponential-family), such as the log odds                      |
 | $\theta$                               | Any parameter, or a scale when the rate is $\beta$                                              |
 | $\Theta$, $\Lambda$                    | Parameter that is itself a random variable, as in a [mixture](families.qmd#mixtures)            |
 | $\kappa$                               | Precision of a [Beta distribution](beta.qmd#parameterisations)                                  |
 | $\lambda$                              | Mean of a [Poisson distribution](poisson.qmd), or the noncentrality parameter of a [Chi-squared distribution](chi-squared.qmd#noncentral) |
-| $\mu$                                  | Mean, or another [location](describing.qmd#parameters)                                          |
+| $\mu$                                  | Mean, or another [location](univariate.qmd#parameters)                                          |
 | $\nu$                                  | Degrees of freedom                                                                              |
 | $\xi$                                  | Shape of an [extreme value](generalised-extreme-value.qmd) or [Generalised Pareto](generalised-pareto.qmd) distribution |
 | $\rho$                                 | Correlation                                                                                     |
-| $\sigma$                               | Standard deviation, or another [scale](describing.qmd#parameters)                               |
+| $\sigma$                               | Standard deviation, or another [scale](univariate.qmd#parameters)                               |
 | $\tau$                                 | Precision, $1/\sigma^2$                                                                         |
 | $\omega$                               | [Odds](bernoulli.qmd#parameterisations), or the standard deviation when $\sigma$ is a different scale |

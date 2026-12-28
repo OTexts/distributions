@@ -1,4 +1,4 @@
-# Describing a distribution {#sec-describing .unnumbered}
+# Univariate distributions {#sec-univariate .unnumbered}
 
 ```{r}
 #| label: setup

@@ -217,7 +217,7 @@ It can be wider than the prior at first, if $\nu_0$ is large and the data disagr
 
 ## Properties
 
-**Tail.** The right tail is a [power law](describing.qmd#tails), with $\text{P}(X > x) \approx (\beta/x)^\alpha/\Gamma(\alpha + 1)$ for large $x$.
+**Tail.** The right tail is a [power law](univariate.qmd#tails), with $\text{P}(X > x) \approx (\beta/x)^\alpha/\Gamma(\alpha + 1)$ for large $x$.
 Moments of order $\alpha$ and above are therefore infinite.
 The left tail is much lighter, because of the factor $e^{-\beta/x}$, so values close to zero are very unlikely.
 

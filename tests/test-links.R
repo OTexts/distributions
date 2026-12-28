@@ -28,7 +28,7 @@ test_that("each key fact links to the section which defines it", {
     headings[, 2]
   }
   in_chapter <- c(
-    sections("describing.qmd"),
+    sections("univariate.qmd"),
     paste0("multivariate.qmd#", sections("multivariate.qmd"))
   )
   expect_in(c(fact_sections, "parameters", "support"), in_chapter)

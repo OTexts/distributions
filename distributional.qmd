@@ -74,23 +74,23 @@ items |>
 ## Functions of a distribution {#functions}
 
 @tbl-functions lists the main functions, where `dist` is a vector of distributions.
-The terms are defined in [Describing a distribution](describing.qmd).
+The terms are defined in [Univariate distributions](univariate.qmd).
 
 | Function                                 | Result                                                                       |
 | :--                                      | :--                                                                          |
-| `density(dist, at)`                      | [Density or probability mass](describing.qmd#density)                        |
-| `cdf(dist, q)`                           | [Cumulative probability](describing.qmd#cdf) $\text{P}(X \le q)$             |
-| `quantile(dist, p)`                      | [Quantiles](describing.qmd#quantiles)                                        |
+| `density(dist, at)`                      | [Density or probability mass](univariate.qmd#density)                        |
+| `cdf(dist, q)`                           | [Cumulative probability](univariate.qmd#cdf) $\text{P}(X \le q)$             |
+| `quantile(dist, p)`                      | [Quantiles](univariate.qmd#quantiles)                                        |
 | `generate(dist, times)`                  | Simulated values                                                             |
-| `mean(dist)`, `median(dist)`             | [Mean and median](describing.qmd#averages)                                   |
-| `variance(dist)`                         | [Variance](describing.qmd#moments)                                           |
-| `skewness(dist)`, `kurtosis(dist)`       | [Skewness and excess kurtosis](describing.qmd#skewness-kurtosis)             |
+| `mean(dist)`, `median(dist)`             | [Mean and median](univariate.qmd#averages)                                   |
+| `variance(dist)`                         | [Variance](univariate.qmd#moments)                                           |
+| `skewness(dist)`, `kurtosis(dist)`       | [Skewness and excess kurtosis](univariate.qmd#skewness-kurtosis)             |
 | `covariance(dist)`                       | [Covariance matrix](multivariate.qmd#covariance) of a multivariate distribution, or the variance of a univariate one |
 | `hilo(dist, size)`                       | Interval between quantiles                                                   |
-| `hdr(dist, size)`                        | [Highest density region](describing.qmd#hdr)                                 |
+| `hdr(dist, size)`                        | [Highest density region](univariate.qmd#hdr)                                 |
 | `likelihood(dist, sample)`               | Likelihood of a sample                                                       |
 | `log_likelihood(dist, sample)`           | Log-likelihood of a sample                                                   |
-| `support(dist)`                          | [Support](describing.qmd#support)                                            |
+| `support(dist)`                          | [Support](univariate.qmd#support)                                            |
 | `parameters(dist)`, `family(dist)`       | Parameters and type of distribution                                          |
 
 : The main functions for distributions. {#tbl-functions}
@@ -292,7 +292,7 @@ For most named distributions, densities, probabilities and quantiles come from b
 | Distribution                                | Results                                | Method                                              |
 | :--                                         | :--                                    | :--                                                 |
 | Any that is continuous and not symmetric    | `hdr()`                                | Densities at 512 quantiles, or more if `n` is larger |
-| Transformed                                 | `mean()`, `variance()`                 | [Second-order Taylor series](describing.qmd#moments) |
+| Transformed                                 | `mean()`, `variance()`                 | [Second-order Taylor series](univariate.qmd#moments) |
 | Sum, all counts                             | `density()`, `cdf()`, `quantile()`     | Convolution, exact apart from rounding and far tails |
 | Sum, any continuous                         | `density()`, `cdf()`, `quantile()`     | Convolution on a grid of at least 4096 cells        |
 | Mixture                                     | `quantile()`                           | Numerical search                                    |

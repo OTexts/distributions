@@ -86,10 +86,10 @@ transformedDensity({Plot, Inputs})
 
 The mode does not usually transform in the same way as the median, because of the Jacobian.
 If $\log Y$ has a $\text{N}(\mu, \sigma^2)$ distribution, then $Y$ is [Lognormal](lognormal.qmd) with median $e^\mu$ but mode $e^{\mu - \sigma^2}$.
-Similarly, transforming the ends of a [highest density region](describing.qmd#hdr) gives a region with the same probability, but not usually the highest density region of $Y$.
-The [entropy](describing.qmd#entropy) of $Y$ is the entropy of $X$ plus $\text{E}[\log|g'(X)|]$.
+Similarly, transforming the ends of a [highest density region](univariate.qmd#hdr) gives a region with the same probability, but not usually the highest density region of $Y$.
+The [entropy](univariate.qmd#entropy) of $Y$ is the entropy of $X$ plus $\text{E}[\log|g'(X)|]$.
 
-The changes to each property for an increasing linear function are listed under [Parameters](describing.qmd#parameters).
+The changes to each property for an increasing linear function are listed under [Parameters](univariate.qmd#parameters).
 
 ## Other functions {#non-monotonic}
 
@@ -175,7 +175,7 @@ $$
 $$
 and the inequality is reversed if $g$ is concave, such as $\log x$ or $\sqrt{x}$.
 This is **Jensen's inequality**, named after the Danish mathematician Johan Jensen (1859–1925), an engineer at a telephone company who published it in 1906 [@Jensen1906].
-[Functions of a variable](describing.qmd#moments) gives an approximation to the size of the difference.
+[Functions of a variable](univariate.qmd#moments) gives an approximation to the size of the difference.
 
 A finite mean for $X$ does not ensure a finite mean for $Y$.
 If $X$ is Exponential with rate 1, neither $e^X$ nor $1/X$ has a finite mean.

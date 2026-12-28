@@ -21,7 +21,7 @@ All the methods assume that the $n$ observations $x_1,\dots,x_n$ are independent
 
 ## Support and process {#support}
 
-The [support](describing.qmd#support) of the distribution should match the values that are possible, not only those observed.
+The [support](univariate.qmd#support) of the distribution should match the values that are possible, not only those observed.
 Knowing how the data arose often reduces the choice to one or two distributions.
 The table lists common starting points, and the [Distribution finder](finder.qmd) has more.
 
@@ -53,12 +53,12 @@ Several peaks suggest that groups have been combined, so model each group separa
 Some summary statistics separate the common distributions.
 
 - **Counts.** The variance is equal to the mean for a Poisson distribution, smaller for a Binomial, and larger for a Negative Binomial.
-- **Positive values.** The [coefficient of variation](describing.qmd#moments) is 1 for an Exponential distribution.
+- **Positive values.** The [coefficient of variation](univariate.qmd#moments) is 1 for an Exponential distribution.
   For a Gamma or Weibull distribution, a value below 1 means that the shape is more than 1.
 - **Logarithms.** If the logarithms of the data have a symmetric histogram, a Lognormal distribution is a candidate.
 - **Tails.** Let $S(x)$ be the proportion of observations above $x$.
   For an Exponential distribution, $\log S(x)$ is approximately a straight line when plotted against $x$.
-  For a [Pareto distribution](pareto.qmd), or another distribution with a [power-law tail](describing.qmd#tails), $\log S(x)$ is approximately straight for large $x$ when plotted against $\log x$.
+  For a [Pareto distribution](pareto.qmd), or another distribution with a [power-law tail](univariate.qmd#tails), $\log S(x)$ is approximately straight for large $x$ when plotted against $\log x$.
 
 Sample skewness and kurtosis are poor guides in small samples, because both are strongly affected by one or two extreme values.
 

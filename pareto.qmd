@@ -198,7 +198,7 @@ ggplot(items, aes(x, survival)) +
 ## Properties
 
 **Power-law tail.** For large $x$, $S(x) \approx (x/\sigma)^{-\alpha}$, so doubling a large $x$ divides $S(x)$ by about $2^\alpha$.
-The tail is described as a [power law](describing.qmd#tails), and moments of order $\alpha$ or more are infinite.
+The tail is described as a [power law](univariate.qmd#tails), and moments of order $\alpha$ or more are infinite.
 If $\alpha \le 1$, the mean of $n$ independent values tends to infinity as $n$ increases.
 If $\alpha < 2$, the variance is not finite, the usual [central limit theorem](normal.qmd#where-it-comes-from) does not apply, and sums have an approximate [Stable](stable.qmd) distribution instead of a Normal.
 
@@ -211,7 +211,7 @@ $$
   \end{aligned}
 $$
 The remaining lifetime is $\text{Pareto}(\alpha, \sigma + s)$, with mean $(\sigma + s)/(\alpha - 1)$ if $\alpha > 1$.
-The longer the item has lasted, the longer it is expected to last, and the [hazard](describing.qmd#hazard) always decreases.
+The longer the item has lasted, the longer it is expected to last, and the [hazard](univariate.qmd#hazard) always decreases.
 For an Exponential distribution, the remaining lifetime [does not depend on the age](exponential.qmd#memoryless).
 
 **Largest value.** The largest of $n$ independent $\text{Pareto}(\alpha, \sigma)$ variables, divided by $\sigma n^{1/\alpha}$, converges to a Fréchet distribution as $n \to \infty$, with cdf $\exp(-x^{-\alpha})$ for $x > 0$.

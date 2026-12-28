@@ -227,7 +227,7 @@ The hazard decreases if $\xi > 0$, and increases if $\xi < 0$.
 **Moments.** If $\xi > 0$, $\text{E}[X^r]$ is finite only for positive integers $r < 1/\xi$.
 If $\xi \le 0$, all positive integer moments are finite.
 
-**Tails.** If $\xi > 0$, the right tail is a [power law](describing.qmd#tails), with $\text{P}(X > x)$ decreasing in proportion to $x^{-1/\xi}$ for large $x$.
+**Tails.** If $\xi > 0$, the right tail is a [power law](univariate.qmd#tails), with $\text{P}(X > x)$ decreasing in proportion to $x^{-1/\xi}$ for large $x$.
 
 ## Related distributions
 

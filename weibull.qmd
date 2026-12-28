@@ -209,7 +209,7 @@ The Weibull is one of them, and the others are the distributions of $-X$ when $X
 
 ## Properties
 
-**Hazard.** The [hazard function](describing.qmd#hazard) is proportional to $x^{\alpha-1}$, as shown in @fig-weibull-hazard.
+**Hazard.** The [hazard function](univariate.qmd#hazard) is proportional to $x^{\alpha-1}$, as shown in @fig-weibull-hazard.
 If $\alpha < 1$, the hazard decreases with age, which suits items with early faults.
 If $\alpha = 1$, the hazard is constant.
 If $\alpha > 1$, the hazard increases, which suits items that wear out, and is a straight line when $\alpha = 2$.
@@ -249,7 +249,7 @@ hazard({Plot, Inputs}, spec)
 The skewness is zero when $\alpha \approx 3.60$, and tends to $-1.14$, the skewness of a Gumbel distribution for minima, as $\alpha \to \infty$.
 
 **Tails.** All positive moments are finite.
-The [right tail](describing.qmd#tails) is heavy if $\alpha < 1$ and light if $\alpha \ge 1$.
+The [right tail](univariate.qmd#tails) is heavy if $\alpha < 1$ and light if $\alpha \ge 1$.
 
 **Minimum.** The smallest of $n$ independent Weibull variables with the same shape $\alpha$ and scales $\sigma_1,\dots,\sigma_n$ is Weibull with shape $\alpha$ and scale $(\sum_i\sigma_i^{-\alpha})^{-1/\alpha}$.
 The weakest link approximation is therefore exact for a chain of Weibull links.
@@ -276,7 +276,7 @@ $$
   S(x) = \exp\left\{ -\left(\frac{x}{\sigma_1}\right)^{\alpha_1} - \left(\frac{x}{\sigma_2}\right)^{\alpha_2} \right\}.
 $$
 The hazard is the sum of the two Weibull hazards.
-If one shape is less than 1 and the other is greater than 1, the hazard has a [bathtub shape](describing.qmd#hazard).
+If one shape is less than 1 and the other is greater than 1, the hazard has a [bathtub shape](univariate.qmd#hazard).
 With two or more causes, the distribution is called **poly-Weibull**.
 
 ### Rayleigh {#rayleigh}

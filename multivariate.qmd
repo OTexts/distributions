@@ -8,7 +8,7 @@ source("before-each-chapter.R")
 ```
 
 This chapter defines the properties that are used to describe the joint distribution of several variables.
-Properties of a single variable are defined in [Describing a distribution](describing.qmd).
+Properties of a single variable are defined in [Univariate distributions](univariate.qmd).
 
 ## Joint distributions {#joint}
 
@@ -28,7 +28,7 @@ If the variables are discrete, the joint mass function is $f(\boldsymbol{x}) = \
 Continuous variables do not always have a joint density: if $X$ is continuous and $Y = X$, all the probability is on a line.
 
 The density of two variables is usually drawn with contours.
-The contours in this book enclose [highest density regions](describing.qmd#hdr) with given probabilities, usually 50%, 90% and 99%.
+The contours in this book enclose [highest density regions](univariate.qmd#hdr) with given probabilities, usually 50%, 90% and 99%.
 
 ## Marginal distributions {#marginal}
 

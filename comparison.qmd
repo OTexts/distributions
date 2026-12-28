@@ -12,7 +12,7 @@ ojs_define(specs = comparison_spec(distributions))
 ```
 
 @fig-comparison draws the densities or probability mass functions of any two of the univariate distributions in the book.
-They can have the same [mean and variance](describing.qmd#moments), so that the remaining differences are in shape, such as the skewness and the weight of the tails.
+They can have the same [mean and variance](univariate.qmd#moments), so that the remaining differences are in shape, such as the skewness and the weight of the tails.
 
 ```{r}
 #| label: comparison-code

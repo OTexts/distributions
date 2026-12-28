@@ -135,7 +135,7 @@ The Ukrainian mathematician Valery Glivenko (1897–1940) and the Italian mathem
 
 ### Sample quantiles {#sample-quantiles}
 
-Applying the [definition of a quantile](describing.qmd#quantiles) to the empirical cdf gives $x_{(k)}$, the $k$th smallest observation, where $k$ is the smallest integer with $k \ge np$.
+Applying the [definition of a quantile](univariate.qmd#quantiles) to the empirical cdf gives $x_{(k)}$, the $k$th smallest observation, where $k$ is the smallest integer with $k \ge np$.
 This choice is given by `type = 1`.
 Most software instead interpolates between observations, and @HyndmanFan1996 compare nine definitions, which are numbered in the same way in R.
 The default is `type = 7`, in which $x_{(k)}$ is the quantile for $p = (k - 1)/(n - 1)$.

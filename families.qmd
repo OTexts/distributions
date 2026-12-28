@@ -23,7 +23,7 @@ The relationships of each distribution are listed in its own chapter.
 
 Let $Z$ be a variable with a fixed distribution, called the standard distribution.
 The distributions of $X = \mu + \sigma Z$, for all real $\mu$ and all $\sigma > 0$, form a **location-scale family**.
-All members have the same shape, and their densities, quantiles and moments are found from those of $Z$ with [this table](describing.qmd#parameters).
+All members have the same shape, and their densities, quantiles and moments are found from those of $Z$ with [this table](univariate.qmd#parameters).
 For example, if $z_p$ is the $p$ quantile of $Z$, the $p$ quantile of $X$ is $\mu + \sigma z_p$.
 If a large sample comes from any member of the family, a plot of its quantiles against $z_p$ is therefore close to a straight line, except perhaps in the tails.
 
@@ -121,7 +121,7 @@ $$
   \end{aligned}
 $$
 More generally, the cdf of the maximum of independent variables is the product of their cdfs, and the survival function of the minimum is the product of their survival functions.
-The [hazard function](describing.qmd#hazard) of the minimum of continuous variables is therefore the sum of their hazard functions.
+The [hazard function](univariate.qmd#hazard) of the minimum of continuous variables is therefore the sum of their hazard functions.
 The minimum stays in the same family for independent [Exponential](exponential.qmd) variables, where the rates are added, for [Weibull](weibull.qmd) variables with the same shape, and for [Geometric](geometric.qmd) variables.
 The maximum stays in the same family for [Gumbel](gumbel.qmd) variables with the same scale.
 For $n$ independent variables with the same distribution, any limiting distribution of the maximum as $n \to \infty$, after shifting and scaling, is a [Generalised Extreme Value distribution](generalised-extreme-value.qmd) or a constant.
@@ -149,7 +149,7 @@ $$
     f_{X+Y}(s) & = \sum_x f_X(x)f_Y(s - x).
   \end{aligned}
 $$
-[Generating and characteristic functions](describing.qmd#generating-functions) are multiplied, which is often easier than finding the convolution.
+[Generating and characteristic functions](univariate.qmd#generating-functions) are multiplied, which is often easier than finding the convolution.
 Means, variances and other cumulants are added, if they exist.
 
 In this table, $X$ and $Y$ are independent.
@@ -382,7 +382,7 @@ Conversely, under regularity conditions, which include a support that does not d
 **Conjugate priors.** The prior with density proportional to $\exp\{\sum_j a_j\eta_j(\theta) - bA(\theta)\}$ gives a posterior of the same form, with $a_j$ increased by $\sum_i T_j(x_i)$ and $b$ increased by $n$.
 [Examples](estimation.qmd#bayesian) are the Beta prior for a Binomial probability and the Gamma prior for a Poisson mean.
 
-**Maximum entropy.** If $c(x)$ is constant on the support, each member has the largest [entropy](describing.qmd#entropy) of all distributions on that support with the same values of $\text{E}[T_j(X)]$ [@Jaynes1957].
+**Maximum entropy.** If $c(x)$ is constant on the support, each member has the largest [entropy](univariate.qmd#entropy) of all distributions on that support with the same values of $\text{E}[T_j(X)]$ [@Jaynes1957].
 The Normal distribution, for example, has the largest entropy for a given mean and variance.
 
 **Variance functions.** If $x$ is the only sufficient statistic, the variance is a function of the mean $\mu$.

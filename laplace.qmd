@@ -164,7 +164,7 @@ The limit is therefore $1/(1 + \frac12\omega^2t^2)$, which is the characteristic
 **Distance from the centre.** Because $\lvert X - \mu\rvert$ is Exponential with mean $\sigma$, $\text{P}(\lvert X - \mu\rvert > c) = e^{-c/\sigma}$ for $c \ge 0$.
 The quartiles are $\mu \pm \sigma\log 2$.
 
-**Tails.** The tails are [light](describing.qmd#tails), but decrease more slowly than those of the Normal.
+**Tails.** The tails are [light](univariate.qmd#tails), but decrease more slowly than those of the Normal.
 Beyond $\mu$, the distribution [lacks memory](exponential.qmd#memoryless): if $c \ge \mu$ and $y \ge 0$, then $\text{P}(X > c + y \mid X > c) = e^{-y/\sigma}$.
 
 **Central moments.** The odd central moments are zero, and $\text{E}[(X - \mu)^r] = r!\,\sigma^r$ for $r = 2, 4, 6, \dots$

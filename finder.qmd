@@ -41,7 +41,7 @@ finder_list(entries)
 
 :::
 
-The [tails](describing.qmd#tails) are light, heavy or a power law, which is one kind of heavy tail.
+The [tails](univariate.qmd#tails) are light, heavy or a power law, which is one kind of heavy tail.
 If the two tails differ, the heavier is given.
 Each argument of the constructor counts as one parameter, including vectors and matrices.
 For a [multivariate distribution](multivariate.qmd), the shape and the tails are those of the [marginal distributions](multivariate.qmd#marginal), and the sketch shows random points for the first two variables.

@@ -176,11 +176,11 @@ ggplot(items, aes(x, hazard)) +
 
 ## Properties
 
-**Power functions in both tails.** For large $x$, $S(x) \approx (x/\sigma)^{-\alpha\gamma}$, so the right tail is a [power law](describing.qmd#tails), and moments of order $\alpha\gamma$ or more are infinite.
+**Power functions in both tails.** For large $x$, $S(x) \approx (x/\sigma)^{-\alpha\gamma}$, so the right tail is a [power law](univariate.qmd#tails), and moments of order $\alpha\gamma$ or more are infinite.
 For small $x$, $F(x) \approx \alpha(x/\sigma)^\gamma$.
 The tails of a [Lognormal](lognormal.qmd) distribution decrease faster than any power function, both for large $x$ and as $x$ approaches zero.
 
-**Hazard.** If $\gamma \le 1$, the [hazard](describing.qmd#hazard) always decreases.
+**Hazard.** If $\gamma \le 1$, the [hazard](univariate.qmd#hazard) always decreases.
 If $\gamma > 1$, the hazard rises from zero to a maximum at $\sigma(\gamma - 1)^{1/\gamma}$, then falls towards zero.
 The position of the maximum does not depend on $\alpha$.
 A Weibull hazard never changes direction.

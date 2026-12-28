@@ -188,7 +188,7 @@ $$
 The quantile function is then $Q(p) = \sqrt2\,Q_t\{(1 + p)/2\}$, where $Q_t$ is the quantile function of $T$.
 A test of two means based on the range is the same as a two-sided *t* test with the pooled variance.
 
-**Tail.** The upper tail follows a [power law](describing.qmd#tails), because $S$ can be close to 0.
+**Tail.** The upper tail follows a [power law](univariate.qmd#tails), because $S$ can be close to 0.
 For large $x$,
 $$
   \text{P}(X > x) \approx \frac{\nu^{\nu/2-1}\,\text{E}(W^\nu)}{2^{\nu/2-1}\,\Gamma(\nu/2)}\,x^{-\nu},

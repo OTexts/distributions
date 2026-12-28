@@ -233,7 +233,7 @@ Because $-\log Y_1$ and $-\log Y_2$ have standard [Gumbel](gumbel.qmd) distribut
 **Shape.** The points of inflection of the density are at $\mu \pm \sigma\log(2 + \sqrt3) \approx \mu \pm 1.317\,\sigma$.
 The mean absolute deviation is $\text{E}\lvert X - \mu\rvert = 2\sigma\log 2$.
 
-**Tails.** The tails are [light](describing.qmd#tails), and decrease like those of a [Laplace distribution](laplace.qmd).
+**Tails.** The tails are [light](univariate.qmd#tails), and decrease like those of a [Laplace distribution](laplace.qmd).
 For large $x$, $\text{P}(X > x) \approx e^{-(x - \mu)/\sigma}$.
 The hazard is $F(x)/\sigma$, which increases from 0 towards $1/\sigma$.
 

@@ -228,7 +228,7 @@ Setting $s = 1$ gives $\text{P}(X \ge x + 1) = \text{P}(X \ge 1)\,\text{P}(X \ge
 The property does not hold with strict inequalities, because $\text{P}(X > s + x \mid X > s)$ equals $\text{P}(X \ge x)$, not $\text{P}(X > x)$.
 For the number of trials $Y$, $\text{P}(Y > s + x \mid Y > s) = \text{P}(Y > x)$.
 
-**Constant hazard.** The [hazard](describing.qmd#hazard) of a discrete distribution is $\text{P}(X = x \mid X \ge x)$, which is equal to $p$ for every possible value $x$.
+**Constant hazard.** The [hazard](univariate.qmd#hazard) of a discrete distribution is $\text{P}(X = x \mid X \ge x)$, which is equal to $p$ for every possible value $x$.
 
 **Variance greater than the mean.** If $p < 1$, the ratio of variance to mean is $1/p$, which is more than 1.
 
@@ -242,7 +242,7 @@ $$
 $$
 It takes 14.7 rolls of a fair die, on average, to see all six faces.
 
-**Maximum entropy.** Of all distributions on $0, 1, 2, \dots$ with a given mean, the Geometric has the largest [entropy](describing.qmd#entropy).
+**Maximum entropy.** Of all distributions on $0, 1, 2, \dots$ with a given mean, the Geometric has the largest [entropy](univariate.qmd#entropy).
 The [Exponential](exponential.qmd) has the same property among continuous distributions on $(0, \infty)$.
 
 **Exponential family.** The log probability is $\log p + x\log(1 - p)$, so for $p < 1$ the Geometric distribution is a member of the [exponential family](families.qmd#exponential-family), with natural parameter $\log(1 - p)$ and sufficient statistic $x$.

@@ -30,7 +30,7 @@ We refer to a Tweedie distribution with mean $\mu > 0$, dispersion $\phi > 0$ an
 
 ## Density
 
-This is a [mixed distribution](describing.qmd#support), with a positive probability of being zero, and a density for the positive values.
+This is a [mixed distribution](univariate.qmd#support), with a positive probability of being zero, and a density for the positive values.
 @fig-tweedie-density shows both parts for any mean $\mu$, dispersion $\phi$ and power $p$.
 The area under the density is $\text{P}(X > 0)$, which is less than 1.
 

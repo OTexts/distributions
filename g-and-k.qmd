@@ -20,7 +20,7 @@ ojs_define(spec_k = widget_data("g-and-k"), spec_h = widget_data("g-and-h"))
 
 The g-and-h and g-and-k distributions are flexible models for a continuous variable that may be skewed, or have heavier tails than the [Normal distribution](normal.qmd).
 One parameter controls the skewness and another the tails.
-Both distributions are defined by their [quantile functions](describing.qmd#quantiles), which are simple formulas, although their densities are not.
+Both distributions are defined by their [quantile functions](univariate.qmd#quantiles), which are simple formulas, although their densities are not.
 They have been used for environmental measurements, financial returns and insurance losses [@Prangle2020].
 
 We refer to a g-and-k distribution with location $A$, scale $B > 0$, skewness parameter $g$ and tail parameter $k$ as $\text{g-and-k}(A, B, g, k)$.
@@ -257,7 +257,7 @@ $$
 $$
 for large $x$.
 The tails are like those of the [Exponential distribution](exponential.qmd) if $k = \frac12$, and heavier for larger $k$, but all the moments are finite.
-If $h > 0$, the tails of the g-and-h distribution are close to a [power law](describing.qmd#tails), with $\text{P}(X > x)$ equal to $x^{-1/h}$ times a slowly varying function of $x$, and $\text{E}\lvert X\rvert^r$ is finite only if $r < 1/h$.
+If $h > 0$, the tails of the g-and-h distribution are close to a [power law](univariate.qmd#tails), with $\text{P}(X > x)$ equal to $x^{-1/h}$ times a slowly varying function of $x$, and $\text{E}\lvert X\rvert^r$ is finite only if $r < 1/h$.
 
 [**Moments of the symmetric versions.**]{#symmetric-moments} If $g = 0$, the mean and the skewness of the g-and-h distribution are $A$ and 0, where they exist, and
 $$

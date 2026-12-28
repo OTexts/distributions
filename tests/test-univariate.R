@@ -1,4 +1,4 @@
-# Definitions, examples and descriptions of figures in describing.qmd
+# Definitions, examples and descriptions of figures in univariate.qmd
 
 gamma <- dist_gamma(shape = 3, rate = 1)
 

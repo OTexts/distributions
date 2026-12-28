@@ -294,7 +294,7 @@ Printed tables use this result to leave out the lower quantiles.
 **Averages.** The mode is always less than 1, and the mean is always more than 1.
 The mean depends only on $\nu_2$.
 
-**Tail.** The upper tail follows a [power law](describing.qmd#tails).
+**Tail.** The upper tail follows a [power law](univariate.qmd#tails).
 For large $x$,
 $$
   \text{P}(X > x) \approx \frac{2}{\nu_2\,\text{B}(\frac{\nu_1}{2}, \frac{\nu_2}{2})}\left( \frac{\nu_2}{\nu_1x} \right)^{\nu_2/2}.

@@ -105,8 +105,8 @@ Let $S = X_1 + \dots + X_n$, where $X_i$ has mean $\mu_i$ and variance $\sigma_i
 | :----------------- | :---------------------- | :----------- |
 | Mean                                                  | $\sum_i \mu_i$                                 | Any variables with finite means     |
 | Variance                                              | $\sum_i \sigma_i^2$                            | Uncorrelated                        |
-| [Cumulants](describing.qmd#generating-functions)      | Sum of the cumulants                           | Independent                         |
-| [Generating and characteristic functions](describing.qmd#generating-functions) | Product of the functions | Independent                |
+| [Cumulants](univariate.qmd#generating-functions)      | Sum of the cumulants                           | Independent                         |
+| [Generating and characteristic functions](univariate.qmd#generating-functions) | Product of the functions | Independent                |
 
 If the variables are correlated, the variance is the sum of all the variances and [covariances](multivariate.qmd#covariance):
 $$

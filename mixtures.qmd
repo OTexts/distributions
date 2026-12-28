@@ -247,7 +247,7 @@ The mixing distribution can also be discrete with infinitely many values, as in 
 ### Scale mixtures of Normal distributions {#scale-mixtures}
 
 If $Z \sim \text{N}(0, 1)$ and $V > 0$ are independent, then $X = \sqrt{V}Z$ is a **scale mixture** of Normal distributions, with variance $\text{E}[V]$ if this is finite.
-If $V$ also has a finite variance, the [excess kurtosis](describing.qmd#skewness-kurtosis) of $X$ is
+If $V$ also has a finite variance, the [excess kurtosis](univariate.qmd#skewness-kurtosis) of $X$ is
 $$
   \gamma_2 = \frac{3\,\text{Var}(V)}{\text{E}[V]^2},
 $$

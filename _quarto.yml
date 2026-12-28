@@ -19,7 +19,7 @@ book:
     - part: "Introduction"
       chapters:
         - using.qmd
-        - describing.qmd
+        - univariate.qmd
         - distributional.qmd
         - families.qmd
         - estimation.qmd

@@ -194,7 +194,7 @@ For the [Normal](normal.qmd) it is very slow: even with the best choice of $a_n$
 
 The shape depends on the right tail of $F$.
 A distribution $F$ is in the **domain of attraction** of the limit that it leads to, so the Normal is in the domain of attraction of the Gumbel.
-Let $h(x) = f(x)/\{1 - F(x)\}$ be the [hazard function](describing.qmd#hazard).
+Let $h(x) = f(x)/\{1 - F(x)\}$ be the [hazard function](univariate.qmd#hazard).
 If the derivative of $1/h(x)$ tends to $\xi$ as $x$ approaches its upper limit, which may be infinite, the largest value has a limit with shape $\xi$.
 This is a version of a condition due to Richard von Mises, which is sufficient but not necessary.
 
@@ -221,7 +221,7 @@ So if annual maxima are GEV and independent, the maxima over ten years are also 
 **Moments.** If $\xi > 0$, $\text{E}[X^r]$ is finite only for positive integers $r < 1/\xi$.
 If $\xi \le 0$, all positive integer moments are finite.
 
-**Tails.** If $\xi > 0$, the right tail is a [power law](describing.qmd#tails), with $\text{P}(X > x)$ decreasing in proportion to $x^{-1/\xi}$.
+**Tails.** If $\xi > 0$, the right tail is a [power law](univariate.qmd#tails), with $\text{P}(X > x)$ decreasing in proportion to $x^{-1/\xi}$.
 If $\xi = 0$, both tails are light.
 
 [**Return levels.**]{#return-level} The $T$-year **return level** of annual maxima is the $1 - 1/T$ quantile, $x_T = Q(1 - 1/T)$.
