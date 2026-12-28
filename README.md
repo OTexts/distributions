@@ -19,7 +19,8 @@ This installs the versions given in `rproj.lock` into a library for this project
 
 ```bash
 make          # test, then render into _book/
-make test     # check the formulas and the JavaScript
+make test     # check the formulas and the JavaScript affected by any changes
+make test-all # check everything
 make preview  # live preview
 make update   # update the R packages
 make deploy   # render, then upload to OTexts.com/distributions

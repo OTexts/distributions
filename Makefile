@@ -1,16 +1,77 @@
-# make          test, then render the book into _book/
-# make test     check the formulas and the JavaScript
+# make          run the tests that are out of date, then render the book into _book/
+# make test     run the tests affected by any changes since they last passed
+# make test-all run all the tests
 # make preview  preview the book, re-rendering on save
 # make update   update the R packages (rproj.toml -> rproj.lock -> .rvenv/lib)
 # make deploy   render the book and upload it to otexts.com
 # make clean    remove the rendered book and caches
 
-.PHONY: all test html preview update deploy clean
+.PHONY: all test test-all tests-passed html preview update deploy clean
 
 all: test html
 
+# ---- Tests ----
+
+# When tests/test-gamma.R passes, .tests/gamma has the time that it started. The test is out
+# of date when any of the files it depends on are newer
+
+TESTS := $(patsubst tests/test-%.R,.tests/%,$(wildcard tests/test-*.R))
+CHAPTERS := $(wildcard *.qmd)
+DATA := $(wildcard data/distributions/*.yml)
+
+# The tests that mention a file or function
+mention = $(patsubst tests/test-%.R,.tests/%,$(shell grep -lE '$(1)' tests/test-*.R))
+
+# The names of the chapters and data files, to notice any that are removed or renamed
+NAMES := .tests/.names
+$(shell mkdir -p .tests; echo $(sort $(CHAPTERS) $(DATA)) | cmp -s - $(NAMES) || \
+  echo $(sort $(CHAPTERS) $(DATA)) > $(NAMES))
+
+# Run tests at the same time, and carry on after a failure to find any others
+RUN_TESTS := --no-print-directory --jobs=8 --keep-going --output-sync tests-passed
+
 test:
-	Rscript tests/run.R
+	@$(MAKE) $(RUN_TESTS)
+
+test-all:
+	@$(MAKE) --always-make $(RUN_TESTS)
+
+tests-passed: $(TESTS)
+
+# Every test depends on its own chapter and data file, if they exist
+.SECONDEXPANSION:
+$(TESTS): .tests/%: tests/test-%.R $$(wildcard $$*.qmd data/distributions/$$*.yml) \
+  tests/run.R tests/helper.R R/book.R rproj.lock
+	@echo $*
+	@touch $@.started
+	@Rscript tests/run.R $*
+	@mv $@.started $@
+
+# Tests that read all the chapters, which are quick
+$(addprefix .tests/,chapters colours function-index links live navigation notation \
+  software-names special-functions): $(CHAPTERS) $(NAMES)
+
+# Tests that use the data for all the distributions
+$(addprefix .tests/,chapters facts finder function-index js links lookup multivariate \
+  navigation notation related software-names special-functions): $(DATA) $(NAMES)
+
+# Tests that use other files
+$(call mention,distributions\.js|evaluate_js|evaluate\.mjs): js/distributions.js tests/evaluate.mjs
+$(call mention,widgets\.js): js/widgets.js
+$(call mention,colours\.js): js/colours.js
+$(call mention,R/finder\.R): R/finder.R data/finder.yml _quarto.yml
+$(call mention,R/lookup\.R): R/lookup.R data/software.yml
+$(call mention,R/navigation\.R): R/navigation.R
+$(call mention,planned-chapters): data/planned-chapters.txt
+.tests/finder .tests/lookup: $(wildcard js/*.js)
+.tests/choosing: data/melbourne_rain.csv
+.tests/function-index: _quarto.yml
+.tests/function-links: js/function-links.html
+.tests/g-and-k: data/distributions/g-and-h.yml
+.tests/live: _extensions/r-wasm/live/resources/live-runtime.js
+.tests/multivariate-t: data/distributions/student-t.yml
+
+# ---- The book ----
 
 html:
 	quarto render --to otexts-html

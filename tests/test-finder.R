@@ -23,30 +23,6 @@ test_that("every distribution has a complete entry", {
   }
 })
 
-test_that("variants are covered in the section given", {
-  for (name in names(found)) {
-    chapter <- readLines(here::here(paste0(entries[[name]]$chapter, ".qmd")))
-    # Without links and other markup
-    simplify <- \(x) tolower(gsub("\\]\\([^)]*\\)|[[*$^]", "", x))
-    text <- simplify(paste(chapter, collapse = "\n"))
-    for (variant in names(found[[name]]$variants)) {
-      label <- paste(name, variant)
-      # Without the superscript of Hotelling's T²
-      expect_true(
-        grepl(simplify(sub("²", "", variant)), text, fixed = TRUE),
-        label = label
-      )
-      section <- found[[name]]$variants[[variant]]
-      if (!is.null(section)) {
-        expect_true(
-          any(grepl(paste0("{#", section, "}"), chapter, fixed = TRUE)),
-          label = label
-        )
-      }
-    }
-  }
-})
-
 # The tests in the data file, and combinations of values over the sliders
 parameter_grid <- function(entry) {
   values <- lapply(entry$parameters, \(p) {

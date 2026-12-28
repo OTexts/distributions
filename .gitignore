@@ -1,5 +1,6 @@
 /_book/
 /.deployed
+/.tests/
 /.quarto/
 /site_libs/
 *_files/

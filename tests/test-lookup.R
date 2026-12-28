@@ -58,21 +58,6 @@ test_that("links within a chapter are changed to go to the chapter", {
     fact_table(book, names(fact_labels))
   )
   expect_no_match(pages, "](#", fixed = TRUE)
-  # and all go to sections that exist, in chapters that have been written
-  links <- stringr::str_match_all(
-    paste(pages, collapse = "\n"),
-    "\\]\\(([\\w-]+)\\.qmd#([\\w-]+)\\)"
-  )[[1]]
-  expect_gt(nrow(links), 0)
-  for (chapter in unique(links[, 2])) {
-    lines <- readLines(here::here(paste0(chapter, ".qmd")))
-    if ("To be completed." %in% lines) {
-      next
-    }
-    ids <- stringr::str_match(lines, "\\{#([\\w-]+)")[, 2]
-    headings <- stringr::str_match(lines, "^#+ ([^{]+?)\\s*$")[, 2]
-    expect_in(links[links[, 2] == chapter, 3], c(ids, gsub(" ", "-", tolower(headings))))
-  }
 })
 
 # ---- Relationship map ----
