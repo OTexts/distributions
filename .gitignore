@@ -1,4 +1,5 @@
 /_book/
+/_freeze/
 /.deployed
 /.rendered*
 /.tests/

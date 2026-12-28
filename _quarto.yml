@@ -101,6 +101,9 @@ book:
       [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) \
       Built with [Quarto](https://quarto.org)
 
+execute:
+  freeze: auto # run the R code of a chapter only if it has changed. See the Makefile
+
 bibliography: references.bib
 
 format:

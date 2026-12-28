@@ -77,12 +77,27 @@ $(call mention,planned-chapters): data/planned-chapters.txt
 SOURCES := $(CHAPTERS) $(DATA) $(wildcard *.R *.lua R/*.R js/* figs/* data/*.*) book.scss \
   _quarto.yml references.bib rproj.lock .htaccess $(shell find _extensions -type f)
 
+# Quarto keeps the results of the R code in _freeze, and runs a chapter's code again only if
+# its .qmd file has changed. It doesn't notice changes to the other files that the code uses,
+# so remove all the results when any of these change
+R_SOURCES := $(DATA) $(wildcard R/*.R data/*.*) before-each-chapter.R _quarto.yml \
+  rproj.lock $(shell find _extensions -type f)
+
+.rendered-code: $(R_SOURCES)
+	rm -rf _freeze
+	@touch $@
+
+# These use the other chapters, or the data for all the distributions, so always run them
+ALWAYS_RUN := index finder relationship-map comparison property-tables software-names \
+  function-index notation
+
 # .rendered has the time that the last successful render started
 html: .rendered
 
 # Also render if _book has been removed
-.rendered: $(SOURCES) $(NAMES) $(if $(wildcard _book/index.html),,no-book)
+.rendered: $(SOURCES) $(NAMES) .rendered-code $(if $(wildcard _book/index.html),,no-book)
 	@touch $@.started
+	@rm -rf $(addprefix _freeze/,$(ALWAYS_RUN))
 	quarto render --to otexts-html
 	@mv $@.started $@
 
@@ -100,4 +115,4 @@ deploy: html
 	touch .deployed
 
 clean:
-	rm -rf _book *_cache *_files
+	rm -rf _book _freeze *_cache *_files
