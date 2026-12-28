@@ -99,7 +99,7 @@ The terms are defined in [Univariate distributions](univariate.qmd).
 There is no function for the mode, and `sd()` does not work, so take the square root of the variance.
 Skewness and kurtosis are not available for every distribution, and there is no density for the [Studentised Range](studentised-range.qmd).
 
-With `log = TRUE`, `density()` and `cdf()` return logarithms, and the probabilities given to `quantile()` are logarithms.
+With `log = TRUE`, `density()` and `cdf()` return (natural) logarithms, and the probabilities given to `quantile()` are logarithms.
 `cdf()` and `quantile()` also take `tail = "upper"`, for probabilities $\text{P}(X > q)$.
 Very small probabilities are lost if they are found by subtraction from 1.
 

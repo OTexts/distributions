@@ -232,7 +232,7 @@ $$
   \sim \text{N}\left( \mu_1 + \rho\frac{\sigma_1}{\sigma_2}(x_2 - \mu_2),\; \sigma_1^2(1 - \rho^2) \right).
 $$
 The conditional mean is fewer standard deviations from $\mu_1$ than $x_2$ is from $\mu_2$, which is known as regression to the mean.
-@fig-conditional of the previous chapter shows the conditional distribution for any correlation.
+@fig-conditional in [Multivariate distributions](multivariate.qmd#conditional) shows the conditional distribution for any correlation.
 
 This function returns the conditional distribution of the variables numbered in `keep`, given that the others are equal to `values`.
 
@@ -424,7 +424,7 @@ The mean is `{r} sprintf("%.2f", c(mean(long)) - mu[["mass"]])` kg more than the
   Gauss derived the form for any number of variables in 1823, but only as the distribution of linear combinations of independent errors.
   The English scientist Francis Galton (1822–1911) developed the bivariate Normal distribution in the 1880s to describe correlated measurements, such as the heights of parents and their children [@Pearson1920].
   The Irish economist and statistician Francis Edgeworth (1845–1926) wrote down the general form for correlated measurements in 1892 [@Edgeworth1892].
-- **Normal marginals are not enough.** Variables that are each Normal need not be Multivariate Normal, as shown in @fig-uncorrelated of the previous chapter.
+- **Normal marginals are not enough.** Variables that are each Normal need not be Multivariate Normal, as shown in @fig-uncorrelated in [Multivariate distributions](multivariate.qmd#covariance).
   Checking each variable separately is therefore not sufficient, although a plot of the squared Mahalanobis distances against the quantiles of $\chi^2_k$ can show some other problems.
 - **Singular covariance matrices.** If one variable is a linear function of the others, $\boldsymbol{\Sigma}$ has no inverse, and the distribution has no density on $\mathbb{R}^k$.
   The marginal distributions and linear combinations are still Normal or constant.
