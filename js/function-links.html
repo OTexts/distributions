@@ -13,6 +13,7 @@
     "class_distribution": "class_distribution",
     "covariance": "covariance.distribution",
     "density": "density.distribution",
+    "family": "family.distribution",
     "generate": "generate.distribution",
     "has_symmetry": "has_symmetry",
     "hdr": "hdr.distribution",
@@ -37,7 +38,7 @@
   };
   // Base R functions, linked only when their first argument is a distribution:
   // a variable whose name starts with "dist", or a call to a constructor
-  const shared = ["density", "mean", "median", "quantile"];
+  const shared = ["density", "family", "mean", "median", "quantile"];
 
   // `after` is the code which follows the name of the function
   function url(name, after) {
