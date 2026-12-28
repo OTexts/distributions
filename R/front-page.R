@@ -1,4 +1,4 @@
-# The drawing on the front page, based on the hex sticker of distributional
+# The drawing on the front page, based on Mitchell O'Hara-Wild's hex sticker for distributional
 # (https://github.com/mitchelloharawild/distributional/blob/main/hex/src.R).
 # The bow (figs/bow.svg) comes from the sticker, and is the N(0, 1) density with 5% in the
 # tails. The head of each arrow is a density or mass function, and its fletching is the cdf.

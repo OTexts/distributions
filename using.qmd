@@ -138,7 +138,9 @@ rain <- readr::read_csv(
 )
 ```
 
-## Source and licence {#source}
+## Source, artwork and licence {#source}
 
 The source of the book is on [GitHub](https://github.com/OTexts/distributions).
 The book is free to share and adapt for non-commercial purposes, with attribution, under the [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) licence.
+
+The bow and arrows on the front page were designed by [Mitchell O'Hara-Wild](https://mitchelloharawild.com) for the hex sticker of the [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package.
