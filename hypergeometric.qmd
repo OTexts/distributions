@@ -337,7 +337,8 @@ The estimate usually differs from the sample odds ratio, $x(n - k + x)/\{(m - x)
 
 ## Example: admissions at Berkeley {#berkeley}
 
-The data in `UCBAdmissions` give the numbers of men and women who applied for graduate study at the University of California, Berkeley, in 1973, and the numbers admitted, for the six largest departments [@Bickel1975].
+The data in `UCBAdmissions` give the numbers of men and women who applied for graduate study at the University of California, Berkeley, in 1973, and the numbers admitted, for the six largest departments.
+@Bickel1975 studied the applications to all 101 departments.
 
 ```{r}
 #| label: admissions

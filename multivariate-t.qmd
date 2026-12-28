@@ -514,7 +514,7 @@ The other five pairs of indices show the same pattern, with more joint falls tha
 ## Notes
 
 - [**Name.**]{#name} The name [Student](student-t.qmd#name) is explained in the Student's *t* chapter.
-  The multivariate version was introduced in 1954 by the Australian statistician Edmund Cornish (1909–1973), for any number of variables [@Cornish1954], and by the Canadian statistician Charles Dunnett (1921–2007) and the American statistician Milton Sobel (1919–2002), for two variables [@DunnettSobel1954].
+  The multivariate version was introduced in 1954 by the Australian statistician Edmund Cornish (1909–1973), for any number of variables [@Cornish1954], and by the Canadian statistician Charles Dunnett (1921–2007) and the American statistician Milton Sobel (1919–2002), who concentrated on two variables [@DunnettSobel1954].
   The Multivariate Cauchy distribution takes the name of its [marginal distributions](cauchy.qmd#name).
 - **Scale and covariance.** A common mistake is to use the sample covariance matrix as $\boldsymbol{\Sigma}$.
   The variances are then too large by a factor of $\nu/(\nu - 2)$, which is 3 when $\nu = 3$.

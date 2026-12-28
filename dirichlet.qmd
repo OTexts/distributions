@@ -318,7 +318,7 @@ The mean gives $\hat{\alpha}_i = \hat{\alpha}_0\bar{x}_i$, and each variance giv
 $$
   \frac{\bar{x}_i(1 - \bar{x}_i)}{s_i^2} - 1.
 $$
-These can be combined with a geometric mean, as suggested by Gerd Ronning in 1989 [see @Minka2012].
+These can be combined with a geometric mean [@Minka2012].
 
 ### Maximum likelihood {#maximum-likelihood}
 

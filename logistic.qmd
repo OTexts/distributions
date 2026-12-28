@@ -343,13 +343,13 @@ The [Fisher information](estimation.qmd#fisher-information) matrix for $(\mu, \s
 In large samples, the standard errors of the maximum likelihood estimates are therefore approximately $\sigma\sqrt{3/n} \approx 1.732\,\sigma/\sqrt{n}$ for $\hat\mu$, and $3\sigma/\sqrt{(3 + \pi^2)n} \approx 0.836\,\sigma/\sqrt{n}$ for $\hat\sigma$.
 
 **Other estimators of location.** The variance of $\bar{x}$ is $\pi^2\sigma^2/(3n)$, 10% more than the large-sample variance of the maximum likelihood estimator, and the large-sample variance of the median is 33% more.
-The **Hodges–Lehmann estimator** [@HodgesLehmann1963] is the median of all the averages of two observations, and has the same large-sample variance as the maximum likelihood estimator.
+The **Hodges–Lehmann estimator** [@HodgesLehmann1963] is the median of the averages of all pairs of observations, including each observation paired with itself, and has the same large-sample variance as the maximum likelihood estimator.
 The estimator is named after the American statisticians Joseph Hodges (1922–2000) and Erich Lehmann (1917–2009).
 
 ## Example: age at first menstruation
 
 The `menarche` data in the **MASS** package come from a study of girls in Warsaw in 1965 [@MilicerSzczotka1966].
-For each of 25 groups of girls, the data give the average age, the number of girls, and the number who had started to menstruate.
+For each of 25 groups of girls, the data give the age at the centre of the group, the number of girls, and the number who had started to menstruate.
 The age at which a girl started, $X$, is not in the data.
 
 The probability that a girl of age $x$ has started is $\text{P}(X \le x) = F(x)$.

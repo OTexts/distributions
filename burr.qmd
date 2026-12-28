@@ -383,7 +383,7 @@ The Gini coefficient of the fitted Burr distribution is `{r} sprintf("%.2f", gin
 ## Notes
 
 - [**Name.**]{#name} Irving W. Burr (1908–1989) was an American statistician.
-  @Burr1942 listed twelve forms for a cdf, numbered I to XII, and paid most attention to the last.
+  @Burr1942 listed twelve forms for a cdf, now numbered I to XII, and paid most attention to the last.
   The distribution was proposed again for incomes by Singh and G. S. Maddala (1933–1999), as a generalisation of both the Pareto and Weibull distributions [@SinghMaddala1976].
   Camilo Dagum (1925–2005) derived his distribution as another model for incomes [@Dagum1977], although it is Burr's type III.
   The Log-logistic distribution was used for incomes by @Fisk1961.

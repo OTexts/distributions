@@ -238,7 +238,7 @@ If the hypothesis is true, the distribution of the statistic in large samples is
 If $q$ parameters are estimated from the counts $O_1,\dots,O_K$ by maximum likelihood, there are $K - 1 - q$ degrees of freedom.
 
 - **Small expected counts.** The usual advice is to combine classes until every $E_k$ is at least 5.
-  This is stricter than necessary, and @Cochran1954 recommended allowing smaller values in the tails, to avoid hiding the departures there.
+  This is stricter than necessary, and @Cochran1954 recommended allowing values as low as 1 in the tails when testing a distribution with a single peak, to avoid hiding the departures there.
 - **Estimates from the original data.** If the parameters are estimated from $x_1,\dots,x_n$ rather than from the counts, the Chi-squared distribution with $K - 1 - q$ degrees of freedom gives p-values that are too small.
   The correct p-value is between those for $K - 1 - q$ and $K - 1$ degrees of freedom [@ChernoffLehmann1954].
 - **Continuous data.** The result depends on the choice of classes, and grouping discards information, so the tests below are usually better.

@@ -189,7 +189,7 @@ $$
   \hat{f}(x) = \frac{1}{nh} \sum_{i=1}^n K\left( \frac{x - x_i}{h} \right),
 $$
 where the **kernel** $K$ is a density that is symmetric about zero, and $h > 0$ is the **bandwidth**.
-The method was introduced by @Rosenblatt1956 and @Parzen1962.
+Fix and Hodges used a simple version in an unpublished report in 1951, before the general method was published by @Rosenblatt1956 and studied by @Parzen1962 [@Silverman1986].
 With the standard Normal density as the kernel, the estimate is a [mixture](mixtures.qmd) of $n$ Normal distributions with equal weights, where component $i$ is $\text{N}(x_i, h^2)$.
 Its mean is the sample mean, and its variance is $h^2$ more than the variance of the empirical distribution.
 
@@ -366,7 +366,7 @@ The Kaplan–Meier estimate is named after the Americans Edward Kaplan (1920–2
 
 The `gehan` data in the **MASS** package are from a clinical trial with 42 leukaemia patients who were in remission [@Gehan1965].
 The time until a relapse was recorded in weeks, for 21 patients treated with the drug 6-mercaptopurine (6-MP) and 21 controls.
-The patients were in matched pairs, but the pairs are ignored here.
+The patients were in matched pairs, and the trial had a sequential stopping rule [@VenablesRipley2002, p. 354], but both are ignored here, so the results are only an illustration.
 The remission of 12 treated patients had not ended when they were last observed.
 The **survival** package calculates the estimates.
 

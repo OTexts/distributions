@@ -448,7 +448,7 @@ ggplot(totals, aes(rain)) +
 - [**Name.**]{#name} The word for this operation in German is *Faltung*, meaning "folding", which David Hilbert used in 1906.
   The name suits @fig-convolution, where one density is folded back before it is multiplied by the other.
   Aurel Wintner used "convolution" as the English translation in 1934, in a paper on sums of Bernoulli variables [@Wintner1934].
-  The operation is much older, and is found in the work of Laplace on sums of independent variables in 1773.
+  The operation is much older: Pierre-Simon Laplace used it in a memoir written in 1778 and published in 1781 [@Dominguez2015].
 - **Other names for a random sum.** Older books and papers use "generalised", as in "a Poisson distribution generalised by a Logarithmic distribution".
   @JohnsonKempKotz2005 [Section 9.1] prefer "stopped-sum", because "generalised" has too many other meanings and "compound" is also used for a [mixture](mixtures.qmd#continuous).
 - **Further reading.** @Ross2024 [Chapter 3] derives the properties of random sums, and @JohnsonKempKotz2005 [Chapter 9] describe the distributions of random sums of counts.

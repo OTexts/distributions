@@ -111,7 +111,7 @@ generate(dist, 5)
 ## Parameterisations
 
 The parameters are the same everywhere, although many programs allow only $m = 1$.
-Some books and programs divide the range by $\sqrt2$, so that the values can be compared directly with those of a [$t$ statistic](#two-means).
+Some authors divide the range by $\sqrt2$, so that the values can be compared directly with those of a [$t$ statistic](#two-means).
 Tables usually give the version used here.
 
 | Software           | Function                                         | Parameters              |

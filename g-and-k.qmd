@@ -284,7 +284,7 @@ for $g \ne 0$, with $X = A + BZe^{hZ^2/2}$ if $g = 0$.
 If $h = 0$ and $g > 0$, then $X$ has a [Lognormal distribution](lognormal.qmd) moved to start at $A - B/g$.
 Papers and software do not always say which version is meant, and the same value of $g$ gives different distributions in the two versions.
 
-**Tukey lambda.** This symmetric family [@HastingsMostellerTukeyWinsor1947; @Tukey1962] has quantile function
+**Tukey lambda.** This symmetric family [@Tukey1962] has quantile function
 $$
   Q(p) = \frac{p^\lambda - (1 - p)^\lambda}{\lambda}
 $$
@@ -292,6 +292,7 @@ if $\lambda \ne 0$, and $Q(p) = \log\{p/(1 - p)\}$ if $\lambda = 0$, which is th
 @fig-tukey-lambda shows six examples.
 
 - If $\lambda < 0$, the tails follow a power law, and $\text{E}\lvert X\rvert^r$ is finite only if $r < -1/\lambda$.
+  @HastingsMostellerTukeyWinsor1947 had already used the case $\lambda = -0.1$, apart from scale, as an example with long tails.
 - If $\lambda > 0$, the values are between $-1/\lambda$ and $1/\lambda$.
 - If $\lambda = 0.14$, the distribution is close to $\text{N}(0, 2.11)$.
 - If $\lambda = 1$ or $\lambda = 2$, the distribution is [Uniform](uniform.qmd).
@@ -487,7 +488,7 @@ The widths of successive rings are correlated, so the distribution describes the
 
 - [**Name.**]{#name} The letters are the names of the parameters.
   The American statistician John Tukey (1915–2000) proposed the original g-and-h distribution in 1977 [@Prangle2020].
-  The first use of the g-and-k and generalised g-and-h distributions was by @HaynesMacGillivrayMengersen1997.
+  According to @Prangle2020, the g-and-k and generalised g-and-h distributions were first used by @HaynesMacGillivrayMengersen1997.
   "Metalog" is short for "metalogistic".
 - **Numerical care.** The **gk** package solves $T(z) = x$ with an error of up to about $10^{-5}$, so `cdf()` and `density()` have similar errors, and are slow for long vectors.
   In the current version of **distributional**, `mean()` and `variance()` of a g-and-h distribution can be `NA` even if they are finite, such as the variance when $h = 0.4$.
