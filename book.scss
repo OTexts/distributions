@@ -601,6 +601,31 @@ section:has(> .front) > h1 {
   }
 }
 
+// Light up, and show the name inside the bow
+.front-bow {
+  path,
+  text {
+    transition: 0.2s ease-out;
+  }
+
+  text {
+    opacity: 0;
+  }
+
+  &:is(:hover, :focus-visible) {
+    filter: drop-shadow(0 0 10px rgba($theme-yellow, 0.7));
+
+    // The area under the density
+    path[fill="#2c405b"] {
+      fill: #4a6a94;
+    }
+
+    text {
+      opacity: 1;
+    }
+  }
+}
+
 .front-arrow {
   stroke-linejoin: round;
   stroke-width: 2;

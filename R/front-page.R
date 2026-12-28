@@ -51,9 +51,10 @@ front_page_art <- function() {
     paste0('<circle cx="640" cy="190" r="', c(430, 330, 230, 130), '"/>', collapse = ""),
     "</g>\n",
     '<g transform="translate(125 490) rotate(-30)">\n',
-    '<a href="normal.html" aria-label="Normal distribution">',
+    '<a class="front-bow" href="normal.html" aria-label="Normal distribution">',
     "<title>Normal distribution</title>",
     bow,
+    '<text x="50" y="7">Normal</text>',
     "</a>\n",
     paste(arrows, collapse = "\n"),
     "\n</g>\n</svg>\n```"
