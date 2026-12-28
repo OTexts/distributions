@@ -25,7 +25,7 @@ facts:
     tex: '\boldsymbol{\mu}'
     r: mu
   covariance:
-    tex: '\text{Cov}(\boldsymbol{X}) = \boldsymbol{\Sigma}'
+    tex: '\text{Var}(\boldsymbol{X}) = \boldsymbol{\Sigma}'
     r: sigma
   correlation:
     tex: '\text{Cor}(X_i, X_j) = \Sigma_{ij}/\sqrt{\Sigma_{ii}\Sigma_{jj}}'

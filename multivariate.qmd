@@ -149,10 +149,10 @@ $$
 $$
 The **covariance matrix** of $\boldsymbol{X}$ is
 $$
-  \text{Cov}(\boldsymbol{X}) = \text{E}[(\boldsymbol{X} - \boldsymbol{\mu})(\boldsymbol{X} - \boldsymbol{\mu})^\top],
+  \text{Var}(\boldsymbol{X}) = \text{E}[(\boldsymbol{X} - \boldsymbol{\mu})(\boldsymbol{X} - \boldsymbol{\mu})^\top],
 $$
 which has $\text{Cov}(X_i, X_j)$ in row $i$ and column $j$, and the variances on the diagonal.
-It is symmetric, and no linear combination of the variables can have a negative variance, so the matrix is positive semidefinite.
+It is symmetric, and no linear combination of the variables can have a negative variance, so the matrix is positive semi-definite.
 
 The **correlation** is the covariance divided by both standard deviations:
 $$
@@ -209,7 +209,7 @@ If $\boldsymbol{A}$ is a matrix of constants and $\boldsymbol{b}$ is a vector of
 $$
   \text{E}[\boldsymbol{A}\boldsymbol{X} + \boldsymbol{b}] = \boldsymbol{A}\boldsymbol{\mu} + \boldsymbol{b}
   \qquad\text{and}\qquad
-  \text{Cov}(\boldsymbol{A}\boldsymbol{X} + \boldsymbol{b}) = \boldsymbol{A}\,\text{Cov}(\boldsymbol{X})\,\boldsymbol{A}^\top.
+  \text{Var}(\boldsymbol{A}\boldsymbol{X} + \boldsymbol{b}) = \boldsymbol{A}\,\text{Var}(\boldsymbol{X})\,\boldsymbol{A}^\top.
 $$
 For two variables, this gives $\text{Var}(X + Y) = \text{Var}(X) + \text{Var}(Y) + 2\,\text{Cov}(X, Y)$.
 So the variance of $X + Y$ is the sum of the variances if and only if $X$ and $Y$ are uncorrelated.

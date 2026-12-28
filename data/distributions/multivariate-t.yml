@@ -30,7 +30,7 @@ facts:
     tex: '\boldsymbol{\mu}'
     r: mu
   covariance:
-    tex: '\text{Cov}(\boldsymbol{X}) = \dfrac{\nu}{\nu - 2}\,\boldsymbol{\Sigma}'
+    tex: '\text{Var}(\boldsymbol{X}) = \dfrac{\nu}{\nu - 2}\,\boldsymbol{\Sigma}'
     when: '\nu > 2'
     note: Otherwise, the variances are not finite
     r: df / (df - 2) * sigma
