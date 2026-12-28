@@ -1,12 +1,13 @@
-# make          run the tests that are out of date, then render the book into _book/
+# make          run the tests that are out of date, then make html
 # make test     run the tests affected by any changes since they last passed
 # make test-all run all the tests
+# make html     render the book into _book/, if anything has changed since it was last rendered
 # make preview  preview the book, re-rendering on save
 # make update   update the R packages (rproj.toml -> rproj.lock -> .rvenv/lib)
-# make deploy   render the book and upload it to otexts.com
+# make deploy   make html, then upload the book to otexts.com
 # make clean    remove the rendered book and caches
 
-.PHONY: all test test-all tests-passed html preview update deploy clean
+.PHONY: all test test-all tests-passed html no-book preview update deploy clean
 
 all: test html
 
@@ -73,8 +74,19 @@ $(call mention,planned-chapters): data/planned-chapters.txt
 
 # ---- The book ----
 
-html:
+SOURCES := $(CHAPTERS) $(DATA) $(wildcard *.R *.lua R/*.R js/* figs/* data/*.*) book.scss \
+  _quarto.yml references.bib rproj.lock .htaccess $(shell find _extensions -type f)
+
+# .rendered has the time that the last successful render started
+html: .rendered
+
+# Also render if _book has been removed
+.rendered: $(SOURCES) $(NAMES) $(if $(wildcard _book/index.html),,no-book)
+	@touch $@.started
 	quarto render --to otexts-html
+	@mv $@.started $@
+
+no-book:
 
 preview:
 	quarto preview --to otexts-html

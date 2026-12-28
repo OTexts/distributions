@@ -18,12 +18,12 @@ This installs the versions given in `rproj.lock` into a library for this project
 - [distributional](https://github.com/mitchelloharawild/distributional) and [otexts](https://github.com/OTexts/otexts) come from GitHub. The book uses the development version of distributional, fixed at the commit in `rproj.lock`. The live R code in the browser uses the latest development version, from [r-universe](https://mitchelloharawild.r-universe.dev), so run `make update` often enough to keep the two together.
 
 ```bash
-make          # test, then render into _book/
+make          # test and render into _book/, if anything has changed
 make test     # check the formulas and the JavaScript affected by any changes
 make test-all # check everything
 make preview  # live preview
 make update   # update the R packages
-make deploy   # render, then upload to OTexts.com/distributions
+make deploy   # render if anything has changed, then upload to OTexts.com/distributions
 ```
 
 The interactive figures use JavaScript modules, so view the book with `make preview` rather than opening the files directly.
