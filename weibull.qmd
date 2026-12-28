@@ -365,7 +365,7 @@ There is no such simple prior when $\alpha$ is unknown.
 
 ## Example: wind speeds in New York
 
-The Weibull distribution is widely used for wind speeds.
+The Weibull distribution is widely used for wind speeds [@ConradsenNielsenPrahm1984].
 The `airquality` data in R include the wind speed at LaGuardia Airport, New York, in miles per hour, on each day from May to September 1973.
 Each value is the average of the speeds at 7 am and 10 am.
 

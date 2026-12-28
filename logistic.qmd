@@ -287,7 +287,7 @@ purrr::pmap(shapes, \(alpha, beta) {
 
 Special cases are often numbered [@JohnsonKotzBalakrishnan1995].
 Type I has $\beta = 1$ and cdf $(1 + e^{-z})^{-\alpha}$, Type II has $\alpha = 1$, Type III has $\alpha = \beta$, and Type IV is the general form.
-Other distributions with the same name are not special cases, including one used in hydrology.
+Other distributions with the same name are not special cases, including one used in hydrology [@RobsonReed1999, Section 15.3].
 
 [**Hyperbolic secant.**]{#hyperbolic-secant} A generalised Logistic variable with $\alpha = \beta = \frac12$, divided by $\pi$, has the hyperbolic secant distribution, with density
 $$

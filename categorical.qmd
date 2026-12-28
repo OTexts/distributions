@@ -221,7 +221,7 @@ One case is the **empirical distribution** of $n$ observations, which gives prob
 **Entropy.** The entropy is between 0, when one category has probability 1, and $\log k$, when all the categories are equally likely [@Shannon1948].
 
 **Matching.** Two independent $\text{Categorical}(\boldsymbol{p})$ variables are equal with probability $\sum_i p_i^2$, which is at least $1/k$.
-The probability that they differ, $1 - \sum_i p_i^2$, is used in classification trees as another measure of unpredictability, and is called the Gini impurity.
+The probability that they differ, $1 - \sum_i p_i^2$, is used in classification trees as another measure of unpredictability, and is called the Gini impurity or Gini index [@HastieTibshiraniFriedman2009, p. 309].
 
 **Conditioning.** If $X$ is known to be in a subset $A$ of the categories, with $\text{P}(X \in A) > 0$, then $X$ still has a Categorical distribution, with probabilities $p_i/\sum_{j \in A} p_j$ for $i \in A$.
 The relative sizes of these probabilities are the same as before.

@@ -280,7 +280,7 @@ The Kolmogorov distribution then gives p-values that are far too large.
 For a Normal distribution with estimated mean and variance, the 0.95 quantile of $\sqrt{n}\,D_n$ is about 0.89 rather than 1.36 in large samples.
 This version is called the **Lilliefors test**, after the American statistician Hubert Lilliefors (1928–2008), who published a table of the quantiles found by simulation [@Lilliefors1967].
 
-A **parametric bootstrap** gives an approximately valid p-value for most distributions, in large samples [@StuteEtAl1993].
+A **parametric bootstrap** gives an approximately valid p-value for most distributions, in large samples [@StuteEtAl1993; @GenestRemillard2008].
 Simulate samples from the fitted distribution, estimate the parameters again from each one, and find the proportion with a statistic at least as large as the one observed.
 
 ```{r}
@@ -406,7 +406,7 @@ stopifnot(
 The Exponential and Gamma distributions are almost equal, and both are much better than the Lognormal.
 
 - Only differences in AIC have a meaning.
-  A difference of less than about 2 is too small to separate two distributions, and a difference of more than about 10 is strong evidence.
+  A difference of less than about 2 is too small to separate two distributions, and a difference of more than about 10 is strong evidence [@BurnhamAnderson2004].
 - The smallest AIC can belong to a distribution that fits badly, if the others are worse, so a QQ plot is still needed.
 - The log-likelihoods must be for the same data, and on the same scale.
   If a Normal distribution is fitted to $\log x_i$, subtract $\sum_i\log x_i$ from its log-likelihood to compare it with distributions fitted to $x_i$, or use a Lognormal distribution instead.

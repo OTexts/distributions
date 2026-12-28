@@ -232,7 +232,7 @@ The mean is kept above the median by a small number of very large values.
 
 @Galton1879 gave the growth of populations and of capital, where increases are in proportion to size, as reasons to use the geometric mean.
 The multiplicative argument is often called Gibrat's law, after Robert Gibrat (1904–1980), a French engineer and economist who applied the idea to incomes and the sizes of firms in 1931, building on earlier work by the Dutch astronomer Jacobus Kapteyn (1851–1922) [@Sutton1997].
-Its continuous-time version, geometric Brownian motion, is the model for share prices in the Black–Scholes theory of option prices.
+Its continuous-time version, geometric Brownian motion, is the model for share prices in the Black–Scholes theory of option prices [@Tsay2010, Chapter 6].
 
 ## Properties
 

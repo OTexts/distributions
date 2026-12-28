@@ -296,7 +296,7 @@ The variance of $\tilde\sigma$ is approximately $1.1\sigma^2/n$, so the maximum 
 ## Example: the largest earthquake each year
 
 The file [`earthquakes.csv`](data/earthquakes.csv) contains the magnitude of every earthquake of magnitude 7 or more from 1976 to 2025 [@USGS].
-The numbers above a given magnitude decrease approximately exponentially as the magnitude increases, which is called the **Gutenberg–Richter law**.
+The numbers above a given magnitude decrease approximately exponentially as the magnitude increases, which is called the **Gutenberg–Richter law** [@GutenbergRichter1944].
 If the magnitudes are independent Exponential variables above a threshold, and the earthquakes are a Poisson process, the largest magnitude in a year has a Gumbel distribution, [as shown above](#poisson).
 @EpsteinLomnitz1966 proposed this model for large earthquakes.
 
