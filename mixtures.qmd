@@ -9,7 +9,8 @@ source("before-each-chapter.R")
 
 {{< include _extensions/r-wasm/live/_knitr.qmd >}}
 
-A **mixture distribution** describes a value drawn from one of several distributions, where the choice of distribution is itself random.
+A **mixture distribution** is formed by mixing together other distributions.
+A value is drawn by first choosing one of these distributions at random, and then simulating from the chosen distribution.
 Mixtures are used for populations made up of different groups, for data with occasional outliers, and for parameters that vary from one observation to the next.
 They can also describe a density with several peaks, or an unusual shape.
 The function `dist_mixture()` creates a mixture of a finite number of distributions, while [continuous mixtures](#continuous) have infinitely many.

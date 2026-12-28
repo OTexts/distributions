@@ -196,6 +196,7 @@ For the [Normal](normal.qmd) it is very slow: even with the best choice of $a_n$
 ### The shape of the limit {#domains}
 
 The shape depends on the right tail of $F$.
+A distribution $F$ is in the **domain of attraction** of the limit that it leads to, so the Normal is in the domain of attraction of the Gumbel.
 Let $h(x) = f(x)/\{1 - F(x)\}$ be the [hazard function](describing.qmd#hazard).
 If the derivative of $1/h(x)$ tends to $\xi$ as $x$ approaches its upper limit, which may be infinite, the largest value has a limit with shape $\xi$.
 This is a version of a condition due to Richard von Mises, which is sufficient but not necessary.

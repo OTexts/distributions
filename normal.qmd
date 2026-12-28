@@ -145,7 +145,7 @@ $$
 $$
 converges to $\text{N}(0, 1)$.
 So the sum is approximately $\text{N}(n\mu, n\sigma^2)$, and the average is approximately $\text{N}(\mu, \sigma^2/n)$.
-Versions of the theorem also hold for variables with different distributions, provided that no single variable dominates the sum.
+Versions of the theorem also hold for variables that are weakly dependent, or that have different distributions, provided that no single variable dominates the sum.
 A quantity that is the total of many small independent effects, such as an error of measurement, is therefore often close to Normal.
 
 @fig-normal-limit shows the exact density of $Z_n$ for two types of variable.

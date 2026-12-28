@@ -185,7 +185,7 @@ The **interquartile range** is $Q(0.75) - Q(0.25)$.
 This measure of spread exists even when the variance does not.
 The interquartile range of a [Normal distribution](normal.qmd) is 1.349 times the standard deviation.
 
-**Probability integral transform.** If $X$ is continuous, then $F(X)$ has a [Uniform distribution](uniform.qmd) on $(0, 1)$.
+**Probability integral transform.** The cdf transforms any continuous variable into a [Uniform](uniform.qmd) variable: if $X$ is continuous with cdf $F$, then $F(X) \sim \text{Uniform}(0, 1)$.
 Conversely, if $U$ is Uniform on $(0, 1)$, then $Q(U)$ has cdf $F$, whether that distribution is continuous, discrete or mixed.
 Values from any distribution can therefore be simulated by applying its quantile function to Uniform random numbers.
 
@@ -193,13 +193,13 @@ Values from any distribution can therefore be simulated by applying its quantile
 
 The interval from $Q(\alpha/2)$ to $Q(1 - \alpha/2)$ contains $X$ with probability $1 - \alpha$ if $X$ is continuous.
 Many other regions have the same probability.
-The **highest density region**, or HDR, is the one where the density is highest [@Hyndman1996]:
+The **highest density region**, or HDR, is the region where the density is at least as high as a given threshold [@Hyndman1996]:
 $$
   R_\alpha = \{x : f(x) \ge f_\alpha\},
 $$
 where $f_\alpha$ is the largest value for which $\text{P}(X \in R_\alpha) \ge 1 - \alpha$.
 This probability is exactly $1 - \alpha$ if $X$ is continuous and the density has no flat sections.
-No region with the same probability is smaller.
+It is then the smallest region containing that probability.
 
 For a symmetric distribution with a single peak, the two regions are the same.
 The HDR of a skewed distribution is shifted towards the mode, and a distribution with several modes can have an HDR made up of separate intervals.
