@@ -106,6 +106,7 @@ execute:
   freeze: auto # run the R code of a chapter only if it has changed. See the Makefile
 
 bibliography: references.bib
+csl: references.csl # Chicago author-date, which is the default, with notes added
 
 format:
   otexts-html:
