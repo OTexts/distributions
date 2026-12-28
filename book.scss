@@ -22,13 +22,19 @@ nav#quarto-sidebar .menu-text {
 }
 
 // Make the parts (buttons) the same size as the chapters (links), which Quarto
-// makes larger on narrow screens
-.sidebar-navigation .sidebar-item button.sidebar-link {
+// makes larger on narrow screens. References is a link, but should match the parts
+.sidebar-navigation .sidebar-item button.sidebar-link,
+#quarto-sidebar .sidebar-menu-container > ul > li:not(.sidebar-item-section) a {
   font-size: 0.875rem;
 
   @media (max-width: 991.98px) {
     font-size: 1rem;
   }
+}
+
+// The theme puts this margin above the parts, but not above References
+#quarto-sidebar .sidebar-menu-container > ul > li:not(.sidebar-item-section) a {
+  margin-top: 10px;
 }
 
 // The theme makes the menu button in the top bar on phones white, but not this
