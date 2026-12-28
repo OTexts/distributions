@@ -27,49 +27,49 @@ book:
         - choosing.qmd
     - part: "Univariate continuous: real line"
       chapters:
-        - normal.qmd
-        - student-t.qmd
         - cauchy.qmd
+        - g-and-k.qmd
+        - generalised-extreme-value.qmd
+        - gumbel.qmd
         - laplace.qmd
         - logistic.qmd
-        - gumbel.qmd
-        - generalised-extreme-value.qmd
-        - g-and-k.qmd
+        - normal.qmd
+        - student-t.qmd
     - part: "Univariate continuous: positive values"
       chapters:
-        - exponential.qmd
-        - gamma.qmd
+        - burr.qmd
         - chi-squared.qmd
+        - exponential.qmd
         - f.qmd
-        - weibull.qmd
-        - lognormal.qmd
-        - pareto.qmd
+        - gamma.qmd
         - generalised-pareto.qmd
         - inverse-gamma.qmd
         - inverse-gaussian.qmd
-        - burr.qmd
-        - tweedie.qmd
+        - lognormal.qmd
+        - pareto.qmd
         - studentised-range.qmd
+        - tweedie.qmd
+        - weibull.qmd
     - part: "Univariate continuous: bounded intervals"
       chapters:
-        - uniform.qmd
         - beta.qmd
+        - uniform.qmd
     - part: "Univariate discrete"
       chapters:
         - bernoulli.qmd
         - binomial.qmd
         - categorical.qmd
-        - hypergeometric.qmd
         - geometric.qmd
+        - hypergeometric.qmd
+        - logarithmic.qmd
         - negative-binomial.qmd
         - poisson.qmd
-        - logarithmic.qmd
         - poisson-inverse-gaussian.qmd
     - part: "Multivariate continuous"
       chapters:
+        - dirichlet.qmd
         - multivariate-normal.qmd
         - multivariate-t.qmd
-        - dirichlet.qmd
     - part: "Multivariate discrete"
       chapters:
         - multinomial.qmd

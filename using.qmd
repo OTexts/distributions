@@ -6,7 +6,7 @@ A useful introductory textbook is @EvansRosenthal2024, which is [free online](ht
 
 ## Finding a distribution {#finding}
 
-The distributions are grouped in the sidebar by the values they can take.
+The distributions are grouped in the sidebar by the values they can take, in alphabetical order within each group.
 The search box also finds alternative names; for example, a search for "Erlang" leads to the [Gamma distribution](gamma.qmd).
 If you don't know the name, try the [distribution finder](finder.qmd) to look up a distribution based on its properties.
 The [relationship map](relationship-map.qmd) shows which distributions are related.
