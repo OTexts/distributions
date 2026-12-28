@@ -23,7 +23,7 @@ The Interactive Encyclopedia of Probability Distributions
 
 [Rob J Hyndman](https://robjhyndman.com){.front-author}
 
-A reference for commonly used probability distributions, using the [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package for R. The encyclopedia will grow over time.
+A reference for commonly used probability distributions, using the [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package for R.
 
 [Start reading](`{r} first_chapter()`){.btn .front-start}
 

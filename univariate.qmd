@@ -12,7 +12,7 @@ It covers univariate distributions (i.e., of a single variable); joint distribut
 
 ## Random variables and support {#support}
 
-A random variable is written as a capital letter, such as $X$, and a value it can take as the matching small letter, $x$.
+A random variable is written as an uppercase letter, such as $X$, and a value it can take as the matching lowercase letter, $x$.
 The symbol $\sim$ means "has the distribution", and is followed by the name of a distribution and its parameters.
 For example, $X \sim \text{Gamma}(\alpha, \beta)$ means that $X$ has a [Gamma distribution](gamma.qmd) with parameters $\alpha$ and $\beta$.
 

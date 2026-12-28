@@ -34,8 +34,8 @@ The **distributional** package is already loaded, and many other packages can be
 
 ## Running R code on a computer {#code}
 
-All the other code shown also assumes that **distributional** has been installed and loaded, as described in [The distributional package](distributional.qmd).
-Later code can depend on earlier code in the same chapter, so run it in order.
+All the other code shown can be run on your own computer, and assumes that **distributional** has been installed and loaded, as described in [The distributional package](distributional.qmd).
+A code chunk may depend on code in an earlier chunk, so the chunks should be run in order.
 
 The code for most figures is folded under "R code for this figure".
 For an interactive figure, the R code draws a static version with the initial settings.
