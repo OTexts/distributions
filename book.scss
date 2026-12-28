@@ -1,5 +1,11 @@
 /*-- scss:defaults --*/
-$theme-main: #2f4b6e;
+// The navy and gold of the distributional sticker, also used in R/front-page.R
+$theme-main: #1c2a3d;
+$theme-yellow: #e7ae47;
+$theme-orange: $theme-yellow;
+$theme-tint: lighten($theme-main, 70%);
+// Lighter than the navy, to stand out from the text
+$link-color: #2f4b6e;
 
 /*-- scss:rules --*/
 
