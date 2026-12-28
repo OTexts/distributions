@@ -1,12 +1,5 @@
 # Using this book {#sec-using .unnumbered}
 
-```{r}
-#| label: setup
-#| include: false
-
-source("before-each-chapter.R")
-```
-
 This is a reference book, so the chapters can be read in any order.
 
 ## Finding a distribution {#finding}
@@ -21,29 +14,6 @@ The [property tables](property-tables.qmd) and [software names](software-names.q
 
 The symbols used are listed in [Notation](notation.qmd).
 [Special functions](special-functions.qmd) describes any functions used in the formulas.
-
-In plots, the main colours usually have the same meaning throughout the book.
-
-```{r}
-#| label: colours
-#| echo: false
-
-tibble::tribble(
-  ~role       , ~Colour        , ~Meaning                                               ,
-  "curve"     , "Blue"         , "Density, probability mass function or cdf"            ,
-  "area"      , "Light blue"   , "Probabilities, and histograms of data or simulations" ,
-  "mean"      , "Red-orange"   , "Mean"                                                 ,
-  "median"    , "Green"        , "Median"                                               ,
-  "mode"      , "Pink"         , "Mode"                                                 ,
-  "event"     , "Light orange" , "Single observations or events"                        ,
-  "reference" , "Black"        , "Limits, and other distributions or values to compare"
-) |>
-  dplyr::mutate(
-    Colour = paste0("[■]{style=\"color: ", colours[role], ";\"} ", Colour)
-  ) |>
-  dplyr::select(Colour, Meaning) |>
-  knitr::kable(format = "pipe")
-```
 
 ## Interactive figures {#figures}
 
