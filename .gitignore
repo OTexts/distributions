@@ -22,3 +22,5 @@
 # Project environment variables that must not be committed, e.g. secrets.
 /.Renviron.rig
 # rig rvenv end
+
+/.luarc.json
