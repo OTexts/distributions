@@ -105,7 +105,7 @@ Some figures simulate data when a button is pressed, so the results are differen
 A box labelled **R Code**, with a **Run Code** button, contains code that can be edited and run on the page.
 R itself runs in the browser, so nothing needs to be installed, and the code and any data in it stay on the reader's computer.
 
-Pressing **Run Code** for the first time downloads R and the packages it needs, about 25 MB.
+Pressing **Run Code** for the first time downloads R and the packages it needs, about 25 MB, or 40 MB if the code draws a plot.
 This takes several seconds on a fast connection, and longer on a slow one.
 After that, code runs almost immediately until the page is closed or another is opened, when R has to start again.
 The restart is quicker, because the browser usually keeps the downloaded files.

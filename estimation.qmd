@@ -7,6 +7,8 @@
 source("before-each-chapter.R")
 ```
 
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
 This chapter describes general methods for estimating the parameters of a distribution from data.
 Results for a particular distribution, such as formulas for the estimators, are in the chapter on that distribution.
 Whether the distribution is suitable for the data is a separate question, covered in [Choosing and checking](choosing.qmd).
@@ -243,6 +245,48 @@ For example, the standard error of a positive estimate $\hat\theta$ is approxima
 #| label: rain-se
 
 gamma_fit$estimate * gamma_fit$log_se
+```
+
+In this editable example, `fit_mle()` finds the estimates and their standard errors for a Weibull distribution.
+The data are the February rainfall totals from 1991 to 2010.
+The data, the distribution and the starting values can be replaced by others, provided the parameters are positive.
+
+```{ojs}
+//| echo: false
+//| output: false
+
+// Live R cells need Quarto's Observable runtime, which is only included in a
+// page with an ojs cell
+null
+```
+
+```{webr}
+#| echo: true
+x <- c(
+  0.6, 32, 58.8, 106.8, 22, 87, 4.6, 71.6, 47.6, 33.4,
+  11.6, 68, 20, 13, 167.4, 72.4, 13.2, 24.6, 3, 62.8
+)
+fit_mle <- function(x, dist, start) {
+  minus_log_lik <- function(log_par) {
+    -log_likelihood(do.call(dist, as.list(exp(log_par))), list(x))
+  }
+  fit <- optim(
+    log(start),
+    minus_log_lik,
+    control = list(reltol = 1e-12),
+    hessian = TRUE
+  )
+  stopifnot(fit$convergence == 0)
+  list(
+    estimate = exp(fit$par),
+    log_se = sqrt(diag(solve(fit$hessian))),
+    log_lik = -fit$value
+  )
+}
+fit <- fit_mle(x, dist_weibull, c(shape = 1, scale = mean(x)))
+fit$estimate
+fit$estimate * fit$log_se
+fit$log_lik
 ```
 
 ### Confidence intervals {#confidence-intervals}

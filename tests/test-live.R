@@ -53,3 +53,48 @@ test_that("live R code has the packages that its distributions need", {
     }
   }
 })
+
+test_that("live R code for estimation gives the maximum likelihood estimates", {
+  run_cell <- function(chapter) {
+    text <- paste(readLines(here::here(chapter)), collapse = "\n")
+    cell <- stringr::str_match(text, "(?s)```\\{webr\\}\n(.*?)```")[2]
+    env <- new.env()
+    withr::with_pdf(withr::local_tempfile(), print(eval(parse(text = cell), env)))
+    env
+  }
+  rain <- read.csv(here::here("data/melbourne_rain.csv"))
+  rain <- rain$rain[rain$month == 2 & rain$year > 1990]
+
+  # optim() tries some impossible values
+  fit <- \(d) suppressWarnings(MASS::fitdistr(rain, d))
+
+  choosing <- run_cell("choosing.qmd")
+  expect_equal(choosing$x, rain)
+  expect_equal(
+    as.numeric(log_likelihood(choosing$fits, list(rain))),
+    purrr::map_dbl(
+      c("exponential", "gamma", "lognormal"),
+      \(d) fit(d)$loglik
+    ),
+    tolerance = 1e-6
+  )
+
+  estimation <- run_cell("estimation.qmd")
+  expect_equal(estimation$x, rain)
+  # The solution of the likelihood equations
+  shape <- uniroot(
+    \(k) 1 / k + mean(log(rain)) - weighted.mean(log(rain), rain^k),
+    c(0.1, 10),
+    tol = 1e-10
+  )$root
+  expect_equal(
+    estimation$fit$estimate,
+    c(shape = shape, scale = mean(rain^shape)^(1 / shape)),
+    tolerance = 1e-5
+  )
+  expect_equal(
+    estimation$fit$estimate * estimation$fit$log_se,
+    fit("weibull")$sd,
+    tolerance = 1e-2
+  )
+})

@@ -1,3 +1,8 @@
+---
+webr:
+  packages: [distributional, ggplot2]
+---
+
 # Choosing and checking a distribution {#sec-choosing .unnumbered}
 
 ```{r}
@@ -6,6 +11,8 @@
 
 source("before-each-chapter.R")
 ```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
 
 This chapter describes how to choose a distribution for a set of data, and how to check whether it fits.
 The choice starts from the values that are possible and the process that produced them, and the parameters are then found by [estimation](estimation.qmd).
@@ -407,6 +414,46 @@ The Exponential and Gamma distributions are almost equal, and both are much bett
 - The **Bayesian information criterion**, $\text{BIC} = -2\ell(\hat\theta) + q\log n$, has a larger penalty when $n \ge 8$, and so prefers simpler distributions [@Schwarz1978].
 - When one distribution is a special case of another, such as the Exponential and the Gamma, a [likelihood ratio test](estimation.qmd#confidence-intervals) can also be used.
 - The penalty of 2 for each parameter relies on the [standard theory](estimation.qmd#failures), which fails when a parameter is at the edge of its possible values.
+
+The three distributions are compared in this editable example, which also finds the best according to the AIC, and draws the QQ plot for that distribution.
+The data are the February rainfall totals from 1991 to 2010, and can be replaced by any other positive observations.
+
+```{webr}
+#| echo: true
+x <- c(
+  0.6, 32, 58.8, 106.8, 22, 87, 4.6, 71.6, 47.6, 33.4,
+  11.6, 68, 20, 13, 167.4, 72.4, 13.2, 24.6, 3, 62.8
+)
+n <- length(x)
+shape <- uniroot(
+  \(a) log(a) - digamma(a) - log(mean(x)) + mean(log(x)),
+  c(1e-3, 1e4)
+)$root
+fits <- c(
+  Exponential = dist_exponential(1 / mean(x)),
+  Gamma = dist_gamma(shape, shape / mean(x)),
+  Lognormal = dist_lognormal(
+    mean(log(x)),
+    sd(log(x)) * sqrt(1 - 1 / n)
+  )
+)
+fits
+aic <- -2 * log_likelihood(fits, list(x)) + 2 * c(1, 2, 2)
+data.frame(distribution = names(fits), aic)
+best <- fits[which.min(aic)]
+names(best)
+library(ggplot2)
+ggplot(data.frame(x), aes(sample = x)) +
+  geom_abline() +
+  geom_qq(
+    distribution = \(p) quantile(best, p)[[1]],
+    colour = "#E69F00"
+  ) +
+  labs(
+    x = paste("Quantile of the", names(best), "distribution"),
+    y = "Observation"
+  )
+```
 
 ## After choosing {#after}
 
