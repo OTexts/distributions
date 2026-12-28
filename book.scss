@@ -4,8 +4,11 @@ $theme-main: #1c2a3d;
 $theme-yellow: #e7ae47;
 $theme-orange: $theme-yellow;
 $theme-tint: lighten($theme-main, 70%);
-// Lighter than the navy, to stand out from the text
-$link-color: #2f4b6e;
+// For headings, links and other blue text, where the navy looks almost black
+$theme-text: #30507c;
+$link-color: $theme-text;
+$headings-color: $theme-text;
+$toc-color: $theme-text;
 
 /*-- scss:rules --*/
 
@@ -40,6 +43,23 @@ nav#quarto-sidebar .menu-text {
 // The theme makes the menu button in the top bar on phones white, but not this
 .quarto-secondary-nav .quarto-search-button {
   color: #fff;
+}
+
+// Text which the theme colours with $theme-main
+dt,
+.nav-page a,
+.card.exercise-editor .card-header.exercise-editor-header {
+  color: $theme-text;
+}
+
+.card.exercise-editor .card-header.exercise-editor-header a.btn-outline-dark {
+  --bs-btn-color: #{$theme-text};
+}
+
+nav[role="doc-toc"] .nav-link,
+.sidebar nav[role="doc-toc"] ul > li > a.active,
+.sidebar nav[role="doc-toc"] ul > li > ul > li > a.active {
+  color: $theme-text !important;
 }
 
 // Warning shown when JavaScript is off (js/no-javascript.html)
@@ -78,7 +98,7 @@ nav#quarto-sidebar .menu-text {
   border: 1px solid $theme-main;
   border-radius: 4px;
   background: #fff;
-  color: $theme-main;
+  color: $theme-text;
   font: inherit;
 
   &:hover {
@@ -701,7 +721,7 @@ section:has(> .front) > h1 {
     line-height: 1.4;
 
     strong {
-      color: $theme-main;
+      color: $theme-text;
       font-size: 1rem;
     }
 
