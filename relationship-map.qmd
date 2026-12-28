@@ -33,8 +33,9 @@ With a keyboard, press Tab to reach the map, the arrow keys to move between the 
 
 The position of a distribution has no meaning, except that related distributions tend to be close together.
 Some lines stand for several relationships.
-Relationships with distributions that are only mentioned in the book are not shown, but are listed under Related distributions in each chapter.
-The ideas behind them are in [Families and relationships](families.qmd).
+Only distributions with their own chapter are on the map.
+Relationships with other distributions, such as the Rayleigh, are listed under Related distributions in each chapter.
+The ideas behind the relationships are in [Families and relationships](families.qmd).
 
 ## Relationships in words {#words}
 
