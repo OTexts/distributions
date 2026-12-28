@@ -52,3 +52,27 @@ test_that("links from the look-up pages go to sections that exist", {
     expect_in(links[links[, 2] == chapter, 3], c(ids, gsub(" ", "-", tolower(headings))))
   }
 })
+
+test_that("the code shown to readers downloads the data", {
+  expect_equal(
+    download_data('x <- read_csv("data/a.csv") |>'),
+    'x <- read_csv(\n  "https://OTexts.com/distributions/data/a.csv"\n) |>'
+  )
+  expect_equal(
+    download_data('read_csv("data/a.csv", show_col_types = FALSE)$x'),
+    paste0(
+      'read_csv(\n  "https://OTexts.com/distributions/data/a.csv",\n',
+      '  show_col_types = FALSE\n)$x'
+    )
+  )
+  # Every file that is read exists, and is changed to a download
+  lines <- unlist(lapply(
+    list.files(here::here(), "\\.qmd$", full.names = TRUE),
+    readLines
+  ))
+  read <- grep('^[^`]*"data/[^"]+"', lines, value = TRUE)
+  expect_gt(length(read), 0)
+  files <- stringr::str_extract(read, '"(data/[^"]+)"', group = 1)
+  expect_true(all(file.exists(here::here(files))))
+  expect_no_match(download_data(read), '"data/')
+})

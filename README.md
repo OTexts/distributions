@@ -39,6 +39,7 @@ The interactive figures use JavaScript modules, so view the book with `make prev
 Give R code for every figure, in a folded chunk (`code-fold: true`) just before it.
 For an interactive figure, the code draws it with the default settings, and `output: false` hides the result but still checks that the code runs.
 Readers will copy this code, so load the packages it needs and write the colours as hex codes, not with helpers from `R/book.R`.
+Read CSV files with `read_csv("data/...")`: `before-each-chapter.R` changes the code shown to readers so that it downloads the file from the website.
 
 Link to every distribution you mention, with `[Poisson](poisson.qmd)`, even if its chapter isn't written.
 Until it is, `links.lua` shows the name without a link.

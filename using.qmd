@@ -68,17 +68,6 @@ The code for most figures is folded under "R code for this figure".
 For an interactive figure, the R code draws a static version with the initial settings.
 Functions from **distributional** link to their help pages.
 
-The code reads CSV files from a folder called `data` inside the working directory, but they can also be read directly from the website:
-
-```{r}
-#| label: read-data
-#| eval: false
-
-rain <- readr::read_csv(
-  "https://OTexts.com/distributions/data/melbourne_rain.csv"
-)
-```
-
 ## Source, artwork and licence {#source}
 
 The source of the book is on [GitHub](https://github.com/OTexts/distributions).

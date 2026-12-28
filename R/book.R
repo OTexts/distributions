@@ -322,3 +322,13 @@ widget_data <- function(name) {
   ) |>
     purrr::compact()
 }
+
+# Change code that reads a CSV file from data/ to download the file from the website
+download_data <- function(code) {
+  code <- gsub(
+    'read_csv\\("(data/[^"]+)"(, ([^()]+))?\\)',
+    'read_csv(\n  "https://OTexts.com/distributions/\\1",\n  \\3\n)',
+    code
+  )
+  gsub(',\n  \n)', '\n)', code, fixed = TRUE)
+}
