@@ -466,7 +466,7 @@ Ones and sixes were the most common, which does not fit Pearson's explanation, a
 
 - [**Name.**]{#name} "Binomial" means having two terms.
   The probabilities are the terms in the binomial expansion of $\{p + (1 - p)\}^n$.
-  Pascal had considered equal chances of success and failure in the 17th century, and the general formula was derived by Jacob Bernoulli (1655–1705), for whom the [Bernoulli distribution](bernoulli.qmd#name) is named.
+  Pascal had considered equal chances of success and failure in the 17th century, and the general formula was derived by Jacob Bernoulli (1655–1705), for whom the [Bernoulli distribution](bernoulli.qmd#name) is named [@Hald1990, pp. 61, 227].
 - [**Overdispersion.**]{#overdispersion} Counts often vary more than a Binomial distribution allows, because the probability changes from one group of trials to another, or because trials in the same group are positively correlated.
   The [Beta-Binomial distribution](beta-binomial.qmd) allows the probability to vary between groups.
 - **Numerical care.** For large $n$, the binomial coefficients can overflow if they are calculated directly.
