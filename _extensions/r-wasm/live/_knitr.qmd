@@ -1,6 +1,4 @@
-````{r}
-#| echo: false
-
+```{r echo=FALSE}
 # Setup knitr for handling {webr} and {pyodide} blocks
 # TODO: With quarto-dev/quarto-cli#10169, we can implement this in a filter
 
@@ -31,4 +29,4 @@ knitr::knit_engines$set(pyodide = function(options) {
     "```"
   ))
 })
-````
+```

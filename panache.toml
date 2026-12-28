@@ -1,0 +1,17 @@
+flavor = "quarto"
+# Files from other projects
+extend-exclude = ["_extensions/"]
+
+[format]
+wrap = "sentence"
+line-ending = "lf"
+tab-width = 2
+line-width = 88
+table-indent = 0
+no-break-abbreviations = [
+  "al.", "eq.", "Univ.", "Ch.", "*J.",
+  "A.", "B.", "C.", "D.", "E.", "F.", "G.", "H.", "I.", "J.", "K.", "L.", "M.", "N.", "O.", "P.", "Q.", "R.", "S.", "T.", "U.", "V.", "W.", "X.", "Y.", "Z.",
+]
+
+[formatters]
+r = "air"
