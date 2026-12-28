@@ -72,5 +72,7 @@ Functions from **distributional** link to their help pages.
 
 The source of the book is on [GitHub](https://github.com/OTexts/distributions).
 The book is free to share and adapt for non-commercial purposes, with attribution, under the [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) licence.
+The AI assistant [Claude](https://claude.com) (using Opus 5.6) was used to draft and review the text and code.
+The author is responsible for the content, including any errors.
 
 The bow and arrows on the front page were designed by [Mitchell O'Hara-Wild](https://mitchelloharawild.com) for the hex sticker of the [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package.
