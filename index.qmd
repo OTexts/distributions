@@ -13,23 +13,22 @@ source("R/navigation.R")
 source("R/front-page.R")
 ```
 
-::::: {.front}
-:::: {.front-text}
+::: {.front}
+::::: {.front-text}
 [In development · Free to read online]{.front-eyebrow}
 
-::: {.front-title aria-hidden="true"}
+::::::: {.front-title aria-hidden="true"}
 The Interactive Encyclopedia of Probability Distributions
-:::
+:::::::
 
 [Rob J Hyndman](https://robjhyndman.com){.front-author}
 
-A reference for commonly used probability distributions, using the [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package for R.
-The encyclopedia will grow over time, starting with the distributions implemented in the package.
+A reference for commonly used probability distributions, using the [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package for R. The encyclopedia will grow over time.
 
 [Start reading](`{r} first_chapter()`){.btn .front-start}
 
 [Last updated `{r} format(Sys.Date(), "%-d %B %Y")`]{.front-updated}
-::::
+:::::
 
 ```{r}
 #| label: art
@@ -37,7 +36,7 @@ The encyclopedia will grow over time, starting with the distributions implemente
 
 front_page_art()
 ```
-:::::
+:::
 
 ::: {.front-tools}
 [**Distribution finder**\
