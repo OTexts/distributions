@@ -416,7 +416,7 @@ $$
 $$
 If $M(t)$ is finite for all $t$ in an open interval around zero, then all the moments exist and are equal to the derivatives of the mgf at zero, $\text{E}[X^r] = M^{(r)}(0)$.
 Under the same condition, no other distribution has the same mgf.
-Without that condition, even the full set of moments may not identify a distribution: other distributions have the same moments as the [Lognormal](lognormal.qmd) [@Heyde1963].
+Without that condition, even the full set of moments may not identify a distribution; for example, other distributions have the same moments as the [Lognormal](lognormal.qmd#moments) [@Heyde1963].
 
 The **cumulants** $\kappa_1, \kappa_2, \dots$ are the derivatives at zero of $\log M(t)$, the **cumulant generating function**.
 The first four are
