@@ -44,7 +44,10 @@ library(ggplot2)
 library(patchwork)
 
 dist <- dist_tweedie(mean = 4, dispersion = 2, power = 1.5)
-averages <- data.frame(name = c("Mean", "Median"), x = c(mean(dist), median(dist)))
+averages <- data.frame(
+  name = c("Mean", "Median"),
+  x = c(mean(dist), median(dist))
+)
 averages$y <- -0.05 * max(density(dist, seq(0.1, 20, by = 0.1))[[1]])
 zero <- ggplot(data.frame(x = "0", p = cdf(dist, 0)[[1]]), aes(x, p)) +
   geom_segment(aes(yend = 0), colour = "#0072B2", linewidth = 1) +
@@ -138,23 +141,23 @@ generate(dist, 10)
 
 The parameters can be replaced by those of the Poisson number, with mean $\lambda$, and of the Gamma variables, with shape $\alpha$ and rate $\beta$.
 
-| From $\mu$, $\phi$ and $p$                          | From $\lambda$, $\alpha$ and $\beta$                                    |
-| :--                                                 | :--                                                                     |
-| $\lambda = \dfrac{\mu^{2 - p}}{\phi(2 - p)}$        | $\mu = \dfrac{\lambda\alpha}{\beta}$                                    |
-| $\alpha = \dfrac{2 - p}{p - 1}$                     | $p = \dfrac{\alpha + 2}{\alpha + 1}$                                    |
-| $\beta = \dfrac{\mu^{1 - p}}{\phi(p - 1)}$          | $\phi = \dfrac{\mu^{2 - p}}{\lambda(2 - p)}$                            |
+| From $\mu$, $\phi$ and $p$                   | From $\lambda$, $\alpha$ and $\beta$         |
+| :--                                          | :--                                          |
+| $\lambda = \dfrac{\mu^{2 - p}}{\phi(2 - p)}$ | $\mu = \dfrac{\lambda\alpha}{\beta}$         |
+| $\alpha = \dfrac{2 - p}{p - 1}$              | $p = \dfrac{\alpha + 2}{\alpha + 1}$         |
+| $\beta = \dfrac{\mu^{1 - p}}{\phi(p - 1)}$   | $\phi = \dfrac{\mu^{2 - p}}{\lambda(2 - p)}$ |
 
 Most software uses $\mu$, $\phi$ and $p$, but in different orders.
 
-| Software           | Distribution                                 | Regression models                      |
-| :--                | :--                                          | :--                                    |
-| **distributional** | `dist_tweedie(mean, dispersion, power)`      | None                                   |
-| **tweedieDistr**   | `dtweedie(x, mean, dispersion, power)`       | None                                   |
-| **tweedie**        | `dtweedie(y, mu=, phi=, power=)`             | `tweedie_profile()`, to estimate $p$   |
-| **mgcv**           | `ldTweedie(y, mu, p, phi)`                   | `tw()`, which also estimates $p$       |
-| **statmod**        | None                                         | `tweedie(var.power)`                   |
-| scikit-learn       | None                                         | `TweedieRegressor(power=)`             |
-| statsmodels        | None                                         | `families.Tweedie(var_power=)`         |
+| Software           | Distribution                            | Regression models                    |
+| :--                | :--                                     | :--                                  |
+| **distributional** | `dist_tweedie(mean, dispersion, power)` | None                                 |
+| **tweedieDistr**   | `dtweedie(x, mean, dispersion, power)`  | None                                 |
+| **tweedie**        | `dtweedie(y, mu=, phi=, power=)`        | `tweedie_profile()`, to estimate $p$ |
+| **mgcv**           | `ldTweedie(y, mu, p, phi)`              | `tw()`, which also estimates $p$     |
+| **statmod**        | None                                    | `tweedie(var.power)`                 |
+| scikit-learn       | None                                    | `TweedieRegressor(power=)`           |
+| statsmodels        | None                                    | `families.Tweedie(var_power=)`       |
 
 : {tbl-colwidths="[20,43,37]"}
 
@@ -194,7 +197,11 @@ amounts <- data.frame(
 )
 ggplot(amounts, aes(total, amount, group = seq_along(amount))) +
   geom_col(fill = "#56B4E9", colour = "white") +
-  scale_x_continuous(breaks = 1:20, minor_breaks = NULL, limits = c(0.5, 20.5)) +
+  scale_x_continuous(
+    breaks = 1:20,
+    minor_breaks = NULL,
+    limits = c(0.5, 20.5)
+  ) +
   labs(x = "Period", y = "Total")
 ```
 
@@ -209,11 +216,11 @@ As more variables are added, zero becomes less likely, and the distribution appr
 **Change of units.** If $X$ is multiplied by a positive constant, the power does not change.
 The variance is proportional to $\mu^p$ whatever the units.
 
-**Exponential family.** If $\phi$ and $p$ are known, the distribution is a member of the [exponential family](families.qmd#exponential-family) with natural parameter $\mu^{1 - p}/\{\phi(1 - p)\}$.
+**Exponential family.** If $\phi$ and $p$ are known, the distribution is a member of the [exponential family](families.qmd#exponential-family) with natural parameter $\mu^{1-p}/\{\phi(1 - p)\}$.
 It can therefore be used as the response distribution in a [generalised linear model](families.qmd#exponential-family-properties), usually with $\log\mu$ as a linear function of the explanatory variables, and a single model describes both the zeros and the positive values.
 With $\phi$ and $p$ constant, any change that increases the mean makes zero less likely, which may not suit data where the zeros have a different cause.
 
-**Skewness.** The skewness is $p$ times the coefficient of variation, $\sqrt{\phi\mu^{p - 2}}$, so the distribution is always skewed to the right.
+**Skewness.** The skewness is $p$ times the coefficient of variation, $\sqrt{\phi\mu^{p-2}}$, so the distribution is always skewed to the right.
 For a Gamma distribution, the skewness is exactly twice the coefficient of variation.
 
 ## Other powers {#powers}
@@ -221,15 +228,15 @@ For a Gamma distribution, the skewness is exactly twice the coefficient of varia
 An **exponential dispersion model** with variance $\phi\mu^p$ is called a Tweedie model, whatever the value of $p$ [@Jorgensen1987].
 Several well-known distributions are Tweedie models, and there is a Tweedie model for every $p$ outside the interval $(0, 1)$ [@Jorgensen1987; @DunnSmyth2005].
 
-| Power $p$   | Distribution                                                         | Values                                   |
-| :--         | :--                                                                  | :--                                      |
-| $p < 0$     | No common name                                                       | All real numbers, but with $\mu > 0$     |
-| 0           | [Normal](normal.qmd), $\text{N}(\mu, \phi)$                          | All real numbers                         |
-| 1           | $\phi Y$, where $Y \sim \text{Poisson}(\mu/\phi)$                    | Multiples of $\phi$                      |
-| $1 < p < 2$ | Compound Poisson–Gamma, as in this chapter                           | Zero and positive numbers                |
-| 2           | [Gamma](gamma.qmd) with shape $1/\phi$ and rate $1/(\phi\mu)$        | Positive numbers                         |
-| 3           | [Inverse Gaussian](inverse-gaussian.qmd) with mean $\mu$             | Positive numbers                         |
-| Other $p > 2$ | Related to positive [Stable](stable.qmd) distributions             | Positive numbers                         |
+| Power $p$     | Distribution                                                  | Values                               |
+| :--           | :--                                                           | :--                                  |
+| $p < 0$       | No common name                                                | All real numbers, but with $\mu > 0$ |
+| 0             | [Normal](normal.qmd), $\text{N}(\mu, \phi)$                   | All real numbers                     |
+| 1             | $\phi Y$, where $Y \sim \text{Poisson}(\mu/\phi)$             | Multiples of $\phi$                  |
+| $1 < p < 2$   | Compound Poisson–Gamma, as in this chapter                    | Zero and positive numbers            |
+| 2             | [Gamma](gamma.qmd) with shape $1/\phi$ and rate $1/(\phi\mu)$ | Positive numbers                     |
+| 3             | [Inverse Gaussian](inverse-gaussian.qmd) with mean $\mu$      | Positive numbers                     |
+| Other $p > 2$ | Related to positive [Stable](stable.qmd) distributions        | Positive numbers                     |
 
 : {tbl-colwidths="[16,49,35]"}
 
@@ -261,7 +268,8 @@ A graph of the largest likelihood for each $p$ will show whether there is anothe
 
 **Method of moments.** If a proportion $\hat\pi_0$ of the observations are zero, where $0 < \hat\pi_0 < 1$, equating the probability of zero, the mean and the variance to those of the data gives $\hat\lambda = -\log\hat\pi_0$ and
 $$
-  \tilde{p} = 2 - \frac{\bar{x}^2}{\hat\lambda s^2}, \qquad
+  \tilde{p} = 2 - \frac{\bar{x}^2}{\hat\lambda s^2},
+  \qquad
   \tilde\phi = \frac{s^2}{\bar{x}^{\tilde{p}}}.
 $$
 These estimates are simple starting values for the numerical search, provided that $\tilde{p} > 1$.
@@ -322,13 +330,19 @@ distance <- function(data, dists) {
   })
 }
 # The largest log likelihoods of a zero-inflated Gamma and a Tweedie distribution
-log_lik <- purrr::map2(split(weeks$rain, weeks$season), fits$weekly, \(x, tweedie) {
-  wet <- x[x > 0]
-  gamma <- optim(c(0, -1), \(par) -sum(dgamma(wet, exp(par[1]), exp(par[2]), log = TRUE)))
-  dry <- mean(x == 0)
-  zeros <- sum(x == 0) * log(dry) + length(wet) * log(1 - dry)
-  c(zeros - gamma$value, log_likelihood(tweedie, list(x)))
-})
+log_lik <- purrr::map2(
+  split(weeks$rain, weeks$season),
+  fits$weekly,
+  \(x, tweedie) {
+    wet <- x[x > 0]
+    gamma <- optim(c(0, -1), \(par) {
+      -sum(dgamma(wet, exp(par[1]), exp(par[2]), log = TRUE))
+    })
+    dry <- mean(x == 0)
+    zeros <- sum(x == 0) * log(dry) + length(wet) * log(1 - dry)
+    c(zeros - gamma$value, log_likelihood(tweedie, list(x)))
+  }
+)
 totals <- 30 * 3 # months in each season
 stopifnot(
   fits$season == c("Summer", "Winter"),
@@ -361,7 +375,7 @@ The fitted parameters correspond to an average of $\hat\lambda = `{r} I(sprintf(
 These falls are only part of the model, and do not have to agree with the number of wet days.
 The model gives a probability of `{r} sprintf("%.2f", fits$p_dry[1])` for a dry week in summer, close to the observed proportion of `{r} sprintf("%.2f", fits$dry[1])`.
 
-If the weeks are independent, the total for four weeks also has a [Tweedie distribution](#sums), with mean $4\mu$ and dispersion $4^{1 - p}\phi$.
+If the weeks are independent, the total for four weeks also has a [Tweedie distribution](#sums), with mean $4\mu$ and dispersion $4^{1-p}\phi$.
 @fig-rain compares the weekly and four-week totals with these distributions.
 No parameters were estimated from the four-week totals, but their distributions are predicted well.
 
@@ -369,7 +383,9 @@ No parameters were estimated from the four-week totals, but their distributions 
 #| label: fig-rain
 #| code-fold: true
 #| fig-asp: 0.75
-#| fig-cap: "Cumulative proportions of the weekly and four-week rainfall totals in Melbourne from 1981 to 2010 (black), with the Tweedie cdfs (blue). The parameters were estimated from the weekly totals."
+#| fig-cap: >-
+#|   Cumulative proportions of the weekly and four-week rainfall totals in Melbourne from 1981 to 2010 (black), with the Tweedie cdfs (blue).
+#|   The parameters were estimated from the weekly totals.
 #| fig-alt: >-
 #|   Four panels, for summer and winter in the rows, and one week and four weeks in the columns.
 #|   In each panel, a black step function is close to a smooth blue curve.
@@ -383,9 +399,17 @@ totals <- weeks |>
   bind_rows("One week" = weeks, "Four weeks" = _, .id = "period") |>
   mutate(period = factor(period, c("One week", "Four weeks")))
 curves <- fits |>
-  tidyr::pivot_longer(c(weekly, monthly), names_to = "period", values_to = "dist") |>
+  tidyr::pivot_longer(
+    c(weekly, monthly),
+    names_to = "period",
+    values_to = "dist"
+  ) |>
   mutate(
-    period = factor(period, c("weekly", "monthly"), c("One week", "Four weeks")),
+    period = factor(
+      period,
+      c("weekly", "monthly"),
+      c("One week", "Four weeks")
+    ),
     x = if_else(period == "One week", list(0:140), list(0:200)),
     p = purrr::map2(dist, x, \(dist, x) cdf(dist, x)[[1]])
   ) |>

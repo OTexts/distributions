@@ -31,14 +31,12 @@ finder({Inputs}, spec)
 ```
 
 ::: {.finder-list}
-
 ```{r}
 #| label: list
 #| echo: false
 
 finder_list(entries)
 ```
-
 :::
 
 The [tails](univariate.qmd#tails) are light, heavy or a power law, which is one kind of heavy tail.
@@ -51,12 +49,10 @@ For a [multivariate distribution](multivariate.qmd), the shape and the tails are
 Names without a chapter of their own are followed by the chapter that covers them.
 
 ::: {.name-index}
-
 ```{r}
 #| label: index
 #| echo: false
 
 name_index(entries)
 ```
-
 :::

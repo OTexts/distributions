@@ -43,7 +43,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -116,10 +120,10 @@ generate(dist, 5)
 This book uses the mean $\mu$ and variance $\sigma^2$ of $\log X$.
 The alternatives describe $X$ itself.
 
-| Parameters                                                 | $\mu$                     | $\sigma^2$             |
-| :--                                                        | :--                       | :--                    |
-| Median $m$, geometric standard deviation $\sigma_g$        | $\log m$                  | $(\log\sigma_g)^2$     |
-| Mean $\mu_X$, standard deviation $\sigma_X$                 | $\log\mu_X - \frac12\sigma^2$ | $\log(1 + \sigma_X^2/\mu_X^2)$ |
+| Parameters                                          | $\mu$                         | $\sigma^2$                     |
+| :--                                                 | :--                           | :--                            |
+| Median $m$, geometric standard deviation $\sigma_g$ | $\log m$                      | $(\log\sigma_g)^2$             |
+| Mean $\mu_X$, standard deviation $\sigma_X$         | $\log\mu_X - \frac12\sigma^2$ | $\log(1 + \sigma_X^2/\mu_X^2)$ |
 
 The **geometric standard deviation** is $\sigma_g = e^\sigma$, and the median $e^\mu$ is also the geometric mean of the distribution, $\exp(\text{E}[\log X])$.
 The ratio $\sigma_X/\mu_X$ is the coefficient of variation of $X$.
@@ -127,14 +131,14 @@ If the mean and variance are given for $\log_{10} X$, multiply the mean by $\log
 
 Most software takes $\mu$ and $\sigma$, under various names, but JAGS takes the precision $1/\sigma^2$.
 
-| Software           | Function                                            | Uses                               |
-| :--                | :--                                                 | :--                                |
-| **distributional** | `dist_lognormal(mu, sigma)`                         | $\mu$, $\sigma$                    |
-| Base R             | `dlnorm(x, meanlog, sdlog)`                         | $\mu$, $\sigma$                    |
-| Stan               | `lognormal(mu, sigma)`                              | $\mu$, $\sigma$                    |
-| JAGS               | `dlnorm(mu, tau)`                                   | $\mu$, $1/\sigma^2$                |
-| SciPy              | `lognorm(s, scale=)`                                | `s` $= \sigma$, `scale` $= e^\mu$  |
-| Excel              | `LOGNORM.DIST(x, mean, standard_dev, cumulative)`   | $\mu$, $\sigma$                    |
+| Software           | Function                                          | Uses                              |
+| :--                | :--                                               | :--                               |
+| **distributional** | `dist_lognormal(mu, sigma)`                       | $\mu$, $\sigma$                   |
+| Base R             | `dlnorm(x, meanlog, sdlog)`                       | $\mu$, $\sigma$                   |
+| Stan               | `lognormal(mu, sigma)`                            | $\mu$, $\sigma$                   |
+| JAGS               | `dlnorm(mu, tau)`                                 | $\mu$, $1/\sigma^2$               |
+| SciPy              | `lognorm(s, scale=)`                              | `s` $= \sigma$, `scale` $= e^\mu$ |
+| Excel              | `LOGNORM.DIST(x, mean, standard_dev, cumulative)` | $\mu$, $\sigma$                   |
 
 ## Where it comes from
 
@@ -249,7 +253,7 @@ The interval from $e^\mu/\sigma_g$ to $e^\mu\sigma_g$, where $\sigma_g = e^\sigm
 But the [moment generating function](univariate.qmd#generating-functions) of $X$ is infinite for every $t > 0$.
 In terms of $z = (\log x - \mu)/\sigma$,
 $$
-  M(t) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^\infty e^{t\exp(\mu + \sigma z) - z^2/2} \,dz,
+  M(t) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^\infty e^{t\exp(\mu+\sigma z)-z^2/2} \,dz,
 $$
 and $t\exp(\mu + \sigma z)$ increases faster than $\frac12z^2$ as $z \to \infty$, so the integral diverges.
 The moments also increase so quickly with $r$ that the series $\sum_r t^r\,\text{E}[X^r]/r!$ diverges for all $t \ne 0$, and can't be used to calculate $M(t)$ or $\varphi(t)$.
@@ -396,13 +400,19 @@ price_fit
 #| label: price-numbers
 #| include: false
 
-dollars <- \(x) format(signif(x, 3), big.mark = ",", scientific = FALSE, trim = TRUE)
+dollars <- \(x) {
+  format(signif(x, 3), big.mark = ",", scientific = FALSE, trim = TRUE)
+}
 percent <- \(x) paste0(round(100 * x), "%")
 z <- (log(prices$price) - price_fit$mu) / price_fit$sigma
 spread <- exp(price_fit$sigma)
 within <- c(mean(abs(z) < 1), mean(abs(z) < 2))
 margin <- qt(0.975, price_fit$n - 1) *
-  sqrt(price_fit$sigma^2 / price_fit$n + price_fit$sigma^4 / (2 * (price_fit$n - 1)))
+  sqrt(
+    price_fit$sigma^2 /
+      price_fit$n +
+      price_fit$sigma^4 / (2 * (price_fit$n - 1))
+  )
 interval <- price_fit$mean * exp(c(-1, 1) * margin)
 stopifnot(
   price_fit$n == 546, # in the caption

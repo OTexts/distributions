@@ -51,7 +51,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -67,7 +71,9 @@ import {explorer, variancePosterior} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-inverse-gamma-density
 //| echo: false
-//| fig-cap: "Density of the Inverse Gamma distribution, with its mean (if finite), median and mode. Part of the right tail is not shown when the shape is small."
+//| fig-cap: >-
+//|   Density of the Inverse Gamma distribution, with its mean (if finite), median and mode.
+//|   Part of the right tail is not shown when the shape is small.
 
 explorer({Plot, Inputs}, spec)
 ```
@@ -129,15 +135,15 @@ If $Y$ has a Gamma distribution with *rate* $\beta$, then $1/Y$ has an Inverse G
 Some software calls $\beta$ the rate, after the Gamma distribution, and some, including **distributional**, uses "rate" for $1/\beta$.
 A quick check is the mean, which is $\beta/(\alpha - 1)$ when $\alpha > 1$.
 
-| Software           | Function                                 | Second parameter            |
-| :--                | :--                                      | :--                         |
+| Software           | Function                                 | Second parameter                         |
+| :--                | :--                                      | :--                                      |
 | **distributional** | `dist_inverse_gamma(shape, rate, scale)` | $1/\beta$, or `scale = ` $\beta$ by name |
 | **actuar**         | `dinvgamma(x, shape, rate, scale)`       | $1/\beta$, or `scale = ` $\beta$ by name |
 | **invgamma**       | `dinvgamma(x, shape, rate, scale)`       | $\beta$, or `scale = ` $1/\beta$ by name |
-| **extraDistr**     | `dinvgamma(x, alpha, beta)`              | $\beta$                     |
-| **MCMCpack**       | `dinvgamma(x, shape, scale)`             | $\beta$                     |
-| Stan               | `inv_gamma(alpha, beta)`                 | $\beta$                     |
-| SciPy              | `invgamma(a, scale=)`                    | `scale = ` $\beta$ by name  |
+| **extraDistr**     | `dinvgamma(x, alpha, beta)`              | $\beta$                                  |
+| **MCMCpack**       | `dinvgamma(x, shape, scale)`             | $\beta$                                  |
+| Stan               | `inv_gamma(alpha, beta)`                 | $\beta$                                  |
+| SciPy              | `invgamma(a, scale=)`                    | `scale = ` $\beta$ by name               |
 
 ## Where it comes from
 
@@ -146,7 +152,7 @@ A quick check is the mean, which is $\beta/(\alpha - 1)$ when $\alpha > 1$.
 Let $Y \sim \text{Gamma}(\alpha, \beta)$ and $X = 1/Y$.
 Then $\text{P}(X \le x) = \text{P}(Y \ge 1/x)$, and differentiating gives
 $$
-  f(x) = \frac{1}{x^2}\,f_Y\left(\frac1x\right)
+  f(x) = \frac{1}{x^2}\,f_Y\left( \frac1x \right)
        = \frac{\beta^\alpha}{\Gamma(\alpha)}\,x^{-\alpha-1}e^{-\beta/x},
 $$
 where $f_Y$ is the Gamma density.
@@ -207,7 +213,9 @@ ggplot() +
 ```{ojs}
 //| label: fig-inverse-gamma-posterior
 //| echo: false
-//| fig-cap: "Prior (black) and posterior (blue) densities of a Normal variance. The prior has $\\nu_0$ degrees of freedom and a scale of 1, and the average squared deviation of the $n$ observations is 2 (orange)."
+//| fig-cap: >-
+//|   Prior (black) and posterior (blue) densities of a Normal variance.
+//|   The prior has $\nu_0$ degrees of freedom and a scale of 1, and the average squared deviation of the $n$ observations is 2 (orange).
 
 variancePosterior({Plot, Inputs})
 ```
@@ -304,7 +312,9 @@ The large-sample variances are also the same as for the Gamma distribution.
 
 Matching the mean and variance gives
 $$
-  \hat\alpha = 2 + \frac{\bar{x}^2}{s^2} \qquad\text{and}\qquad \hat\beta = \bar{x}(\hat\alpha - 1).
+  \hat\alpha = 2 + \frac{\bar{x}^2}{s^2}
+  \qquad
+  \text{and}\qquad \hat\beta = \bar{x}(\hat\alpha - 1).
 $$
 These estimators are often poor.
 The estimated shape is always more than 2, whatever the true value, and $s^2$ has no finite variance if $\alpha \le 4$.
@@ -342,7 +352,10 @@ gamma_shape <- uniroot(
 )$root
 fits <- c(
   "Inverse Gamma" = variance_fit,
-  Lognormal = dist_lognormal(mean(log(x)), sqrt(mean((log(x) - mean(log(x)))^2))),
+  Lognormal = dist_lognormal(
+    mean(log(x)),
+    sqrt(mean((log(x) - mean(log(x)))^2))
+  ),
   Gamma = dist_gamma(gamma_shape, gamma_shape / mean(x))
 )
 log_lik <- purrr::map_dbl(density(fits, x, log = TRUE), sum)
@@ -369,7 +382,9 @@ The estimated shape is `{r} sprintf("%.2f", shape)`.
 ```{r}
 #| label: fig-variances
 #| code-fold: true
-#| fig-cap: "Variances of the daily returns of the S&P 500 index in blocks of 21 days, 1981–1991, with the fitted Inverse Gamma (blue) and Lognormal (black) densities. The horizontal axis is logarithmic."
+#| fig-cap: >-
+#|   Variances of the daily returns of the S&P 500 index in blocks of 21 days, 1981–1991, with the fitted Inverse Gamma (blue) and Lognormal (black) densities.
+#|   The horizontal axis is logarithmic.
 #| fig-alt: >-
 #|   Histogram of 132 variances on a logarithmic scale from 0.1 to 40, with two density curves.
 #|   The histogram rises steeply to a peak near 0.6 and falls more slowly, with single values near 12 and 29.
@@ -379,7 +394,10 @@ The estimated shape is `{r} sprintf("%.2f", shape)`.
 library(ggplot2)
 
 log_x <- log(variances$variance)
-lognormal_fit <- dist_lognormal(mean(log_x), sqrt(mean((log_x - mean(log_x))^2)))
+lognormal_fit <- dist_lognormal(
+  mean(log_x),
+  sqrt(mean((log_x - mean(log_x))^2))
+)
 # The density of log10(X) at log10(x)
 log_density <- \(x, dist) density(dist, x)[[1]] * x * log(10)
 curves <- tibble(variance = 10^seq(-1, 1.6, by = 0.01)) |>

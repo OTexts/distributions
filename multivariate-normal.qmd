@@ -71,18 +71,18 @@ normalContours({Plot, Inputs})
   The matrix is
   $$
     \boldsymbol{\Sigma} = \begin{pmatrix}
-      \sigma_1^2              & \rho\,\sigma_1\sigma_2 \\
-      \rho\,\sigma_1\sigma_2  & \sigma_2^2
-    \end{pmatrix}
+                            \sigma_1^2             & \rho\,\sigma_1\sigma_2 \\
+                            \rho\,\sigma_1\sigma_2 & \sigma_2^2
+                          \end{pmatrix}
   $$
   for two variables.
 - If the correlation is zero, the axes of the ellipses are parallel to the axes of the plot.
-  As the correlation approaches $\pm 1$, the ellipses become narrower.
+  As the correlation approaches $\pm1$, the ellipses become narrower.
 
 For two variables, the density can be written as
 $$
-  f(x_1, x_2) = \frac{1}{2\pi\sigma_1\sigma_2\sqrt{1 - \rho^2}}
-  \exp\left\{ -\frac{z_1^2 - 2\rho z_1z_2 + z_2^2}{2(1 - \rho^2)} \right\},
+  f(x_1, x_2)
+  = \frac{1}{2\pi\sigma_1\sigma_2\sqrt{1 - \rho^2}} \exp\left\{ -\frac{z_1^2 - 2\rho z_1z_2 + z_2^2}{2(1 - \rho^2)} \right\},
 $$
 where $z_i = (x_i - \mu_i)/\sigma_i$.
 
@@ -142,11 +142,11 @@ generate(dist, 5)
 
 ## Parameterisations
 
-| Parameters                                                                  | Conversion to covariance matrix $\boldsymbol{\Sigma}$ |
-| :--                                                                         | :--                                                   |
+| Parameters                                                                     | Conversion to covariance matrix $\boldsymbol{\Sigma}$                                                   |
+| :--                                                                            | :--                                                                                                     |
 | Standard deviations $\boldsymbol{\sigma}$, correlation matrix $\boldsymbol{R}$ | $\boldsymbol{D}\boldsymbol{R}\boldsymbol{D}$, where $\boldsymbol{D} = \text{diag}(\boldsymbol{\sigma})$ |
-| Precision matrix $\boldsymbol{\Omega}$                                      | $\boldsymbol{\Omega}^{-1}$                            |
-| Cholesky factor $\boldsymbol{L}$, which is lower triangular                 | $\boldsymbol{L}\boldsymbol{L}^\top$                   |
+| Precision matrix $\boldsymbol{\Omega}$                                         | $\boldsymbol{\Omega}^{-1}$                                                                              |
+| Cholesky factor $\boldsymbol{L}$, which is lower triangular                    | $\boldsymbol{L}\boldsymbol{L}^\top$                                                                     |
 
 The Cholesky factor is named after André-Louis Cholesky (1875–1918), a French army officer who used the factorisation to solve least squares problems in surveying.
 The method was published in 1924, after he was killed in the First World War.
@@ -172,14 +172,15 @@ Univariate functions usually take a standard deviation, while multivariate funct
 
 If $\boldsymbol{Z} = (Z_1,\dots,Z_k)^\top$ contains independent $\text{N}(0, 1)$ variables, and $\boldsymbol{A}$ is a $k \times k$ matrix with an inverse, then
 $$
-  \boldsymbol{\mu} + \boldsymbol{A}\boldsymbol{Z} \sim \text{N}_k(\boldsymbol{\mu}, \boldsymbol{A}\boldsymbol{A}^\top).
+  \boldsymbol{\mu} + \boldsymbol{A}\boldsymbol{Z}
+  \sim \text{N}_k(\boldsymbol{\mu}, \boldsymbol{A}\boldsymbol{A}^\top).
 $$
 This gives a way to simulate from any Multivariate Normal distribution, by choosing $\boldsymbol{A}$ to satisfy $\boldsymbol{A}\boldsymbol{A}^\top = \boldsymbol{\Sigma}$.
 The Cholesky factor of $\boldsymbol{\Sigma}$ is one choice.
 For two variables, it gives
 $$
-  X_1 = \mu_1 + \sigma_1Z_1
-  \qquad\text{and}\qquad
+  X_1 = \mu_1 + \sigma_1Z_1 \qquad\text{and}
+  \qquad
   X_2 = \mu_2 + \sigma_2\left( \rho Z_1 + \sqrt{1 - \rho^2}\,Z_2 \right).
 $$
 
@@ -193,14 +194,18 @@ For the same reason, estimates of several parameters are often approximately Mul
 
 Divide the variables into two groups, $\boldsymbol{X}_1$ and $\boldsymbol{X}_2$, and divide the parameters in the same way:
 $$
-  \boldsymbol{X} = \begin{pmatrix} \boldsymbol{X}_1 \\ \boldsymbol{X}_2 \end{pmatrix},
-  \qquad
-  \boldsymbol{\mu} = \begin{pmatrix} \boldsymbol{\mu}_1 \\ \boldsymbol{\mu}_2 \end{pmatrix},
-  \qquad
-  \boldsymbol{\Sigma} = \begin{pmatrix}
-    \boldsymbol{\Sigma}_{11} & \boldsymbol{\Sigma}_{12} \\
-    \boldsymbol{\Sigma}_{21} & \boldsymbol{\Sigma}_{22}
-  \end{pmatrix}.
+  \boldsymbol{X} = \begin{pmatrix}
+                     \boldsymbol{X}_1 \\
+                     \boldsymbol{X}_2
+                   \end{pmatrix},
+  \qquad \boldsymbol{\mu} = \begin{pmatrix}
+                              \boldsymbol{\mu}_1 \\
+                              \boldsymbol{\mu}_2
+                            \end{pmatrix},
+  \qquad \boldsymbol{\Sigma} = \begin{pmatrix}
+                                 \boldsymbol{\Sigma}_{11} & \boldsymbol{\Sigma}_{12} \\
+                                 \boldsymbol{\Sigma}_{21} & \boldsymbol{\Sigma}_{22}
+                               \end{pmatrix}.
 $$
 
 ### Marginal distributions {#marginals}
@@ -222,7 +227,9 @@ These are the assumptions of linear regression with constant variance.
 
 For two variables,
 $$
-  X_1 \mid X_2 = x_2 \sim \text{N}\left( \mu_1 + \rho\frac{\sigma_1}{\sigma_2}(x_2 - \mu_2),\; \sigma_1^2(1 - \rho^2) \right).
+  X_1
+  \mid X_2 = x_2
+  \sim \text{N}\left( \mu_1 + \rho\frac{\sigma_1}{\sigma_2}(x_2 - \mu_2),\; \sigma_1^2(1 - \rho^2) \right).
 $$
 The conditional mean is fewer standard deviations from $\mu_1$ than $x_2$ is from $\mu_2$, which is known as regression to the mean.
 @fig-conditional of the previous chapter shows the conditional distribution for any correlation.
@@ -258,7 +265,8 @@ Conversely, if every such linear combination is Normal, then $\boldsymbol{X}$ is
 
 **Contours.** The density depends on $\boldsymbol{x}$ only through the squared **Mahalanobis distance**,
 $$
-  d^2(\boldsymbol{x}) = (\boldsymbol{x} - \boldsymbol{\mu})^\top\boldsymbol{\Sigma}^{-1}(\boldsymbol{x} - \boldsymbol{\mu}),
+  d^2(\boldsymbol{x})
+  = (\boldsymbol{x} - \boldsymbol{\mu})^\top\boldsymbol{\Sigma}^{-1}(\boldsymbol{x} - \boldsymbol{\mu}),
 $$
 which has a [Chi-squared distribution](chi-squared.qmd) with $k$ degrees of freedom.
 Prasanta Chandra Mahalanobis (1893–1972) was an Indian statistician, who introduced the distance in the 1930s to measure how much groups of people differ.
@@ -271,7 +279,8 @@ For two variables, the $1 - \alpha$ quantile is $-2\log\alpha$, so the contour o
 The mean of a product of an odd number of elements of $\boldsymbol{Y}$ is zero.
 For four elements, which need not be different,
 $$
-  \text{E}[Y_iY_jY_rY_s] = \Sigma_{ij}\Sigma_{rs} + \Sigma_{ir}\Sigma_{js} + \Sigma_{is}\Sigma_{jr}.
+  \text{E}[Y_iY_jY_rY_s] = \Sigma_{ij}\Sigma_{rs} + \Sigma_{ir}\Sigma_{js}
+                           + \Sigma_{is}\Sigma_{jr}.
 $$
 
 **High dimensions.** The mean of $d^2(\boldsymbol{X})$ is $k$ and its standard deviation is $\sqrt{2k}$.
@@ -303,8 +312,9 @@ General methods are described in [Estimation](estimation.qmd).
 The maximum likelihood estimators are
 $$
   \hat{\boldsymbol{\mu}} = \bar{\boldsymbol{x}}
-  \qquad\text{and}\qquad
-  \hat{\boldsymbol{\Sigma}} = \frac{1}{n}\sum_{i=1}^n (\boldsymbol{x}_i - \bar{\boldsymbol{x}})(\boldsymbol{x}_i - \bar{\boldsymbol{x}})^\top.
+  \qquad
+  \text{and}\qquad \hat{\boldsymbol{\Sigma}}
+  = \frac{1}{n}\sum_{i=1}^n (\boldsymbol{x}_i - \bar{\boldsymbol{x}})(\boldsymbol{x}_i - \bar{\boldsymbol{x}})^\top.
 $$
 The sample covariance matrix $\boldsymbol{S}$ has divisor $n - 1$ in place of $n$, and is unbiased.
 The two estimators are independent, with $\bar{\boldsymbol{X}} \sim \text{N}_k(\boldsymbol{\mu}, \boldsymbol{\Sigma}/n)$, and $(n - 1)\boldsymbol{S}$ has a [Wishart distribution](wishart.qmd) [@Wishart1928].

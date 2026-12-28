@@ -45,7 +45,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -120,21 +124,21 @@ Hydrologists often use $\kappa = -\xi$, following @Jenkinson1955, and so does Sc
 A positive value of $\kappa$ then means that there is an upper limit.
 The Fréchet and reversed Weibull distributions are usually written with a positive shape $\alpha$, and a limit $m$ instead of the location.
 
-| Parameters | Distribution function | Conversion |
-| :-- | :-- | :-- |
-| Location $\mu$, scale $\sigma$, shape $\kappa$ | $\exp[-\{1 - \kappa(x - \mu)/\sigma\}^{1/\kappa}]$ | $\xi = -\kappa$ |
-| Fréchet: lower limit $m$, scale $s$, shape $\alpha$ | $\exp[-\{(x - m)/s\}^{-\alpha}]$ for $x > m$ | $\xi = 1/\alpha$, $\sigma = s/\alpha$, $\mu = m + s$ |
-| Reversed Weibull: upper limit $m$, scale $s$, shape $\alpha$ | $\exp[-\{(m - x)/s\}^\alpha]$ for $x < m$ | $\xi = -1/\alpha$, $\sigma = s/\alpha$, $\mu = m - s$ |
+| Parameters                                                   | Distribution function                              | Conversion                                            |
+| :--                                                          | :--                                                | :--                                                   |
+| Location $\mu$, scale $\sigma$, shape $\kappa$               | $\exp[-\{1 - \kappa(x - \mu)/\sigma\}^{1/\kappa}]$ | $\xi = -\kappa$                                       |
+| Fréchet: lower limit $m$, scale $s$, shape $\alpha$          | $\exp[-\{(x - m)/s\}^{-\alpha}]$ for $x > m$       | $\xi = 1/\alpha$, $\sigma = s/\alpha$, $\mu = m + s$  |
+| Reversed Weibull: upper limit $m$, scale $s$, shape $\alpha$ | $\exp[-\{(m - x)/s\}^\alpha]$ for $x < m$          | $\xi = -1/\alpha$, $\sigma = s/\alpha$, $\mu = m - s$ |
 
-| Software | Function | Uses |
-| :-- | :-- | :-- |
-| **distributional** | `dist_gev(location, scale, shape)` | Shape $\xi$ |
-| **evd** | `dgev(x, loc, scale, shape)` | Shape $\xi$; `dfrechet()` has $m$, $s$ and $\alpha$ |
-| **extRemes** | `devd(x, loc, scale, shape)` | Shape $\xi$ |
-| **ismev** | `gev.fit(xdat)` | Estimates $\mu$, $\sigma$ and $\xi$ |
-| MATLAB | `gevpdf(x, k, sigma, mu)` | Shape $k = \xi$ |
-| SciPy | `genextreme(c, loc=, scale=)` | Shape $c = -\xi$ |
-| SciPy | `invweibull(c, loc=, scale=)` | Fréchet, with shape $c = \alpha$ |
+| Software           | Function                           | Uses                                                |
+| :--                | :--                                | :--                                                 |
+| **distributional** | `dist_gev(location, scale, shape)` | Shape $\xi$                                         |
+| **evd**            | `dgev(x, loc, scale, shape)`       | Shape $\xi$; `dfrechet()` has $m$, $s$ and $\alpha$ |
+| **extRemes**       | `devd(x, loc, scale, shape)`       | Shape $\xi$                                         |
+| **ismev**          | `gev.fit(xdat)`                    | Estimates $\mu$, $\sigma$ and $\xi$                 |
+| MATLAB             | `gevpdf(x, k, sigma, mu)`          | Shape $k = \xi$                                     |
+| SciPy              | `genextreme(c, loc=, scale=)`      | Shape $c = -\xi$                                    |
+| SciPy              | `invweibull(c, loc=, scale=)`      | Fréchet, with shape $c = \alpha$                    |
 
 ## Where it comes from
 
@@ -198,15 +202,15 @@ Let $h(x) = f(x)/\{1 - F(x)\}$ be the [hazard function](univariate.qmd#hazard).
 If the derivative of $1/h(x)$ tends to $\xi$ as $x$ approaches its upper limit, which may be infinite, the largest value has a limit with shape $\xi$.
 This is a version of a condition due to Richard von Mises, which is sufficient but not necessary.
 
-| Distribution of each value | Limit | Shape $\xi$ |
-| :-- | :-- | :-- |
-| [Exponential](exponential.qmd), [Gamma](gamma.qmd), [Logistic](logistic.qmd), [Lognormal](lognormal.qmd), [Normal](normal.qmd), [Weibull](weibull.qmd) | Gumbel | $0$ |
-| [Pareto](pareto.qmd) with shape $\alpha$ | Fréchet | $1/\alpha$ |
-| [Student's *t*](student-t.qmd) with $\nu$ degrees of freedom | Fréchet | $1/\nu$ |
-| [Cauchy](cauchy.qmd) | Fréchet | $1$ |
-| [Uniform](uniform.qmd) | Reversed Weibull | $-1$ |
-| [Beta](beta.qmd) with shapes $\alpha$ and $\beta$ | Reversed Weibull | $-1/\beta$ |
-| [Poisson](poisson.qmd), [Geometric](geometric.qmd), [Negative Binomial](negative-binomial.qmd) | None | |
+| Distribution of each value                                                                                                                             | Limit            | Shape $\xi$ |
+| :--                                                                                                                                                    | :--              | :--         |
+| [Exponential](exponential.qmd), [Gamma](gamma.qmd), [Logistic](logistic.qmd), [Lognormal](lognormal.qmd), [Normal](normal.qmd), [Weibull](weibull.qmd) | Gumbel           | $0$         |
+| [Pareto](pareto.qmd) with shape $\alpha$                                                                                                               | Fréchet          | $1/\alpha$  |
+| [Student's *t*](student-t.qmd) with $\nu$ degrees of freedom                                                                                           | Fréchet          | $1/\nu$     |
+| [Cauchy](cauchy.qmd)                                                                                                                                   | Fréchet          | $1$         |
+| [Uniform](uniform.qmd)                                                                                                                                 | Reversed Weibull | $-1$        |
+| [Beta](beta.qmd) with shapes $\alpha$ and $\beta$                                                                                                      | Reversed Weibull | $-1/\beta$  |
+| [Poisson](poisson.qmd), [Geometric](geometric.qmd), [Negative Binomial](negative-binomial.qmd)                                                         | None             |             |
 
 For the discrete distributions in the last row, no choice of $a_n$ and $b_n$ gives a limit that is not a constant.
 
@@ -301,9 +305,9 @@ The estimate used is therefore a local maximum with $\xi > -1$.
 Let $x_{(1)} \le \dots \le x_{(n)}$ be the ordered observations, and
 $$
   \begin{aligned}
-    b_0 &= \bar{x}, \\
-    b_1 &= \frac{1}{n}\sum_{j=2}^n \frac{j - 1}{n - 1}\,x_{(j)}, \\
-    b_2 &= \frac{1}{n}\sum_{j=3}^n \frac{(j - 1)(j - 2)}{(n - 1)(n - 2)}\,x_{(j)}.
+    b_0 & = \bar{x},                                                                \\
+    b_1 & = \frac{1}{n}\sum_{j=2}^n \frac{j - 1}{n - 1}\,x_{(j)},                   \\
+    b_2 & = \frac{1}{n}\sum_{j=3}^n \frac{(j - 1)(j - 2)}{(n - 1)(n - 2)}\,x_{(j)}.
   \end{aligned}
 $$
 The estimate $\tilde\xi$ is the solution of
@@ -314,8 +318,8 @@ where the right side is $\log 3/\log 2$ if $\tilde\xi = 0$.
 Then
 $$
   \begin{aligned}
-    \tilde\sigma &= \frac{(2b_1 - b_0)\,\tilde\xi}{\Gamma(1 - \tilde\xi)(2^{\tilde\xi} - 1)}, \\
-    \tilde\mu &= b_0 - \frac{\tilde\sigma\{\Gamma(1 - \tilde\xi) - 1\}}{\tilde\xi}.
+    \tilde\sigma & = \frac{(2b_1 - b_0)\,\tilde\xi}{\Gamma(1 - \tilde\xi)(2^{\tilde\xi} - 1)}, \\
+    \tilde\mu    & = b_0 - \frac{\tilde\sigma\{\Gamma(1 - \tilde\xi) - 1\}}{\tilde\xi}.
   \end{aligned}
 $$
 The method requires a finite mean, so that $\xi < 1$.

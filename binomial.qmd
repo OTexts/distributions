@@ -111,18 +111,18 @@ generate(dist, 10)
 The size is always one of the parameters.
 As for the [Bernoulli distribution](bernoulli.qmd), the probability can be replaced by the log odds, or by the mean.
 
-| Parameters                     | Conversion to probability $p$ | Mean                  | Variance                  |
-| :--                            | :--                           | :--                   | :--                       |
-| Size $n$, log odds $\eta$      | $p = 1/(1 + e^{-\eta})$       | $n/(1 + e^{-\eta})$   | $ne^\eta/(1 + e^\eta)^2$  |
-| Size $n$, mean $\mu$           | $p = \mu/n$                   | $\mu$                 | $\mu(1 - \mu/n)$          |
+| Parameters                | Conversion to probability $p$ | Mean                | Variance                 |
+| :--                       | :--                           | :--                 | :--                      |
+| Size $n$, log odds $\eta$ | $p = 1/(1 + e^{-\eta})$       | $n/(1 + e^{-\eta})$ | $ne^\eta/(1 + e^\eta)^2$ |
+| Size $n$, mean $\mu$      | $p = \mu/n$                   | $\mu$               | $\mu(1 - \mu/n)$         |
 
-| Software           | Function                                                | Uses        |
-| :--                | :--                                                     | :--         |
-| **distributional** | `dist_binomial(size, prob)`                             | Probability |
-| Base R             | `dbinom(x, size, prob)`                                 | Probability |
-| Stan               | `binomial(N, theta)`                                    | Probability |
-| Stan               | `binomial_logit(N, alpha)`                              | Log odds    |
-| SciPy              | `binom(n, p)`                                           | Probability |
+| Software           | Function                                                  | Uses        |
+| :--                | :--                                                       | :--         |
+| **distributional** | `dist_binomial(size, prob)`                               | Probability |
+| Base R             | `dbinom(x, size, prob)`                                   | Probability |
+| Stan               | `binomial(N, theta)`                                      | Probability |
+| Stan               | `binomial_logit(N, alpha)`                                | Log odds    |
+| SciPy              | `binom(n, p)`                                             | Probability |
 | Excel              | `BINOM.DIST(number_s, trials, probability_s, cumulative)` | Probability |
 
 ## Where it comes from
@@ -287,8 +287,7 @@ Three intervals are common.
   Abraham Wald developed the [general method](estimation.qmd#confidence-intervals) in 1943, but Laplace had used this interval in 1812 [@AgrestiCoull1998].
 - **Wilson** [@Wilson1927]:
   $$
-    \frac{1}{1 + z^2/n}\left( \hat{p} + \frac{z^2}{2n}
-      \pm z\sqrt{\frac{\hat{p}(1 - \hat{p})}{n} + \frac{z^2}{4n^2}} \right).
+    \frac{1}{1 + z^2/n}\left( \hat{p} + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat{p}(1 - \hat{p})}{n} + \frac{z^2}{4n^2}} \right).
   $$
   The coverage averages close to $1 - \alpha$, but is lower for some values of $p$.
   Edwin Bidwell Wilson (1879–1964) was an American mathematician and statistician, who proposed the interval in 1927.
@@ -304,7 +303,9 @@ In R, `binom.test()` gives the Clopper–Pearson interval, and `prop.test()` wit
 #| code-fold: true
 #| message: false
 #| fig-asp: 0.45
-#| fig-cap: "Probability that each 95% confidence interval contains $p$, when there are 50 trials. The black line is at 0.95."
+#| fig-cap: >-
+#|   Probability that each 95% confidence interval contains $p$, when there are 50 trials.
+#|   The black line is at 0.95.
 #| fig-alt: >-
 #|   Three jagged curves of coverage against the probability p, one for each interval.
 #|   The Wald coverage is mostly below 0.95, and falls steeply near 0 and 1.

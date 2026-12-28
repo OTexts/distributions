@@ -33,19 +33,21 @@ The Tukey lambda, generalised lambda and metalog distributions are [also defined
 Each distribution is a transformation $X = T(Z)$ of $Z \sim \text{N}(0, 1)$, where
 $$
   T(z) = \begin{cases}
-    A + B\left\{ 1 + c\tanh\left( \tfrac12 gz \right) \right\} z(1 + z^2)^k & \text{for the g-and-k,} \\
-    A + B\left\{ 1 + c\tanh\left( \tfrac12 gz \right) \right\} z\,e^{hz^2/2} & \text{for the g-and-h,}
-  \end{cases}
+           A + B\left\{ 1 + c\tanh\left( \tfrac12 gz \right) \right\} z(1 + z^2)^k  & \text{for the g-and-k,} \\
+           A + B\left\{ 1 + c\tanh\left( \tfrac12 gz \right) \right\} z\,e^{hz^2/2} & \text{for the g-and-h,}
+         \end{cases}
 $$
 and $c$ is a constant, almost always 0.8.
 Because $T$ is increasing, the density of $X$ at $x = T(z)$ is $f(x) = \phi(z)/T\,'(z)$, where $\phi$ is the standard Normal density.
 For the g-and-k distribution,
 $$
-  T\,'(z) = B(1 + z^2)^k\left[ \{1 + c\tanh(\tfrac12 gz)\}\frac{1 + (2k + 1)z^2}{1 + z^2} + \frac{cgz}{2\cosh^2(\frac12 gz)} \right],
+  T\,'(z)
+  = B(1 + z^2)^k\left[ \{1 + c\tanh(\tfrac12 gz)\}\frac{1 + (2k + 1)z^2}{1 + z^2} + \frac{cgz}{2\cosh^2(\frac12 gz)} \right],
 $$
 and for the g-and-h distribution,
 $$
-  T\,'(z) = B\,e^{hz^2/2}\left[ \{1 + c\tanh(\tfrac12 gz)\}(1 + hz^2) + \frac{cgz}{2\cosh^2(\frac12 gz)} \right].
+  T\,'(z)
+  = B\,e^{hz^2/2}\left[ \{1 + c\tanh(\tfrac12 gz)\}(1 + hz^2) + \frac{cgz}{2\cosh^2(\frac12 gz)} \right].
 $$
 The equation $T(z) = x$ usually has no closed-form solution, so $z$ is found numerically.
 
@@ -68,7 +70,11 @@ averages <- data.frame(
 )
 ggplot() +
   geom_line(aes(x = x, y = fx), colour = "#0072B2", linewidth = 1) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -106,7 +112,11 @@ averages <- data.frame(
 )
 ggplot() +
   geom_line(aes(x = x, y = fx), colour = "#0072B2", linewidth = 1) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -116,7 +126,9 @@ ggplot() +
 ```{ojs}
 //| label: fig-g-and-h-density
 //| echo: false
-//| fig-cap: "Density of the g-and-h distribution, with its mean, median and mode. The mean is not shown if $h \\ge 1$, when it does not exist."
+//| fig-cap: >-
+//|   Density of the g-and-h distribution, with its mean, median and mode.
+//|   The mean is not shown if $h \ge 1$, when it does not exist.
 
 explorer({Plot, Inputs}, spec_h)
 ```
@@ -185,13 +197,13 @@ generate(dist, 5)
 The parameters are nearly always those given here, sometimes with $\log B$ in place of $B$.
 With another value of $c$, the same $g$ gives a different skewness.
 
-| Software           | Function                                             | Distribution                          |
-| :--                | :--                                                  | :--                                   |
-| **distributional** | `dist_gk(A, B, g, k, c)`                             | g-and-k                               |
-|                    | `dist_gh(A, B, g, h, c)`                             | g-and-h                               |
-| R package **gk**   | `dgk(x, A, B, g, k, c)`                              | g-and-k                               |
-|                    | `dgh(x, A, B, g, h, c)`                              | g-and-h                               |
-|                    | `dgh(x, A, B, g, h, type = "tukey")`                 | [Tukey g-and-h](#tukey-g-and-h)       |
+| Software           | Function                             | Distribution                    |
+| :--                | :--                                  | :--                             |
+| **distributional** | `dist_gk(A, B, g, k, c)`             | g-and-k                         |
+|                    | `dist_gh(A, B, g, h, c)`             | g-and-h                         |
+| R package **gk**   | `dgk(x, A, B, g, k, c)`              | g-and-k                         |
+|                    | `dgh(x, A, B, g, h, c)`              | g-and-h                         |
+|                    | `dgh(x, A, B, g, h, type = "tukey")` | [Tukey g-and-h](#tukey-g-and-h) |
 
 : {tbl-colwidths="[24,46,30]"}
 
@@ -212,7 +224,11 @@ Where a curve is steeper than the line for the Normal distribution, the values a
 #| code-fold: true
 #| message: false
 #| fig-asp: 0.5
-#| fig-cap: "The function $T(z)$ for the g-and-k distribution with $A = 0$ and $B = 1$. Left: three values of $g$ when $k = 0$. Right: three values of $k$ when $g = 0$. The black line is the Normal distribution, with $g = k = 0$."
+#| fig-cap: >-
+#|   The function $T(z)$ for the g-and-k distribution with $A = 0$ and $B = 1$.
+#|   Left: three values of $g$ when $k = 0$.
+#|   Right: three values of $k$ when $g = 0$.
+#|   The black line is the Normal distribution, with $g = k = 0$.
 #| fig-alt: >-
 #|   Two panels of curves through the origin, for z from -3 to 3, each with a straight black line of slope 1.
 #|   On the left, the curves for positive g are above the line on both sides, so they are steeper than the line for positive z and flatter for negative z.
@@ -253,7 +269,8 @@ When $c = 0.8$, @Prangle2020 suggests $k \ge -0.045 - 0.01g^2$ as a safe rule, a
 
 [**Tails.**]{#tails} In the upper tail of the g-and-k distribution, $x - A$ is close to a multiple of $z^{2k+1}$, so
 $$
-  \log\text{P}(X > x) \approx -\tfrac12\left\{ \frac{x}{B(1 + c\,\text{sign}\,g)} \right\}^{2/(2k+1)}
+  \log\text{P}(X > x)
+  \approx -\tfrac12\left\{ \frac{x}{B(1 + c\,\text{sign}\,g)} \right\}^{2/(2k+1)}
 $$
 for large $x$.
 The tails are like those of the [Exponential distribution](exponential.qmd) if $k = \frac12$, and heavier for larger $k$, but all the moments are finite.
@@ -271,7 +288,8 @@ The variance of the g-and-k distribution when $g = 0$ is $4B^2$ if $k = \frac12$
 [**Quantiles.**]{#quantile-ratios} Let $z_p = \Phi^{-1}(p)$, where $\Phi$ is the standard Normal cdf.
 For any $p > \frac12$, the quantiles of both distributions satisfy
 $$
-  \frac{Q(p) + Q(1 - p) - 2Q(\frac12)}{Q(p) - Q(1 - p)} = c\tanh\left( \tfrac12 gz_p \right).
+  \frac{Q(p) + Q(1 - p) - 2Q(\frac12)}{Q(p) - Q(1 - p)}
+  = c\tanh\left( \tfrac12 gz_p \right).
 $$
 The left side is a measure of skewness, and does not depend on $A$, $B$ or the tail parameter.
 Its size is less than $c = 0.8$, which limits the skewness.
@@ -339,7 +357,11 @@ expand_grid(
   ggplot(aes(x = x, y = density)) +
   geom_line(colour = "#0072B2", linewidth = 1) +
   expand_limits(y = 0) +
-  facet_wrap(vars(lambda), scales = "free", labeller = label_bquote(lambda == .(lambda))) +
+  facet_wrap(
+    vars(lambda),
+    scales = "free",
+    labeller = label_bquote(lambda == .(lambda))
+  ) +
   labs(x = "x", y = "Density f(x)")
 ```
 
@@ -351,12 +373,15 @@ $$
 which is not an increasing function for every choice of the parameters.
 @FreimerKolliaMudholkarLin1988 changed this to
 $$
-  Q(p) = \lambda_1 + \frac{1}{\lambda_2}\left\{ \frac{p^{\lambda_3} - 1}{\lambda_3} - \frac{(1 - p)^{\lambda_4} - 1}{\lambda_4} \right\},
+  Q(p)
+  = \lambda_1
+    + \frac{1}{\lambda_2}\left\{ \frac{p^{\lambda_3} - 1}{\lambda_3} - \frac{(1 - p)^{\lambda_4} - 1}{\lambda_4} \right\},
 $$
 which is increasing for every $\lambda_3$ and $\lambda_4$ if $\lambda_2 > 0$, with logarithms replacing the powers when $\lambda_3 = 0$ or $\lambda_4 = 0$.
 
 **Metalog.** The quantile function of the metalog distribution [@Keelin2016] is a [Logistic](logistic.qmd) quantile function with extra terms.
-Let $\ell = \log\{p/(1 - p)\}$. With four terms,
+Let $\ell = \log\{p/(1 - p)\}$.
+With four terms,
 $$
   Q(p) = a_1 + a_2\ell + a_3(p - \tfrac12)\ell + a_4(p - \tfrac12),
 $$
@@ -481,7 +506,11 @@ ggplot() +
     fill = "#56B4E9",
     alpha = 0.6
   ) +
-  geom_function(fun = \(x) density(fits[1], x)[[1]], xlim = c(-0.2, 2.2), n = 401) +
+  geom_function(
+    fun = \(x) density(fits[1], x)[[1]],
+    xlim = c(-0.2, 2.2),
+    n = 401
+  ) +
   geom_function(
     fun = \(x) density(fits[2], x)[[1]],
     xlim = c(-0.2, 2.2),

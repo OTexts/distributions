@@ -52,7 +52,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -68,7 +72,9 @@ import {explorer, firstPassage, hazard} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-inverse-gaussian-density
 //| echo: false
-//| fig-cap: "Density of the Inverse Gaussian distribution, with its mean, median and mode. When the shape is much smaller than the mean, part of the right tail is not shown, and may include the mean."
+//| fig-cap: >-
+//|   Density of the Inverse Gaussian distribution, with its mean, median and mode.
+//|   When the shape is much smaller than the mean, part of the right tail is not shown, and may include the mean.
 
 explorer({Plot, Inputs}, spec)
 ```
@@ -120,23 +126,23 @@ generate(dist, 5)
 
 ## Parameterisations {#parameterisations}
 
-| Parameters                                       | Conversion to mean $\mu$ and shape $\lambda$ | Variance         |
-| :--                                              | :--                                          | :--              |
-| Mean $\mu$, dispersion $\phi$                    | $\lambda = 1/\phi$                           | $\phi\mu^3$      |
-| Mean $\mu$, coefficient of variation $c$         | $\lambda = \mu/c^2$                          | $c^2\mu^2$       |
-| Distance $d$, drift $v$, variability $\sigma$ (see [below](#where-it-comes-from)) | $\mu = d/v$, $\lambda = d^2/\sigma^2$ | $d\sigma^2/v^3$ |
+| Parameters                                                                        | Conversion to mean $\mu$ and shape $\lambda$ | Variance        |
+| :--                                                                               | :--                                          | :--             |
+| Mean $\mu$, dispersion $\phi$                                                     | $\lambda = 1/\phi$                           | $\phi\mu^3$     |
+| Mean $\mu$, coefficient of variation $c$                                          | $\lambda = \mu/c^2$                          | $c^2\mu^2$      |
+| Distance $d$, drift $v$, variability $\sigma$ (see [below](#where-it-comes-from)) | $\mu = d/v$, $\lambda = d^2/\sigma^2$        | $d\sigma^2/v^3$ |
 
 The dispersion is used in generalised linear models.
 The coefficient of variation is called the **aperiodicity** in models of earthquakes.
 
-| Software           | Function                                | Uses                                               |
-| :--                | :--                                     | :--                                                |
-| **distributional** | `dist_inverse_gaussian(mean, shape)`    | Mean and shape                                     |
-| **actuar**         | `dinvgauss(x, mean, shape, dispersion)` | Mean and shape, or `dispersion = ` by name         |
-| **statmod**        | `dinvgauss(x, mean, shape, dispersion)` | Mean and shape, or `dispersion = ` by name         |
-| Base R             | `glm(family = inverse.gaussian())`      | Mean, and dispersion $1/\lambda$                   |
-| SciPy              | `invgauss(mu, scale=)`                  | `mu` is $\mu/\lambda$, and `scale` is $\lambda$    |
-| NumPy              | `Generator.wald(mean, scale)`           | Mean, and shape although it is called `scale`      |
+| Software           | Function                                | Uses                                            |
+| :--                | :--                                     | :--                                             |
+| **distributional** | `dist_inverse_gaussian(mean, shape)`    | Mean and shape                                  |
+| **actuar**         | `dinvgauss(x, mean, shape, dispersion)` | Mean and shape, or `dispersion = ` by name      |
+| **statmod**        | `dinvgauss(x, mean, shape, dispersion)` | Mean and shape, or `dispersion = ` by name      |
+| Base R             | `glm(family = inverse.gaussian())`      | Mean, and dispersion $1/\lambda$                |
+| SciPy              | `invgauss(mu, scale=)`                  | `mu` is $\mu/\lambda$, and `scale` is $\lambda$ |
+| NumPy              | `Generator.wald(mean, scale)`           | Mean, and shape although it is called `scale`   |
 
 ## Where it comes from {#where-it-comes-from}
 
@@ -220,7 +226,9 @@ motion / times + plot_layout(heights = c(3, 4))
 ```{ojs}
 //| label: fig-inverse-gaussian-passage
 //| echo: false
-//| fig-cap: "Simulated paths of Brownian motion with drift $v$ and variability $\\sigma$, stopped when they reach 1 (top), and the times taken, with the Inverse Gaussian density (bottom). One path is highlighted."
+//| fig-cap: >-
+//|   Simulated paths of Brownian motion with drift $v$ and variability $\sigma$, stopped when they reach 1 (top), and the times taken, with the Inverse Gaussian density (bottom).
+//|   One path is highlighted.
 
 firstPassage({Plot, Inputs})
 ```
@@ -301,21 +309,24 @@ He obtained the case $\mu = 1$ as the approximate distribution of the number of 
 The **Generalised Inverse Gaussian distribution** has an extra parameter $p$, which can be any real number.
 Its density is
 $$
-  f(x) = \frac{(\psi/\chi)^{p/2}}{2K_p(\sqrt{\psi\chi})}\, x^{p - 1}\exp\left\{ -\frac12\left( \psi x + \frac{\chi}{x} \right) \right\},
-  \qquad x > 0,
+  f(x)
+  = \frac{(\psi/\chi)^{p/2}}{2K_p(\sqrt{\psi\chi})}\, x^{p-1}\exp\left\{ -\frac12\left( \psi x + \frac{\chi}{x} \right) \right\},
+  \qquad
+  x > 0,
 $$
 where $\psi > 0$, $\chi > 0$ and $K_p$ is the [modified Bessel function](special-functions.qmd#bessel) of the second kind.
 Its moments, for any real $r$, are
 $$
-  \text{E}[X^r] = \left( \frac{\chi}{\psi} \right)^{r/2} \frac{K_{p+r}(\sqrt{\psi\chi})}{K_p(\sqrt{\psi\chi})}.
+  \text{E}[X^r]
+  = \left( \frac{\chi}{\psi} \right)^{r/2} \frac{K_{p+r}(\sqrt{\psi\chi})}{K_p(\sqrt{\psi\chi})}.
 $$
 
-| Case                                  | Distribution                                                                                  |
-| :------                   | :-------------                                                                                           |
-| $p = -\frac12$        | Inverse Gaussian with mean $\sqrt{\chi/\psi}$ and shape $\chi$                                |
-| $p = \frac12$         | Reciprocal of an Inverse Gaussian variable with mean $\sqrt{\psi/\chi}$ and shape $\psi$      |
-| $\chi \to 0$, $p > 0$ | [Gamma](gamma.qmd) with shape $p$ and rate $\psi/2$                                           |
-| $\psi \to 0$, $p < 0$ | [Inverse Gamma](inverse-gamma.qmd) with shape $-p$ and scale $\chi/2$                         |
+| Case                  | Distribution                                                                             |
+| :------               | :-------------                                                                           |
+| $p = -\frac12$        | Inverse Gaussian with mean $\sqrt{\chi/\psi}$ and shape $\chi$                           |
+| $p = \frac12$         | Reciprocal of an Inverse Gaussian variable with mean $\sqrt{\psi/\chi}$ and shape $\psi$ |
+| $\chi \to 0$, $p > 0$ | [Gamma](gamma.qmd) with shape $p$ and rate $\psi/2$                                      |
+| $\psi \to 0$, $p < 0$ | [Inverse Gamma](inverse-gamma.qmd) with shape $-p$ and scale $\chi/2$                    |
 
 The reciprocal of a Generalised Inverse Gaussian variable is in the same family, with $p$ replaced by $-p$, and $\psi$ and $\chi$ exchanged.
 All these distributions are infinitely divisible [@BarndorffNielsenHalgreen1977].
@@ -338,7 +349,9 @@ related_distributions("inverse-gaussian")
 Let $x_1,\dots,x_n$ be independent observations with mean $\bar{x}$, and let $r$ be the mean of their reciprocals.
 The maximum likelihood estimates have a closed form [@Tweedie1957]:
 $$
-  \hat\mu = \bar{x} \qquad\text{and}\qquad \frac{1}{\hat\lambda} = r - \frac{1}{\bar{x}}.
+  \hat\mu = \bar{x} \qquad\text{and}
+  \qquad
+  \frac{1}{\hat\lambda} = r - \frac{1}{\bar{x}}.
 $$
 
 ```{r}

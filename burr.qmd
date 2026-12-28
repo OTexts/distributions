@@ -51,7 +51,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -119,12 +123,12 @@ generate(dist, 5)
 Software uses the same parameters, but in different orders and under different names.
 "Burr" can mean either this distribution or the Dagum distribution, which is Burr's type III.
 
-| Software           | Burr                                | Dagum                                  | Log-logistic                |
-| :--                | :--                                 | :--                                    | :--                         |
-| **distributional** | `dist_burr(shape1, shape2, scale=)` | None                                   | `dist_burr(1, shape, scale=)` |
-| **actuar**         | `dburr(x, shape1, shape2, scale=)`  | `dinvburr(x, shape1, shape2, scale=)`  | `dllogis(x, shape, scale=)` |
-| **VGAM**           | `dsinmad(x, scale, shape1.a, shape3.q)` | `ddagum(x, scale, shape1.a, shape2.p)` | `dfisk(x, scale, shape1.a)` |
-| SciPy              | `burr12(c, d, scale=)`              | `burr(c, d, scale=)`                   | `fisk(c, scale=)`           |
+| Software           | Burr                                    | Dagum                                  | Log-logistic                  |
+| :--                | :--                                     | :--                                    | :--                           |
+| **distributional** | `dist_burr(shape1, shape2, scale=)`     | None                                   | `dist_burr(1, shape, scale=)` |
+| **actuar**         | `dburr(x, shape1, shape2, scale=)`      | `dinvburr(x, shape1, shape2, scale=)`  | `dllogis(x, shape, scale=)`   |
+| **VGAM**           | `dsinmad(x, scale, shape1.a, shape3.q)` | `ddagum(x, scale, shape1.a, shape2.p)` | `dfisk(x, scale, shape1.a)`   |
+| SciPy              | `burr12(c, d, scale=)`                  | `burr(c, d, scale=)`                   | `fisk(c, scale=)`             |
 
 : {tbl-colwidths="[16,29,30,25]"}
 
@@ -138,8 +142,8 @@ Given $B = b$, the survival function is $\exp\{-b(x/\sigma)^\gamma\}$.
 If $B$ has a [Gamma](gamma.qmd) distribution with shape $\alpha$ and rate 1, the lifetime of a randomly chosen item has a [mixture distribution](mixtures.qmd#continuous) with survival function
 $$
   \begin{aligned}
-    S(x) &= \text{E}\left[ e^{-B(x/\sigma)^\gamma} \right] \\
-         &= \left\{ 1 + \left( \frac{x}{\sigma} \right)^\gamma \right\}^{-\alpha},
+    S(x) & = \text{E}\left[ e^{-B(x/\sigma)^\gamma} \right]                         \\
+         & = \left\{ 1 + \left( \frac{x}{\sigma} \right)^\gamma \right\}^{-\alpha},
   \end{aligned}
 $$
 which is $\text{Burr}(\alpha, \gamma, \sigma)$.
@@ -187,7 +191,8 @@ A Weibull hazard never changes direction.
 
 **Inequality.** If $\alpha\gamma > 1$, the [Gini coefficient](pareto.qmd#gini) is
 $$
-  1 - \frac{\Gamma(\alpha)\,\Gamma(2\alpha - 1/\gamma)}{\Gamma(\alpha - 1/\gamma)\,\Gamma(2\alpha)}.
+  1
+  - \frac{\Gamma(\alpha)\,\Gamma(2\alpha - 1/\gamma)}{\Gamma(\alpha - 1/\gamma)\,\Gamma(2\alpha)}.
 $$
 It decreases when either shape increases, and does not depend on the scale.
 
@@ -197,16 +202,16 @@ If $\alpha = 1$, $X$ has a **Log-logistic** distribution, and $\log X$ has a [Lo
 In economics, it is known as the **Fisk** distribution.
 The formulas are simpler than in the general case.
 
-| Log-logistic       | Formula                                                                                      | Condition      |
-| :--                | :--                                                                                          | :--            |
-| Density            | $\dfrac{(\gamma/\sigma)(x/\sigma)^{\gamma - 1}}{\{1 + (x/\sigma)^\gamma\}^2}$                | $x > 0$        |
-| Cdf                | $\dfrac{1}{1 + (x/\sigma)^{-\gamma}}$                                                        | $x > 0$        |
-| Quantile function  | $\sigma\left( \dfrac{p}{1 - p} \right)^{1/\gamma}$                                           |                |
-| Mean               | $\dfrac{\pi\sigma/\gamma}{\sin(\pi/\gamma)}$                                                 | $\gamma > 1$   |
-| Median             | $\sigma$                                                                                     |                |
-| Mode               | $\sigma\left( \dfrac{\gamma - 1}{\gamma + 1} \right)^{1/\gamma}$                             | $\gamma \ge 1$ |
-| $r$th moment       | $\sigma^r\,\dfrac{\pi r/\gamma}{\sin(\pi r/\gamma)}$                                         | $0 < r < \gamma$ |
-| Gini coefficient   | $\dfrac{1}{\gamma}$                                                                          | $\gamma > 1$   |
+| Log-logistic      | Formula                                                                       | Condition        |
+| :--               | :--                                                                           | :--              |
+| Density           | $\dfrac{(\gamma/\sigma)(x/\sigma)^{\gamma - 1}}{\{1 + (x/\sigma)^\gamma\}^2}$ | $x > 0$          |
+| Cdf               | $\dfrac{1}{1 + (x/\sigma)^{-\gamma}}$                                         | $x > 0$          |
+| Quantile function | $\sigma\left( \dfrac{p}{1 - p} \right)^{1/\gamma}$                            |                  |
+| Mean              | $\dfrac{\pi\sigma/\gamma}{\sin(\pi/\gamma)}$                                  | $\gamma > 1$     |
+| Median            | $\sigma$                                                                      |                  |
+| Mode              | $\sigma\left( \dfrac{\gamma - 1}{\gamma + 1} \right)^{1/\gamma}$              | $\gamma \ge 1$   |
+| $r$th moment      | $\sigma^r\,\dfrac{\pi r/\gamma}{\sin(\pi r/\gamma)}$                          | $0 < r < \gamma$ |
+| Gini coefficient  | $\dfrac{1}{\gamma}$                                                           | $\gamma > 1$     |
 
 : {tbl-colwidths="[28,47,25]"}
 
@@ -220,14 +225,14 @@ The reciprocal $1/X$ also has a Log-logistic distribution, with the same shape a
 If $X \sim \text{Burr}(\alpha, \gamma, 1/\sigma)$, then $Y = 1/X$ has a **Dagum** distribution with shapes $\alpha$ and $\gamma$ and scale $\sigma$.
 It is also called the **Burr type III** or **Inverse Burr** distribution.
 
-| Dagum              | Formula                                                                                      | Condition      |
-| :--                | :--                                                                                          | :--            |
-| Density            | $\dfrac{\alpha\gamma}{\sigma}\,\dfrac{(y/\sigma)^{\alpha\gamma - 1}}{\{1 + (y/\sigma)^\gamma\}^{\alpha + 1}}$ | $y > 0$ |
-| Cdf                | $\left\{ 1 + \left( \dfrac{y}{\sigma} \right)^{-\gamma} \right\}^{-\alpha}$                  | $y > 0$        |
-| Quantile function  | $\sigma\left( p^{-1/\alpha} - 1 \right)^{-1/\gamma}$                                         |                |
-| Mode               | $\sigma\left( \dfrac{\alpha\gamma - 1}{\gamma + 1} \right)^{1/\gamma}$                       | $\alpha\gamma \ge 1$ |
-| $r$th moment       | $\sigma^r\,\dfrac{\Gamma(\alpha + r/\gamma)\,\Gamma(1 - r/\gamma)}{\Gamma(\alpha)}$          | $-\alpha\gamma < r < \gamma$ |
-| Gini coefficient   | $\dfrac{\Gamma(\alpha)\,\Gamma(2\alpha + 1/\gamma)}{\Gamma(2\alpha)\,\Gamma(\alpha + 1/\gamma)} - 1$ | $\gamma > 1$ |
+| Dagum             | Formula                                                                                                       | Condition                    |
+| :--               | :--                                                                                                           | :--                          |
+| Density           | $\dfrac{\alpha\gamma}{\sigma}\,\dfrac{(y/\sigma)^{\alpha\gamma - 1}}{\{1 + (y/\sigma)^\gamma\}^{\alpha + 1}}$ | $y > 0$                      |
+| Cdf               | $\left\{ 1 + \left( \dfrac{y}{\sigma} \right)^{-\gamma} \right\}^{-\alpha}$                                   | $y > 0$                      |
+| Quantile function | $\sigma\left( p^{-1/\alpha} - 1 \right)^{-1/\gamma}$                                                          |                              |
+| Mode              | $\sigma\left( \dfrac{\alpha\gamma - 1}{\gamma + 1} \right)^{1/\gamma}$                                        | $\alpha\gamma \ge 1$         |
+| $r$th moment      | $\sigma^r\,\dfrac{\Gamma(\alpha + r/\gamma)\,\Gamma(1 - r/\gamma)}{\Gamma(\alpha)}$                           | $-\alpha\gamma < r < \gamma$ |
+| Gini coefficient  | $\dfrac{\Gamma(\alpha)\,\Gamma(2\alpha + 1/\gamma)}{\Gamma(2\alpha)\,\Gamma(\alpha + 1/\gamma)} - 1$          | $\gamma > 1$                 |
 
 : {tbl-colwidths="[24,49,27]"}
 
@@ -324,7 +329,13 @@ sorted <- sort(wage)
 n <- length(wage)
 sample_gini <- 2 * sum(seq(n) * sorted) / (n * sum(sorted)) - (n + 1) / n
 gini <- with(burr, {
-  1 - exp(lgamma(s1) + lgamma(2 * s1 - 1 / s2) - lgamma(s1 - 1 / s2) - lgamma(2 * s1))
+  1 -
+    exp(
+      lgamma(s1) +
+        lgamma(2 * s1 - 1 / s2) -
+        lgamma(s1 - 1 / s2) -
+        lgamma(2 * s1)
+    )
 })
 stopifnot(
   n == 1472, # in the caption
@@ -347,7 +358,9 @@ Of `{r} format(n, big.mark = ",")` people, `{r} sum(wage > 30)` were paid more t
 #| label: fig-wages
 #| code-fold: true
 #| fig-asp: 0.6
-#| fig-cap: "Proportion of 1472 people in Belgium with at least each hourly wage (points), and the survival functions of three fitted distributions. Both axes are logarithmic."
+#| fig-cap: >-
+#|   Proportion of 1472 people in Belgium with at least each hourly wage (points), and the survival functions of three fitted distributions.
+#|   Both axes are logarithmic.
 #| fig-alt: >-
 #|   Points fall slowly from 1 at about 4 euros, then nearly in a straight line from 0.1 at 16 euros to 0.0007 at 48 euros.
 #|   The Burr and Dagum curves are nearly the same, and follow the points, passing slightly above the highest wages.
@@ -372,7 +385,11 @@ tibble(wage) |>
   scale_x_log10(breaks = c(5, 10, 20, 50)) +
   scale_y_log10(labels = scales::label_comma(drop0trailing = TRUE)) +
   coord_cartesian(ylim = c(2e-4, 1)) +
-  labs(x = "Hourly wage (euros)", y = "Proportion with at least this wage", colour = NULL)
+  labs(
+    x = "Hourly wage (euros)",
+    y = "Proportion with at least this wage",
+    colour = NULL
+  )
 ```
 
 The Gini coefficient of the fitted Burr distribution is `{r} sprintf("%.2f", gini)`, close to the value of `{r} sprintf("%.2f", sample_gini)` for the data.

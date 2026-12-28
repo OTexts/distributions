@@ -51,7 +51,11 @@ ggplot(mass, aes(x)) +
     linewidth = 1
   ) +
   geom_point(aes(y = probability), colour = "#0072B2", size = 2) +
-  geom_point(aes(y = y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(y = y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -120,21 +124,21 @@ generate(dist, 10)
 Most books and software use $p$, although the symbol varies.
 In the related [Negative Binomial distribution](negative-binomial.qmd), $p$ is the probability of a success, and corresponds to $1 - p$ here.
 
-| Parameters                                                       | Conversion                               | Mean                   |
-| :--                                                              | :--                                      | :--                    |
-| Odds $\psi = p/(1 - p)$                                          | $p = \psi/(1 + \psi)$                    | $\psi/\log(1 + \psi)$  |
-| Index of diversity $\alpha$, with $N$ individuals in the sample  | $p = N/(N + \alpha)$                     | $(N/\alpha)/\log(1 + N/\alpha)$ |
+| Parameters                                                      | Conversion            | Mean                            |
+| :--                                                             | :--                   | :--                             |
+| Odds $\psi = p/(1 - p)$                                         | $p = \psi/(1 + \psi)$ | $\psi/\log(1 + \psi)$           |
+| Index of diversity $\alpha$, with $N$ individuals in the sample | $p = N/(N + \alpha)$  | $(N/\alpha)/\log(1 + N/\alpha)$ |
 
 When the mean is large, $p$ is close to 1 and hardly changes, so @Chatfield1969 recommended using $\psi$.
 The [index of diversity](#diversity) is used in ecology.
 
-| Software           | Function                      | Uses        |
-| :--                | :--                           | :--         |
-| **distributional** | `dist_logarithmic(prob)`      | $p$         |
-| **actuar**         | `dlogarithmic(x, prob)`       | $p$         |
-| **extraDistr**     | `dlgser(x, theta)`            | $p$         |
-| **gamlss.dist**    | `dLG(x, mu)`                  | $p$, not the mean |
-| SciPy              | `logser(p)`                   | $p$         |
+| Software           | Function                 | Uses                  |
+| :--                | :--                      | :--                   |
+| **distributional** | `dist_logarithmic(prob)` | $p$                   |
+| **actuar**         | `dlogarithmic(x, prob)`  | $p$                   |
+| **extraDistr**     | `dlgser(x, theta)`       | $p$                   |
+| **gamlss.dist**    | `dLG(x, mu)`             | $p$, not the mean     |
+| SciPy              | `logser(p)`              | $p$                   |
 
 ## Where it comes from
 
@@ -192,8 +196,9 @@ The Logarithmic distribution has only one parameter, and can therefore replace a
 Let $Y \sim \text{Negative Binomial}(n, 1 - p)$.
 For $x = 1, 2, \dots$,
 $$
-  \text{P}(Y = x \mid Y > 0) = \frac{\Gamma(n + x)}{\Gamma(n)\,x!}\,\frac{(1 - p)^n p^x}{1 - (1 - p)^n}
-                             = \frac{\Gamma(n + x)}{\Gamma(n + 1)\,x!}\,(1 - p)^n p^x\,\frac{n}{1 - (1 - p)^n}.
+  \text{P}(Y = x \mid Y > 0)
+  = \frac{\Gamma(n + x)}{\Gamma(n)\,x!}\,\frac{(1 - p)^n p^x}{1 - (1 - p)^n}
+  = \frac{\Gamma(n + x)}{\Gamma(n + 1)\,x!}\,(1 - p)^n p^x\,\frac{n}{1 - (1 - p)^n}.
 $$
 As $n \to 0$, the first factor approaches $(x - 1)!/x! = 1/x$, $(1 - p)^n$ approaches 1, and the last factor approaches $-1/\log(1 - p)$.
 The limit is therefore $-p^x/\{x\log(1 - p)\}$, the Logarithmic probability.
@@ -230,7 +235,8 @@ Samples of different sizes from the same population can therefore all have Logar
 
 **Factorial moments.** For $r = 1, 2, \dots$,
 $$
-  \text{E}[X(X - 1)\cdots(X - r + 1)] = \frac{-(r - 1)!}{\log(1 - p)}\left( \frac{p}{1 - p} \right)^r.
+  \text{E}[X(X - 1)\cdots(X - r + 1)]
+  = \frac{-(r - 1)!}{\log(1 - p)}\left( \frac{p}{1 - p} \right)^r.
 $$
 
 **Exponential family.** The Logarithmic distribution is a member of the [exponential family](families.qmd#exponential-family), with natural parameter $\log p$ and sufficient statistic $x$.

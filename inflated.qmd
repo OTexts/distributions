@@ -22,9 +22,9 @@ The inflation probability satisfies $0 < \omega < 1$, except where $\omega = 0$ 
 If $Y$ is discrete with mass function $f_Y(x)$, then $X$ is also discrete, with mass function
 $$
   f(x) = \begin{cases}
-    \omega + (1 - \omega)f_Y(c) & \text{if } x = c, \\
-    (1 - \omega)f_Y(x)          & \text{if } x \ne c.
-  \end{cases}
+           \omega + (1 - \omega)f_Y(c) & \text{if } x = c,   \\
+           (1 - \omega)f_Y(x)          & \text{if } x \ne c.
+         \end{cases}
 $$
 
 If $Y$ is continuous, then $X$ has a [mixed distribution](univariate.qmd#support), with $\text{P}(X = c) = \omega$ and density $(1 - \omega)f_Y(x)$ elsewhere.
@@ -34,17 +34,17 @@ If $Y$ is continuous, then $X$ has a [mixed distribution](univariate.qmd#support
 In this table, $Y$ has cdf $F_Y$, quantile function $Q_Y$, mean $\mu_Y$, variance $\sigma_Y^2$, moment generating function $M_Y$, and probability generating function $G_Y$ for counts, where these exist.
 The last column describes how **distributional** finds each property.
 
-| Property of $X$ | Value | In **distributional** |
-| :-- | :---- | :--- |
-| Cdf | $(1 - \omega)F_Y(x)$ if $x < c$, $\omega + (1 - \omega)F_Y(x)$ if $x \ge c$ | Exact |
-| Mean | $\omega c + (1 - \omega)\mu_Y$ | Exact |
-| Variance | $(1 - \omega)\sigma_Y^2 + \omega(1 - \omega)(\mu_Y - c)^2$ | Exact if $c = 0$, otherwise `NA` |
-| $r$th moment about zero | $\omega c^r + (1 - \omega)\text{E}[Y^r]$ | Not available |
-| Moment generating function | $\omega e^{ct} + (1 - \omega)M_Y(t)$ | Not available |
-| Probability generating function | $\omega s^c + (1 - \omega)G_Y(s)$ | Not available |
-| Quantiles | See below | Exact |
-| Highest density region | | Exact for counts, unreliable for mixed distributions |
-| Random values | | Simulated |
+| Property of $X$                 | Value                                                                       | In **distributional**                                |
+| :--                             | :----                                                                       | :---                                                 |
+| Cdf                             | $(1 - \omega)F_Y(x)$ if $x < c$, $\omega + (1 - \omega)F_Y(x)$ if $x \ge c$ | Exact                                                |
+| Mean                            | $\omega c + (1 - \omega)\mu_Y$                                              | Exact                                                |
+| Variance                        | $(1 - \omega)\sigma_Y^2 + \omega(1 - \omega)(\mu_Y - c)^2$                  | Exact if $c = 0$, otherwise `NA`                     |
+| $r$th moment about zero         | $\omega c^r + (1 - \omega)\text{E}[Y^r]$                                    | Not available                                        |
+| Moment generating function      | $\omega e^{ct} + (1 - \omega)M_Y(t)$                                        | Not available                                        |
+| Probability generating function | $\omega s^c + (1 - \omega)G_Y(s)$                                           | Not available                                        |
+| Quantiles                       | See below                                                                   | Exact                                                |
+| Highest density region          |                                                                             | Exact for counts, unreliable for mixed distributions |
+| Random values                   |                                                                             | Simulated                                            |
 
 "Exact" means that no error is added to the calculations for the base distribution.
 The skewness and kurtosis follow from the [moments about zero](univariate.qmd#moments), but are not available either.
@@ -53,9 +53,9 @@ The skewness and kurtosis follow from the [moments about zero](univariate.qmd#mo
 If $Y$ is never negative and $c = 0$, then for $0 < p < 1$,
 $$
   Q(p) = \begin{cases}
-    0 & \text{if } p \le F(0), \\
-    Q_Y\left(\dfrac{p - \omega}{1 - \omega}\right) & \text{otherwise.}
-  \end{cases}
+           0                                                & \text{if } p \le F(0), \\
+           Q_Y\left( \dfrac{p - \omega}{1 - \omega} \right) & \text{otherwise.}
+         \end{cases}
 $$
 
 **Overdispersion.** If $\mu_Y > 0$, inflation at zero reduces the mean, but increases the ratio of the variance to the mean:
@@ -111,11 +111,11 @@ generate(dist, 10)
 The **zero-inflated Poisson** distribution, often called ZIP, has a $\text{Poisson}(\lambda)$ base distribution.
 The **zero-inflated Negative Binomial**, or ZINB, has a Negative Binomial base distribution, with size $n$ and mean $\mu$.
 
-| | Zero-inflated Poisson | Zero-inflated Negative Binomial |
-| :-- | :--- | :--- |
-| $\text{P}(X = 0)$ | $\omega + (1 - \omega)e^{-\lambda}$ | $\omega + (1 - \omega)\left(\frac{n}{n + \mu}\right)^n$ |
-| Mean | $(1 - \omega)\lambda$ | $(1 - \omega)\mu$ |
-| Variance | $(1 - \omega)\lambda(1 + \omega\lambda)$ | $(1 - \omega)\mu(1 + \omega\mu + \mu/n)$ |
+|                   | Zero-inflated Poisson                    | Zero-inflated Negative Binomial                           |
+| :--               | :---                                     | :---                                                      |
+| $\text{P}(X = 0)$ | $\omega + (1 - \omega)e^{-\lambda}$      | $\omega + (1 - \omega)\left( \frac{n}{n + \mu} \right)^n$ |
+| Mean              | $(1 - \omega)\lambda$                    | $(1 - \omega)\mu$                                         |
+| Variance          | $(1 - \omega)\lambda(1 + \omega\lambda)$ | $(1 - \omega)\mu(1 + \omega\mu + \mu/n)$                  |
 
 A zero-inflated Poisson variable is also a Poisson variable with a random mean, which is either 0 or $\lambda$.
 For the Negative Binomial, the random mean has a [Gamma distribution](gamma.qmd), so both are overdispersed.
@@ -176,9 +176,9 @@ A **hurdle model** treats all zeros alike [@Mullahy1986].
 The variable is zero with probability $\theta$, and otherwise has a count distribution $f_Y$ [truncated](truncated.qmd) to positive values:
 $$
   f(x) = \begin{cases}
-    \theta & \text{if } x = 0, \\
-    (1 - \theta)\dfrac{f_Y(x)}{1 - f_Y(0)} & \text{if } x > 0.
-  \end{cases}
+           \theta                                 & \text{if } x = 0, \\
+           (1 - \theta)\dfrac{f_Y(x)}{1 - f_Y(0)} & \text{if } x > 0.
+         \end{cases}
 $$
 In a zero-inflated model, zeros have two sources: the point mass and the base distribution.
 For example, some people have no insurance and cannot claim, while others are insured but happen not to claim.
@@ -229,7 +229,7 @@ variance(rectified)
 With $z = \mu/\sigma$, and $\phi$ the standard Normal density,
 $$
   \begin{aligned}
-    \text{E}[X]   & = \mu\Phi(z) + \sigma\phi(z), \\
+    \text{E}[X]   & = \mu\Phi(z) + \sigma\phi(z),                   \\
     \text{E}[X^2] & = (\mu^2 + \sigma^2)\Phi(z) + \mu\sigma\phi(z).
   \end{aligned}
 $$
@@ -250,7 +250,7 @@ Let $x_1,\dots,x_m$ be independent observations with mean $\bar{x}$, of which $m
 If the proportion of zeros, $m_0/m$, is more than $e^{-\bar{x}}$, the expected proportion for a Poisson distribution with the same mean, the maximum likelihood estimates satisfy
 $$
   \begin{aligned}
-    \frac{\hat\lambda}{1 - e^{-\hat\lambda}} & = \frac{m\bar{x}}{m - m_0}, \\
+    \frac{\hat\lambda}{1 - e^{-\hat\lambda}} & = \frac{m\bar{x}}{m - m_0},        \\
     \hat\omega                               & = 1 - \frac{\bar{x}}{\hat\lambda}.
   \end{aligned}
 $$
@@ -287,8 +287,8 @@ The estimate $\hat\omega$ is the proportion of zeros, and the other parameters a
 The log-likelihood is
 $$
   \begin{aligned}
-    & m_0\log\omega + (m - m_0)\log(1 - \omega) \\
-    & \quad {} + \sum_{x_i > 0} \log f_Y(x_i).
+     & m_0\log\omega + (m - m_0)\log(1 - \omega) \\
+     & \quad {} + \sum_{x_i>0} \log f_Y(x_i).
   \end{aligned}
 $$
 
@@ -393,7 +393,10 @@ zero_doses <- table(nitrofen$conc[nitrofen$brood2 == 0])
 stopifnot(
   aic$`Zero-inflated Poisson`[1] < aic$`Negative Binomial`[1] - 50,
   aic$`Zero-inflated Poisson`[2] > aic$`Negative Binomial`[2] + 50,
-  all(count_fits$zeros > 2 * count_fits$expected_zeros | count_fits$model != "Poisson"),
+  all(
+    count_fits$zeros > 2 * count_fits$expected_zeros |
+      count_fits$model != "Poisson"
+  ),
   p_value < 1e-4,
   # Same as the zero-inflated Poisson for the offspring, and the Negative Binomial
   # for the drownings
@@ -433,7 +436,10 @@ ggplot(observed, aes(x)) +
   geom_point(aes(y = y, colour = model), data = expected) +
   facet_wrap(vars(data), scales = "free_y") +
   scale_colour_manual(
-    values = c("Negative Binomial" = "#0072B2", "Zero-inflated Poisson" = "#E69F00")
+    values = c(
+      "Negative Binomial" = "#0072B2",
+      "Zero-inflated Poisson" = "#E69F00"
+    )
   ) +
   labs(x = "Count", y = "Frequency", colour = "Distribution")
 ```
@@ -485,7 +491,8 @@ rain_fits <- tibble(
     dist_rectified_normal(rectified_fit[1], exp(rectified_fit[2]))
   ),
   # The point mass has no effect on the densities of the positive values
-  log_lik = sum(rain == 0) * log(unlist(cdf(dist, 0))) +
+  log_lik = sum(rain == 0) *
+    log(unlist(cdf(dist, 0))) +
     purrr::map_dbl(density(dist, wet, log = TRUE), sum),
   days_over_30 = length(rain) * (1 - unlist(cdf(dist, 30)))
 )
@@ -528,8 +535,14 @@ amounts <- seq(0, 20, by = 0.1)
 curves <- rain_fits |>
   filter(model %in% c("Gamma", "Rectified Normal")) |>
   reframe(x = amounts, y = cdf(dist, amounts)[[1]], .by = model) |>
-  mutate(model = recode_values(model, "Gamma" ~ "Inflated Gamma", default = model)) |>
-  bind_rows(tibble(model = "Observed", x = amounts, y = ecdf(rain)(amounts + 1e-6)))
+  mutate(
+    model = recode_values(model, "Gamma" ~ "Inflated Gamma", default = model)
+  ) |>
+  bind_rows(tibble(
+    model = "Observed",
+    x = amounts,
+    y = ecdf(rain)(amounts + 1e-6)
+  ))
 ggplot(curves, aes(x, y, colour = model)) +
   geom_line(linewidth = 0.8) +
   scale_colour_manual(

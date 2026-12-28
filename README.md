@@ -11,11 +11,14 @@ Install the packages with
 rig proj sync
 ```
 
-This installs the versions given in `rproj.lock` into a library for this project only, in `.rvenv/lib`. R uses the library when it is started from this folder.
+This installs the versions given in `rproj.lock` into a library for this project only, in `.rvenv/lib`.
+R uses the library when it is started from this folder.
 
 - To add a package from CRAN, use `rig proj add <package>`.
 - To update all the packages, use `make update`, then `make` to check that the book still works.
-- [distributional](https://github.com/mitchelloharawild/distributional) and [otexts](https://github.com/OTexts/otexts) come from GitHub. The book uses the development version of distributional, fixed at the commit in `rproj.lock`. The live R code in the browser uses the latest development version, from [r-universe](https://mitchelloharawild.r-universe.dev), so run `make update` often enough to keep the two together.
+- [distributional](https://github.com/mitchelloharawild/distributional) and [otexts](https://github.com/OTexts/otexts) come from GitHub.
+  The book uses the development version of distributional, fixed at the commit in `rproj.lock`.
+  The live R code in the browser uses the latest development version, from [r-universe](https://mitchelloharawild.r-universe.dev), so run `make update` often enough to keep the two together.
 
 ```bash
 make          # test and render into _book/, if anything has changed
@@ -30,11 +33,16 @@ The interactive figures use JavaScript modules, so view the book with `make prev
 
 ## Adding a distribution
 
-1. Add a file to `data/distributions/`, described in the [README](data/distributions/README.md) there. It supplies the key facts, the related distributions, the settings of the interactive figures, and the tests.
+1. Add a file to `data/distributions/`, described in the [README](data/distributions/README.md) there.
+   It supplies the key facts, the related distributions, the settings of the interactive figures, and the tests.
 2. Add its functions to `js/distributions.js`.
-3. Run `make test`, which compares every formula with **distributional** and with numerical integration or summation, and the JavaScript with **distributional**. The tests use the R version of each formula (`r`), so also check by eye that the displayed version (`tex`) matches it.
-4. Add entries to `data/finder.yml`, for the distribution finder, and `data/software.yml`, for the software names. The other look-up pages come from the data files (`R/lookup.R`, `js/lookup.js`).
-5. Write the chapter, using `gamma.qmd` as the model, or `poisson.qmd` for a discrete distribution, or `multivariate-normal.qmd` for a multivariate one. Chapters planned for the first two waves already have a file, and are listed in `_quarto.yml`; for a later one, add both. Delete the line "To be completed.", which makes `sidebar.lua` fade the chapter in the sidebar.
+3. Run `make test`, which compares every formula with **distributional** and with numerical integration or summation, and the JavaScript with **distributional**.
+   The tests use the R version of each formula (`r`), so also check by eye that the displayed version (`tex`) matches it.
+4. Add entries to `data/finder.yml`, for the distribution finder, and `data/software.yml`, for the software names.
+   The other look-up pages come from the data files (`R/lookup.R`, `js/lookup.js`).
+5. Write the chapter, using `gamma.qmd` as the model, or `poisson.qmd` for a discrete distribution, or `multivariate-normal.qmd` for a multivariate one.
+   Chapters planned for the first two waves already have a file, and are listed in `_quarto.yml`; for a later one, add both.
+   Delete the line "To be completed.", which makes `sidebar.lua` fade the chapter in the sidebar.
 
 Give R code for every figure, in a folded chunk (`code-fold: true`) just before it.
 For an interactive figure, the code draws it with the default settings, and `output: false` hides the result but still checks that the code runs.

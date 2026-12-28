@@ -25,22 +25,22 @@ The [support](univariate.qmd#support) of the distribution should match the value
 Knowing how the data arose often reduces the choice to one or two distributions.
 The table lists common starting points, and the [Distribution finder](finder.qmd) has more.
 
-| Values | Process or type of data | Distributions |
-| :----- | :------- | :-------- |
-| Two outcomes | A single trial | [Bernoulli](bernoulli.qmd) |
-| Labels | A choice between categories | [Categorical](categorical.qmd) |
-| $0, 1, \dots, m$ | Successes in $m$ independent trials | [Binomial](binomial.qmd) |
-| | Successes when sampling without replacement | [Hypergeometric](hypergeometric.qmd) |
-| $0, 1, 2, \dots$ | Events at random times | [Poisson](poisson.qmd) |
-| | Events whose rate varies | [Negative Binomial](negative-binomial.qmd), [Poisson-Inverse Gaussian](poisson-inverse-gaussian.qmd) |
-| | Failures before one or more successes | [Geometric](geometric.qmd), [Negative Binomial](negative-binomial.qmd) |
-| Positive | Waiting times, lifetimes, amounts and sizes | [Exponential](exponential.qmd), [Gamma](gamma.qmd), [Weibull](weibull.qmd), [Lognormal](lognormal.qmd), [Inverse Gaussian](inverse-gaussian.qmd) |
-| Positive or exactly zero | Amounts with many zeros | [Inflated](inflated.qmd), [Tweedie](tweedie.qmd) |
-| Above a threshold | Large losses, floods, incomes | [Pareto](pareto.qmd), [Generalised Pareto](generalised-pareto.qmd) |
-| Between 0 and 1 | Proportions and probabilities | [Beta](beta.qmd) |
-| All real numbers | Measurements, errors, averages | [Normal](normal.qmd), [Logistic](logistic.qmd) |
-| | The same, with extreme values | [Student's *t*](student-t.qmd), [Laplace](laplace.qmd), [Cauchy](cauchy.qmd) |
-| All real numbers, or bounded on one side | Largest of many values | [Gumbel](gumbel.qmd), [Generalised Extreme Value](generalised-extreme-value.qmd) |
+| Values                                   | Process or type of data                     | Distributions                                                                                                                                    |
+| :-----                                   | :-------                                    | :--------                                                                                                                                        |
+| Two outcomes                             | A single trial                              | [Bernoulli](bernoulli.qmd)                                                                                                                       |
+| Labels                                   | A choice between categories                 | [Categorical](categorical.qmd)                                                                                                                   |
+| $0, 1, \dots, m$                         | Successes in $m$ independent trials         | [Binomial](binomial.qmd)                                                                                                                         |
+|                                          | Successes when sampling without replacement | [Hypergeometric](hypergeometric.qmd)                                                                                                             |
+| $0, 1, 2, \dots$                         | Events at random times                      | [Poisson](poisson.qmd)                                                                                                                           |
+|                                          | Events whose rate varies                    | [Negative Binomial](negative-binomial.qmd), [Poisson-Inverse Gaussian](poisson-inverse-gaussian.qmd)                                             |
+|                                          | Failures before one or more successes       | [Geometric](geometric.qmd), [Negative Binomial](negative-binomial.qmd)                                                                           |
+| Positive                                 | Waiting times, lifetimes, amounts and sizes | [Exponential](exponential.qmd), [Gamma](gamma.qmd), [Weibull](weibull.qmd), [Lognormal](lognormal.qmd), [Inverse Gaussian](inverse-gaussian.qmd) |
+| Positive or exactly zero                 | Amounts with many zeros                     | [Inflated](inflated.qmd), [Tweedie](tweedie.qmd)                                                                                                 |
+| Above a threshold                        | Large losses, floods, incomes               | [Pareto](pareto.qmd), [Generalised Pareto](generalised-pareto.qmd)                                                                               |
+| Between 0 and 1                          | Proportions and probabilities               | [Beta](beta.qmd)                                                                                                                                 |
+| All real numbers                         | Measurements, errors, averages              | [Normal](normal.qmd), [Logistic](logistic.qmd)                                                                                                   |
+|                                          | The same, with extreme values               | [Student's *t*](student-t.qmd), [Laplace](laplace.qmd), [Cauchy](cauchy.qmd)                                                                     |
+| All real numbers, or bounded on one side | Largest of many values                      | [Gumbel](gumbel.qmd), [Generalised Extreme Value](generalised-extreme-value.qmd)                                                                 |
 
 A distribution with the wrong support can still be a useful approximation.
 Heights are always positive, but the probability that a fitted Normal distribution gives to negative heights is negligible.
@@ -142,7 +142,9 @@ import {qqPatterns} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-qq-patterns
 //| echo: false
-//| fig-cap: "Density of a distribution, with the observations in a random sample marked on the axis (top), and a QQ plot of the sample against the Normal distribution (bottom). The line is for a Normal distribution with the same mean and standard deviation as the sample."
+//| fig-cap: >-
+//|   Density of a distribution, with the observations in a random sample marked on the axis (top), and a QQ plot of the sample against the Normal distribution (bottom).
+//|   The line is for a Normal distribution with the same mean and standard deviation as the sample.
 
 qqPatterns({Plot, Inputs})
 ```
@@ -165,7 +167,9 @@ The limits apply to each point separately, and it is common for a few of the poi
 #| label: fig-rain-qq
 #| code-fold: true
 #| fig-asp: 0.42
-#| fig-cap: "QQ plots of February rainfall in Melbourne (orange) against three fitted distributions. If the distribution is correct, each point is in the shaded band with a probability of at least about 0.95."
+#| fig-cap: >-
+#|   QQ plots of February rainfall in Melbourne (orange) against three fitted distributions.
+#|   If the distribution is correct, each point is in the shaded band with a probability of at least about 0.95.
 #| fig-alt: >-
 #|   Three scatterplots of the ordered rainfall totals against the quantiles of a fitted distribution, each with a diagonal line and a shaded band that widens to the right.
 #|   For the Exponential and Gamma distributions, the points follow the line and are all in the band.
@@ -192,14 +196,20 @@ ggplot(qq, aes(x = fitted)) +
   geom_point(aes(y = observed), colour = "#E69F00", size = 1) +
   facet_wrap(vars(distribution), scales = "free_x") +
   coord_cartesian(ylim = c(0, 400)) +
-  labs(x = "Quantile of the fitted distribution (mm)", y = "Observed rainfall (mm)")
+  labs(
+    x = "Quantile of the fitted distribution (mm)",
+    y = "Observed rainfall (mm)"
+  )
 ```
 
 ```{r}
 #| label: qq-numbers
 #| include: false
 
-inside <- with(qq, tapply(observed >= lower & observed <= upper, distribution, mean))
+inside <- with(
+  qq,
+  tapply(observed >= lower & observed <= upper, distribution, mean)
+)
 largest <- qq[qq$distribution == "Lognormal", ][n, ]
 stopifnot(
   inside[["Exponential"]] == 1,
@@ -249,8 +259,8 @@ The [empirical cdf](from-data.qmd#ecdf) $\hat{F}(x)$ is the proportion of observ
 The Kolmogorov statistic is the largest vertical distance between the empirical cdf and the cdf of the distribution:
 $$
   \begin{aligned}
-    D_n & = \sup_x\, \lvert \hat{F}(x) - F(x) \rvert \\
-        & = \max_i\, \max\Big\{ \frac{i}{n} - F(x_{(i)}), \\
+    D_n & = \sup_x\, \lvert \hat{F}(x) - F(x) \rvert          \\
+        & = \max_i\, \max\Big\{ \frac{i}{n} - F(x_{(i)}),     \\
         & \hspace{4.5em} F(x_{(i)}) - \frac{i - 1}{n} \Big\}.
   \end{aligned}
 $$
@@ -267,8 +277,7 @@ for $x > 0$.
 - Without the absolute value, the largest value of $\sqrt{n}\{\hat{F}(x) - F(x)\}$ has a simpler limit, with survival function $e^{-2x^2}$.
   This is a [Weibull distribution](weibull.qmd#rayleigh) with shape 2 and scale $1/\sqrt{2}$, also called a Rayleigh distribution.
 
-The test is available as `ks.test()` in R.
-For a discrete distribution, these limits give p-values that are too large.
+The test is available as `ks.test()` in R. For a discrete distribution, these limits give p-values that are too large.
 
 Andrei Kolmogorov (1903–1987) was a Russian mathematician, whose axioms are the foundation of probability theory.
 His compatriot Nikolai Smirnov (1900–1966) found the corresponding distribution for comparing two samples in 1939, and later published a table [@Smirnov1948], so the name Kolmogorov–Smirnov is used for both tests.
@@ -319,7 +328,9 @@ The Kolmogorov distribution would give a p-value of `{r} sprintf("%.2f", kolmogo
 #| label: fig-kolmogorov
 #| code-fold: true
 #| fig-asp: 0.5
-#| fig-cap: "Histogram of $\\sqrt{n}\\,D_n$ for 1000 samples from the fitted Lognormal distribution, with the parameters estimated from each sample. The curve is the density of the Kolmogorov distribution, which is the limit when the parameters are known, and the orange line is the value for the rainfall data."
+#| fig-cap: >-
+#|   Histogram of $\sqrt{n}\,D_n$ for 1000 samples from the fitted Lognormal distribution, with the parameters estimated from each sample.
+#|   The curve is the density of the Kolmogorov distribution, which is the limit when the parameters are known, and the orange line is the value for the rainfall data.
 #| fig-alt: >-
 #|   A histogram with a peak near 0.6, and nearly all of its area below 1.
 #|   The density curve is lower and wider, with a peak near 0.75 and a tail that extends to about 1.8.
@@ -346,7 +357,10 @@ ggplot() +
     linewidth = 1
   ) +
   geom_vline(xintercept = observed, colour = "#E69F00", linewidth = 1) +
-  labs(x = "Kolmogorov statistic multiplied by the square root of n", y = "Density")
+  labs(
+    x = "Kolmogorov statistic multiplied by the square root of n",
+    y = "Density"
+  )
 ```
 
 ### Other tests {#other-tests}
@@ -354,7 +368,8 @@ ggplot() +
 The Kolmogorov statistic is not sensitive to differences in the tails, where both cdfs are close to 0 or 1.
 The **Anderson–Darling** statistic [@AndersonDarling1952] is a weighted average of $\{\hat{F}(x) - F(x)\}^2$, with weights that are largest in the tails:
 $$
-  A^2 = n\int_{-\infty}^\infty \frac{\{\hat{F}(x) - F(x)\}^2}{F(x)\{1 - F(x)\}}\, f(x)\,dx.
+  A^2
+  = n\int_{-\infty}^\infty \frac{\{\hat{F}(x) - F(x)\}^2}{F(x)\{1 - F(x)\}}\, f(x)\,dx.
 $$
 The **Cramér–von Mises** statistic leaves out the denominator.
 Both can replace $D_n$ in the parametric bootstrap.

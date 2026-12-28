@@ -52,7 +52,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -118,23 +122,23 @@ generate(dist, 5)
 The location and scale are nearly universal, although the symbols vary.
 These other forms are sometimes used.
 
-| Parameters | Distribution function | Conversion |
-| :-- | :-- | :-- |
-| Location $\mu$, rate $a$ | $\exp\{-e^{-a(x - \mu)}\}$ | $\sigma = 1/a$ |
-| Multiplier $b$, rate $a$ | $\exp(-be^{-ax})$ | $\sigma = 1/a$, $\mu = \log(b)/a$ |
-| Mean $m$, standard deviation $s$ | | $\sigma = s\sqrt{6}/\pi$, $\mu = m - \gamma\sigma$ |
+| Parameters                       | Distribution function    | Conversion                                         |
+| :--                              | :--                      | :--                                                |
+| Location $\mu$, rate $a$         | $\exp\{-e^{-a(x-\mu)}\}$ | $\sigma = 1/a$                                     |
+| Multiplier $b$, rate $a$         | $\exp(-be^{-ax})$        | $\sigma = 1/a$, $\mu = \log(b)/a$                  |
+| Mean $m$, standard deviation $s$ |                          | $\sigma = s\sqrt{6}/\pi$, $\mu = m - \gamma\sigma$ |
 
 Some software has the distribution for maxima described here, and some has the reflected distribution [for minima](#minima).
 
-| Software | Function | Uses |
-| :-- | :-- | :-- |
-| **distributional** | `dist_gumbel(alpha, scale)` | Location and scale |
-| **actuar** | `dgumbel(x, alpha, scale)` | Location and scale |
-| **evd** | `dgumbel(x, loc, scale)` | Location and scale |
-| Stan | `gumbel(mu, beta)` | Location and scale |
-| SciPy | `gumbel_r(loc=, scale=)` | Location and scale; `gumbel_l` is for minima |
-| NumPy | `Generator.gumbel(loc, scale)` | Location and scale |
-| MATLAB | `evpdf(x, mu, sigma)` | Location and scale, for minima |
+| Software           | Function                       | Uses                                         |
+| :--                | :--                            | :--                                          |
+| **distributional** | `dist_gumbel(alpha, scale)`    | Location and scale                           |
+| **actuar**         | `dgumbel(x, alpha, scale)`     | Location and scale                           |
+| **evd**            | `dgumbel(x, loc, scale)`       | Location and scale                           |
+| Stan               | `gumbel(mu, beta)`             | Location and scale                           |
+| SciPy              | `gumbel_r(loc=, scale=)`       | Location and scale; `gumbel_l` is for minima |
+| NumPy              | `Generator.gumbel(loc, scale)` | Location and scale                           |
+| MATLAB             | `evpdf(x, mu, sigma)`          | Location and scale, for minima               |
 
 ## Where it comes from
 
@@ -143,9 +147,9 @@ Some software has the distribution for maxima described here, and some has the r
 If $Y_1,\dots,Y_n$ are independent $\text{Exponential}(\beta)$ variables, then
 $$
   \begin{aligned}
-    & \text{P}\left( \max_i Y_i - \frac{\log n}{\beta} \le x \right) \\
-    & \quad = \left( 1 - \frac{e^{-\beta x}}{n} \right)^n \\
-    & \quad \to \exp(-e^{-\beta x})
+     & \text{P}\left( \max_i Y_i - \frac{\log n}{\beta} \le x \right) \\
+     & \quad = \left( 1 - \frac{e^{-\beta x}}{n} \right)^n            \\
+     & \quad \to \exp(-e^{-\beta x})
   \end{aligned}
 $$
 as $n \to \infty$, which is the cdf of $\text{Gumbel}(0, 1/\beta)$.
@@ -199,7 +203,7 @@ This is exact for $x > 0$, and the probability $e^{-\lambda}$ below zero is the 
 
 ## Properties
 
-**Tails.** The [right tail](univariate.qmd#tails) is like that of an Exponential distribution, with $\text{P}(X > x) \approx e^{-(x - \mu)/\sigma}$ for large $x$.
+**Tails.** The [right tail](univariate.qmd#tails) is like that of an Exponential distribution, with $\text{P}(X > x) \approx e^{-(x-\mu)/\sigma}$ for large $x$.
 The left tail decreases much faster, because of the exponential inside an exponential.
 Only 0.06% of values are more than $2\sigma$ below $\mu$, but 12.7% are more than $2\sigma$ above.
 
@@ -223,8 +227,8 @@ If $\sigma$ is unknown, they do not.
 If $X \sim \text{Gumbel}(-\mu, \sigma)$, then $Y = -X$ has the **Gumbel distribution for minima**, also called the **smallest extreme value distribution**, with cdf and density
 $$
   \begin{aligned}
-    \text{P}(Y \le y) &= 1 - \exp\left\{-e^{(y - \mu)/\sigma}\right\}, \\
-    f(y) &= \frac{1}{\sigma}\,e^{(y - \mu)/\sigma}\exp\left\{-e^{(y - \mu)/\sigma}\right\}.
+    \text{P}(Y \le y) & = 1 - \exp\left\{ -e^{(y-\mu)/\sigma} \right\},                                 \\
+    f(y)              & = \frac{1}{\sigma}\,e^{(y-\mu)/\sigma}\exp\left\{ -e^{(y-\mu)/\sigma} \right\}.
   \end{aligned}
 $$
 The mode is still $\mu$, but the density is skewed to the left, the mean is $\mu - \gamma\sigma$ and the median is $\mu + \sigma\log(\log 2)$.
@@ -254,8 +258,8 @@ General methods are described in [Estimation](estimation.qmd).
 **Maximum likelihood.** The estimates satisfy
 $$
   \begin{aligned}
-    \hat\sigma &= \bar{x} - \frac{\sum x_i e^{-x_i/\hat\sigma}}{\sum e^{-x_i/\hat\sigma}}, \\
-    \hat\mu &= -\hat\sigma\log\left( \frac{1}{n}\sum_{i=1}^n e^{-x_i/\hat\sigma} \right).
+    \hat\sigma & = \bar{x} - \frac{\sum x_i e^{-x_i/\hat\sigma}}{\sum e^{-x_i/\hat\sigma}},   \\
+    \hat\mu    & = -\hat\sigma\log\left( \frac{1}{n}\sum_{i=1}^n e^{-x_i/\hat\sigma} \right).
   \end{aligned}
 $$
 The first equation has a unique solution unless the observations are all equal, and is solved numerically in this function.
@@ -278,8 +282,8 @@ fit_gumbel <- function(x) {
 In large samples, the approximate variances are
 $$
   \begin{aligned}
-    \text{Var}(\hat\mu) &\approx \frac{\sigma^2}{n}\left\{ 1 + \frac{6(1 - \gamma)^2}{\pi^2} \right\}, \\
-    \text{Var}(\hat\sigma) &\approx \frac{6\sigma^2}{\pi^2 n}.
+    \text{Var}(\hat\mu)    & \approx \frac{\sigma^2}{n}\left\{ 1 + \frac{6(1 - \gamma)^2}{\pi^2} \right\}, \\
+    \text{Var}(\hat\sigma) & \approx \frac{6\sigma^2}{\pi^2 n}.
   \end{aligned}
 $$
 The standard errors are therefore about $1.05\sigma/\sqrt{n}$ and $0.78\sigma/\sqrt{n}$.
@@ -347,7 +351,9 @@ The black line uses the magnitudes of all `{r} length(magnitude)` earthquakes ra
 #| label: fig-gumbel-plot
 #| code-fold: true
 #| fig-asp: 0.65
-#| fig-cap: "Gumbel plot of the largest earthquake magnitude in each year, 1976–2025 (orange). The blue line is the Gumbel distribution fitted to these values by maximum likelihood, and the black line is the Gumbel distribution implied by Exponential magnitudes for all the earthquakes."
+#| fig-cap: >-
+#|   Gumbel plot of the largest earthquake magnitude in each year, 1976–2025 (orange).
+#|   The blue line is the Gumbel distribution fitted to these values by maximum likelihood, and the black line is the Gumbel distribution implied by Exponential magnitudes for all the earthquakes.
 #| fig-alt: >-
 #|   Scatterplot of 50 magnitudes from 7.3 to 9.1 against minus log of minus log p, from about minus 1.5 to 4.6.
 #|   The points increase in short horizontal steps, and are close to the blue line, although the largest is well below it.

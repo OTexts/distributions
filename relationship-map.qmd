@@ -44,12 +44,10 @@ The same relationships are listed here for each distribution, which is called $X
 Any symbols that are not defined here are defined in its chapter.
 
 ::: {.map-list}
-
 ```{r}
 #| label: list
 #| echo: false
 
 map_list(distributions)
 ```
-
 :::

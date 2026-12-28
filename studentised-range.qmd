@@ -40,7 +40,11 @@ averages <- data.frame(
 )
 ggplot() +
   geom_line(aes(x = x, y = fx), colour = "#0072B2", linewidth = 1) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -70,12 +74,12 @@ explorer({Plot, Inputs}, spec)
 The table gives the 0.95 quantile when $m = 1$, which is the critical value for a test at the 5% level.
 
 | $\nu$    | $k = 2$ | $3$   | $4$   | $5$   | $6$   | $10$  | $20$  |
-| :--      | --:     | --:   | --:   | --:   | --:   | --:   | --:   |
-| 5        | 3.635   | 4.602 | 5.218 | 5.673 | 6.033 | 6.995 | 8.208 |
-| 10       | 3.151   | 3.877 | 4.327 | 4.654 | 4.912 | 5.598 | 6.467 |
-| 20       | 2.950   | 3.578 | 3.958 | 4.232 | 4.445 | 5.008 | 5.714 |
-| 60       | 2.829   | 3.399 | 3.737 | 3.977 | 4.163 | 4.646 | 5.241 |
-| $\infty$ | 2.772   | 3.314 | 3.633 | 3.858 | 4.030 | 4.474 | 5.012 |
+| :------- | ------: | ----: | ----: | ----: | ----: | ----: | ----: |
+| 5        |   3.635 | 4.602 | 5.218 | 5.673 | 6.033 | 6.995 | 8.208 |
+| 10       |   3.151 | 3.877 | 4.327 | 4.654 | 4.912 | 5.598 | 6.467 |
+| 20       |   2.950 | 3.578 | 3.958 | 4.232 | 4.445 | 5.008 | 5.714 |
+| 60       |   2.829 | 3.399 | 3.737 | 3.977 | 4.163 | 4.646 | 5.241 |
+| $\infty$ |   2.772 | 3.314 | 3.633 | 3.858 | 4.030 | 4.474 | 5.012 |
 
 ## Key facts
 
@@ -120,12 +124,12 @@ The parameters are the same everywhere, although many programs allow only $m = 1
 Some authors divide the range by $\sqrt2$, so that the values can be compared directly with those of a [$t$ statistic](#two-means).
 Tables usually give the version used here.
 
-| Software           | Function                                         | Parameters              |
-| :--                | :--                                              | :--                     |
-| **distributional** | `dist_studentized_range(nmeans, df, nranges)`    | $k$, $\nu$, $m$         |
-| Base R             | `ptukey(q, nmeans, df, nranges)`                 | $k$, $\nu$, $m$         |
-| SciPy              | `studentized_range(k, df)`                       | $k$, $\nu$ ($m = 1$)    |
-| Stata              | `tukeyprob(k, df, x)`                            | $k$, $\nu$ ($m = 1$)    |
+| Software           | Function                                      | Parameters           |
+| :--                | :--                                           | :--                  |
+| **distributional** | `dist_studentized_range(nmeans, df, nranges)` | $k$, $\nu$, $m$      |
+| Base R             | `ptukey(q, nmeans, df, nranges)`              | $k$, $\nu$, $m$      |
+| SciPy              | `studentized_range(k, df)`                    | $k$, $\nu$ ($m = 1$) |
+| Stata              | `tukeyprob(k, df, x)`                         | $k$, $\nu$ ($m = 1$) |
 
 : {tbl-colwidths="[24,48,28]"}
 
@@ -153,13 +157,15 @@ Let $\phi$ and $\Phi$ be the standard Normal density and cdf.
 The range $W$ of $Z_1,\dots,Z_k$ has cdf and density
 $$
   \begin{aligned}
-    W_k(w) & = k\int_{-\infty}^\infty \phi(z)\{\Phi(z) - \Phi(z - w)\}^{k-1}\,dz, \\
+    W_k(w) & = k\int_{-\infty}^\infty \phi(z)\{\Phi(z) - \Phi(z - w)\}^{k-1}\,dz,                   \\
     w_k(w) & = k(k - 1)\int_{-\infty}^\infty \phi(z)\phi(z - w)\{\Phi(z) - \Phi(z - w)\}^{k-2}\,dz,
   \end{aligned}
 $$
 for $w \ge 0$, and the density of $S$ is
 $$
-  g(s) = \frac{\nu^{\nu/2}s^{\nu-1}e^{-\nu s^2/2}}{2^{\nu/2-1}\,\Gamma(\nu/2)}, \qquad s > 0.
+  g(s) = \frac{\nu^{\nu/2}s^{\nu-1}e^{-\nu s^2/2}}{2^{\nu/2-1}\,\Gamma(\nu/2)},
+  \qquad
+  s > 0.
 $$
 These are the functions in the [key facts](#key-facts).
 
@@ -191,7 +197,8 @@ A test of two means based on the range is the same as a two-sided *t* test with 
 **Tail.** The upper tail follows a [power law](univariate.qmd#tails), because $S$ can be close to 0.
 For large $x$,
 $$
-  \text{P}(X > x) \approx \frac{\nu^{\nu/2-1}\,\text{E}(W^\nu)}{2^{\nu/2-1}\,\Gamma(\nu/2)}\,x^{-\nu},
+  \text{P}(X > x)
+  \approx \frac{\nu^{\nu/2-1}\,\text{E}(W^\nu)}{2^{\nu/2-1}\,\Gamma(\nu/2)}\,x^{-\nu},
 $$
 where $W$ is now the largest of $m$ independent ranges of $k$ standard Normal variables.
 Only the moments $\text{E}(X^r)$ with $r < \nu$ are finite.
@@ -213,7 +220,9 @@ A *t* statistic for a pair is the Studentised difference between the means divid
 #| code-fold: true
 #| message: false
 #| fig-asp: 0.55
-#| fig-cap: "Probability that at least one pair of means is found to be different by separate *t* tests at the 5% level, when all $k$ groups have the same mean. The black line is at 0.05."
+#| fig-cap: >-
+#|   Probability that at least one pair of means is found to be different by separate *t* tests at the 5% level, when all $k$ groups have the same mean.
+#|   The black line is at 0.05.
 #| fig-alt: >-
 #|   Line chart with the number of groups, from 2 to 20, on the horizontal axis, and the family-wise error rate on the vertical axis.
 #|   Three curves, for 10, 30 and 120 degrees of freedom, all start at 0.05 for two groups and rise quickly.
@@ -289,7 +298,11 @@ c(S = sigma(fit), df = df.residual(fit), q = q)
 
 n <- table(chickwts$feed)
 hsd <- TukeyHSD(aov(fit))$feed
-separate <- pairwise.t.test(chickwts$weight, chickwts$feed, p.adjust.method = "none")
+separate <- pairwise.t.test(
+  chickwts$weight,
+  chickwts$feed,
+  p.adjust.method = "none"
+)
 n_separate <- sum(separate$p.value < 0.05, na.rm = TRUE)
 n_hsd <- sum(hsd[, "p adj"] < 0.05)
 # The formula in the text gives the same intervals
@@ -310,7 +323,8 @@ stopifnot(
   abs(hsd["sunflower-casein", "diff"]) < 10,
   names(which.min(means)) == "horsebean",
   # ... and horsebean differs from everything except linseed
-  names(which(hsd[grepl("horsebean", rownames(hsd)), "p adj"] >= 0.05)) == "linseed-horsebean"
+  names(which(hsd[grepl("horsebean", rownames(hsd)), "p adj"] >= 0.05)) ==
+    "linseed-horsebean"
 )
 ```
 
@@ -321,7 +335,9 @@ stopifnot(
 #| code-fold: true
 #| message: false
 #| fig-asp: 0.6
-#| fig-cap: "Tukey–Kramer intervals for the differences in mean weight between pairs of feeds. The probability that all of them contain the true differences is at least 95%."
+#| fig-cap: >-
+#|   Tukey–Kramer intervals for the differences in mean weight between pairs of feeds.
+#|   The probability that all of them contain the true differences is at least 95%.
 #| fig-alt: >-
 #|   Fifteen horizontal intervals, one for each pair of feeds, sorted by the difference in mean weight, with a vertical black line at zero.
 #|   Eight of the intervals do not cross zero.
@@ -343,7 +359,10 @@ cross_join(feeds, feeds) |>
     lower = difference - width,
     upper = difference + width
   ) |>
-  ggplot(aes(y = reorder(pair, difference), colour = if_else(lower > 0, "Yes", "No"))) +
+  ggplot(aes(
+    y = reorder(pair, difference),
+    colour = if_else(lower > 0, "Yes", "No")
+  )) +
   geom_vline(xintercept = 0) +
   geom_linerange(aes(xmin = lower, xmax = upper), linewidth = 1) +
   geom_point(aes(x = difference), size = 2) +

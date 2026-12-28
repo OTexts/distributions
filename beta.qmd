@@ -42,7 +42,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -65,15 +69,15 @@ explorer({Plot, Inputs}, spec)
 
 The first shape $\alpha$ controls the density near 0, and the second shape $\beta$ controls the density near 1.
 
-| Shapes                        | Density                                                              |
-| :--                           | :--                                                                  |
-| $\alpha > 1$ and $\beta > 1$  | One peak, and zero at both ends                                      |
-| $\alpha < 1$ and $\beta < 1$  | U-shaped, and unbounded at both ends                                 |
-| $\alpha < 1$ and $\beta \ge 1$ | Always decreasing, and unbounded at 0                               |
-| $\alpha \ge 1$ and $\beta < 1$ | Always increasing, and unbounded at 1                               |
-| $\alpha = 1$ and $\beta > 1$  | Always decreasing from $\beta$ at 0                                  |
-| $\alpha > 1$ and $\beta = 1$  | Always increasing to $\alpha$ at 1                                   |
-| $\alpha = \beta = 1$          | Constant, which is the [Uniform distribution](uniform.qmd)           |
+| Shapes                         | Density                                                    |
+| :--                            | :--                                                        |
+| $\alpha > 1$ and $\beta > 1$   | One peak, and zero at both ends                            |
+| $\alpha < 1$ and $\beta < 1$   | U-shaped, and unbounded at both ends                       |
+| $\alpha < 1$ and $\beta \ge 1$ | Always decreasing, and unbounded at 0                      |
+| $\alpha \ge 1$ and $\beta < 1$ | Always increasing, and unbounded at 1                      |
+| $\alpha = 1$ and $\beta > 1$   | Always decreasing from $\beta$ at 0                        |
+| $\alpha > 1$ and $\beta = 1$   | Always increasing to $\alpha$ at 1                         |
+| $\alpha = \beta = 1$           | Constant, which is the [Uniform distribution](uniform.qmd) |
 
 If the shapes are equal, the density is symmetric about 0.5.
 If the ratio $\alpha/\beta$ is fixed, the mean stays the same, and the spread decreases as the shapes increase.
@@ -128,24 +132,24 @@ mean(rescaled)
 
 Three alternatives use the mean or the mode.
 
-| Parameters                                | Conversion to shapes                                                   | Mean   | Variance                 |
-| :--                                       | :--                                                                    | :--    | :--                      |
-| Mean $\mu$, precision $\kappa$            | $\alpha = \mu\kappa$, $\beta = (1 - \mu)\kappa$                        | $\mu$  | $\mu(1 - \mu)/(\kappa + 1)$ |
-| Mean $\mu$, standard deviation $\sigma$   | As above, with $\kappa = \mu(1 - \mu)/\sigma^2 - 1$                    | $\mu$  | $\sigma^2$               |
-| Mode $m$, precision $\kappa > 2$          | $\alpha = 1 + m(\kappa - 2)$, $\beta = 1 + (1 - m)(\kappa - 2)$        | $\{1 + m(\kappa - 2)\}/\kappa$ | $\alpha\beta/\{\kappa^2(\kappa + 1)\}$ |
+| Parameters                              | Conversion to shapes                                            | Mean                           | Variance                               |
+| :--                                     | :--                                                             | :--                            | :--                                    |
+| Mean $\mu$, precision $\kappa$          | $\alpha = \mu\kappa$, $\beta = (1 - \mu)\kappa$                 | $\mu$                          | $\mu(1 - \mu)/(\kappa + 1)$            |
+| Mean $\mu$, standard deviation $\sigma$ | As above, with $\kappa = \mu(1 - \mu)/\sigma^2 - 1$             | $\mu$                          | $\sigma^2$                             |
+| Mode $m$, precision $\kappa > 2$        | $\alpha = 1 + m(\kappa - 2)$, $\beta = 1 + (1 - m)(\kappa - 2)$ | $\{1 + m(\kappa - 2)\}/\kappa$ | $\alpha\beta/\{\kappa^2(\kappa + 1)\}$ |
 
 The precision is $\kappa = \alpha + \beta$, and is also called the concentration or the prior sample size.
 The mean and precision are used in Beta regression, where the logit of the mean is a linear function of the predictors [@FerrariCribariNeto2004].
 The standard deviation must be less than $\sqrt{\mu(1 - \mu)}$.
 
-| Software           | Function                                  | Uses                 |
-| :--                | :--                                       | :--                  |
-| **distributional** | `dist_beta(shape1, shape2)`               | Shapes               |
-| Base R             | `dbeta(x, shape1, shape2)`                | Shapes               |
-| Stan               | `beta(alpha, beta)`                       | Shapes               |
-| Stan               | `beta_proportion(mu, kappa)`              | Mean and precision   |
-| SciPy              | `beta(a, b)`                              | Shapes               |
-| Excel              | `BETA.DIST(x, alpha, beta, cumulative, ...)` | Shapes            |
+| Software           | Function                                     | Uses               |
+| :--                | :--                                          | :--                |
+| **distributional** | `dist_beta(shape1, shape2)`                  | Shapes             |
+| Base R             | `dbeta(x, shape1, shape2)`                   | Shapes             |
+| Stan               | `beta(alpha, beta)`                          | Shapes             |
+| Stan               | `beta_proportion(mu, kappa)`                 | Mean and precision |
+| SciPy              | `beta(a, b)`                                 | Shapes             |
+| Excel              | `BETA.DIST(x, alpha, beta, cumulative, ...)` | Shapes             |
 
 ## Where it comes from
 
@@ -187,7 +191,9 @@ ggplot() +
 ```{ojs}
 //| label: fig-beta-order
 //| echo: false
-//| fig-cap: "Densities of the ordered values in a sample of size $n$ from a Uniform distribution on $(0, 1)$. The value with rank $k$ is highlighted."
+//| fig-cap: >-
+//|   Densities of the ordered values in a sample of size $n$ from a Uniform distribution on $(0, 1)$.
+//|   The value with rank $k$ is highlighted.
 
 orderStatistics({Plot, Inputs})
 ```
@@ -216,8 +222,7 @@ The prior has the same effect as $a$ successes and $b$ failures that have alread
 Three choices are often used when little is known about $p$: the Uniform prior $\text{Beta}(1, 1)$, the Jeffreys prior $\text{Beta}(\frac12, \frac12)$ [@Jeffreys1946], and the Haldane prior $\text{Beta}(0, 0)$.
 With the Uniform prior, the posterior mean is $(x + 1)/(x + y + 2)$, which is known as the rule of succession.
 The Haldane prior is improper, with density proportional to $1/\{p(1 - p)\}$, and the posterior mean is the observed proportion if $x$ and $y$ are both positive.
-Harold Jeffreys (1891–1989) was an English geophysicist and statistician, whose general rule for choosing a prior gives $\text{Beta}(\frac12, \frac12)$ for a probability.
-J. B. S. Haldane (1892–1964) was a British-born geneticist.
+Harold Jeffreys (1891–1989) was an English geophysicist and statistician, whose general rule for choosing a prior gives $\text{Beta}(\frac12, \frac12)$ for a probability. J. B. S. Haldane (1892–1964) was a British-born geneticist.
 
 ```{r}
 #| label: update
@@ -238,8 +243,8 @@ The relative error is less than 4% when both shapes are at least 1, and less tha
 
 **Logarithms.** The means of the logarithms involve the [digamma function](special-functions.qmd#digamma) $\psi$:
 $$
-  \text{E}[\log X] = \psi(\alpha) - \psi(\alpha + \beta)
-  \qquad\text{and}\qquad
+  \text{E}[\log X] = \psi(\alpha) - \psi(\alpha + \beta) \qquad\text{and}
+  \qquad
   \text{E}[\log(1 - X)] = \psi(\beta) - \psi(\alpha + \beta).
 $$
 The logit has mean $\psi(\alpha) - \psi(\beta)$ and variance $\psi'(\alpha) + \psi'(\beta)$.
@@ -293,11 +298,11 @@ General methods are described in [Estimation](estimation.qmd).
 
 Matching the mean and variance gives
 $$
-  \hat\alpha = \bar{x}\hat\kappa
-  \qquad\text{and}\qquad
+  \hat\alpha = \bar{x}\hat\kappa \qquad\text{and}
+  \qquad
   \hat\beta = (1 - \bar{x})\hat\kappa,
-  \qquad\text{where}\quad
-  \hat\kappa = \frac{\bar{x}(1 - \bar{x})}{s^2} - 1.
+  \qquad
+  \text{where}\quad \hat\kappa = \frac{\bar{x}(1 - \bar{x})}{s^2} - 1.
 $$
 
 ### Maximum likelihood estimators
@@ -305,7 +310,7 @@ $$
 The estimates are the solution of
 $$
   \begin{aligned}
-    \psi(\hat\alpha) - \psi(\hat\alpha + \hat\beta) & = \frac{1}{n}\sum_{i=1}^n \log x_i,       \\
+    \psi(\hat\alpha) - \psi(\hat\alpha + \hat\beta) & = \frac{1}{n}\sum_{i=1}^n \log x_i,      \\
     \psi(\hat\beta) - \psi(\hat\alpha + \hat\beta)  & = \frac{1}{n}\sum_{i=1}^n \log(1 - x_i),
   \end{aligned}
 $$

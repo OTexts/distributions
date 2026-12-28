@@ -43,7 +43,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -59,7 +63,9 @@ import {explorer, centralLimit} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-normal-density
 //| echo: false
-//| fig-cap: "Density of the Normal distribution. The mean, median and mode are equal."
+//| fig-cap: >-
+//|   Density of the Normal distribution.
+//|   The mean, median and mode are equal.
 
 explorer({Plot, Inputs}, spec)
 ```
@@ -70,11 +76,11 @@ explorer({Plot, Inputs}, spec)
 
 All Normal distributions have the same shape, so probabilities depend only on the number of standard deviations from the mean, $z = (x - \mu)/\sigma$.
 
-| Interval             | Probability |   | Interval                 | Probability |
-| :--                  | --:         | - | :--                      | --:         |
-| $\mu \pm \sigma$     | 0.6827      |   | $\mu \pm 1.645\,\sigma$  | 0.90        |
-| $\mu \pm 2\sigma$    | 0.9545      |   | $\mu \pm 1.960\,\sigma$  | 0.95        |
-| $\mu \pm 3\sigma$    | 0.9973      |   | $\mu \pm 2.576\,\sigma$  | 0.99        |
+| Interval          | Probability |     | Interval                | Probability |
+| :--               | --:         | -   | :--                     | --:         |
+| $\mu \pm \sigma$  |      0.6827 |     | $\mu \pm 1.645\,\sigma$ |        0.90 |
+| $\mu \pm 2\sigma$ |      0.9545 |     | $\mu \pm 1.960\,\sigma$ |        0.95 |
+| $\mu \pm 3\sigma$ |      0.9973 |     | $\mu \pm 2.576\,\sigma$ |        0.99 |
 
 The first three probabilities are often rounded to give the **68–95–99.7 rule**.
 
@@ -127,21 +133,21 @@ generate(dist, 5)
 
 The mean is always one of the parameters, but the second parameter can be the standard deviation, the variance or the precision.
 
-| Parameters                                    | Conversion to standard deviation $\sigma$ | Mean             | Variance    |
-| :--                                           | :--                                       | :--              | :--         |
-| Mean $\mu$, variance $v$                      | $\sigma = \sqrt{v}$                       | $\mu$            | $v$         |
-| Mean $\mu$, precision $\tau$                  | $\sigma = 1/\sqrt{\tau}$                  | $\mu$            | $1/\tau$    |
+| Parameters                                   | Conversion to standard deviation $\sigma$ | Mean                | Variance       |
+| :--                                          | :--                                       | :--                 | :--            |
+| Mean $\mu$, variance $v$                     | $\sigma = \sqrt{v}$                       | $\mu$               | $v$            |
+| Mean $\mu$, precision $\tau$                 | $\sigma = 1/\sqrt{\tau}$                  | $\mu$               | $1/\tau$       |
 | Natural parameters $\eta_1$ and $\eta_2 < 0$ | $\sigma = 1/\sqrt{-2\eta_2}$              | $-\eta_1/(2\eta_2)$ | $-1/(2\eta_2)$ |
 
 Written formulas usually give the variance, while software usually takes the standard deviation.
 
-| Software           | Function                                      | Second parameter   |
-| :--                | :--                                           | :--                |
-| **distributional** | `dist_normal(mu, sigma)`                      | Standard deviation |
-| Base R             | `dnorm(x, mean, sd)`                          | Standard deviation |
-| Stan               | `normal(mu, sigma)`                           | Standard deviation |
-| JAGS               | `dnorm(mu, tau)`                              | Precision          |
-| SciPy              | `norm(loc, scale)`                            | Standard deviation |
+| Software           | Function                                       | Second parameter   |
+| :--                | :--                                            | :--                |
+| **distributional** | `dist_normal(mu, sigma)`                       | Standard deviation |
+| Base R             | `dnorm(x, mean, sd)`                           | Standard deviation |
+| Stan               | `normal(mu, sigma)`                            | Standard deviation |
+| JAGS               | `dnorm(mu, tau)`                               | Precision          |
+| SciPy              | `norm(loc, scale)`                             | Standard deviation |
 | Excel              | `NORM.DIST(x, mean, standard_dev, cumulative)` | Standard deviation |
 
 ## Where it comes from
@@ -205,7 +211,7 @@ Assume that each $Y_i$ has a moment generating function that is finite around ze
 Cumulants of independent variables add, and dividing a variable by $\sigma\sqrt{n}$ divides its $r$th cumulant by $(\sigma\sqrt{n})^r$.
 The first two cumulants of $Z_n$ are therefore 0 and 1, and for $r \ge 3$ the $r$th cumulant is
 $$
-  \frac{n\kappa_r}{(\sigma\sqrt{n})^r} = \frac{\kappa_r}{\sigma^r}\,n^{1 - r/2} \to 0.
+  \frac{n\kappa_r}{(\sigma\sqrt{n})^r} = \frac{\kappa_r}{\sigma^r}\,n^{1-r/2} \to 0.
 $$
 The limiting cumulants 0, 1, 0, 0, … are those of $\text{N}(0, 1)$.
 The third cumulant decreases most slowly, so skewed variables need the largest samples.
@@ -216,7 +222,8 @@ The general proof uses characteristic functions, and needs only a finite varianc
 
 **Linear combinations.** If $X_1,\dots,X_n$ are independent and $X_i \sim \text{N}(\mu_i, \sigma_i^2)$, then for constants $a_1,\dots,a_n$ that are not all zero,
 $$
-  \sum_{i=1}^n a_iX_i \sim \text{N}\left( \sum_{i=1}^n a_i\mu_i,\; \sum_{i=1}^n a_i^2\sigma_i^2 \right).
+  \sum_{i=1}^n a_iX_i
+  \sim \text{N}\left( \sum_{i=1}^n a_i\mu_i,\; \sum_{i=1}^n a_i^2\sigma_i^2 \right).
 $$
 If the variables are dependent, a linear combination is still Normal when they have a [Multivariate Normal distribution](multivariate-normal.qmd), but not in general.
 Conversely, if the sum of two independent variables is Normal, both variables must be Normal or constant [@Cramer1936].
@@ -225,16 +232,16 @@ For any positive integer $n$, the sum of $n$ independent $\text{N}(\mu/n, \sigma
 **Central moments.** The odd central moments are zero.
 The even ones are
 $$
-  \text{E}[(X - \mu)^r] = (r - 1)(r - 3)\cdots 3 \cdot 1 \cdot \sigma^r,
-  \qquad r = 2, 4, 6, \dots,
+  \text{E}[(X - \mu)^r] = (r - 1)(r - 3)\cdots 3 \cdot 1 \cdot \sigma^r, \qquad r = 2,
+  4, 6, \dots,
 $$
 so $\text{E}[(X - \mu)^4] = 3\sigma^4$.
 The mean absolute deviation is $\text{E}|X - \mu| = \sigma\sqrt{2/\pi} \approx 0.798\,\sigma$.
 
 **Sample mean and variance.** For independent observations $X_1,\dots,X_n$ from $\text{N}(\mu, \sigma^2)$, the sample mean $\bar{X}$ and the sample variance $S^2$ are independent, with
 $$
-  \bar{X} \sim \text{N}(\mu, \sigma^2/n)
-  \qquad\text{and}\qquad
+  \bar{X} \sim \text{N}(\mu, \sigma^2/n) \qquad\text{and}
+  \qquad
   \frac{(n - 1)S^2}{\sigma^2} \sim \chi^2_{n-1}.
 $$
 These results lead to the [Student's *t*](student-t.qmd) and [F](f.qmd) distributions.
@@ -304,8 +311,7 @@ See [Truncated distributions](truncated.qmd).
 
 **Exponentially modified Gaussian.** The sum of $X$ and an independent $\text{Exponential}(\beta)$ variable is skewed to the right, with mean $\mu + 1/\beta$, variance $\sigma^2 + 1/\beta^2$ and density
 $$
-  \beta\exp\left\{ -\beta(x - \mu) + \tfrac12\beta^2\sigma^2 \right\}
-  \Phi\left( \frac{x - \mu}{\sigma} - \beta\sigma \right).
+  \beta\exp\left\{ -\beta(x - \mu) + \tfrac12\beta^2\sigma^2 \right\} \Phi\left( \frac{x - \mu}{\sigma} - \beta\sigma \right).
 $$
 This distribution is used for reaction times and for the shapes of peaks in chromatography.
 
@@ -324,14 +330,16 @@ related_distributions("normal")
 
 ## Estimation {#estimation}
 
-Let $x_1,\dots,x_n$ be independent observations with mean $\bar{x}$ and variance $s^2 = \frac{1}{n-1}\sum(x_i - \bar{x})^2$.
+Let $x_1,\dots,x_n$ be independent observations with mean $\bar{x}$ and variance $s^2 = \frac{1}{n - 1}\sum(x_i - \bar{x})^2$.
 General methods are described in [Estimation](estimation.qmd).
 
 ### Point estimates
 
 The maximum likelihood estimators, which are also the moment estimators, are
 $$
-  \hat\mu = \bar{x} \qquad\text{and}\qquad \hat\sigma^2 = \frac{1}{n}\sum_{i=1}^n (x_i - \bar{x})^2.
+  \hat\mu = \bar{x} \qquad\text{and}
+  \qquad
+  \hat\sigma^2 = \frac{1}{n}\sum_{i=1}^n (x_i - \bar{x})^2.
 $$
 The estimator $\hat\sigma^2$ has mean $(n - 1)\sigma^2/n$, so $s^2$ is usually preferred because it is unbiased.
 The variance of $s^2$ is $2\sigma^4/(n - 1)$.
@@ -351,7 +359,7 @@ The sample median is also an unbiased estimator of $\mu$, but in large samples i
 These intervals have an exact coverage of $1 - \alpha$, where $t_{\nu,p}$ and $\chi^2_{\nu,p}$ are the $p$ quantiles of the [Student's *t*](student-t.qmd) and [Chi-squared](chi-squared.qmd) distributions with $\nu$ degrees of freedom.
 $$
   \begin{aligned}
-    \mu:      & \quad \bar{x} \pm t_{n-1,1-\alpha/2}\,\frac{s}{\sqrt{n}}                                               \\
+    \mu:      & \quad \bar{x} \pm t_{n-1,1-\alpha/2}\,\frac{s}{\sqrt{n}}                                                    \\
     \sigma^2: & \quad \left( \frac{(n - 1)s^2}{\chi^2_{n-1,1-\alpha/2}},\; \frac{(n - 1)s^2}{\chi^2_{n-1,\alpha/2}} \right)
   \end{aligned}
 $$
@@ -364,7 +372,8 @@ This interval is wider than the one for $\mu$, because it allows for the variati
 
 If $\sigma^2$ is known and the prior for $\mu$ is $\text{N}(a, b)$, the posterior is Normal, with
 $$
-  \mu \mid x_1,\dots,x_n \sim \text{N}\left( v\left\{ \frac{a}{b} + \frac{n\bar{x}}{\sigma^2} \right\},\; v \right),
+  \mu \mid x_1,\dots,x_n
+  \sim \text{N}\left( v\left\{ \frac{a}{b} + \frac{n\bar{x}}{\sigma^2} \right\},\; v \right),
   \qquad
   \text{where}\quad \frac{1}{v} = \frac{1}{b} + \frac{n}{\sigma^2}.
 $$
@@ -385,7 +394,24 @@ library(dplyr)
 
 chests <- tibble(
   inches = 33:48,
-  men = c(3, 19, 81, 189, 409, 753, 1062, 1082, 935, 646, 313, 168, 50, 18, 3, 1)
+  men = c(
+    3,
+    19,
+    81,
+    189,
+    409,
+    753,
+    1062,
+    1082,
+    935,
+    646,
+    313,
+    168,
+    50,
+    18,
+    3,
+    1
+  )
 )
 chest_fit <- chests |>
   summarise(

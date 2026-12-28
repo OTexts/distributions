@@ -52,7 +52,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -131,22 +135,22 @@ generate(dist, 5)
 
 The shape and scale can be replaced by the parameters of the [Generalised Pareto distribution](generalised-pareto.qmd), or by the mean and the shape.
 
-| Parameters                               | Conversion                              | Mean                 | Variance                                 |
-| :--                                      | :--                                     | :--                  | :--                                      |
-| Shape $\xi > 0$, scale $\psi$            | $\alpha = 1/\xi$, $\sigma = \psi/\xi$   | $\dfrac{\psi}{1 - \xi}$ | $\dfrac{\psi^2}{(1 - \xi)^2(1 - 2\xi)}$ |
-| Shape $\alpha > 1$, mean $\mu$           | $\sigma = \mu(\alpha - 1)$              | $\mu$                | $\dfrac{\alpha\mu^2}{\alpha - 2}$        |
+| Parameters                     | Conversion                            | Mean                    | Variance                                |
+| :--                            | :--                                   | :--                     | :--                                     |
+| Shape $\xi > 0$, scale $\psi$  | $\alpha = 1/\xi$, $\sigma = \psi/\xi$ | $\dfrac{\psi}{1 - \xi}$ | $\dfrac{\psi^2}{(1 - \xi)^2(1 - 2\xi)}$ |
+| Shape $\alpha > 1$, mean $\mu$ | $\sigma = \mu(\alpha - 1)$            | $\mu$                   | $\dfrac{\alpha\mu^2}{\alpha - 2}$       |
 
 The first mean is finite if $\xi < 1$, and the variances are finite if $\xi < \frac12$ and $\alpha > 2$.
 
 Software differs in which type it calls "Pareto".
 
-| Software           | Type I                      | Type II                                    |
-| :--                | :--                         | :--                                        |
-| **distributional** | None                        | `dist_pareto(shape, scale)`                |
-| **actuar**         | `dpareto1(x, shape, min)`   | `dpareto(x, shape, scale)`                 |
-| Stan               | `pareto(y_min, alpha)`      | `pareto_type_2(mu, lambda, alpha)`         |
-| SciPy              | `pareto(b, scale=)`         | `lomax(c, scale=)`                         |
-| NumPy              | None                        | `Generator.pareto(a)`, with scale 1        |
+| Software           | Type I                    | Type II                             |
+| :--                | :--                       | :--                                 |
+| **distributional** | None                      | `dist_pareto(shape, scale)`         |
+| **actuar**         | `dpareto1(x, shape, min)` | `dpareto(x, shape, scale)`          |
+| Stan               | `pareto(y_min, alpha)`    | `pareto_type_2(mu, lambda, alpha)`  |
+| SciPy              | `pareto(b, scale=)`       | `lomax(c, scale=)`                  |
+| NumPy              | None                      | `Generator.pareto(a)`, with scale 1 |
 
 In Stan, `mu` is the start of the distribution, and `lambda` is the scale.
 
@@ -157,9 +161,9 @@ When the rates have a [Gamma](gamma.qmd) distribution with shape $\alpha$ and ra
 The survival function is the average of the Exponential survival functions,
 $$
   \begin{aligned}
-    S(x) &= \int_0^\infty e^{-bx}\,
-            \frac{\sigma^\alpha b^{\alpha - 1}e^{-\sigma b}}{\Gamma(\alpha)}\,db \\
-         &= \left( \frac{\sigma}{\sigma + x} \right)^\alpha,
+    S(x) & = \int_0^\infty e^{-bx}\,
+    \frac{\sigma^\alpha b^{\alpha-1}e^{-\sigma b}}{\Gamma(\alpha)}\,db \\
+         & = \left( \frac{\sigma}{\sigma + x} \right)^\alpha,
   \end{aligned}
 $$
 because the integral is the [moment generating function](gamma.qmd#key-facts) of the Gamma distribution at $-x$.
@@ -205,9 +209,9 @@ If $\alpha < 2$, the variance is not finite, the usual [central limit theorem](n
 [**Remaining lifetime.**]{#residual-life} If $X$ is the lifetime of an item that has survived to age $s$, then
 $$
   \begin{aligned}
-    \text{P}(X - s &> x \mid X > s) \\
-      &= \left( \frac{\sigma + s + x}{\sigma + s} \right)^{-\alpha} \\
-      &= \left( 1 + \frac{x}{\sigma + s} \right)^{-\alpha}.
+    \text{P}(X - s & > x \mid X > s)                                              \\
+                   & = \left( \frac{\sigma + s + x}{\sigma + s} \right)^{-\alpha} \\
+                   & = \left( 1 + \frac{x}{\sigma + s} \right)^{-\alpha}.
   \end{aligned}
 $$
 The remaining lifetime is $\text{Pareto}(\alpha, \sigma + s)$, with mean $(\sigma + s)/(\alpha - 1)$ if $\alpha > 1$.
@@ -226,18 +230,18 @@ For a Pareto distribution with $\alpha > 1$, the coefficient is $\alpha/(2\alpha
 If $X \sim \text{Pareto}(\alpha, m)$, then $Y = m + X$ has a Pareto type I distribution with shape $\alpha$ and minimum $m > 0$.
 The scale of $X$ and the minimum of $Y$ are the same number, which makes the formulas simpler.
 
-| Type I             | Formula                                                             | Condition         |
-| :--                | :--                                                                 | :--               |
-| Density            | $\dfrac{\alpha m^\alpha}{y^{\alpha + 1}}$                           | $y \ge m$         |
-| Cdf                | $1 - \left( \dfrac{m}{y} \right)^\alpha$                            | $y \ge m$         |
-| Quantile function  | $m(1 - p)^{-1/\alpha}$                                              |                   |
-| Mean               | $\dfrac{\alpha m}{\alpha - 1}$                                      | $\alpha > 1$      |
-| Median             | $2^{1/\alpha}m$                                                     |                   |
-| Mode               | $m$                                                                 |                   |
-| Variance           | $\dfrac{\alpha m^2}{(\alpha - 1)^2(\alpha - 2)}$                    | $\alpha > 2$      |
-| $r$th moment       | $\dfrac{\alpha m^r}{\alpha - r}$                                    | $r < \alpha$      |
-| Hazard             | $\dfrac{\alpha}{y}$                                                 | $y \ge m$         |
-| Gini coefficient   | $\dfrac{1}{2\alpha - 1}$                                            | $\alpha > 1$      |
+| Type I            | Formula                                          | Condition    |
+| :--               | :--                                              | :--          |
+| Density           | $\dfrac{\alpha m^\alpha}{y^{\alpha + 1}}$        | $y \ge m$    |
+| Cdf               | $1 - \left( \dfrac{m}{y} \right)^\alpha$         | $y \ge m$    |
+| Quantile function | $m(1 - p)^{-1/\alpha}$                           |              |
+| Mean              | $\dfrac{\alpha m}{\alpha - 1}$                   | $\alpha > 1$ |
+| Median            | $2^{1/\alpha}m$                                  |              |
+| Mode              | $m$                                              |              |
+| Variance          | $\dfrac{\alpha m^2}{(\alpha - 1)^2(\alpha - 2)}$ | $\alpha > 2$ |
+| $r$th moment      | $\dfrac{\alpha m^r}{\alpha - r}$                 | $r < \alpha$ |
+| Hazard            | $\dfrac{\alpha}{y}$                              | $y \ge m$    |
+| Gini coefficient  | $\dfrac{1}{2\alpha - 1}$                         | $\alpha > 1$ |
 
 : {tbl-colwidths="[30,45,25]"}
 
@@ -293,7 +297,7 @@ purrr::imap(cdf(dists, x), \(p, i) {
 
 **No typical size.** If $t \ge m$, the values of $Y$ greater than $t$ also have a Pareto type I distribution, with minimum $t$ and the same shape, so the distribution looks the same at every scale.
 
-[**The 80–20 rule.**]{#eighty-twenty} If incomes are Pareto type I with $\alpha > 1$, the people with the highest incomes, a proportion $p$ of the population, receive a proportion $p^{1 - 1/\alpha}$ of the total.
+[**The 80–20 rule.**]{#eighty-twenty} If incomes are Pareto type I with $\alpha > 1$, the people with the highest incomes, a proportion $p$ of the population, receive a proportion $p^{1-1/\alpha}$ of the total.
 So 20% of people receive 80% of the income if $\alpha = \log 5/\log 4 \approx 1.16$, and a smaller proportion of the income if $\alpha$ is larger.
 
 ## Related distributions
@@ -324,8 +328,8 @@ With this value for the shape, only $\sigma$ has to be found [numerically](estim
 In large samples, the standard errors are approximately
 $$
   \begin{aligned}
-    \text{se}(\hat\alpha) &\approx \frac{\alpha(\alpha + 1)}{\sqrt{n}}, \\
-    \text{se}(\hat\sigma) &\approx \frac{\sigma(\alpha + 1)}{\sqrt{n}}\sqrt{\frac{\alpha + 2}{\alpha}}.
+    \text{se}(\hat\alpha) & \approx \frac{\alpha(\alpha + 1)}{\sqrt{n}},                                 \\
+    \text{se}(\hat\sigma) & \approx \frac{\sigma(\alpha + 1)}{\sqrt{n}}\sqrt{\frac{\alpha + 2}{\alpha}}.
   \end{aligned}
 $$
 If $\sigma$ is known, the standard error of $\hat\alpha$ is only about $\alpha/\sqrt{n}$.
@@ -414,7 +418,9 @@ Six of the seven continents are larger than expected.
 #| label: fig-islands
 #| code-fold: true
 #| fig-asp: 0.6
-#| fig-cap: "Proportion of the landmasses with at least each area (points), and the survival function of the fitted Pareto type I distribution (line). Both axes are logarithmic."
+#| fig-cap: >-
+#|   Proportion of the landmasses with at least each area (points), and the survival function of the fitted Pareto type I distribution (line).
+#|   Both axes are logarithmic.
 #| fig-alt: >-
 #|   Scatterplot with logarithmic axes.
 #|   48 points fall from the top left, near an area of 12 thousand square miles, to the bottom right, near 17 million.
@@ -434,7 +440,10 @@ areas |>
   geom_point(size = 2) +
   scale_x_log10(labels = scales::label_comma()) +
   scale_y_log10() +
-  labs(x = "Area (thousands of square miles)", y = "Proportion at least this large")
+  labs(
+    x = "Area (thousands of square miles)",
+    y = "Proportion at least this large"
+  )
 ```
 
 If both parameters of a type II distribution are estimated after subtracting 10 from the areas, the estimated scale is `{r} sprintf("%.1f", scale)`, close to the value of 10 for a type I distribution.
@@ -449,8 +458,7 @@ A straight line on such a graph does not show that the distribution is Pareto.
 
 - [**Name.**]{#name} Vilfredo Pareto (1848–1923) was an Italian economist and sociologist.
   He plotted the number of people with incomes above $x$ on logarithmic scales, using tax records from several countries, and found lines that were nearly straight, with similar slopes [@Pareto1897, pp. 304–306].
-  This is type I.
-  He also proposed replacing $x$ by $x + a$, for the distribution of wealth, so the more general version is his too.
+  This is type I. He also proposed replacing $x$ by $x + a$, for the distribution of wealth, so the more general version is his too.
   Type II with a minimum of 0 is named after K. S. Lomax, who used it for the lifetimes of businesses, because he expected their hazard to decrease [@Lomax1954].
 - **Large shapes.** In version `{r} packageVersion("distributional")` of **distributional**, the mean and variance are wrong or missing if the shape is more than about 170, because the gamma functions used to calculate them overflow.
   The formulas in [Key facts](#key-facts) are accurate.

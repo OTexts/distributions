@@ -10,25 +10,25 @@ source("before-each-chapter.R")
 Many densities, cdfs and moments are written with special functions: named functions that are defined by an integral or a series, because they have no simpler formula.
 This page has the definition of each one used in the book, the identities that are needed most often, and how to calculate it in R.
 
-| Function                                                                  | Symbol                         | In R                                     |
-| :-------------------------------------- | :------------------ | :----------------------------- |
-| [Gamma](#gamma)                                                           | $\Gamma(a)$                    | `gamma(a)`, `lgamma(a)`                  |
-| [Lower incomplete gamma](#incomplete-gamma)                               | $\gamma(a, z)$                 | `pgamma(z, a) * gamma(a)`                |
-| [Upper incomplete gamma](#incomplete-gamma)                               | $\Gamma(a, z)$                 | `expint::gammainc(a, z)`                 |
-| [Digamma, trigamma](#digamma)                                             | $\psi(a)$, $\psi'(a)$          | `digamma(a)`, `trigamma(a)`              |
-| [Beta](#beta)                                                             | $\text{B}(a, b)$               | `beta(a, b)`, `lbeta(a, b)`              |
-| [Binomial coefficient](#binomial-coefficient)                             | $\binom{n}{x}$                 | `choose(n, x)`, `lchoose(n, x)`          |
-| [Regularised incomplete beta](#incomplete-beta)                           | $I_z(a, b)$                    | `pbeta(z, a, b)`                         |
-| [Standard Normal cdf](#error-function)                                    | $\Phi(z)$                      | `pnorm(z)`                               |
-| [Error function](#error-function)                                         | $\text{erf}(z)$                | `2 * pnorm(z * sqrt(2)) - 1`             |
-| [Modified Bessel, second kind](#bessel)                                   | $K_\nu(z)$                     | `besselK(z, nu)`                         |
-| [Modified Bessel, first kind](#bessel)                                    | $I_\nu(z)$                     | `besselI(z, nu)`                         |
-| [Exponential integral](#exponential-integral)                             | $E_1(z)$                       | `expint::expint_E1(z)`                   |
-| [Confluent hypergeometric](#hypergeometric)                               | ${}_1F_1(a; b; z)$, $U(a, b, z)$ | [By integration](#hypergeometric)      |
-| [Riemann zeta](#zeta)                                                     | $\zeta(r)$                     | [From `psigamma()`](#zeta)               |
-| [Euler's constant](#euler)                                                | $\gamma$                       | `-digamma(1)`                            |
-| [Bernoulli numbers](#bernoulli)                                           | $B_r$                          | [By recursion](#bernoulli)               |
-| [Stirling numbers, second kind](#stirling)                                | $S(r, k)$                      | [From `choose()`](#stirling)             |
+| Function                                        | Symbol                           | In R                              |
+| :--------------------------------------         | :------------------              | :-----------------------------    |
+| [Gamma](#gamma)                                 | $\Gamma(a)$                      | `gamma(a)`, `lgamma(a)`           |
+| [Lower incomplete gamma](#incomplete-gamma)     | $\gamma(a, z)$                   | `pgamma(z, a) * gamma(a)`         |
+| [Upper incomplete gamma](#incomplete-gamma)     | $\Gamma(a, z)$                   | `expint::gammainc(a, z)`          |
+| [Digamma, trigamma](#digamma)                   | $\psi(a)$, $\psi'(a)$            | `digamma(a)`, `trigamma(a)`       |
+| [Beta](#beta)                                   | $\text{B}(a, b)$                 | `beta(a, b)`, `lbeta(a, b)`       |
+| [Binomial coefficient](#binomial-coefficient)   | $\binom{n}{x}$                   | `choose(n, x)`, `lchoose(n, x)`   |
+| [Regularised incomplete beta](#incomplete-beta) | $I_z(a, b)$                      | `pbeta(z, a, b)`                  |
+| [Standard Normal cdf](#error-function)          | $\Phi(z)$                        | `pnorm(z)`                        |
+| [Error function](#error-function)               | $\text{erf}(z)$                  | `2 * pnorm(z * sqrt(2)) - 1`      |
+| [Modified Bessel, second kind](#bessel)         | $K_\nu(z)$                       | `besselK(z, nu)`                  |
+| [Modified Bessel, first kind](#bessel)          | $I_\nu(z)$                       | `besselI(z, nu)`                  |
+| [Exponential integral](#exponential-integral)   | $E_1(z)$                         | `expint::expint_E1(z)`            |
+| [Confluent hypergeometric](#hypergeometric)     | ${}_1F_1(a; b; z)$, $U(a, b, z)$ | [By integration](#hypergeometric) |
+| [Riemann zeta](#zeta)                           | $\zeta(r)$                       | [From `psigamma()`](#zeta)        |
+| [Euler's constant](#euler)                      | $\gamma$                         | `-digamma(1)`                     |
+| [Bernoulli numbers](#bernoulli)                 | $B_r$                            | [By recursion](#bernoulli)        |
+| [Stirling numbers, second kind](#stirling)      | $S(r, k)$                        | [From `choose()`](#stirling)      |
 
 : Special functions and constants used in the book, where **expint** is a package on CRAN and the other functions are in base R. {#tbl-functions}
 
@@ -51,18 +51,18 @@ The first identity also defines $\Gamma(a)$ when $a$ is negative but not an inte
 **Integrals.** A change of variable gives the constants in the [Gamma](gamma.qmd) and [Weibull](weibull.qmd) densities.
 For positive $b$ and $c$,
 $$
-\begin{aligned}
-  \int_0^\infty t^{a-1}e^{-bt}\,dt &= \frac{\Gamma(a)}{b^a}, \\
-  \int_0^\infty t^{a-1}e^{-t^c}\,dt &= \frac{\Gamma(a/c)}{c}.
-\end{aligned}
+  \begin{aligned}
+    \int_0^\infty t^{a-1}e^{-bt}\,dt  & = \frac{\Gamma(a)}{b^a}, \\
+    \int_0^\infty t^{a-1}e^{-t^c}\,dt & = \frac{\Gamma(a/c)}{c}.
+  \end{aligned}
 $$
 
 **Large values.** Stirling's formula is
 $$
-\begin{aligned}
-  \log\Gamma(a) &\approx (a - \tfrac12)\log a - a \\
-  &\qquad + \tfrac12\log(2\pi) + \frac{1}{12a}.
-\end{aligned}
+  \begin{aligned}
+    \log\Gamma(a) & \approx (a - \tfrac12)\log a - a             \\
+                  & \qquad + \tfrac12\log(2\pi) + \frac{1}{12a}.
+  \end{aligned}
 $$
 The error is less than 0.003 when $a \ge 1$.
 A ratio is close to a power, with $\Gamma(a + r)/\Gamma(a) \approx a^r$ when $a$ is much larger than $r^2$.
@@ -82,10 +82,10 @@ exp(lgamma(200.5) - lgamma(200))
 The integral for $\Gamma(a)$ can be split at $z$.
 The parts are the **lower incomplete gamma function** $\gamma(a, z)$ and the **upper incomplete gamma function** $\Gamma(a, z)$:
 $$
-\begin{aligned}
-  \gamma(a, z) &= \int_0^z t^{a-1}e^{-t}\,dt, \\
-  \Gamma(a, z) &= \int_z^\infty t^{a-1}e^{-t}\,dt.
-\end{aligned}
+  \begin{aligned}
+    \gamma(a, z) & = \int_0^z t^{a-1}e^{-t}\,dt,      \\
+    \Gamma(a, z) & = \int_z^\infty t^{a-1}e^{-t}\,dt.
+  \end{aligned}
 $$
 Dividing by $\Gamma(a)$ gives the *regularised* functions, which are the cdf and [survival function](univariate.qmd#hazard) of a [Gamma distribution](gamma.qmd) with shape $a$ and rate 1.
 
@@ -104,10 +104,10 @@ Note the order of the arguments.
 
 The **digamma function** $\psi$ is the derivative of $\log\Gamma$, and the **trigamma function** $\psi'$ is the second derivative:
 $$
-\begin{aligned}
-  \psi(a) &= \frac{d}{da}\log\Gamma(a) = \frac{\Gamma'(a)}{\Gamma(a)}, \\
-  \psi'(a) &= \sum_{k=0}^\infty \frac{1}{(a + k)^2}.
-\end{aligned}
+  \begin{aligned}
+    \psi(a)  & = \frac{d}{da}\log\Gamma(a) = \frac{\Gamma'(a)}{\Gamma(a)}, \\
+    \psi'(a) & = \sum_{k=0}^\infty \frac{1}{(a + k)^2}.
+  \end{aligned}
 $$
 The higher derivatives, $\psi^{(m)}$, are called **polygamma functions**.
 
@@ -129,10 +129,8 @@ They also appear in the [entropy](univariate.qmd#entropy) and in [maximum likeli
 #| message: false
 #| fig-cap: "The gamma function (blue) with the factorials (points), and the digamma function (orange), which is zero where the gamma function has its minimum."
 #| fig-alt: >-
-#|   The gamma function falls from infinity near zero to a minimum of 0.886 at 1.46, then
-#|   rises through 1 at a = 2, 2 at a = 3 and 6 at a = 4.
-#|   The digamma function rises from minus infinity near zero, crosses zero at 1.46, and is
-#|   1.26 at a = 4.
+#|   The gamma function falls from infinity near zero to a minimum of 0.886 at 1.46, then rises through 1 at a = 2, 2 at a = 3 and 6 at a = 4.
+#|   The digamma function rises from minus infinity near zero, crosses zero at 1.46, and is 1.26 at a = 4.
 
 library(ggplot2)
 
@@ -157,10 +155,10 @@ data.frame(
 
 The **beta function** is
 $$
-\begin{aligned}
-  \text{B}(a, b) &= \int_0^1 t^{a-1}(1 - t)^{b-1}\,dt \\
-  &= \frac{\Gamma(a)\,\Gamma(b)}{\Gamma(a + b)}.
-\end{aligned}
+  \begin{aligned}
+    \text{B}(a, b) & = \int_0^1 t^{a-1}(1 - t)^{b-1}\,dt           \\
+                   & = \frac{\Gamma(a)\,\Gamma(b)}{\Gamma(a + b)}.
+  \end{aligned}
 $$
 
 - $\text{B}(a, b) = \text{B}(b, a)$
@@ -171,7 +169,8 @@ $$
 It is the constant in the densities of the [Beta](beta.qmd), [Beta prime](beta-prime.qmd), [F](f.qmd) and [Student's *t*](student-t.qmd) distributions.
 The [Dirichlet](dirichlet.qmd) density uses the **multivariate beta function**,
 $$
-  \text{B}(\boldsymbol{\alpha}) = \frac{\Gamma(\alpha_1)\cdots\Gamma(\alpha_k)}{\Gamma(\alpha_1 + \dots + \alpha_k)}.
+  \text{B}(\boldsymbol{\alpha})
+  = \frac{\Gamma(\alpha_1)\cdots\Gamma(\alpha_k)}{\Gamma(\alpha_1 + \dots + \alpha_k)}.
 $$
 
 **In R.** `beta()` returns 0 when the result is too small, so use `lbeta()` for large $a$ and $b$.
@@ -182,10 +181,10 @@ The logarithm of $\text{B}(\boldsymbol{\alpha})$ is `sum(lgamma(alpha)) - lgamma
 The **binomial coefficient** is the number of ways to choose $x$ objects from $n$.
 Gamma functions extend the definition to values of $n$ that are not integers, as needed for the [Negative Binomial distribution](negative-binomial.qmd):
 $$
-\begin{aligned}
-  \binom{n}{x} &= \frac{n!}{x!\,(n - x)!} \\
-  &= \frac{\Gamma(n + 1)}{\Gamma(x + 1)\,\Gamma(n - x + 1)}.
-\end{aligned}
+  \begin{aligned}
+    \binom{n}{x} & = \frac{n!}{x!\,(n - x)!}                                 \\
+                 & = \frac{\Gamma(n + 1)}{\Gamma(x + 1)\,\Gamma(n - x + 1)}.
+  \end{aligned}
 $$
 For integers $1 \le x \le n$, it is related to the beta function by
 $$
@@ -214,18 +213,18 @@ Without the constant $1/\text{B}(a, b)$, the integral is the **incomplete beta f
 
 The density and cdf of the [standard Normal distribution](normal.qmd) are
 $$
-\begin{aligned}
-  \phi(z) &= \frac{1}{\sqrt{2\pi}}e^{-z^2/2}, \\
-  \Phi(z) &= \int_{-\infty}^z \phi(t)\,dt,
-\end{aligned}
+  \begin{aligned}
+    \phi(z) & = \frac{1}{\sqrt{2\pi}}e^{-z^2/2}, \\
+    \Phi(z) & = \int_{-\infty}^z \phi(t)\,dt,
+  \end{aligned}
 $$
 for any real $z$.
 Other subjects use the **error function** and the **complementary error function**:
 $$
-\begin{aligned}
-  \text{erf}(z) &= \frac{2}{\sqrt{\pi}}\int_0^z e^{-t^2}\,dt, \\
-  \text{erfc}(z) &= 1 - \text{erf}(z).
-\end{aligned}
+  \begin{aligned}
+    \text{erf}(z)  & = \frac{2}{\sqrt{\pi}}\int_0^z e^{-t^2}\,dt, \\
+    \text{erfc}(z) & = 1 - \text{erf}(z).
+  \end{aligned}
 $$
 
 - $\text{erf}(z) = 2\Phi(z\sqrt{2}) - 1$, and $\text{erfc}(z) = 2\Phi(-z\sqrt{2})$
@@ -256,10 +255,10 @@ $$
 It is also called the Bessel function of the third kind, and the order can be any real number.
 In this book it usually comes from the integral
 $$
-\begin{aligned}
-  &\int_0^\infty x^{\nu-1}e^{-ax-b/x}\,dx \\
-  &\qquad = 2\left( \frac{b}{a} \right)^{\nu/2}K_\nu(2\sqrt{ab}),
-\end{aligned}
+  \begin{aligned}
+     & \int_0^\infty x^{\nu-1}e^{-ax-b/x}\,dx                         \\
+     & \qquad = 2\left( \frac{b}{a} \right)^{\nu/2}K_\nu(2\sqrt{ab}),
+  \end{aligned}
 $$
 as in the moments of the [Inverse Gaussian](inverse-gaussian.qmd), the moment generating function of the [Inverse Gamma](inverse-gamma.qmd), and the characteristic function of [Student's *t*](student-t.qmd).
 
@@ -292,7 +291,9 @@ data.frame(
 ) |>
   ggplot(aes(z, value, colour = nu)) +
   geom_line(linewidth = 0.8) +
-  scale_y_log10(labels = \(x) format(x, scientific = FALSE, drop0trailing = TRUE)) +
+  scale_y_log10(labels = \(x) {
+    format(x, scientific = FALSE, drop0trailing = TRUE)
+  }) +
   labs(x = "z", y = "Bessel function K(z)", colour = "Order ν")
 ```
 
@@ -323,32 +324,32 @@ It is needed for the entropy of the [Inverse Gaussian distribution](inverse-gaus
 
 The **confluent hypergeometric function** is defined for any $z$, including complex numbers, by the series
 $$
-\begin{aligned}
-  {}_1F_1(a; b; z) &= 1 + \frac{a}{b}z \\
-  &\qquad + \frac{a(a + 1)}{b(b + 1)}\frac{z^2}{2!} + \cdots.
-\end{aligned}
+  \begin{aligned}
+    {}_1F_1(a; b; z) & = 1 + \frac{a}{b}z                                         \\
+                     & \qquad + \frac{a(a + 1)}{b(b + 1)}\frac{z^2}{2!} + \cdots.
+  \end{aligned}
 $$
 When $0 < a < b$, it is also the integral
 $$
-\begin{aligned}
-  &{}_1F_1(a; b; z) \\
-  &\quad = \int_0^1 e^{zt}\,\frac{t^{a-1}(1 - t)^{b-a-1}}{\text{B}(a, b - a)}\,dt,
-\end{aligned}
+  \begin{aligned}
+     & {}_1F_1(a; b; z)                                                                \\
+     & \quad = \int_0^1 e^{zt}\,\frac{t^{a-1}(1 - t)^{b-a-1}}{\text{B}(a, b - a)}\,dt,
+  \end{aligned}
 $$
 so it is the moment generating function of a [Beta distribution](beta.qmd) with parameters $a$ and $b - a$.
 It is also written $M(a, b, z)$.
 The **confluent hypergeometric function of the second kind** is
 $$
-\begin{aligned}
-  &U(a, b, z) \\
-  &\quad = \frac{1}{\Gamma(a)}\int_0^\infty e^{-zt}\,t^{a-1}(1 + t)^{b-a-1}\,dt.
-\end{aligned}
+  \begin{aligned}
+     & U(a, b, z)                                                                    \\
+     & \quad = \frac{1}{\Gamma(a)}\int_0^\infty e^{-zt}\,t^{a-1}(1 + t)^{b-a-1}\,dt.
+  \end{aligned}
 $$
 Here $b$ can be any real number.
 This function gives the characteristic function of an [F distribution](f.qmd).
 
 - ${}_1F_1(a; a; z) = e^z$, and ${}_1F_1(1; 2; z) = (e^z - 1)/z$
-- ${}_1F_1(a; b; z) = e^z\,{}_1F_1(b - a; b; -z)$
+- ${}_1F_1(a; b; z) = e^z\,{}_1F_1(b - a; b;-z)$
 - $U(a, a + 1, z) = z^{-a}$
 
 **In R.** There is no function for either in base R, but both integrals can be found numerically.
@@ -356,10 +357,12 @@ This function gives the characteristic function of an [F distribution](f.qmd).
 ```{r}
 #| label: hypergeometric
 
-hyperg_1F1 <- function(a, b, z) { # 0 < a < b
+hyperg_1F1 <- function(a, b, z) {
+  # 0 < a < b
   integrate(\(t) exp(z * t) * dbeta(t, a, b - a), 0, 1)$value
 }
-hyperg_U <- function(a, b, z) { # a > 0, z > 0
+hyperg_U <- function(a, b, z) {
+  # a > 0, z > 0
   f <- \(t) exp(-z * t) * t^(a - 1) * (1 + t)^(b - a - 1)
   integrate(f, 0, Inf)$value / gamma(a)
 }
@@ -392,7 +395,8 @@ c(zeta(2), zeta(3))
 
 **Euler's constant**, also called the Euler–Mascheroni constant, is
 $$
-  \gamma = \lim_{n\to\infty}\left( \sum_{k=1}^n \frac{1}{k} - \log n \right) \approx 0.57722.
+  \gamma = \lim_{n \to \infty}\left( \sum_{k=1}^n \frac{1}{k} - \log n \right)
+         \approx 0.57722.
 $$
 
 - $\gamma = -\psi(1) = -\displaystyle\int_0^\infty e^{-t}\log t\,dt$
@@ -405,8 +409,7 @@ The symbol is also used for skewness, $\gamma_1$, and for the [lower incomplete 
 
 The **Bernoulli numbers** $B_r$ are the coefficients in the series
 $$
-  \frac{t}{e^t - 1} = \sum_{r=0}^\infty B_r\frac{t^r}{r!},
-  \qquad \lvert t\rvert < 2\pi.
+  \frac{t}{e^t - 1} = \sum_{r=0}^\infty B_r\frac{t^r}{r!}, \qquad \lvert t\rvert < 2\pi.
 $$
 The first few are $B_0 = 1$, $B_1 = -\frac12$, $B_2 = \frac16$, $B_4 = -\frac{1}{30}$, $B_6 = \frac{1}{42}$ and $B_8 = -\frac{1}{30}$.
 The others with odd $r$ are zero.

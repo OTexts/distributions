@@ -41,7 +41,10 @@ alpha <- c(2, 3, 4)
 dist <- dist_dirichlet(list(alpha))
 height <- sqrt(3) / 2
 # Each position (h, v) in the triangle gives three proportions
-grid <- expand.grid(h = seq(0, 1, by = 0.002), v = seq(0, height, by = 0.002)) |>
+grid <- expand.grid(
+  h = seq(0, 1, by = 0.002),
+  v = seq(0, height, by = 0.002)
+) |>
   mutate(x3 = v / height, x2 = h - x3 / 2, x1 = 1 - x2 - x3) |>
   filter(x1 > 0, x2 > 0, x3 > 0)
 grid$density <- density(dist, as.matrix(grid[c("x1", "x2", "x3")]))[[1]]
@@ -62,12 +65,24 @@ lines <- data.frame(
   h_end = c(1 - p / 2, (1 + p) / 2, (1 - p) / 2),
   v_end = c(p, 1 - p, 1 - p) * height
 )
-corners <- data.frame(h = c(0, 1, 0.5), v = c(0, 0, height), label = paste0("x", 1:3, " = 1"))
+corners <- data.frame(
+  h = c(0, 1, 0.5),
+  v = c(0, 0, height),
+  label = paste0("x", 1:3, " = 1")
+)
 ggplot(regions) +
   geom_raster(aes(h, v, alpha = region), fill = "#0072B2") +
-  geom_segment(aes(h, v, xend = h_end, yend = v_end), data = lines, colour = "white") +
+  geom_segment(
+    aes(h, v, xend = h_end, yend = v_end),
+    data = lines,
+    colour = "white"
+  ) +
   geom_polygon(aes(h, v), data = corners, fill = NA, colour = "black") +
-  geom_text(aes(h, v, label = label), data = corners, vjust = c(1.5, 1.5, -0.5)) +
+  geom_text(
+    aes(h, v, label = label),
+    data = corners,
+    vjust = c(1.5, 1.5, -0.5)
+  ) +
   geom_point(
     aes(X2 + X3 / 2, X3 * height),
     data = points,
@@ -88,7 +103,10 @@ import {dirichletDensity} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-dirichlet-density
 //| echo: false
-//| fig-cap: "Highest density regions of the Dirichlet distribution with three parts, containing 50% (dark blue), 90% (dark and medium blue) and 99% (all blue areas) of the probability. The mean is marked in orange-red, and the mode in pink if all the parameters are greater than 1. The white lines are where one proportion is 0.2, 0.4, 0.6 or 0.8."
+//| fig-cap: >-
+//|   Highest density regions of the Dirichlet distribution with three parts, containing 50% (dark blue), 90% (dark and medium blue) and 99% (all blue areas) of the probability.
+//|   The mean is marked in orange-red, and the mode in pink if all the parameters are greater than 1.
+//|   The white lines are where one proportion is 0.2, 0.4, 0.6 or 0.8.
 
 dirichletDensity({Plot, Inputs})
 ```
@@ -143,20 +161,20 @@ generate(dist, 5)
 
 ## Parameterisations
 
-| Parameters                                                      | Conversion to $\boldsymbol{\alpha}$  |
-| :--                                                             | :--                                  |
-| Mean $\boldsymbol{m}$, total $\alpha_0$                         | $\alpha_0\boldsymbol{m}$             |
-| One value $\alpha$, for a [symmetric distribution](#symmetric)  | $(\alpha,\dots,\alpha)$              |
+| Parameters                                                     | Conversion to $\boldsymbol{\alpha}$ |
+| :--                                                            | :--                                 |
+| Mean $\boldsymbol{m}$, total $\alpha_0$                        | $\alpha_0\boldsymbol{m}$            |
+| One value $\alpha$, for a [symmetric distribution](#symmetric) | $(\alpha,\dots,\alpha)$             |
 
 The total is also called the precision or the concentration, although "concentration" can also mean the single value $\alpha$ of a symmetric distribution, or each of the values $\alpha_1,\dots,\alpha_k$.
 Some books describe only $k - 1$ of the proportions, so the values add to less than 1, and there is one more parameter than there are variables.
 
-| Software           | Function                       | Uses                  |
-| :--                | :--                            | :--                   |
-| **distributional** | `dist_dirichlet(alpha)`        | $\boldsymbol{\alpha}$ |
-| **LaplacesDemon**  | `ddirichlet(x, alpha)`         | $\boldsymbol{\alpha}$ |
-| Stan               | `dirichlet(alpha)`             | $\boldsymbol{\alpha}$ |
-| SciPy              | `dirichlet(alpha)`             | $\boldsymbol{\alpha}$ |
+| Software           | Function                | Uses                   |
+| :--                | :--                     | :--                    |
+| **distributional** | `dist_dirichlet(alpha)` | $\boldsymbol{\alpha}$  |
+| **LaplacesDemon**  | `ddirichlet(x, alpha)`  | $\boldsymbol{\alpha}$  |
+| Stan               | `dirichlet(alpha)`      | $\boldsymbol{\alpha}$  |
+| SciPy              | `dirichlet(alpha)`      | $\boldsymbol{\alpha}$  |
 
 ## Where it comes from
 
@@ -187,8 +205,8 @@ If parts are merged, the new proportions have a Dirichlet distribution, with the
 For example, if $(X_1, X_2, X_3, X_4) \sim \text{Dirichlet}(\boldsymbol{\alpha})$, then
 $$
   \begin{aligned}
-    & (X_1, X_2, X_3 + X_4) \\
-    & \quad \sim \text{Dirichlet}(\alpha_1, \alpha_2, \alpha_3 + \alpha_4).
+     & (X_1, X_2, X_3 + X_4)                                                 \\
+     & \quad \sim \text{Dirichlet}(\alpha_1, \alpha_2, \alpha_3 + \alpha_4).
   \end{aligned}
 $$
 Merging all parts except one gives the marginal distribution, $X_i \sim \text{Beta}(\alpha_i, \alpha_0 - \alpha_i)$.
@@ -199,8 +217,8 @@ Given $X_1 = x_1$, the other proportions must add to $1 - x_1$.
 After rescaling them to add to 1, they have a Dirichlet distribution with the remaining parameters:
 $$
   \begin{aligned}
-    & \left. \frac{(X_2,\dots,X_k)}{1 - x_1} \;\right|\; X_1 = x_1 \\
-    & \quad \sim \text{Dirichlet}(\alpha_2,\dots,\alpha_k),
+     & \left. \frac{(X_2,\dots,X_k)}{1 - x_1} \; \right|\; X_1 = x_1 \\
+     & \quad \sim \text{Dirichlet}(\alpha_2,\dots,\alpha_k),
   \end{aligned}
 $$
 if $k > 2$.
@@ -212,8 +230,8 @@ Let $Z_1,\dots,Z_{k-1}$ be independent, with $Z_i \sim \text{Beta}(\alpha_i, \al
 Then
 $$
   \begin{aligned}
-    X_1 & = Z_1,                  \\
-    X_2 & = (1 - Z_1)Z_2,         \\
+    X_1 & = Z_1,                   \\
+    X_2 & = (1 - Z_1)Z_2,          \\
     X_3 & = (1 - Z_1)(1 - Z_2)Z_3,
   \end{aligned}
 $$
@@ -264,8 +282,8 @@ In a symmetric distribution, every correlation is $-1/(k - 1)$.
 [**Moments.**]{#moments} For any $r_1,\dots,r_k \ge 0$ with total $r_0$,
 $$
   \begin{aligned}
-    & \text{E}[X_1^{r_1}\cdots X_k^{r_k}] \\
-    & \quad = \frac{\Gamma(\alpha_0)}{\Gamma(\alpha_0 + r_0)} \prod_{i=1}^k \frac{\Gamma(\alpha_i + r_i)}{\Gamma(\alpha_i)}.
+     & \text{E}[X_1^{r_1}\cdots X_k^{r_k}]                                                                                    \\
+     & \quad = \frac{\Gamma(\alpha_0)}{\Gamma(\alpha_0 + r_0)} \prod_{i=1}^k \frac{\Gamma(\alpha_i + r_i)}{\Gamma(\alpha_i)}.
   \end{aligned}
 $$
 
@@ -359,9 +377,9 @@ So $\alpha_i$ acts like a number of earlier observations in category $i$.
 The posterior mean,
 $$
   \begin{aligned}
-    & \frac{\alpha_i + y_i}{\alpha_0 + n} \\
-    & \quad = \frac{\alpha_0}{\alpha_0 + n}\cdot\frac{\alpha_i}{\alpha_0}
-    + \frac{n}{\alpha_0 + n}\cdot\frac{y_i}{n},
+     & \frac{\alpha_i + y_i}{\alpha_0 + n}                                   \\
+     & \quad = \frac{\alpha_0}{\alpha_0 + n} \cdot \frac{\alpha_i}{\alpha_0}
+    + \frac{n}{\alpha_0 + n} \cdot \frac{y_i}{n},
   \end{aligned}
 $$
 is a weighted average of the prior mean and the observed proportion.
@@ -382,7 +400,9 @@ library(tidyr)
 
 shares <- read_csv("data/melbourne_rain.csv") |>
   filter(n() == 12, .by = year) |>
-  mutate(period = cut(month, c(0, 4, 8, 12), c("jan_apr", "may_aug", "sep_dec"))) |>
+  mutate(
+    period = cut(month, c(0, 4, 8, 12), c("jan_apr", "may_aug", "sep_dec"))
+  ) |>
   summarise(rain = sum(rain), .by = c(year, period)) |>
   mutate(share = rain / sum(rain), .by = year) |>
   pivot_wider(id_cols = year, names_from = period, values_from = share)
@@ -452,7 +472,10 @@ The 50% and 90% contours should enclose about `{r} round(0.5 * nrow(x))` and `{r
 library(ggplot2)
 
 height <- sqrt(3) / 2
-grid <- expand.grid(h = seq(0, 1, by = 0.005), v = seq(0, height, by = 0.005)) |>
+grid <- expand.grid(
+  h = seq(0, 1, by = 0.005),
+  v = seq(0, height, by = 0.005)
+) |>
   mutate(x3 = v / height, x2 = h - x3 / 2, x1 = 1 - x2 - x3)
 inside <- with(grid, x1 > 0 & x2 > 0 & x3 > 0)
 grid$density <- NA
@@ -464,7 +487,11 @@ simulated <- density(rain_fit, generate(rain_fit, 1e5)[[1]])[[1]]
 corners <- data.frame(
   h = c(0, 1, 0.5),
   v = c(0, 0, height),
-  label = c("All in January–April", "All in May–August", "All in September–December")
+  label = c(
+    "All in January–April",
+    "All in May–August",
+    "All in September–December"
+  )
 )
 ggplot(shares, aes(may_aug + sep_dec / 2, sep_dec * height)) +
   geom_polygon(aes(h, v), data = corners, fill = NA, colour = "black") +
@@ -476,7 +503,11 @@ ggplot(shares, aes(may_aug + sep_dec / 2, sep_dec * height)) +
     colour = "#0072B2",
     linewidth = 0.8
   ) +
-  geom_text(aes(h, v, label = label), data = corners, vjust = c(1.5, 1.5, -0.5)) +
+  geom_text(
+    aes(h, v, label = label),
+    data = corners,
+    vjust = c(1.5, 1.5, -0.5)
+  ) +
   coord_equal(xlim = c(-0.1, 1.1), ylim = c(-0.05, 0.92)) +
   scale_x_continuous(breaks = NULL) +
   scale_y_continuous(breaks = NULL) +

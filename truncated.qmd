@@ -83,7 +83,9 @@ import {truncation} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-truncation
 //| echo: false
-//| fig-cap: "The density of a Gamma distribution with shape 3 and rate 1, or the probabilities of a Poisson distribution with mean 3, before truncation (black) and after truncation to the values from $a$ to $b$, including both limits (blue). For the Gamma distribution, the shaded area is the probability kept."
+//| fig-cap: >-
+//|   The density of a Gamma distribution with shape 3 and rate 1, or the probabilities of a Poisson distribution with mean 3, before truncation (black) and after truncation to the values from $a$ to $b$, including both limits (blue).
+//|   For the Gamma distribution, the shaded area is the probability kept.
 
 truncation({Plot, Inputs})
 ```
@@ -143,14 +145,14 @@ This distribution is also called the conditional or positive Poisson.
 Usually, a truncated distribution does not belong to the same family as the original.
 These are exceptions, or have a simpler description.
 
-| Distribution of $X$ | Condition | Distribution of $Y$ |
-| :-- | :-- | :-- |
-| [Uniform](uniform.qmd) on $(c, d)$ | $a < X \le b$, with $c \le a < b \le d$ | Uniform on $(a, b)$ |
-| [Exponential](exponential.qmd#memoryless) with rate $\beta$ | $X > a \ge 0$ | $a$ plus an Exponential with rate $\beta$ |
-| [Geometric](geometric.qmd), counting failures, with probability $p$ | $X \ge a$, for an integer $a \ge 0$ | $a$ plus a Geometric with probability $p$ |
-| [Pareto](pareto.qmd#type-i) type I with shape $\alpha$ and minimum $m$ | $X > a \ge m$ | Pareto type I with shape $\alpha$ and minimum $a$ |
-| Pareto type II with shape $\alpha$ and scale $\sigma$ | $X > a \ge 0$ | $a$ plus a Pareto type II with shape $\alpha$ and scale $\sigma + a$ |
-| [Normal](normal.qmd#variations) with mean 0 and variance $\sigma^2$ | $X > 0$ | Half-Normal, the distribution of $\lvert X \rvert$ |
+| Distribution of $X$                                                    | Condition                               | Distribution of $Y$                                                  |
+| :--                                                                    | :--                                     | :--                                                                  |
+| [Uniform](uniform.qmd) on $(c, d)$                                     | $a < X \le b$, with $c \le a < b \le d$ | Uniform on $(a, b)$                                                  |
+| [Exponential](exponential.qmd#memoryless) with rate $\beta$            | $X > a \ge 0$                           | $a$ plus an Exponential with rate $\beta$                            |
+| [Geometric](geometric.qmd), counting failures, with probability $p$    | $X \ge a$, for an integer $a \ge 0$     | $a$ plus a Geometric with probability $p$                            |
+| [Pareto](pareto.qmd#type-i) type I with shape $\alpha$ and minimum $m$ | $X > a \ge m$                           | Pareto type I with shape $\alpha$ and minimum $a$                    |
+| Pareto type II with shape $\alpha$ and scale $\sigma$                  | $X > a \ge 0$                           | $a$ plus a Pareto type II with shape $\alpha$ and scale $\sigma + a$ |
+| [Normal](normal.qmd#variations) with mean 0 and variance $\sigma^2$    | $X > 0$                                 | Half-Normal, the distribution of $\lvert X \rvert$                   |
 
 The results for the Exponential and Geometric distributions express their lack of memory.
 The scale of the Pareto type II increases with $a$, so the distribution of $X - a$ is more spread out for larger values of $a$.
@@ -159,13 +161,13 @@ The scale of the Pareto type II increases with $a$, so the distribution of $X - 
 
 The function `dist_truncated()` finds the properties of the new distribution from those of the original, with different accuracy.
 
-| Property | Method |
-| :-- | :-- |
-| Density, cdf, quantiles | Formulas above, exact apart from [rounding errors](#tails) |
-| Random values | Quantiles of random Uniform values |
-| Mean | Formula for a Normal, and average of the values kept for `dist_sample()`; otherwise numerical integration if continuous, and approximate if discrete |
-| Variance | Numerical integration if continuous, and approximate if discrete |
-| Skewness and excess kurtosis | Not available |
+| Property                     | Method                                                                                                                                               |
+| :--                          | :--                                                                                                                                                  |
+| Density, cdf, quantiles      | Formulas above, exact apart from [rounding errors](#tails)                                                                                           |
+| Random values                | Quantiles of random Uniform values                                                                                                                   |
+| Mean                         | Formula for a Normal, and average of the values kept for `dist_sample()`; otherwise numerical integration if continuous, and approximate if discrete |
+| Variance                     | Numerical integration if continuous, and approximate if discrete                                                                                     |
+| Skewness and excess kurtosis | Not available                                                                                                                                        |
 
 The approximate mean and variance for a discrete distribution are those of the quantiles at 1000 equally spaced probabilities.
 Summing over the possible values is more accurate.
@@ -241,7 +243,7 @@ $$
   Z = a + W/r, \qquad r = \frac{a + \sqrt{a^2 + 4}}{2},
 $$
 where $W \sim \text{Exponential}(1)$.
-The value $Z$ is accepted with probability $e^{-(Z - r)^2/2}$; otherwise, another is tried.
+The value $Z$ is accepted with probability $e^{-(Z-r)^2/2}$; otherwise, another is tried.
 At least 76% of the values are accepted, and nearly all of them when $a$ is large.
 
 ## Estimation {#estimation}
@@ -250,7 +252,7 @@ Suppose that $y_1,\dots,y_n$ are independent observations from a truncated distr
 The log-likelihood is
 $$
   \begin{aligned}
-    \ell(\theta) = {} & \sum_{i=1}^n \log f(y_i; \theta)          \\
+    \ell(\theta) = {} & \sum_{i=1}^n \log f(y_i; \theta)        \\
                       & - n\log\{F(b; \theta) - F(a; \theta)\}.
   \end{aligned}
 $$
@@ -391,7 +393,9 @@ A similar combination, a zero-truncated distribution for the positive counts wit
 #| label: fig-rectified
 #| code-fold: true
 #| fig-asp: 0.6
-#| fig-cap: "The cdf of a Normal distribution with mean 1 and variance 1 (black), of the same distribution truncated from below at 0 (blue), and rectified at 0 (orange). The rectified distribution has the same cdf as the Normal above 0."
+#| fig-cap: >-
+#|   The cdf of a Normal distribution with mean 1 and variance 1 (black), of the same distribution truncated from below at 0 (blue), and rectified at 0 (orange).
+#|   The rectified distribution has the same cdf as the Normal above 0.
 #| fig-alt: >-
 #|   Three cdfs.
 #|   The Normal cdf rises smoothly from 0, passing 0.16 at x = 0.

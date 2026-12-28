@@ -43,7 +43,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -59,7 +63,9 @@ import {explorer, binaryThreshold} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-logistic-density
 //| echo: false
-//| fig-cap: "Density of the Logistic distribution. The mean, median and mode are equal."
+//| fig-cap: >-
+//|   Density of the Logistic distribution.
+//|   The mean, median and mode are equal.
 
 explorer({Plot, Inputs}, spec)
 ```
@@ -70,9 +76,9 @@ explorer({Plot, Inputs}, spec)
 
 The table compares the probability of a value more than $k$ standard deviations from the mean for the Logistic and [Normal](normal.qmd) distributions.
 
-| $k$      |     1 |      2 |      3 |       4 |          5 |
-| :--      |   --: |    --: |    --: |     --: |        --: |
-| Logistic | 0.280 | 0.0518 | 0.0086 |  0.0014 |     0.0002 |
+| $k$      | 1     | 2      | 3      | 4       | 5         |
+| :------- | ----: | -----: | -----: | ------: | --------: |
+| Logistic | 0.280 | 0.0518 | 0.0086 |  0.0014 |    0.0002 |
 | Normal   | 0.317 | 0.0455 | 0.0027 | 0.00006 | 0.0000006 |
 
 : {tbl-colwidths="[20,16,16,16,16,16]"}
@@ -117,13 +123,13 @@ generate(dist, 5)
 ## Parameterisations
 
 The scale can be replaced by the standard deviation or by the reciprocal of the scale.
-In logistic regression with one predictor $x$, the probability $1/\{1 + e^{-(a + bx)}\}$ is the cdf of a Logistic distribution if $b > 0$, so the intercept and slope are also parameters.
+In logistic regression with one predictor $x$, the probability $1/\{1 + e^{-(a+bx)}\}$ is the cdf of a Logistic distribution if $b > 0$, so the intercept and slope are also parameters.
 
-| Parameters                             | Location $\mu$ | Scale $\sigma$   | Variance          |
-| :--                                    | :--            | :--              | :--               |
-| Mean $\mu$, standard deviation $\omega$ | $\mu$          | $\omega\sqrt3/\pi$ | $\omega^2$      |
-| Mean $\mu$, reciprocal scale $\tau$    | $\mu$          | $1/\tau$         | $\pi^2/(3\tau^2)$ |
-| Intercept $a$, slope $b > 0$           | $-a/b$         | $1/b$            | $\pi^2/(3b^2)$    |
+| Parameters                              | Location $\mu$ | Scale $\sigma$     | Variance          |
+| :--                                     | :--            | :--                | :--               |
+| Mean $\mu$, standard deviation $\omega$ | $\mu$          | $\omega\sqrt3/\pi$ | $\omega^2$        |
+| Mean $\mu$, reciprocal scale $\tau$     | $\mu$          | $1/\tau$           | $\pi^2/(3\tau^2)$ |
+| Intercept $a$, slope $b > 0$            | $-a/b$         | $1/b$              | $\pi^2/(3b^2)$    |
 
 | Software           | Function                         | Second parameter |
 | :--                | :--                              | :--              |
@@ -141,7 +147,7 @@ Excel has no function for the Logistic distribution.
 If $X \sim \text{Logistic}(\eta, 1)$, then $Y$ has a [Bernoulli](bernoulli.qmd) distribution with
 $$
   \begin{aligned}
-    p = \text{P}(X > 0)                    & = \frac{1}{1 + e^{-\eta}}, \\
+    p = \text{P}(X > 0)                & = \frac{1}{1 + e^{-\eta}}, \\
     \log\left( \frac{p}{1 - p} \right) & = \eta.
   \end{aligned}
 $$
@@ -202,13 +208,16 @@ density_plot / probability_plot
 ```{ojs}
 //| label: fig-logistic-binary
 //| echo: false
-//| fig-cap: "Top: density of the unobserved variable $X$ with location $\\eta$. The shaded area is the probability that $X > 0$, and so $Y = 1$. Bottom: the same probability as a function of $\\eta$."
+//| fig-cap: >-
+//|   Top: density of the unobserved variable $X$ with location $\eta$.
+//|   The shaded area is the probability that $X > 0$, and so $Y = 1$.
+//|   Bottom: the same probability as a function of $\eta$.
 
 binaryThreshold({Plot, Inputs})
 ```
 
 **Choices.** If the values of two options to a person are $v_1$ and $v_2$ plus independent [Gumbel](gumbel.qmd) variables with scale $\sigma$, the difference between the values has a $\text{Logistic}(v_1 - v_2, \sigma)$ distribution.
-A person who takes the option with the larger value chooses the first option with probability $1/\{1 + e^{-(v_1 - v_2)/\sigma}\}$.
+A person who takes the option with the larger value chooses the first option with probability $1/\{1 + e^{-(v_1-v_2)/\sigma}\}$.
 
 **Growth.** The cdf satisfies $F'(x) = F(x)\{1 - F(x)\}/\sigma$.
 This is the differential equation for a population that grows at a rate proportional to both its current size and the remaining room for growth, so the logistic function is also used as a **growth curve**.
@@ -220,9 +229,9 @@ If $Y_1$ and $Y_2$ are independent [Exponential](exponential.qmd) variables with
 $$
   \begin{aligned}
     \text{P}\{\log(Y_1/Y_2) \le z\}
-      & = \text{P}(Y_1 \le e^zY_2)                          \\
-      & = \int_0^\infty (1 - e^{-e^zy})\,e^{-y}\,dy         \\
-      & = 1 - \frac{1}{1 + e^z} = \frac{1}{1 + e^{-z}}.
+     & = \text{P}(Y_1 \le e^zY_2)                      \\
+     & = \int_0^\infty (1 - e^{-e^zy})\,e^{-y}\,dy     \\
+     & = 1 - \frac{1}{1 + e^z} = \frac{1}{1 + e^{-z}}.
   \end{aligned}
 $$
 Because $-\log Y_1$ and $-\log Y_2$ have standard [Gumbel](gumbel.qmd) distributions, the difference between two independent standard Gumbel variables is also Logistic.
@@ -234,12 +243,12 @@ Because $-\log Y_1$ and $-\log Y_2$ have standard [Gumbel](gumbel.qmd) distribut
 The mean absolute deviation is $\text{E}\lvert X - \mu\rvert = 2\sigma\log 2$.
 
 **Tails.** The tails are [light](univariate.qmd#tails), and decrease like those of a [Laplace distribution](laplace.qmd).
-For large $x$, $\text{P}(X > x) \approx e^{-(x - \mu)/\sigma}$.
+For large $x$, $\text{P}(X > x) \approx e^{-(x-\mu)/\sigma}$.
 The hazard is $F(x)/\sigma$, which increases from 0 towards $1/\sigma$.
 
 **Odds.** The odds that $X > x$ are
 $$
-  \frac{1 - F(x)}{F(x)} = e^{-(x - \mu)/\sigma}.
+  \frac{1 - F(x)}{F(x)} = e^{-(x-\mu)/\sigma}.
 $$
 Increasing $\mu$ by $\delta$ therefore multiplies the odds by $e^{\delta/\sigma}$, whatever the value of $x$.
 Proportional odds models for ordered categories use this property.
@@ -255,8 +264,8 @@ However, the Logistic distribution is infinitely divisible, because a Logistic v
 
 [**Generalised Logistic.**]{#generalised} If $Y$ has a [Beta](beta.qmd) distribution, $\text{Beta}(\alpha, \beta)$, then $Z = \log\{Y/(1 - Y)\}$ has density
 $$
-  f(z) = \frac{1}{\text{B}(\alpha, \beta)}\,
-         \frac{e^{-\beta z}}{(1 + e^{-z})^{\alpha + \beta}},
+  f(z)
+  = \frac{1}{\text{B}(\alpha, \beta)}\, \frac{e^{-\beta z}}{(1 + e^{-z})^{\alpha+\beta}},
 $$
 where $\text{B}$ is the [beta function](special-functions.qmd#beta).
 The mean is $\psi(\alpha) - \psi(\beta)$ and the variance is $\psi'(\alpha) + \psi'(\beta)$, where $\psi$ is the [digamma function](special-functions.qmd#digamma) and $\psi'$ the trigamma function.
@@ -267,7 +276,9 @@ In samples of size $n$ from $\text{Logistic}(0, 1)$, the $r$th smallest value ha
 #| label: fig-generalised-logistic
 #| code-fold: true
 #| fig-asp: 0.55
-#| fig-cap: "Densities of generalised Logistic distributions. The case α = β = 1 is the standard Logistic distribution."
+#| fig-cap: >-
+#|   Densities of generalised Logistic distributions.
+#|   The case α = β = 1 is the standard Logistic distribution.
 #| fig-alt: >-
 #|   Four densities.
 #|   Three are symmetric about zero, with α = β.
@@ -340,7 +351,7 @@ General methods are described in [Estimation](estimation.qmd).
 **Maximum likelihood.** With $z_i = (x_i - \hat\mu)/\hat\sigma$, the estimates satisfy
 $$
   \begin{aligned}
-    \sum_{i=1}^n \frac{1}{1 + e^{-z_i}}           & = \frac{n}{2}, \\
+    \sum_{i=1}^n \frac{1}{1 + e^{-z_i}}                 & = \frac{n}{2}, \\
     \sum_{i=1}^n z_i\,\frac{1 - e^{-z_i}}{1 + e^{-z_i}} & = n.
   \end{aligned}
 $$

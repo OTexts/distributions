@@ -42,7 +42,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -73,7 +77,7 @@ The **degrees of freedom** $\nu$ are the only parameter, and need not be an inte
 The table gives quantiles that are often used in tests and confidence intervals.
 
 | $\nu$ | $Q(0.025)$ | $Q(0.05)$ | $Q(0.95)$ | $Q(0.975)$ | $Q(0.99)$ |
-|   --: |        --: |       --: |       --: |        --: |       --: |
+| ----: | ---------: | --------: | --------: | ---------: | --------: |
 |     1 |      0.001 |     0.004 |     3.841 |      5.024 |     6.635 |
 |     2 |      0.051 |     0.103 |     5.991 |      7.378 |     9.210 |
 |     3 |      0.216 |     0.352 |     7.815 |      9.348 |    11.345 |
@@ -130,21 +134,21 @@ generate(dist, 5)
 The degrees of freedom are the parameter in all common software.
 In applications, the variable is often multiplied by an unknown variance $\sigma^2$.
 
-| Variable, where $X \sim \chi^2_\nu$ | Distribution                                                    | Mean           | Variance          |
-| :--                                 | :--                                                             | :--            | :--               |
-| Sum of squares, $\sigma^2X$         | $\text{Gamma}\big(\tfrac{\nu}{2}, \tfrac{1}{2\sigma^2}\big)$    | $\nu\sigma^2$  | $2\nu\sigma^4$    |
-| Mean square, $\sigma^2X/\nu$        | $\text{Gamma}\big(\tfrac{\nu}{2}, \tfrac{\nu}{2\sigma^2}\big)$  | $\sigma^2$     | $2\sigma^4/\nu$   |
+| Variable, where $X \sim \chi^2_\nu$ | Distribution                                                   | Mean          | Variance        |
+| :--                                 | :--                                                            | :--           | :--             |
+| Sum of squares, $\sigma^2X$         | $\text{Gamma}\big(\tfrac{\nu}{2}, \tfrac{1}{2\sigma^2}\big)$   | $\nu\sigma^2$ | $2\nu\sigma^4$  |
+| Mean square, $\sigma^2X/\nu$        | $\text{Gamma}\big(\tfrac{\nu}{2}, \tfrac{\nu}{2\sigma^2}\big)$ | $\sigma^2$    | $2\sigma^4/\nu$ |
 
 The $\text{Gamma}(\alpha, \beta)$ distributions in the table have shape $\alpha$ and [rate $\beta$](gamma.qmd#parameterisations).
 
-| Software           | Function                              | Noncentral version |
-| :--                | :--                                   | :--                |
-| **distributional** | `dist_chisq(df, ncp)`                 | `ncp`              |
-| Base R             | `dchisq(x, df, ncp)`                  | `ncp`              |
-| Stan               | `chi_square(nu)`                      | None               |
-| JAGS               | `dchisqr(k)`                          | `dnchisqr(k, delta)` |
-| SciPy              | `chi2(df)`                            | `ncx2(df, nc)`     |
-| Excel              | `CHISQ.DIST(x, deg_freedom, cumulative)` | None            |
+| Software           | Function                                 | Noncentral version   |
+| :--                | :--                                      | :--                  |
+| **distributional** | `dist_chisq(df, ncp)`                    | `ncp`                |
+| Base R             | `dchisq(x, df, ncp)`                     | `ncp`                |
+| Stan               | `chi_square(nu)`                         | None                 |
+| JAGS               | `dchisqr(k)`                             | `dnchisqr(k, delta)` |
+| SciPy              | `chi2(df)`                               | `ncx2(df, nc)`       |
+| Excel              | `CHISQ.DIST(x, deg_freedom, cumulative)` | None                 |
 
 Excel truncates the degrees of freedom to an integer.
 
@@ -271,12 +275,12 @@ $$
 $$
 When $\nu$ is odd, the cdf involves the standard Normal cdf $\Phi$.
 
-| $\nu$ | $F(x)$                                              | $Q(p)$                                      |
-| :--   | :--                                                 | :--                                         |
-| 1     | $2\Phi(\sqrt{x}) - 1$                               | $\{\Phi^{-1}(\tfrac{1 + p}{2})\}^2$         |
-| 2     | $1 - e^{-x/2}$                                      | $-2\log(1 - p)$                             |
-| 3     | $2\Phi(\sqrt{x}) - 1 - \sqrt{2x/\pi}\,e^{-x/2}$     | No closed form                              |
-| 4     | $1 - (1 + \tfrac{x}{2})e^{-x/2}$                    | No closed form                              |
+| $\nu$ | $F(x)$                                          | $Q(p)$                              |
+| :--   | :--                                             | :--                                 |
+| 1     | $2\Phi(\sqrt{x}) - 1$                           | $\{\Phi^{-1}(\tfrac{1 + p}{2})\}^2$ |
+| 2     | $1 - e^{-x/2}$                                  | $-2\log(1 - p)$                     |
+| 3     | $2\Phi(\sqrt{x}) - 1 - \sqrt{2x/\pi}\,e^{-x/2}$ | No closed form                      |
+| 4     | $1 - (1 + \tfrac{x}{2})e^{-x/2}$                | No closed form                      |
 
 : {tbl-colwidths="[10,50,40]"}
 
@@ -284,11 +288,11 @@ When $\nu$ is odd, the cdf involves the standard Normal cdf $\Phi$.
 The square root of $X$ is closer to Normal than $X$ itself, and the cube root is closer still [@WilsonHilferty1931].
 The table uses three approximations to find the 0.95 quantile of $\chi^2_{10}$, which is 18.31.
 
-| Approximately $\text{N}(0, 1)$                                          | $Q(0.95)$ if $\nu = 10$ |
-| :--                                                                     | --:                     |
-| $(X - \nu)/\sqrt{2\nu}$                                                 | 17.36                   |
-| $\sqrt{2X} - \sqrt{2\nu - 1}$                                           | 18.02                   |
-| $\big\{(X/\nu)^{1/3} - 1 + \tfrac{2}{9\nu}\big\}\big/\sqrt{\tfrac{2}{9\nu}}$ | 18.29              |
+| Approximately $\text{N}(0, 1)$                                               | $Q(0.95)$ if $\nu = 10$ |
+| :--                                                                          | --:                     |
+| $(X - \nu)/\sqrt{2\nu}$                                                      |                   17.36 |
+| $\sqrt{2X}-\sqrt{2\nu - 1}$                                                  |                   18.02 |
+| $\big\{(X/\nu)^{1/3} - 1 + \tfrac{2}{9\nu}\big\}\big/\sqrt{\tfrac{2}{9\nu}}$ |                   18.29 |
 
 ## Noncentral, chi and weighted versions {#variations}
 
@@ -302,9 +306,9 @@ where $f_\nu$ is the $\chi^2_\nu$ density.
 The cumulants are $2^{r-1}(r - 1)!\,(\nu + r\lambda)$, so
 $$
   \begin{aligned}
-    \text{mean}     & = \nu + \lambda, \\
-    \text{variance} & = 2(\nu + 2\lambda), \\
-    \text{skewness} & = \frac{\sqrt{8}\,(\nu + 3\lambda)}{(\nu + 2\lambda)^{3/2}}, \\
+    \text{mean}            & = \nu + \lambda,                                             \\
+    \text{variance}        & = 2(\nu + 2\lambda),                                         \\
+    \text{skewness}        & = \frac{\sqrt{8}\,(\nu + 3\lambda)}{(\nu + 2\lambda)^{3/2}}, \\
     \text{excess kurtosis} & = \frac{12(\nu + 4\lambda)}{(\nu + 2\lambda)^2}.
   \end{aligned}
 $$
@@ -315,7 +319,9 @@ As @fig-noncentral shows, increasing $\lambda$ moves the distribution to the rig
 #| label: fig-noncentral
 #| code-fold: true
 #| message: false
-#| fig-cap: "Densities of noncentral Chi-squared distributions with 4 degrees of freedom and noncentrality parameter $\\lambda$. The central distribution has $\\lambda = 0$."
+#| fig-cap: >-
+#|   Densities of noncentral Chi-squared distributions with 4 degrees of freedom and noncentrality parameter $\lambda$.
+#|   The central distribution has $\lambda = 0$.
 #| fig-alt: >-
 #|   Four density curves, each starting at zero and rising to a single peak.
 #|   As the noncentrality parameter increases from 0 (black) to 2 (light blue), 6 (dark blue) and 12 (orange), the peak moves to the right and becomes lower, and the curve becomes wider.
@@ -376,8 +382,8 @@ quantile(speed, c(0.25, 0.75))
 [**Weighted sums.**]{#weighted} A sum $\sum_i w_iX_i$ of independent $X_i \sim \chi^2_{\nu_i}$ with unequal weights $w_i > 0$ does not have a Chi-squared or Gamma distribution.
 The usual approximation is $a\chi^2_b$, where $a$ and $b$ are chosen to match the mean and variance [@Satterthwaite1946]:
 $$
-  a = \frac{\sum_i w_i^2\nu_i}{\sum_i w_i\nu_i}, \quad
-  b = \frac{\left( \sum_i w_i\nu_i \right)^2}{\sum_i w_i^2\nu_i}.
+  a = \frac{\sum_i w_i^2\nu_i}{\sum_i w_i\nu_i},
+  \quad b = \frac{\left( \sum_i w_i\nu_i \right)^2}{\sum_i w_i^2\nu_i}.
 $$
 The fractional degrees of freedom in a [*t* test](student-t.qmd) with unequal variances come from this approximation.
 
@@ -462,7 +468,9 @@ stopifnot(
 #| label: fig-penguin-distances
 #| code-fold: true
 #| fig-asp: 0.45
-#| fig-cap: "Squared Mahalanobis distances of penguins from the mean of their species, plotted against the quantiles of $\\chi^2_4$. The line shows equal values."
+#| fig-cap: >-
+#|   Squared Mahalanobis distances of penguins from the mean of their species, plotted against the quantiles of $\chi^2_4$.
+#|   The line shows equal values.
 #| fig-alt: >-
 #|   Three scatterplots, one for each species, of the ordered squared distances against Chi-squared quantiles, each with a diagonal line.
 #|   Nearly all the points are close to the line.

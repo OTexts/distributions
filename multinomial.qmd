@@ -37,7 +37,13 @@ counts$probability <- density(dist, as.matrix(counts))[[1]]
 ggplot(counts, aes(x1, x2)) +
   geom_point(size = 0.5, colour = "grey60") +
   geom_point(aes(size = probability), colour = "#0072B2") +
-  annotate("point", x = n * prob[1], y = n * prob[2], colour = "#D55E00", size = 2) +
+  annotate(
+    "point",
+    x = n * prob[1],
+    y = n * prob[2],
+    colour = "#D55E00",
+    size = 2
+  ) +
   scale_size_area(max_size = 15) +
   labs(size = "Probability")
 ```
@@ -51,7 +57,9 @@ import {multinomialMass} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-multinomial-mass
 //| echo: false
-//| fig-cap: "Probabilities of the Multinomial distribution with three categories. The mean is marked in orange-red."
+//| fig-cap: >-
+//|   Probabilities of the Multinomial distribution with three categories.
+//|   The mean is marked in orange-red.
 
 multinomialMass({Plot, Inputs})
 ```
@@ -101,20 +109,20 @@ generate(dist, 5)
 Only $k - 1$ of the probabilities can be chosen freely.
 In regression models, the probabilities are replaced by log odds relative to one of the categories, such as the last:
 $$
-  \eta_i = \log\frac{p_i}{p_k}
-  \qquad\text{and}\qquad
+  \eta_i = \log\frac{p_i}{p_k} \qquad\text{and}
+  \qquad
   p_i = \frac{e^{\eta_i}}{\sum_{j=1}^k e^{\eta_j}},
 $$
 where $\eta_k = 0$.
 The conversion from log odds to probabilities is called the softmax function.
 
-| Software           | Function                          | Size                  | Probabilities            |
-| :--                | :--                               | :--                   | :--                      |
-| **distributional** | `dist_multinomial(size, prob)`    | Given                 | Rescaled to add to 1     |
-| Base R             | `dmultinom(x, size, prob)`        | Total of `x`, if omitted | Rescaled to add to 1  |
-| Stan               | `multinomial(theta)`              | Total of the counts   | Must add to 1            |
-| Stan               | `multinomial_logit(gamma)`        | Total of the counts   | Log odds, plus any constant |
-| SciPy              | `multinomial(n, p)`               | Given                 | Last one replaced if they don't add to 1 |
+| Software           | Function                       | Size                     | Probabilities                            |
+| :--                | :--                            | :--                      | :--                                      |
+| **distributional** | `dist_multinomial(size, prob)` | Given                    | Rescaled to add to 1                     |
+| Base R             | `dmultinom(x, size, prob)`     | Total of `x`, if omitted | Rescaled to add to 1                     |
+| Stan               | `multinomial(theta)`           | Total of the counts      | Must add to 1                            |
+| Stan               | `multinomial_logit(gamma)`     | Total of the counts      | Log odds, plus any constant              |
+| SciPy              | `multinomial(n, p)`            | Given                    | Last one replaced if they don't add to 1 |
 
 : {tbl-colwidths="[20,34,22,24]"}
 
@@ -154,15 +162,16 @@ Merging all categories except one shows that each count has a Binomial distribut
 If some of the counts are known, the others are Multinomial, with the remaining trials and with probabilities rescaled to add to 1.
 For example,
 $$
-  (X_2,\dots,X_k) \mid X_1 = x_1 \sim
-  \text{Multinomial}\left\{ n - x_1, \left( \frac{p_2}{1 - p_1},\dots,\frac{p_k}{1 - p_1} \right) \right\}.
+  (X_2,\dots,X_k)
+  \mid X_1 = x_1
+  \sim \text{Multinomial}\left\{ n - x_1, \left( \frac{p_2}{1 - p_1},\dots,\frac{p_k}{1 - p_1} \right) \right\}.
 $$
 So the counts can be simulated one at a time from Binomial distributions:
 $$
   \begin{aligned}
-    X_1                  & \sim \text{Binomial}(n, p_1),                                              \\
-    X_2 \mid X_1         & \sim \text{Binomial}\left( n - X_1, \frac{p_2}{1 - p_1} \right),           \\
-    X_3 \mid X_1, X_2    & \sim \text{Binomial}\left( n - X_1 - X_2, \frac{p_3}{1 - p_1 - p_2} \right),
+    X_1               & \sim \text{Binomial}(n, p_1),                                                \\
+    X_2 \mid X_1      & \sim \text{Binomial}\left( n - X_1, \frac{p_2}{1 - p_1} \right),             \\
+    X_3 \mid X_1, X_2 & \sim \text{Binomial}\left( n - X_1 - X_2, \frac{p_3}{1 - p_1 - p_2} \right),
   \end{aligned}
 $$
 and so on.
@@ -212,8 +221,8 @@ General methods are described in [Estimation](estimation.qmd).
 The maximum likelihood estimates are the observed proportions, $\hat{p}_i = x_i/n$.
 They are unbiased, with
 $$
-  \text{Var}(\hat{p}_i) = \frac{p_i(1 - p_i)}{n}
-  \qquad\text{and}\qquad
+  \text{Var}(\hat{p}_i) = \frac{p_i(1 - p_i)}{n} \qquad\text{and}
+  \qquad
   \text{Cov}(\hat{p}_i, \hat{p}_j) = -\frac{p_ip_j}{n}.
 $$
 An interval for a single probability can be found with the [Binomial methods](binomial.qmd#confidence-intervals).
@@ -282,7 +291,11 @@ peas |>
 
 with(peas, {
   stopifnot(sum(seeds) == 556, abs(seeds - expected) < sd)
-  p_value <<- pchisq(sum((seeds - expected)^2 / expected), 3, lower.tail = FALSE)
+  p_value <<- pchisq(
+    sum((seeds - expected)^2 / expected),
+    3,
+    lower.tail = FALSE
+  )
 })
 ```
 

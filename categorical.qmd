@@ -129,15 +129,15 @@ This conversion is called the softmax function.
 Adding the same constant to every $\eta_i$ has no effect, so one of the log weights is often set to 0.
 The others are then the [log odds](multinomial.qmd#parameterisations) relative to that category.
 
-| Software           | Function                              | Parameters                  | Categories                 |
-| :--                | :--                                   | :--                         | :--                        |
-| **distributional** | `dist_categorical(prob, outcomes)`    | Probabilities, rescaled     | $1,\dots,k$, or labels     |
-| Base R             | `sample(x, size, TRUE, prob)`         | Probabilities, rescaled     | Values in `x`              |
-| Stan               | `categorical(theta)`                  | Probabilities               | $1,\dots,k$                |
-| Stan               | `categorical_logit(beta)`             | Log weights                 | $1,\dots,k$                |
-| NumPy              | `Generator.choice(a, p=)`             | Probabilities               | $0,\dots,a-1$, or labels   |
-| PyTorch            | `Categorical(probs)`                  | Probabilities, rescaled     | $0,\dots,k-1$              |
-| PyTorch            | `Categorical(logits=)`                | Log weights                 | $0,\dots,k-1$              |
+| Software           | Function                           | Parameters              | Categories                 |
+| :--                | :--                                | :--                     | :--                        |
+| **distributional** | `dist_categorical(prob, outcomes)` | Probabilities, rescaled | $1,\dots,k$, or labels     |
+| Base R             | `sample(x, size, TRUE, prob)`      | Probabilities, rescaled | Values in `x`              |
+| Stan               | `categorical(theta)`               | Probabilities           | $1,\dots,k$                |
+| Stan               | `categorical_logit(beta)`          | Log weights             | $1,\dots,k$                |
+| NumPy              | `Generator.choice(a, p=)`          | Probabilities           | $0,\dots,a - 1$, or labels |
+| PyTorch            | `Categorical(probs)`               | Probabilities, rescaled | $0,\dots,k - 1$            |
+| PyTorch            | `Categorical(logits=)`             | Log weights             | $0,\dots,k - 1$            |
 
 : {tbl-colwidths="[18,36,24,22]"}
 
@@ -192,7 +192,10 @@ patchwork::wrap_plots(score_plot, proportion_plot, ncol = 1)
 ```{ojs}
 //| label: fig-categorical-gumbel
 //| echo: false
-//| fig-cap: "The option with the largest score has a Categorical distribution. The top panel shows the latest simulation, with the fixed parts as black lines, the scores as circles joined to them by grey lines, and the largest score filled in. The bottom panel shows the proportion of simulations in which each option was chosen (light blue), and the probabilities (dark blue)."
+//| fig-cap: >-
+//|   The option with the largest score has a Categorical distribution.
+//|   The top panel shows the latest simulation, with the fixed parts as black lines, the scores as circles joined to them by grey lines, and the largest score filled in.
+//|   The bottom panel shows the proportion of simulations in which each option was chosen (light blue), and the probabilities (dark blue).
 
 gumbelMax({Plot, Inputs})
 ```
@@ -209,7 +212,7 @@ $$
 For example,
 $$
   \begin{aligned}
-    \text{E}[Y]   & = \sum_{i=1}^k p_ix_i,                 \\
+    \text{E}[Y]   & = \sum_{i=1}^k p_ix_i,                   \\
     \text{Var}(Y) & = \sum_{i=1}^k p_ix_i^2 - \text{E}[Y]^2.
   \end{aligned}
 $$
@@ -308,7 +311,12 @@ Each value of the predictor gives a Categorical distribution, so `species` conta
 #| code-fold: true
 #| message: false
 #| fig-cap: "Probabilities of the three species given the bill length, from a multinomial logistic regression (lines), and the proportions of birds of each species in groups of width 4 mm (points, with areas proportional to the number of birds in the group)."
-#| fig-alt: "Three curves against bill length from 32 to 60 mm. The probability of Adelie is almost 1 below 40 mm and falls to almost 0 by 47 mm. The probability of Gentoo rises to about 0.7 near 46 mm, then falls slowly. The probability of Chinstrap rises steadily, and is the largest above about 53 mm. The points for the larger groups are mostly close to the curves."
+#| fig-alt: >-
+#|   Three curves against bill length from 32 to 60 mm.
+#|   The probability of Adelie is almost 1 below 40 mm and falls to almost 0 by 47 mm.
+#|   The probability of Gentoo rises to about 0.7 near 46 mm, then falls slowly.
+#|   The probability of Chinstrap rises steadily, and is the largest above about 53 mm.
+#|   The points for the larger groups are mostly close to the curves.
 
 library(dplyr)
 library(tidyr)
@@ -328,7 +336,12 @@ curves |>
   geom_line(linewidth = 1) +
   geom_point(aes(size = birds), data = groups) +
   scale_size_area() +
-  labs(x = "Bill length (mm)", y = "Probability", colour = "Species", size = "Birds")
+  labs(
+    x = "Bill length (mm)",
+    y = "Probability",
+    colour = "Species",
+    size = "Birds"
+  )
 ```
 
 A bird with a bill of 38 mm is almost certainly an Adelie, and the entropy of the distribution is only `{r} sprintf("%.2f", entropy[1])`.

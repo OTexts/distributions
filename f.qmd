@@ -44,7 +44,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -76,14 +80,14 @@ The order of the parameters matters, because $\text{F}(\nu_1, \nu_2)$ and $\text
 
 The table gives $Q(0.95)$, which is the critical value for a test at the 5% level.
 
-| $\nu_2$  | $\nu_1 = 1$ |     2 |     3 |     5 |    10 |    20 |
-| --:      |         --: |   --: |   --: |   --: |   --: |   --: |
-| 1        |       161.4 | 199.5 | 215.7 | 230.2 | 241.9 | 248.0 |
-| 2        |       18.51 | 19.00 | 19.16 | 19.30 | 19.40 | 19.45 |
-| 5        |        6.61 |  5.79 |  5.41 |  5.05 |  4.74 |  4.56 |
-| 10       |        4.96 |  4.10 |  3.71 |  3.33 |  2.98 |  2.77 |
-| 20       |        4.35 |  3.49 |  3.10 |  2.71 |  2.35 |  2.12 |
-| 50       |        4.03 |  3.18 |  2.79 |  2.40 |  2.03 |  1.78 |
+| $\nu_2$  | $\nu_1 = 1$ | 2     | 3     | 5     | 10    | 20    |
+| -------: | ----------: | ----: | ----: | ----: | ----: | ----: |
+|        1 |       161.4 | 199.5 | 215.7 | 230.2 | 241.9 | 248.0 |
+|        2 |       18.51 | 19.00 | 19.16 | 19.30 | 19.40 | 19.45 |
+|        5 |        6.61 |  5.79 |  5.41 |  5.05 |  4.74 |  4.56 |
+|       10 |        4.96 |  4.10 |  3.71 |  3.33 |  2.98 |  2.77 |
+|       20 |        4.35 |  3.49 |  3.10 |  2.71 |  2.35 |  2.12 |
+|       50 |        4.03 |  3.18 |  2.79 |  2.40 |  2.03 |  1.78 |
 | $\infty$ |        3.84 |  3.00 |  2.60 |  2.21 |  1.83 |  1.57 |
 
 ## Key facts
@@ -135,13 +139,13 @@ generate(dist, 5)
 
 The two degrees of freedom are the parameters in all common software, with the numerator first.
 
-| Software           | Function                              | Noncentral version  |
-| :--                | :--                                   | :--                 |
-| **distributional** | `dist_f(df1, df2, ncp)`               | `ncp`               |
-| Base R             | `df(x, df1, df2, ncp)`                | `ncp`               |
-| JAGS               | `df(n, m)`                            | None                |
-| SciPy              | `f(dfn, dfd)`                         | `ncf(dfn, dfd, nc)` |
-| Excel              | `F.DIST(x, deg_freedom1, deg_freedom2, cumulative)` | None  |
+| Software           | Function                                            | Noncentral version  |
+| :--                | :--                                                 | :--                 |
+| **distributional** | `dist_f(df1, df2, ncp)`                             | `ncp`               |
+| Base R             | `df(x, df1, df2, ncp)`                              | `ncp`               |
+| JAGS               | `df(n, m)`                                          | None                |
+| SciPy              | `f(dfn, dfd)`                                       | `ncf(dfn, dfd, nc)` |
+| Excel              | `F.DIST(x, deg_freedom1, deg_freedom2, cumulative)` | None                |
 
 Stan has no F distribution.
 Excel truncates the degrees of freedom to integers.
@@ -240,7 +244,10 @@ observations / statistics + plot_layout(heights = c(1, 3))
 ```{ojs}
 //| label: fig-f-statistics
 //| echo: false
-//| fig-cap: "Simulated F statistics for comparing the means of $g$ groups, with the density of the statistic (blue). The black line is the density when the true means are equal, $\\text{F}(g - 1, n - g)$. The two are the same at the default settings."
+//| fig-cap: >-
+//|   Simulated F statistics for comparing the means of $g$ groups, with the density of the statistic (blue).
+//|   The black line is the density when the true means are equal, $\text{F}(g - 1, n - g)$.
+//|   The two are the same at the default settings.
 
 fStatistics({Plot, Inputs})
 ```
@@ -249,8 +256,8 @@ fStatistics({Plot, Inputs})
 If the errors are independent $\text{N}(0, \sigma^2)$ variables and the smaller model is correct, then
 $$
   \begin{aligned}
-    & \frac{(R_0 - R_1)/(q_1 - q_0)}{R_1/(n - q_1)} \\
-    & \qquad\sim \text{F}(q_1 - q_0, n - q_1),
+     & \frac{(R_0 - R_1)/(q_1 - q_0)}{R_1/(n - q_1)} \\
+     & \qquad \sim \text{F}(q_1 - q_0, n - q_1),
   \end{aligned}
 $$
 provided that none of the explanatory variables is redundant.
@@ -267,17 +274,17 @@ $$
 Given $V_2 = v$, $X = (\nu_2/\nu_1)V_1/v$ is a multiple of a $\chi^2_{\nu_1}$ variable.
 Averaging its density over the $\chi^2_{\nu_2}$ density of $V_2$ gives
 $$
-  f(x) = c\,x^{\nu_1/2-1}\int_0^\infty v^{(\nu_1+\nu_2)/2-1}
-         e^{-\frac{v}{2}(1 + \nu_1x/\nu_2)}\,dv,
+  f(x)
+  = c\,x^{\nu_1/2-1}\int_0^\infty v^{(\nu_1+\nu_2)/2-1} e^{-\frac{v}{2}(1+\nu_1x/\nu_2)}\,dv,
 $$
 where
 $$
-  c = \frac{(\nu_1/\nu_2)^{\nu_1/2}}{2^{(\nu_1+\nu_2)/2}\,\Gamma(\frac{\nu_1}{2})\Gamma(\frac{\nu_2}{2})}.
+  c
+  = \frac{(\nu_1/\nu_2)^{\nu_1/2}}{2^{(\nu_1+\nu_2)/2}\,\Gamma(\frac{\nu_1}{2})\Gamma(\frac{\nu_2}{2})}.
 $$
 The integrand is an unscaled [Gamma](gamma.qmd) density with shape $(\nu_1 + \nu_2)/2$ and rate $(1 + \nu_1x/\nu_2)/2$, so the integral is
 $$
-  \Gamma\left( \tfrac{\nu_1+\nu_2}{2} \right) 2^{(\nu_1+\nu_2)/2}
-  \left( 1 + \frac{\nu_1x}{\nu_2} \right)^{-(\nu_1+\nu_2)/2}.
+  \Gamma\left( \tfrac{\nu_1+\nu_2}{2} \right) 2^{(\nu_1+\nu_2)/2} \left( 1 + \frac{\nu_1x}{\nu_2} \right)^{-(\nu_1+\nu_2)/2}.
 $$
 Multiplying these gives the density in the [key facts](#key-facts).
 :::
@@ -297,16 +304,17 @@ The mean depends only on $\nu_2$.
 **Tail.** The upper tail follows a [power law](univariate.qmd#tails).
 For large $x$,
 $$
-  \text{P}(X > x) \approx \frac{2}{\nu_2\,\text{B}(\frac{\nu_1}{2}, \frac{\nu_2}{2})}\left( \frac{\nu_2}{\nu_1x} \right)^{\nu_2/2}.
+  \text{P}(X > x)
+  \approx \frac{2}{\nu_2\,\text{B}(\frac{\nu_1}{2}, \frac{\nu_2}{2})}\left( \frac{\nu_2}{\nu_1x} \right)^{\nu_2/2}.
 $$
 The moments are therefore finite only up to an order less than $\nu_2/2$.
 
 [**Two degrees of freedom.**]{#small-df} The cdf and quantile function have simple forms if either parameter is 2.
 
-| Distribution         | $F(x)$                                                | $Q(p)$                                                             |
-| :--                  | :--                                                   | :--                                                                |
-| $\text{F}(2, \nu_2)$ | $1 - \left( 1 + \dfrac{2x}{\nu_2} \right)^{-\nu_2/2}$ | $\dfrac{\nu_2}{2}\left\{ (1 - p)^{-2/\nu_2} - 1 \right\}$           |
-| $\text{F}(\nu_1, 2)$ | $\left( \dfrac{\nu_1x}{\nu_1x + 2} \right)^{\nu_1/2}$ | $\dfrac{2}{\nu_1}\left( p^{-2/\nu_1} - 1 \right)^{-1}$              |
+| Distribution         | $F(x)$                                                | $Q(p)$                                                    |
+| :--                  | :--                                                   | :--                                                       |
+| $\text{F}(2, \nu_2)$ | $1 - \left( 1 + \dfrac{2x}{\nu_2} \right)^{-\nu_2/2}$ | $\dfrac{\nu_2}{2}\left\{ (1 - p)^{-2/\nu_2} - 1 \right\}$ |
+| $\text{F}(\nu_1, 2)$ | $\left( \dfrac{\nu_1x}{\nu_1x + 2} \right)^{\nu_1/2}$ | $\dfrac{2}{\nu_1}\left( p^{-2/\nu_1} - 1 \right)^{-1}$    |
 
 ## Noncentral F, Hotelling's $T^2$ and Fisher's $z$ {#variations}
 
@@ -355,7 +363,8 @@ The distribution of $T^2$ itself is called **Hotelling's $T^2$ distribution** [@
 
 [**Fisher's $z$ distribution.**]{#fisher-z} If $X \sim \text{F}(\nu_1, \nu_2)$, then $Z = \tfrac12\log X$ has **Fisher's $z$ distribution** [@Fisher1928], with density
 $$
-  f(z) = \frac{2\nu_1^{\nu_1/2}\nu_2^{\nu_2/2}e^{\nu_1z}}{\text{B}(\frac{\nu_1}{2}, \frac{\nu_2}{2})(\nu_1e^{2z} + \nu_2)^{(\nu_1+\nu_2)/2}}.
+  f(z)
+  = \frac{2\nu_1^{\nu_1/2}\nu_2^{\nu_2/2}e^{\nu_1z}}{\text{B}(\frac{\nu_1}{2}, \frac{\nu_2}{2})(\nu_1e^{2z} + \nu_2)^{(\nu_1+\nu_2)/2}}.
 $$
 The variable $Z$ is the logarithm of a ratio of standard deviations.
 The mode is 0, and exchanging the degrees of freedom changes the sign of $Z$.
@@ -458,7 +467,9 @@ stopifnot(
 #| label: fig-plants
 #| code-fold: true
 #| fig-asp: 0.6
-#| fig-cap: "Histogram of F statistics from 10,000 random allocations of the plant weights to three groups, with the F(2, 27) density (blue). The orange line marks the statistic from the experiment."
+#| fig-cap: >-
+#|   Histogram of F statistics from 10,000 random allocations of the plant weights to three groups, with the F(2, 27) density (blue).
+#|   The orange line marks the statistic from the experiment.
 #| fig-alt: >-
 #|   A histogram that is highest at zero and decreases steadily, with a long tail to the right.
 #|   The density curve follows the tops of the bars closely.

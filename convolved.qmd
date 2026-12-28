@@ -32,8 +32,8 @@ $$
 For variables on the integers, the integral becomes a sum:
 $$
   \begin{aligned}
-    & \text{P}(S = s) \\
-    & \quad = \sum_x \text{P}(X = x)\,\text{P}(Y = s - x).
+     & \text{P}(S = s)                                      \\
+     & \quad = \sum_x \text{P}(X = x)\,\text{P}(Y = s - x).
   \end{aligned}
 $$
 If neither variable can be negative, the limits of the integral or sum are $0$ and $s$.
@@ -70,7 +70,14 @@ top <- ggplot() +
   labs(x = "x", y = "Density")
 bottom <- ggplot() +
   geom_function(fun = f_sum, n = 401, colour = "#0072B2", linewidth = 1) +
-  annotate("point", x = s, y = f_sum(s), shape = 21, size = 4, fill = "#56B4E9") +
+  annotate(
+    "point",
+    x = s,
+    y = f_sum(s),
+    shape = 21,
+    size = 4,
+    fill = "#56B4E9"
+  ) +
   xlim(limits) +
   labs(x = "s", y = "Density of X + Y")
 top / bottom
@@ -101,18 +108,18 @@ If $X$ and $Y$ are not independent, $f_X(x)\,f_Y(s - x)$ is replaced by their [j
 
 Let $S = X_1 + \dots + X_n$, where $X_i$ has mean $\mu_i$ and variance $\sigma_i^2$.
 
-| Property                                              | $S$                                            | Condition         |
-| :----------------- | :---------------------- | :----------- |
-| Mean                                                  | $\sum_i \mu_i$                                 | Any variables with finite means     |
-| Variance                                              | $\sum_i \sigma_i^2$                            | Uncorrelated                        |
-| [Cumulants](univariate.qmd#generating-functions)      | Sum of the cumulants                           | Independent                         |
-| [Generating and characteristic functions](univariate.qmd#generating-functions) | Product of the functions | Independent                |
+| Property                                                                       | $S$                      | Condition                       |
+| :-----------------                                                             | :----------------------  | :-----------                    |
+| Mean                                                                           | $\sum_i \mu_i$           | Any variables with finite means |
+| Variance                                                                       | $\sum_i \sigma_i^2$      | Uncorrelated                    |
+| [Cumulants](univariate.qmd#generating-functions)                               | Sum of the cumulants     | Independent                     |
+| [Generating and characteristic functions](univariate.qmd#generating-functions) | Product of the functions | Independent                     |
 
 If the variables are correlated, the variance is the sum of all the variances and [covariances](multivariate.qmd#covariance):
 $$
   \begin{aligned}
-    \text{Var}(S) & = \sum_{i=1}^n \sigma_i^2 \\
-                  & \quad + 2\sum_{i < j}\text{Cov}(X_i, X_j).
+    \text{Var}(S) & = \sum_{i=1}^n \sigma_i^2                \\
+                  & \quad + 2\sum_{i<j}\text{Cov}(X_i, X_j).
   \end{aligned}
 $$
 
@@ -142,26 +149,27 @@ These are listed in [Families and relationships](families.qmd#sums).
 In the sums below, the result has a different name.
 All the variables are independent.
 
-| Variables                                                                  | Distribution of the sum or difference          |
-| :------------------------------------- | :--------------------------------- |
-| Exponential, with rates that are all different                             | Hypoexponential, a type of [Phase-type](phase-type.qmd) distribution |
-| [Normal](normal.qmd) and [Exponential](exponential.qmd)                    | Exponentially modified Gaussian                |
-| Normal and [Cauchy](cauchy.qmd)                                            | [Voigt](cauchy.qmd#voigt)                      |
-| [Uniform](uniform.qmd) on $(0, 1)$                                         | [Irwin–Hall](uniform.qmd#properties)           |
-| [Bernoulli](bernoulli.qmd), with different probabilities                   | [Poisson binomial](binomial.qmd#poisson-binomial)               |
-| Difference between two Exponential variables with the same rate            | [Laplace](laplace.qmd)                         |
-| Difference between two [Gumbel](gumbel.qmd) variables with the same scale  | [Logistic](logistic.qmd)                       |
-| Difference between two [Poisson](poisson.qmd) variables                    | [Skellam](skellam.qmd)                         |
+| Variables                                                                 | Distribution of the sum or difference                                |
+| :-------------------------------------                                    | :---------------------------------                                   |
+| Exponential, with rates that are all different                            | Hypoexponential, a type of [Phase-type](phase-type.qmd) distribution |
+| [Normal](normal.qmd) and [Exponential](exponential.qmd)                   | Exponentially modified Gaussian                                      |
+| Normal and [Cauchy](cauchy.qmd)                                           | [Voigt](cauchy.qmd#voigt)                                            |
+| [Uniform](uniform.qmd) on $(0, 1)$                                        | [Irwin–Hall](uniform.qmd#properties)                                 |
+| [Bernoulli](bernoulli.qmd), with different probabilities                  | [Poisson binomial](binomial.qmd#poisson-binomial)                    |
+| Difference between two Exponential variables with the same rate           | [Laplace](laplace.qmd)                                               |
+| Difference between two [Gumbel](gumbel.qmd) variables with the same scale | [Logistic](logistic.qmd)                                             |
+| Difference between two [Poisson](poisson.qmd) variables                   | [Skellam](skellam.qmd)                                               |
 
 Two of these have simple densities.
 For Exponential variables with rates $\beta_1 \ne \beta_2$, the density of the sum, for $s > 0$, is
 $$
-  f_S(s) = \frac{\beta_1\beta_2}{\beta_2 - \beta_1}\left( e^{-\beta_1 s} - e^{-\beta_2 s} \right).
+  f_S(s)
+  = \frac{\beta_1\beta_2}{\beta_2 - \beta_1}\left( e^{-\beta_1 s} - e^{-\beta_2 s} \right).
 $$
 For the sum of $\text{N}(\mu, \sigma^2)$ and Exponential variables, with rate $\beta$,
 $$
   \begin{aligned}
-    f_S(s) & = \beta\exp\left\{ \tfrac12\beta^2\sigma^2 - \beta(s - \mu) \right\} \\
+    f_S(s) & = \beta\exp\left\{ \tfrac12\beta^2\sigma^2 - \beta(s - \mu) \right\}  \\
            & \quad \times \Phi\left( \frac{s - \mu}{\sigma} - \beta\sigma \right),
   \end{aligned}
 $$
@@ -199,10 +207,10 @@ The mean and variance are the sums of the means and variances, so they are exact
 Skewness and kurtosis are not available.
 All other results use a table of probabilities, on the integers or on a grid, which are combined with a fast Fourier transform.
 
-| Variables                          | Method                                                                      |
-| :--------------- | :----------------------------------------- |
-| All integers                       | Probabilities of the integers, which are exact apart from the tails         |
-| Any others                         | Probabilities of at least 4096 equal intervals, covering the range of all the variables |
+| Variables        | Method                                                                                  |
+| :--------------- | :-----------------------------------------                                              |
+| All integers     | Probabilities of the integers, which are exact apart from the tails                     |
+| Any others       | Probabilities of at least 4096 equal intervals, covering the range of all the variables |
 
 For a variable that can take infinitely many values, the table leaves out a probability of $10^{-6}$ in each infinite tail.
 Tail probabilities of the sum smaller than about $10^{-6}$ are therefore unreliable.
@@ -230,15 +238,30 @@ There is a warning when the scales are very different, but not for heavy tails.
 
 hypoexponential <- \(s, a, b) 1 - (b * exp(-a * s) - a * exp(-b * s)) / (b - a)
 sums <- list(
-  list("10 Exponential, rate 1", sum(rep(dist_exponential(1), 10)), 10, pgamma(10, 10)),
-  list("Poisson, means 3 and 2", dist_poisson(3) + dist_poisson(2), 5, ppois(5, 5)),
+  list(
+    "10 Exponential, rate 1",
+    sum(rep(dist_exponential(1), 10)),
+    10,
+    pgamma(10, 10)
+  ),
+  list(
+    "Poisson, means 3 and 2",
+    dist_poisson(3) + dist_poisson(2),
+    5,
+    ppois(5, 5)
+  ),
   list(
     "Exponential, rates 1 and 1000",
     dist_exponential(1) + dist_exponential(1000),
     0.01,
     hypoexponential(0.01, 1, 1000)
   ),
-  list("2 Cauchy, scale 1", dist_cauchy(0, 1) + dist_cauchy(0, 1), 2, pcauchy(2, 0, 2))
+  list(
+    "2 Cauchy, scale 1",
+    dist_cauchy(0, 1) + dist_cauchy(0, 1),
+    2,
+    pcauchy(2, 0, 2)
+  )
 )
 purrr::map(sums, \(row) {
   names(row) <- c("Variables", "dist", "s", "exact")
@@ -295,8 +318,8 @@ The distribution of $S$ is called a **compound distribution**, or a **stopped-su
 Its mean and variance are
 $$
   \begin{aligned}
-    \text{E}[S]   & = \text{E}[N]\,\text{E}[Y], \\
-    \text{Var}(S) & = \text{E}[N]\,\text{Var}(Y) \\
+    \text{E}[S]   & = \text{E}[N]\,\text{E}[Y],           \\
+    \text{Var}(S) & = \text{E}[N]\,\text{Var}(Y)          \\
                   & \quad + \text{Var}(N)\,\text{E}[Y]^2,
   \end{aligned}
 $$
@@ -314,9 +337,9 @@ The mean of $S$ is the mean of the conditional mean, $\text{E}[N\,\text{E}[Y]] =
 By the [law of total variance](multivariate.qmd#conditional), the variance of $S$ is the mean of the conditional variance plus the variance of the conditional mean:
 $$
   \begin{aligned}
-    \text{Var}(S) & = \text{E}\big[ N\,\text{Var}(Y) \big] \\
+    \text{Var}(S) & = \text{E}\big[ N\,\text{Var}(Y) \big]       \\
                   & \quad + \text{Var}\big( N\,\text{E}[Y] \big) \\
-                  & = \text{E}[N]\,\text{Var}(Y) \\
+                  & = \text{E}[N]\,\text{Var}(Y)                 \\
                   & \quad + \text{Var}(N)\,\text{E}[Y]^2.
   \end{aligned}
 $$

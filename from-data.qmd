@@ -13,14 +13,15 @@ A distribution can be defined directly by data, without assuming that it belongs
 The data may be a sample of observations, a set of quantiles or cumulative probabilities, or a density calculated at a grid of points.
 Such distributions are used when no standard distribution [fits well](choosing.qmd), to represent the output of a simulation, and for forecasts or expert opinions that are given as percentiles.
 
-| What is known | Function | Method |
-| :------ | :--------- | :-------- |
-| A sample | `dist_sample(x)` | Each observation has the same probability |
-| Quantiles | `dist_quantile(x, quantile)`, `dist_percentile(x, percentile)` | Straight lines between points on the cdf |
-| Cumulative probabilities | `dist_cdf(x, cdf)` | Straight lines between points on the cdf |
-| A density at several points | `dist_density(x, density)` | Straight lines between points on the density |
+| What is known               | Function                                                       | Method                                       |
+| :------                     | :---------                                                     | :--------                                    |
+| A sample                    | `dist_sample(x)`                                               | Each observation has the same probability    |
+| Quantiles                   | `dist_quantile(x, quantile)`, `dist_percentile(x, percentile)` | Straight lines between points on the cdf     |
+| Cumulative probabilities    | `dist_cdf(x, cdf)`                                             | Straight lines between points on the cdf     |
+| A density at several points | `dist_density(x, density)`                                     | Straight lines between points on the density |
 
-: Functions that create a distribution from data. {#tbl-from-data}
+: Functions that create a distribution from data.
+  {#tbl-from-data}
 
 Every argument is a list, with one vector for each distribution.
 
@@ -105,7 +106,9 @@ The same limit is used in the [Kolmogorov test](choosing.qmd#kolmogorov).
 #| code-fold: true
 #| message: false
 #| fig-asp: 0.55
-#| fig-cap: "Empirical cdf of the lengths of Old Faithful eruptions (blue). The dark band shows approximate 95% confidence intervals for each value of $F(x)$ separately, and the light band contains the whole of $F$ with 95% confidence."
+#| fig-cap: >-
+#|   Empirical cdf of the lengths of Old Faithful eruptions (blue).
+#|   The dark band shows approximate 95% confidence intervals for each value of $F(x)$ separately, and the light band contains the whole of $F$ with 95% confidence.
 #| fig-alt: >-
 #|   A step function rises steeply from 0 to about 0.35 between 1.6 and 2.4 minutes, is nearly flat until 3.3 minutes, then rises steeply to 1 at 5.1 minutes.
 #|   A narrow dark band around the function disappears at both ends.
@@ -137,8 +140,7 @@ The Ukrainian mathematician Valery Glivenko (1897–1940) and the Italian mathem
 
 Applying the [definition of a quantile](univariate.qmd#quantiles) to the empirical cdf gives $x_{(k)}$, the $k$th smallest observation, where $k$ is the smallest integer with $k \ge np$.
 This choice is given by `type = 1`.
-Most software instead interpolates between observations, and @HyndmanFan1996 compare nine definitions, which are numbered in the same way in R.
-The default is `type = 7`, in which $x_{(k)}$ is the quantile for $p = (k - 1)/(n - 1)$.
+Most software instead interpolates between observations, and @HyndmanFan1996 compare nine definitions, which are numbered in the same way in R. The default is `type = 7`, in which $x_{(k)}$ is the quantile for $p = (k - 1)/(n - 1)$.
 Hyndman and Fan recommend `type = 8`, which is approximately median-unbiased for any continuous distribution.
 Differences between the definitions are only important in small samples, or for extreme quantiles.
 
@@ -253,7 +255,10 @@ ojs_define(
 ```{ojs}
 //| label: fig-kernel
 //| echo: false
-//| fig-cap: "Kernel density estimate for the lengths of Old Faithful eruptions, with a Normal kernel. The lines on the axis are the observations. The buttons give the default and plug-in bandwidths of `dist_kde()`."
+//| fig-cap: >-
+//|   Kernel density estimate for the lengths of Old Faithful eruptions, with a Normal kernel.
+//|   The lines on the axis are the observations.
+//|   The buttons give the default and plug-in bandwidths of `dist_kde()`.
 
 kernelDensity({Plot, Inputs}, geyser)
 ```
@@ -319,16 +324,18 @@ Otherwise, a named distribution can be fitted by [quantile matching](estimation.
 
 The different types of distribution calculate their properties in different ways.
 
-| Property | `dist_sample()` | `dist_quantile()`, `dist_cdf()` | `dist_density()` |
-| :---- | :------ | :-------- | :------ |
-| Cdf | Exact | Interpolated, missing beyond the points | Exact |
-| Quantiles | Interpolated | Interpolated, missing beyond the points | Exact |
-| Density | Kernel estimate | Kernel estimate from 1000 simulated values | Interpolated |
-| Mean | Exact | Approximate | Exact |
-| Variance | Divisor $n - 1$ | Not available | Exact |
-| Simulation | Exact | Only between the smallest and largest points | Exact |
+| Property   | `dist_sample()` | `dist_quantile()`, `dist_cdf()`              | `dist_density()` |
+| :----      | :------         | :--------                                    | :------          |
+| Cdf        | Exact           | Interpolated, missing beyond the points      | Exact            |
+| Quantiles  | Interpolated    | Interpolated, missing beyond the points      | Exact            |
+| Density    | Kernel estimate | Kernel estimate from 1000 simulated values   | Interpolated     |
+| Mean       | Exact           | Approximate                                  | Exact            |
+| Variance   | Divisor $n - 1$ | Not available                                | Exact            |
+| Simulation | Exact           | Only between the smallest and largest points | Exact            |
 
-: How each property is calculated. For `dist_density()`, "exact" means exact for the interpolated density. {#tbl-methods}
+: How each property is calculated.
+  For `dist_density()`, "exact" means exact for the interpolated density.
+  {#tbl-methods}
 
 Three of the results for `dist_quantile()` and `dist_cdf()` need care.
 
@@ -356,7 +363,8 @@ The estimate assumes that the censoring times give no information about the life
 
 An approximate variance is given by **Greenwood's formula**,
 $$
-  \text{Var}\{\hat{S}(t)\} \approx \hat{S}(t)^2 \sum_{j:\, t_j \le t} \frac{d_j}{n_j(n_j - d_j)}.
+  \text{Var}\{\hat{S}(t)\}
+  \approx \hat{S}(t)^2 \sum_{j:\, t_j \le t} \frac{d_j}{n_j(n_j - d_j)}.
 $$
 The English epidemiologist Major Greenwood (1880–1949) derived the formula in a report on the survival of cancer patients [@Greenwood1926].
 

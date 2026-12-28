@@ -133,11 +133,11 @@ generate(dist, 10)
 
 The software listed below uses the mean, with one of several parameters for the variation.
 
-| Parameters                                          | Conversion                                                              | Variance             |
-| :--                                                 | :--                                                                     | :--                  |
-| Mean $\mu$, dispersion $\tau$                       | $\lambda = \mu/\tau$                                                    | $\mu + \tau\mu^2$    |
-| Mean $\mu$, reciprocal $\phi$ of the shape          | $\lambda = 1/\phi$                                                      | $\mu + \phi\mu^3$    |
-| $\omega > 0$ and $0 < \theta < 1$                   | $\mu = \dfrac{\omega\theta}{2\sqrt{1 - \theta}}$, $\lambda = \dfrac{\omega^2\theta}{2}$ | $\mu + \dfrac{\mu\theta}{2(1 - \theta)}$ |
+| Parameters                                 | Conversion                                                                              | Variance                                 |
+| :--                                        | :--                                                                                     | :--                                      |
+| Mean $\mu$, dispersion $\tau$              | $\lambda = \mu/\tau$                                                                    | $\mu + \tau\mu^2$                        |
+| Mean $\mu$, reciprocal $\phi$ of the shape | $\lambda = 1/\phi$                                                                      | $\mu + \phi\mu^3$                        |
+| $\omega > 0$ and $0 < \theta < 1$          | $\mu = \dfrac{\omega\theta}{2\sqrt{1 - \theta}}$, $\lambda = \dfrac{\omega^2\theta}{2}$ | $\mu + \dfrac{\mu\theta}{2(1 - \theta)}$ |
 
 : {tbl-colwidths="[36,38,26]"}
 
@@ -145,11 +145,11 @@ The mean and dispersion are used in regression models [@DeanLawlessWillmot1989],
 The [Negative Binomial distribution](negative-binomial.qmd#parameterisations) has the same variance function, $\mu + \tau\mu^2$, when its size is $1/\tau$.
 The third pair is used by @JohnsonKempKotz2005 [p. 485], who write $\alpha$ for the $\omega$ in the mass function above.
 
-| Software           | Function                                                  | Uses                          |
-| :--                | :--                                                       | :--                           |
-| **distributional** | `dist_poisson_inverse_gaussian(mean, shape)`              | Mean and shape                |
-| **actuar**         | `dpoisinvgauss(x, mean, shape, dispersion)`               | Mean and shape, or mean and $\phi$ |
-| **gamlss.dist**    | `dPIG(x, mu, sigma)`                                      | Mean and $\tau$               |
+| Software           | Function                                     | Uses                               |
+| :--                | :--                                          | :--                                |
+| **distributional** | `dist_poisson_inverse_gaussian(mean, shape)` | Mean and shape                     |
+| **actuar**         | `dpoisinvgauss(x, mean, shape, dispersion)`  | Mean and shape, or mean and $\phi$ |
+| **gamlss.dist**    | `dPIG(x, mu, sigma)`                         | Mean and $\tau$                    |
 
 : {tbl-colwidths="[20,50,30]"}
 
@@ -210,7 +210,10 @@ top / bottom + plot_layout(heights = c(2, 3))
 ```{ojs}
 //| label: fig-pig-mixtures
 //| echo: false
-//| fig-cap: "Top: the Inverse Gaussian (blue) and Gamma (orange) densities of the Poisson mean. Bottom: the resulting Poisson-Inverse Gaussian (blue) and Negative Binomial (orange) probabilities, on a log scale. Both counts have the same mean and variance."
+//| fig-cap: >-
+//|   Top: the Inverse Gaussian (blue) and Gamma (orange) densities of the Poisson mean.
+//|   Bottom: the resulting Poisson-Inverse Gaussian (blue) and Negative Binomial (orange) probabilities, on a log scale.
+//|   Both counts have the same mean and variance.
 
 poissonMixtures({Plot, Inputs})
 ```
@@ -225,19 +228,21 @@ Let $\Lambda \sim \text{Inverse Gaussian}(\mu, \lambda)$ and $X \mid \Lambda \si
 Then
 $$
   \begin{aligned}
-    f(x) & = \int_0^\infty \frac{y^xe^{-y}}{x!}\sqrt{\frac{\lambda}{2\pi y^3}}\exp\left\{ -\frac{\lambda(y - \mu)^2}{2\mu^2y} \right\}\,dy \\
-         & = \sqrt{\frac{\lambda}{2\pi}}\,\frac{e^{\lambda/\mu}}{x!}\int_0^\infty y^{x - 3/2}\exp\left\{ -\frac{\omega^2}{2\lambda}y - \frac{\lambda}{2y} \right\}\,dy,
+    f(x) & = \int_0^\infty \frac{y^xe^{-y}}{x!}\sqrt{\frac{\lambda}{2\pi y^3}}\exp\left\{ -\frac{\lambda(y - \mu)^2}{2\mu^2y} \right\}\,dy                            \\
+         & = \sqrt{\frac{\lambda}{2\pi}}\,\frac{e^{\lambda/\mu}}{x!}\int_0^\infty y^{x-3/2}\exp\left\{ -\frac{\omega^2}{2\lambda}y - \frac{\lambda}{2y} \right\}\,dy,
   \end{aligned}
 $$
 where $\omega^2 = 2\lambda + \lambda^2/\mu^2$.
-The integral is $2(\lambda/\omega)^{x - 1/2}K_{x - 1/2}(\omega)$, from a standard result for the [modified Bessel function](special-functions.qmd#bessel) $K_\nu$, which gives the mass function in the key facts.
+The integral is $2(\lambda/\omega)^{x-1/2}K_{x-1/2}(\omega)$, from a standard result for the [modified Bessel function](special-functions.qmd#bessel) $K_\nu$, which gives the mass function in the key facts.
 :::
 
 ### Counts in clusters {#clusters}
 
 The distribution also arises when clusters occur as a [Poisson process](poisson.qmd#poisson-process), and the numbers in each cluster are independent with probabilities
 $$
-  \frac{1}{1 - \sqrt{1 - \theta}}\,\frac{\Gamma(k - \frac12)}{2\sqrt{\pi}\,k!}\,\theta^k, \qquad k = 1, 2, \dots,
+  \frac{1}{1 - \sqrt{1 - \theta}}\,\frac{\Gamma(k - \frac12)}{2\sqrt{\pi}\,k!}\,\theta^k,
+  \qquad
+  k = 1, 2, \dots,
 $$
 where $\theta = 2\mu^2/(2\mu^2 + \lambda)$.
 The mean number of clusters is $\omega(1 - \sqrt{1 - \theta})$, and the total count is $\text{Poisson-Inverse Gaussian}(\mu, \lambda)$.
@@ -248,12 +253,13 @@ For a [Negative Binomial](negative-binomial.qmd) total, the numbers in each clus
 **Successive probabilities.** The first two probabilities are
 $$
   f(0) = \exp\left( \frac{\lambda}{\mu} - \omega \right)
-  \qquad\text{and}\qquad
-  f(1) = \frac{\lambda}{\omega}\,f(0),
+  \qquad
+  \text{and}\qquad f(1) = \frac{\lambda}{\omega}\,f(0),
 $$
 and the others are given by the recurrence
 $$
-  f(x) = \theta\left( 1 - \frac{3}{2x} \right) f(x - 1) + \frac{\lambda^2}{\omega^2x(x - 1)}\,f(x - 2), \qquad x = 2, 3, \dots,
+  f(x) = \theta\left( 1 - \frac{3}{2x} \right) f(x - 1)
+         + \frac{\lambda^2}{\omega^2x(x - 1)}\,f(x - 2), \qquad x = 2, 3, \dots,
 $$
 where $\omega = \sqrt{2\lambda + \lambda^2/\mu^2}$ and $\theta = 2\mu^2/(2\mu^2 + \lambda)$.
 
@@ -298,7 +304,9 @@ General methods are described in [Estimation](estimation.qmd).
 
 Matching the mean and variance gives
 $$
-  \hat\mu = \bar{x} \qquad\text{and}\qquad \hat\lambda = \frac{\bar{x}^3}{s^2 - \bar{x}}.
+  \hat\mu = \bar{x} \qquad\text{and}
+  \qquad
+  \hat\lambda = \frac{\bar{x}^3}{s^2 - \bar{x}}.
 $$
 If $s^2 \le \bar{x}$, the data are not overdispersed, and there is no estimate of the shape.
 When $\theta$ is close to 1, so that the tail is long, the moment estimators can be much less accurate than maximum likelihood [@JohnsonKempKotz2005, p. 485].

@@ -42,7 +42,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -58,7 +62,9 @@ import {explorer} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-laplace-density
 //| echo: false
-//| fig-cap: "Density of the Laplace distribution. The mean, median and mode are equal."
+//| fig-cap: >-
+//|   Density of the Laplace distribution.
+//|   The mean, median and mode are equal.
 
 explorer({Plot, Inputs}, spec)
 ```
@@ -71,9 +77,9 @@ explorer({Plot, Inputs}, spec)
 The table gives the probability of a value more than $k$ standard deviations from the mean.
 For the Laplace distribution, this is $e^{-k\sqrt2}$.
 
-| $k$     |     1 |     2 |      3 |       4 |          5 |
-| :--     |   --: |   --: |    --: |     --: |        --: |
-| Laplace | 0.243 | 0.059 | 0.0144 |  0.0035 |    0.00085 |
+| $k$     | 1     | 2     | 3      | 4       | 5         |
+| :------ | ----: | ----: | -----: | ------: | --------: |
+| Laplace | 0.243 | 0.059 | 0.0144 |  0.0035 |   0.00085 |
 | Normal  | 0.317 | 0.046 | 0.0027 | 0.00006 | 0.0000006 |
 
 ## Key facts
@@ -115,17 +121,17 @@ generate(dist, 5)
 
 The location is always one of the parameters, but the scale can be replaced by a rate or the standard deviation.
 
-| Parameters                               | Conversion to scale $\sigma$ | Mean  | Variance    |
-| :--                                      | :--                          | :--   | :--         |
-| Location $\mu$, rate $\beta$             | $\sigma = 1/\beta$           | $\mu$ | $2/\beta^2$ |
-| Mean $\mu$, standard deviation $\omega$  | $\sigma = \omega/\sqrt2$     | $\mu$ | $\omega^2$  |
+| Parameters                              | Conversion to scale $\sigma$ | Mean  | Variance    |
+| :--                                     | :--                          | :--   | :--         |
+| Location $\mu$, rate $\beta$            | $\sigma = 1/\beta$           | $\mu$ | $2/\beta^2$ |
+| Mean $\mu$, standard deviation $\omega$ | $\sigma = \omega/\sqrt2$     | $\mu$ | $\omega^2$  |
 
-| Software           | Function                       | Second parameter |
-| :--                | :--                            | :--              |
-| **distributional** | `dist_laplace(mu, sigma)`      | Scale            |
+| Software           | Function                        | Second parameter |
+| :--                | :--                             | :--              |
+| **distributional** | `dist_laplace(mu, sigma)`       | Scale            |
 | Stan               | `double_exponential(mu, sigma)` | Scale            |
-| JAGS               | `ddexp(mu, tau)`               | Rate             |
-| SciPy              | `laplace(loc, scale)`          | Scale            |
+| JAGS               | `ddexp(mu, tau)`                | Rate             |
+| SciPy              | `laplace(loc, scale)`           | Scale            |
 
 Base R and Excel have no functions for the Laplace distribution.
 
@@ -133,7 +139,7 @@ Base R and Excel have no functions for the Laplace distribution.
 
 **Difference of two waiting times.** If $Y_1$ and $Y_2$ are independent $\text{Exponential}(\beta)$ variables, then for $x \ge 0$, the density of $Y_1 - Y_2$ is
 $$
-  \int_0^\infty \beta e^{-\beta(x + y)}\,\beta e^{-\beta y}\,dy
+  \int_0^\infty \beta e^{-\beta(x+y)}\,\beta e^{-\beta y}\,dy
   = \tfrac12\beta e^{-\beta x}.
 $$
 The density is symmetric about zero, so $Y_1 - Y_2 \sim \text{Laplace}(0, 1/\beta)$.
@@ -182,9 +188,9 @@ The two sides of the density can have different rates.
 The **asymmetric Laplace distribution** with location $\mu$, scale $\sigma$ and $0 < \tau < 1$ has density
 $$
   f(x) = \begin{cases}
-    h\,e^{-(1 - \tau)(\mu - x)/\sigma} & \text{if } x \le \mu, \\
-    h\,e^{-\tau(x - \mu)/\sigma}       & \text{if } x > \mu,
-  \end{cases}
+           h\,e^{-(1-\tau)(\mu-x)/\sigma} & \text{if } x \le \mu, \\
+           h\,e^{-\tau(x-\mu)/\sigma}     & \text{if } x > \mu,
+         \end{cases}
 $$
 where $h = \tau(1 - \tau)/\sigma$ is the height of the peak.
 The location is the mode, and also the $\tau$ quantile, because $\text{P}(X \le \mu) = \tau$.
@@ -220,7 +226,7 @@ expand_grid(tau = c(0.2, 0.5, 0.8), x = seq(-5, 5, by = 0.01)) |>
 If $X$ has this distribution, then
 $$
   \begin{aligned}
-    \text{E}[X]   & = \mu + \frac{(1 - 2\tau)\,\sigma}{\tau(1 - \tau)}, \\
+    \text{E}[X]   & = \mu + \frac{(1 - 2\tau)\,\sigma}{\tau(1 - \tau)},           \\
     \text{Var}(X) & = \frac{(1 - 2\tau + 2\tau^2)\,\sigma^2}{\tau^2(1 - \tau)^2}.
   \end{aligned}
 $$
@@ -271,13 +277,14 @@ General methods are described in [Estimation](estimation.qmd).
 
 The log-likelihood is
 $$
-  \ell(\mu, \sigma) = -n\log(2\sigma) - \frac{1}{\sigma}\sum_{i=1}^n \lvert x_i - \mu\rvert.
+  \ell(\mu, \sigma) = -n\log(2\sigma)
+                      - \frac{1}{\sigma}\sum_{i=1}^n \lvert x_i - \mu\rvert.
 $$
 For any $\sigma$, the maximum is where the sum of absolute deviations is smallest, which is at the sample median [@Keynes1911].
 The estimators are therefore
 $$
   \begin{aligned}
-    \hat\mu    & = \text{median}(x_1,\dots,x_n), \\
+    \hat\mu    & = \text{median}(x_1,\dots,x_n),                       \\
     \hat\sigma & = \frac{1}{n}\sum_{i=1}^n \lvert x_i - \hat\mu\rvert.
   \end{aligned}
 $$
@@ -289,7 +296,9 @@ If $n$ is even, every value between the two middle observations is a maximum lik
 #| code-fold: true
 #| message: false
 #| fig-asp: 0.45
-#| fig-cap: "Log-likelihood of $\\mu$ when $\\sigma = 1$, for samples of 4 and 5 observations (orange points). The maximum likelihood estimates are green."
+#| fig-cap: >-
+#|   Log-likelihood of $\mu$ when $\sigma = 1$, for samples of 4 and 5 observations (orange points).
+#|   The maximum likelihood estimates are green.
 #| fig-alt: >-
 #|   Two panels, each with a line made of straight segments that change slope at the observations.
 #|   With four observations, 1, 3, 7 and 8, the line is flat at its highest level between 3 and 7.
@@ -301,7 +310,10 @@ library(tidyr)
 
 samples <- list("n = 4" = c(1, 3, 7, 8), "n = 5" = c(1, 3, 4, 7, 8))
 observations <- tibble(sample = names(samples), x = samples) |> unnest(x)
-likelihoods <- expand_grid(sample = names(samples), mu = seq(0, 9, by = 0.05)) |>
+likelihoods <- expand_grid(
+  sample = names(samples),
+  mu = seq(0, 9, by = 0.05)
+) |>
   rowwise() |>
   mutate(loglik = log_likelihood(dist_laplace(mu, 1), samples[sample])) |>
   group_by(sample)
@@ -310,7 +322,12 @@ estimates <- likelihoods |> filter(loglik > max(loglik) - 1e-8)
 ggplot(likelihoods, aes(x = mu, y = loglik)) +
   geom_line(colour = "#0072B2", linewidth = 1) +
   geom_point(data = estimates, colour = "#009E73", size = 2) +
-  geom_point(data = observations, aes(x = x, y = -27), colour = "#E69F00", size = 2) +
+  geom_point(
+    data = observations,
+    aes(x = x, y = -27),
+    colour = "#E69F00",
+    size = 2
+  ) +
   facet_wrap(vars(sample)) +
   labs(x = "μ", y = "Log-likelihood")
 ```
@@ -343,8 +360,7 @@ This is the **lasso** estimate [@ParkCasella2008], in which some coefficients ca
 
 Gilgais are shallow depressions in otherwise flat land, which are common in parts of Australia.
 @Webster1977 studied soil samples from a straight line across gilgai country in New South Wales, taken every 4 metres at 365 locations.
-The measurements are in the `gilgais` data from the **MASS** package [@VenablesRipley2002], which is installed with R.
-This example uses the chloride content 80–90 cm below the surface, and the logarithm of the ratio of each measurement to the one before.
+The measurements are in the `gilgais` data from the **MASS** package [@VenablesRipley2002], which is installed with R. This example uses the chloride content 80–90 cm below the surface, and the logarithm of the ratio of each measurement to the one before.
 
 ```{r}
 #| label: gilgais
@@ -364,10 +380,13 @@ log_likelihood(fits, list(change))
 #| include: false
 
 n <- length(change)
-excess <- mean((change - mean(change))^4) / mean((change - mean(change))^2)^2 - 3
+excess <- mean((change - mean(change))^4) /
+  mean((change - mean(change))^2)^2 -
+  3
 limit <- 3 * sd(change)
 outside <- sum(abs(change - mean(change)) > limit)
-expected <- n * (cdf(fits, mean(change) - limit) + 1 - cdf(fits, mean(change) + limit))
+expected <- n *
+  (cdf(fits, mean(change) - limit) + 1 - cdf(fits, mean(change) + limit))
 stopifnot(
   n == 364,
   # The Laplace distribution fits much better

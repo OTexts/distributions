@@ -16,7 +16,8 @@ Whether the distribution is suitable for the data is a separate question, covere
 Let $x_1,\dots,x_n$ be independent observations from a distribution with density or mass function $f(x; \theta)$, where $\theta$ is a parameter or a vector of parameters.
 An **estimator** $\hat\theta$ is a function of the observations.
 
-- The **bias** is $\text{E}[\hat\theta] - \theta$. An estimator with zero bias is unbiased.
+- The **bias** is $\text{E}[\hat\theta] - \theta$.
+  An estimator with zero bias is unbiased.
 - The **standard error** is the standard deviation of $\hat\theta$, or an estimate of that standard deviation.
 - The **mean squared error** is $\text{E}[(\hat\theta - \theta)^2]$, which is equal to the variance plus the squared bias.
 
@@ -209,7 +210,8 @@ weibull_fit$estimate
 
 The **Fisher information** from one observation is
 $$
-  I(\theta) = -\text{E}\left[ \frac{\partial^2}{\partial\theta^2} \log f(X; \theta) \right].
+  I(\theta)
+  = -\text{E}\left[ \frac{\partial^2}{\partial\theta^2} \log f(X; \theta) \right].
 $$
 For several parameters, $I(\theta)$ is the matrix with $-\text{E}[\partial^2 \log f(X; \theta) / \partial\theta_j\partial\theta_k]$ in row $j$ and column $k$.
 Under standard conditions, $\partial\log f(X; \theta)/\partial\theta$, called the **score**, has mean zero and variance $I(\theta)$.
@@ -399,14 +401,14 @@ An observation is **censored** if only a range containing its value is known, su
 Data are **truncated** if values outside a range are not recorded at all, so that even their number is unknown.
 In both cases, the likelihood is a product of terms that depend on what is known about each observation.
 
-| What is known                                             | Term in the likelihood              |
-| :--                                                       | :--                                 |
-| Exact value $x$                                           | $f(x)$                              |
-| More than $c$ (right-censored)                            | $1 - F(c)$                          |
-| At most $c$ (left-censored)                               | $F(c)$                              |
-| More than $a$ and at most $b$ (interval-censored)         | $F(b) - F(a)$                       |
-| Continuous value rounded to $x$, to the nearest $\delta$  | $F(x + \delta/2) - F(x - \delta/2)$ |
-| Exact value $x$, recorded only if more than $a$ and at most $b$ (truncated) | $\dfrac{f(x)}{F(b) - F(a)}$ |
+| What is known                                                               | Term in the likelihood              |
+| :--                                                                         | :--                                 |
+| Exact value $x$                                                             | $f(x)$                              |
+| More than $c$ (right-censored)                                              | $1 - F(c)$                          |
+| At most $c$ (left-censored)                                                 | $F(c)$                              |
+| More than $a$ and at most $b$ (interval-censored)                           | $F(b) - F(a)$                       |
+| Continuous value rounded to $x$, to the nearest $\delta$                    | $F(x + \delta/2) - F(x - \delta/2)$ |
+| Exact value $x$, recorded only if more than $a$ and at most $b$ (truncated) | $\dfrac{f(x)}{F(b) - F(a)}$         |
 
 The terms for censored data assume that the censoring gives no other information about the value.
 Rounding can usually be ignored if $\delta$ is much smaller than the standard deviation, but matters where the density changes quickly, such as near zero for a [Gamma distribution](gamma.qmd) with a small shape.
@@ -458,18 +460,18 @@ A prior is **conjugate** if the posterior belongs to the same family of distribu
 Conjugate priors exist for every regular exponential family [@DiaconisYlvisaker1979].
 In this table, $a$ and $b$ are the parameters of a [Beta](beta.qmd), [Gamma](gamma.qmd) or [Normal](normal.qmd) prior, the elements of $\boldsymbol{a}$ are those of a [Dirichlet](dirichlet.qmd) prior, and sums are over the $n$ observations.
 
-| Data                                                            | Prior                                                  | Posterior                                                            | Predictive distribution                            |
-| :-------------------------- | :---------------------- | :-------------------------------- | :-------------------- |
-| [Bernoulli](bernoulli.qmd) probability $p$                     | $p \sim \text{Beta}(a, b)$                             | $\text{Beta}(a + \sum x_i,\, b + n - \sum x_i)$                      | Bernoulli                                          |
-| [Binomial](binomial.qmd) probability $p$ (known size $m$)      | $p \sim \text{Beta}(a, b)$                             | $\text{Beta}(a + \sum x_i,\, b + nm - \sum x_i)$                     | [Beta-Binomial](beta-binomial.qmd)                 |
-| [Geometric](geometric.qmd) probability $p$ (counting failures) | $p \sim \text{Beta}(a, b)$                             | $\text{Beta}(a + n,\, b + \sum x_i)$                                 | [Beta-Geometric](beta-binomial.qmd)                |
-| [Negative Binomial](negative-binomial.qmd) probability $p$ (known size $m$) | $p \sim \text{Beta}(a, b)$                | $\text{Beta}(a + nm,\, b + \sum x_i)$                                | [Beta-Negative Binomial](beta-binomial.qmd)        |
-| [Poisson](poisson.qmd) mean $\lambda$                          | $\lambda \sim \text{Gamma}(a, b)$                      | $\text{Gamma}(a + \sum x_i,\, b + n)$                                | [Negative Binomial](negative-binomial.qmd)         |
-| [Exponential](exponential.qmd) rate $\beta$                    | $\beta \sim \text{Gamma}(a, b)$                        | $\text{Gamma}(a + n,\, b + \sum x_i)$                                | [Pareto type II](pareto.qmd)                       |
-| [Gamma](gamma.qmd) rate $\beta$ (known shape $\alpha$)         | $\beta \sim \text{Gamma}(a, b)$                        | $\text{Gamma}(a + n\alpha,\, b + \sum x_i)$                          | Scaled [Beta prime](beta-prime.qmd)                |
-| [Normal](normal.qmd) mean $\mu$ (known variance $\sigma^2$)    | $\mu \sim \text{N}(a, b)$                              | $\text{N}(v(a/b + \sum x_i/\sigma^2),\, v)$                          | Normal                                             |
-| [Normal](normal.qmd) variance $\sigma^2$ (known mean $\mu$)    | $1/\sigma^2 \sim \text{Gamma}(a, b)$                   | $\text{Gamma}(a + \frac{n}{2},\, b + \frac{1}{2}\sum (x_i - \mu)^2)$ | Scaled and shifted [Student's *t*](student-t.qmd)  |
-| [Multinomial](multinomial.qmd) probabilities $\boldsymbol{p}$  | $\boldsymbol{p} \sim \text{Dirichlet}(\boldsymbol{a})$ | $\text{Dirichlet}(\boldsymbol{a} + \sum \boldsymbol{x}_i)$           | [Dirichlet-Multinomial](dirichlet-multinomial.qmd) |
+| Data                                                                        | Prior                                                  | Posterior                                                            | Predictive distribution                            |
+| :--------------------------                                                 | :----------------------                                | :--------------------------------                                    | :--------------------                              |
+| [Bernoulli](bernoulli.qmd) probability $p$                                  | $p \sim \text{Beta}(a, b)$                             | $\text{Beta}(a + \sum x_i,\, b + n - \sum x_i)$                      | Bernoulli                                          |
+| [Binomial](binomial.qmd) probability $p$ (known size $m$)                   | $p \sim \text{Beta}(a, b)$                             | $\text{Beta}(a + \sum x_i,\, b + nm - \sum x_i)$                     | [Beta-Binomial](beta-binomial.qmd)                 |
+| [Geometric](geometric.qmd) probability $p$ (counting failures)              | $p \sim \text{Beta}(a, b)$                             | $\text{Beta}(a + n,\, b + \sum x_i)$                                 | [Beta-Geometric](beta-binomial.qmd)                |
+| [Negative Binomial](negative-binomial.qmd) probability $p$ (known size $m$) | $p \sim \text{Beta}(a, b)$                             | $\text{Beta}(a + nm,\, b + \sum x_i)$                                | [Beta-Negative Binomial](beta-binomial.qmd)        |
+| [Poisson](poisson.qmd) mean $\lambda$                                       | $\lambda \sim \text{Gamma}(a, b)$                      | $\text{Gamma}(a + \sum x_i,\, b + n)$                                | [Negative Binomial](negative-binomial.qmd)         |
+| [Exponential](exponential.qmd) rate $\beta$                                 | $\beta \sim \text{Gamma}(a, b)$                        | $\text{Gamma}(a + n,\, b + \sum x_i)$                                | [Pareto type II](pareto.qmd)                       |
+| [Gamma](gamma.qmd) rate $\beta$ (known shape $\alpha$)                      | $\beta \sim \text{Gamma}(a, b)$                        | $\text{Gamma}(a + n\alpha,\, b + \sum x_i)$                          | Scaled [Beta prime](beta-prime.qmd)                |
+| [Normal](normal.qmd) mean $\mu$ (known variance $\sigma^2$)                 | $\mu \sim \text{N}(a, b)$                              | $\text{N}(v(a/b + \sum x_i/\sigma^2),\, v)$                          | Normal                                             |
+| [Normal](normal.qmd) variance $\sigma^2$ (known mean $\mu$)                 | $1/\sigma^2 \sim \text{Gamma}(a, b)$                   | $\text{Gamma}(a + \frac{n}{2},\, b + \frac{1}{2}\sum (x_i - \mu)^2)$ | Scaled and shifted [Student's *t*](student-t.qmd)  |
+| [Multinomial](multinomial.qmd) probabilities $\boldsymbol{p}$               | $\boldsymbol{p} \sim \text{Dirichlet}(\boldsymbol{a})$ | $\text{Dirichlet}(\boldsymbol{a} + \sum \boldsymbol{x}_i)$           | [Dirichlet-Multinomial](dirichlet-multinomial.qmd) |
 
 For the mean of a Normal distribution, $1/v = 1/b + n/\sigma^2$.
 

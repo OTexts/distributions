@@ -15,14 +15,12 @@ The value after each argument is written with the symbols used in this book.
 For example, `scale` = $1/\beta$ means that the argument `scale` is the reciprocal of the rate $\beta$.
 
 ::: {.wide-table .sortable}
-
 ```{r}
 #| label: names
 #| echo: false
 
 software_table(distributions)
 ```
-
 :::
 
 ```{ojs}
@@ -37,6 +35,8 @@ sortableTables()
 The Parameterisations section of most chapters covers more software, and other parameters.
 
 - In base R, the first letter of a function can be changed to `d` for the density or probability mass function, `p` for the cdf, `q` for quantiles or `r` for random numbers.
-- In SciPy, the names are in `scipy.stats`. All the univariate distributions there also have a location, `loc`, and the continuous ones a `scale`, which are 0 and 1 unless given.
-- In Stan, the names are those used in a distribution statement, such as `y ~ normal(mu, sigma)`. The function for the log density has the suffix `_lpdf`, or `_lpmf` if the distribution is discrete.
+- In SciPy, the names are in `scipy.stats`.
+  All the univariate distributions there also have a location, `loc`, and the continuous ones a `scale`, which are 0 and 1 unless given.
+- In Stan, the names are those used in a distribution statement, such as `y ~ normal(mu, sigma)`.
+  The function for the log density has the suffix `_lpdf`, or `_lpmf` if the distribution is discrete.
 - In Wikipedia, the symbols are those in the English article, which might have changed since they were checked in December 2026.

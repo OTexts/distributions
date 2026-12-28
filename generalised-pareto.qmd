@@ -44,7 +44,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -117,20 +121,20 @@ generate(dist, 5)
 As for the Generalised Extreme Value distribution, some authors use $\kappa = -\xi$, including @HoskingWallis1987.
 Many use only two parameters, for the excess $X - \mu$.
 
-| Parameters | Survival function | Conversion |
-| :-- | :-- | :-- |
-| Scale $\sigma$, shape $\kappa$ | $(1 - \kappa x/\sigma)^{1/\kappa}$ | $\mu = 0$, $\xi = -\kappa$ |
-| Pareto type II: scale $s$, shape $\alpha$ | $(1 + x/s)^{-\alpha}$ | $\mu = 0$, $\xi = 1/\alpha$, $\sigma = s/\alpha$ |
+| Parameters                                | Survival function                  | Conversion                                       |
+| :--                                       | :--                                | :--                                              |
+| Scale $\sigma$, shape $\kappa$            | $(1 - \kappa x/\sigma)^{1/\kappa}$ | $\mu = 0$, $\xi = -\kappa$                       |
+| Pareto type II: scale $s$, shape $\alpha$ | $(1 + x/s)^{-\alpha}$              | $\mu = 0$, $\xi = 1/\alpha$, $\sigma = s/\alpha$ |
 
-| Software | Function | Uses |
-| :-- | :-- | :-- |
-| **distributional** | `dist_gpd(location, scale, shape)` | Shape $\xi$ |
-| **evd** | `dgpd(x, loc, scale, shape)` | Shape $\xi$ |
-| **extRemes** | `devd(x, scale =, shape =, threshold =, type = "GP")` | Shape $\xi$ |
-| **ismev** | `gpd.fit(xdat, threshold)` | Estimates $\sigma$ and $\xi$ |
-| SciPy | `genpareto(c, loc=, scale=)` | Shape $c = \xi$, the opposite sign to SciPy's `genextreme` |
-| MATLAB | `gppdf(x, k, sigma, theta)` | Shape $k = \xi$, and location $\theta$ |
-| Stan | `pareto_type_2(mu, lambda, alpha)` | Only for $\xi > 0$, with $\lambda = \sigma/\xi$ and $\alpha = 1/\xi$ |
+| Software           | Function                                              | Uses                                                                 |
+| :--                | :--                                                   | :--                                                                  |
+| **distributional** | `dist_gpd(location, scale, shape)`                    | Shape $\xi$                                                          |
+| **evd**            | `dgpd(x, loc, scale, shape)`                          | Shape $\xi$                                                          |
+| **extRemes**       | `devd(x, scale =, shape =, threshold =, type = "GP")` | Shape $\xi$                                                          |
+| **ismev**          | `gpd.fit(xdat, threshold)`                            | Estimates $\sigma$ and $\xi$                                         |
+| SciPy              | `genpareto(c, loc=, scale=)`                          | Shape $c = \xi$, the opposite sign to SciPy's `genextreme`           |
+| MATLAB             | `gppdf(x, k, sigma, theta)`                           | Shape $k = \xi$, and location $\theta$                               |
+| Stan               | `pareto_type_2(mu, lambda, alpha)`                    | Only for $\xi > 0$, with $\lambda = \sigma/\xi$ and $\alpha = 1/\xi$ |
 
 The `dgenpareto()` function in **actuar** is for a different distribution with the same name, a scaled [beta prime](beta-prime.qmd) distribution.
 
@@ -144,16 +148,16 @@ To see why, let $\text{GEV}(\mu, \sigma, \xi)$ be the approximate distribution o
 For large $x$, $\log F(x) \approx F(x) - 1$, so
 $$
   \begin{aligned}
-    1 - F(x) &\approx -\frac{1}{n}\log F(x)^n \\
-             &\approx \frac{1}{n}\left\{ 1 + \frac{\xi(x - \mu)}{\sigma} \right\}^{-1/\xi},
+    1 - F(x) & \approx -\frac{1}{n}\log F(x)^n                                               \\
+             & \approx \frac{1}{n}\left\{ 1 + \frac{\xi(x - \mu)}{\sigma} \right\}^{-1/\xi},
   \end{aligned}
 $$
 and therefore
 $$
   \begin{aligned}
-    & \text{P}(X > u + y \mid X > u) \\
-    & \quad = \frac{1 - F(u + y)}{1 - F(u)} \\
-    & \quad \approx \left( 1 + \frac{\xi y}{\sigma_u} \right)^{-1/\xi},
+     & \text{P}(X > u + y \mid X > u)                                    \\
+     & \quad = \frac{1 - F(u + y)}{1 - F(u)}                             \\
+     & \quad \approx \left( 1 + \frac{\xi y}{\sigma_u} \right)^{-1/\xi},
   \end{aligned}
 $$
 where $\sigma_u = \sigma + \xi(u - \mu)$.
@@ -279,8 +283,8 @@ The usual large-sample theory applies if $\xi > -\frac12$.
 Then [@Smith1987]
 $$
   \begin{aligned}
-    \text{Var}(\hat\sigma) &\approx \frac{2\sigma^2(1 + \xi)}{n}, \\
-    \text{Var}(\hat\xi) &\approx \frac{(1 + \xi)^2}{n}.
+    \text{Var}(\hat\sigma) & \approx \frac{2\sigma^2(1 + \xi)}{n}, \\
+    \text{Var}(\hat\xi)    & \approx \frac{(1 + \xi)^2}{n}.
   \end{aligned}
 $$
 If $\xi = 0$, the standard error of $\hat\xi$ is therefore 0.1 when $n = 100$, so many excesses are needed to determine the shape.
@@ -288,8 +292,8 @@ If $\xi = 0$, the standard error of $\hat\xi$ is therefore 0.1 when $n = 100$, s
 **Method of moments.** If $\xi < \frac12$, the estimates are
 $$
   \begin{aligned}
-    \tilde\xi &= \frac12\left( 1 - \frac{\bar{y}^2}{s^2} \right), \\
-    \tilde\sigma &= \frac{\bar{y}}{2}\left( 1 + \frac{\bar{y}^2}{s^2} \right).
+    \tilde\xi    & = \frac12\left( 1 - \frac{\bar{y}^2}{s^2} \right),           \\
+    \tilde\sigma & = \frac{\bar{y}}{2}\left( 1 + \frac{\bar{y}^2}{s^2} \right).
   \end{aligned}
 $$
 The usual large-sample theory applies to these estimates only if $\xi < \frac14$, when the fourth moment is finite.
@@ -399,7 +403,9 @@ So 20 mm is a reasonable threshold, leaving `{r} n_heavy` days, or `{r} sprintf(
 #| label: fig-gpd-mean-excess
 #| code-fold: true
 #| fig-asp: 0.55
-#| fig-cap: "Average excess of daily rainfall in Melbourne over each threshold, 1981–2010 (orange). The blue line is the mean excess of the Generalised Pareto distribution fitted to the values above 20 mm."
+#| fig-cap: >-
+#|   Average excess of daily rainfall in Melbourne over each threshold, 1981–2010 (orange).
+#|   The blue line is the mean excess of the Generalised Pareto distribution fitted to the values above 20 mm.
 #| fig-alt: >-
 #|   Scatterplot of the average excess against thresholds from 0 to 50 mm.
 #|   The points rise from about 4 mm to 12 mm as the threshold increases to 20 mm, and then stay between 11 and 14 mm until the threshold is 45 mm.
@@ -432,7 +438,9 @@ The tail is therefore close to Exponential, although a moderately heavy tail is 
 #| label: fig-gpd-tail
 #| code-fold: true
 #| fig-asp: 0.55
-#| fig-cap: "Proportion of days with more than 20 mm of rain in Melbourne, 1981–2010, that had more than each amount (orange), on a logarithmic scale. The blue curve is the fitted Generalised Pareto survival function, and the black line is an Exponential survival function with the same mean excess as the data."
+#| fig-cap: >-
+#|   Proportion of days with more than 20 mm of rain in Melbourne, 1981–2010, that had more than each amount (orange), on a logarithmic scale.
+#|   The blue curve is the fitted Generalised Pareto survival function, and the black line is an Exponential survival function with the same mean excess as the data.
 #| fig-alt: >-
 #|   Scatterplot with a logarithmic vertical axis.
 #|   The points fall steadily from 1 at 20 mm to 0.02 at about 70 mm, close to both the blue curve and the black straight line.

@@ -115,12 +115,12 @@ generate(dist, 10)
 Many books use the size of the population $N$ in place of the number of failures, which is then $N - m$.
 Software differs in this choice, and in the order and names of the arguments: `n` is the number of failures in R, but the number of successes in SciPy.
 
-| Software           | Function                             | Successes | Failures or population | Sample |
-| :--                | :--                                  | :--       | :--                    | :--    |
-| **distributional** | `dist_hypergeometric(m, n, k)`       | `m`       | Failures `n`           | `k`    |
-| Base R             | `dhyper(x, m, n, k)`                 | `m`       | Failures `n`           | `k`    |
-| Stan               | `hypergeometric(N, a, b)`            | `a`       | Failures `b`           | `N`    |
-| SciPy              | `hypergeom(M, n, N)`                 | `n`       | Population `M`         | `N`    |
+| Software           | Function                                                                      | Successes      | Failures or population  | Sample          |
+| :--                | :--                                                                           | :--            | :--                     | :--             |
+| **distributional** | `dist_hypergeometric(m, n, k)`                                                | `m`            | Failures `n`            | `k`             |
+| Base R             | `dhyper(x, m, n, k)`                                                          | `m`            | Failures `n`            | `k`             |
+| Stan               | `hypergeometric(N, a, b)`                                                     | `a`            | Failures `b`            | `N`             |
+| SciPy              | `hypergeom(M, n, N)`                                                          | `n`            | Population `M`          | `N`             |
 | Excel              | `HYPGEOM.DIST(sample_s, number_sample, population_s, number_pop, cumulative)` | `population_s` | Population `number_pop` | `number_sample` |
 
 ## Where it comes from
@@ -186,10 +186,10 @@ $$
 and $c = -p(1 - p)/(N - 1)$.
 For a sample of size $k$,
 $$
-\begin{aligned}
-  \text{Var}(X) &= kp(1 - p) + k(k - 1)c \\
-                &= kp(1 - p)\,\frac{N - k}{N - 1}.
-\end{aligned}
+  \begin{aligned}
+    \text{Var}(X) & = kp(1 - p) + k(k - 1)c           \\
+                  & = kp(1 - p)\,\frac{N - k}{N - 1}.
+  \end{aligned}
 $$
 :::
 
@@ -214,10 +214,10 @@ $$
 for $y = 0, 1, \dots, n$.
 The mean and variance are
 $$
-\begin{aligned}
-  \text{E}(Y) &= \frac{rn}{m + 1}, \\
-  \text{Var}(Y) &= \frac{rn(N + 1)(m - r + 1)}{(m + 1)^2(m + 2)}.
-\end{aligned}
+  \begin{aligned}
+    \text{E}(Y)   & = \frac{rn}{m + 1},                              \\
+    \text{Var}(Y) & = \frac{rn(N + 1)(m - r + 1)}{(m + 1)^2(m + 2)}.
+  \end{aligned}
 $$
 The distribution is a [Beta-Binomial distribution](beta-binomial.qmd) with size $n$ and shapes $r$ and $m - r + 1$.
 Sampling with replacement would give the [Negative Binomial distribution](negative-binomial.qmd).
@@ -321,11 +321,11 @@ is always finite, and is unbiased if $m + k \ge N$.
 
 Suppose each of $N$ items is classified in two ways, giving a $2 \times 2$ table.
 
-|              | Sampled | Not sampled         | Total |
-| :--          | :--:    | :--:                | :--:  |
-| **Success**  | $x$     | $m - x$             | $m$   |
-| **Failure**  | $k - x$ | $n - k + x$         | $n$   |
-| **Total**    | $k$     | $N - k$             | $N$   |
+|             | Sampled | Not sampled | Total |
+| :---------- | :-----: | :---------: | :---: |
+| **Success** |   $x$   |   $m - x$   |  $m$  |
+| **Failure** | $k - x$ | $n - k + x$ |  $n$  |
+| **Total**   |   $k$   |   $N - k$   |  $N$  |
 
 If the two classifications are unrelated, $x$ has a Hypergeometric distribution, given the totals.
 **Fisher's exact test** compares $x$ with this distribution, so no large-sample approximation is needed.
@@ -374,7 +374,11 @@ admissions |> select(-men, -dist)
 z <- with(admissions, (women_admitted - expected) / sd)
 all_women <- sum(admissions$women_admitted) / sum(admissions$women)
 all_men <- with(admissions, sum(admitted - women_admitted) / sum(men))
-test_a <- fisher.test(UCBAdmissions[c("Admitted", "Rejected"), c("Female", "Male"), "A"])
+test_a <- fisher.test(UCBAdmissions[
+  c("Admitted", "Rejected"),
+  c("Female", "Male"),
+  "A"
+])
 rates <- with(admissions, admitted / (women + men))
 share <- with(admissions, women / (women + men))
 stopifnot(
@@ -409,7 +413,10 @@ library(tidyr)
 
 admissions |>
   reframe(
-    x = seq(quantile(dist, 0.0001), max(quantile(dist, 0.9999), women_admitted)),
+    x = seq(
+      quantile(dist, 0.0001),
+      max(quantile(dist, 0.9999), women_admitted)
+    ),
     probability = density(dist, x)[[1]],
     .by = Dept
   ) |>

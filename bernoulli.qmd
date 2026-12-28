@@ -113,15 +113,15 @@ generate(dist, 10)
 
 If $0 < p < 1$, the probability can be replaced by the odds, which can take any positive value, or the log odds, which can take any real value.
 
-| Parameter                       | Conversion to probability $p$    | Mean                 | Variance                 |
-| :--                             | :--                              | :--                  | :--                      |
-| Odds $\omega = p/(1 - p)$       | $p = \omega/(1 + \omega)$        | $\omega/(1 + \omega)$ | $\omega/(1 + \omega)^2$ |
-| Log odds $\eta = \log\omega$    | $p = 1/(1 + e^{-\eta})$          | $1/(1 + e^{-\eta})$  | $e^\eta/(1 + e^\eta)^2$  |
+| Parameter                    | Conversion to probability $p$ | Mean                  | Variance                |
+| :--                          | :--                           | :--                   | :--                     |
+| Odds $\omega = p/(1 - p)$    | $p = \omega/(1 + \omega)$     | $\omega/(1 + \omega)$ | $\omega/(1 + \omega)^2$ |
+| Log odds $\eta = \log\omega$ | $p = 1/(1 + e^{-\eta})$       | $1/(1 + e^{-\eta})$   | $e^\eta/(1 + e^\eta)^2$ |
 
 The log odds, or logit, is used in logistic regression, where $\eta$ is a linear function of the predictors.
 
 | Software           | Function                          | Uses        |
-| :--                | :--                               | :--         |
+| :----------------- | :-------------------------------- | :---------- |
 | **distributional** | `dist_bernoulli(prob)`            | Probability |
 | Base R             | `dbinom(x, size = 1, prob)`       | Probability |
 | Stan               | `bernoulli(theta)`                | Probability |

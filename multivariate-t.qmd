@@ -72,7 +72,9 @@ import {tContours} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-mvt-density
 //| echo: false
-//| fig-cap: "Contours of the bivariate *t* density (blue) and the bivariate Normal density (black), each enclosing 50%, 90% and 99% of the probability. For small $\\nu$, the outer contours are partly or completely beyond the axes."
+//| fig-cap: >-
+//|   Contours of the bivariate *t* density (blue) and the bivariate Normal density (black), each enclosing 50%, 90% and 99% of the probability.
+//|   For small $\nu$, the outer contours are partly or completely beyond the axes.
 
 tContours({Plot, Inputs})
 ```
@@ -84,9 +86,9 @@ tContours({Plot, Inputs})
   For two variables, the matrix is
   $$
     \boldsymbol{\Sigma} = \begin{pmatrix}
-      \sigma_1^2              & \rho\,\sigma_1\sigma_2 \\
-      \rho\,\sigma_1\sigma_2  & \sigma_2^2
-    \end{pmatrix},
+                            \sigma_1^2             & \rho\,\sigma_1\sigma_2 \\
+                            \rho\,\sigma_1\sigma_2 & \sigma_2^2
+                          \end{pmatrix},
   $$
   where $\sigma_1$ and $\sigma_2$ are the scales of the marginal distributions, not the standard deviations.
   If $\nu > 2$, then $\rho$ is the correlation.
@@ -164,20 +166,20 @@ cdf(moved, cbind(2, 4), type = "shifted")
 
 ## Parameterisations
 
-| Parameters                                             | Conversion to scale matrix $\boldsymbol{\Sigma}$ |
-| :--                                                    | :--                                              |
-| Covariance matrix $\boldsymbol{C}$ (for $\nu > 2$)     | $\boldsymbol{C}(\nu - 2)/\nu$                    |
+| Parameters                                                        | Conversion to scale matrix $\boldsymbol{\Sigma}$                                                        |
+| :--                                                               | :--                                                                                                     |
+| Covariance matrix $\boldsymbol{C}$ (for $\nu > 2$)                | $\boldsymbol{C}(\nu - 2)/\nu$                                                                           |
 | Scales $\boldsymbol{\sigma}$, correlation matrix $\boldsymbol{R}$ | $\boldsymbol{D}\boldsymbol{R}\boldsymbol{D}$, where $\boldsymbol{D} = \text{diag}(\boldsymbol{\sigma})$ |
-| Inverse scale matrix $\boldsymbol{\Omega}$             | $\boldsymbol{\Omega}^{-1}$                       |
-| Cholesky factor $\boldsymbol{L}$, which is lower triangular | $\boldsymbol{L}\boldsymbol{L}^\top$         |
+| Inverse scale matrix $\boldsymbol{\Omega}$                        | $\boldsymbol{\Omega}^{-1}$                                                                              |
+| Cholesky factor $\boldsymbol{L}$, which is lower triangular       | $\boldsymbol{L}\boldsymbol{L}^\top$                                                                     |
 
-| Software           | Function                                | Uses            |
-| :--                | :--                                     | :--             |
-| **distributional** | `dist_multivariate_t(df, mu, sigma)`    | Scale matrix    |
-| **mvtnorm**        | `dmvt(x, delta, sigma, df)`             | Scale matrix    |
-| Stan               | `multi_student_t(nu, mu, Sigma)`        | Scale matrix    |
-| Stan               | `multi_student_t_cholesky(nu, mu, L)`   | Cholesky factor |
-| SciPy              | `multivariate_t(loc, shape, df)`        | Scale matrix    |
+| Software           | Function                              | Uses            |
+| :--                | :--                                   | :--             |
+| **distributional** | `dist_multivariate_t(df, mu, sigma)`  | Scale matrix    |
+| **mvtnorm**        | `dmvt(x, delta, sigma, df)`           | Scale matrix    |
+| Stan               | `multi_student_t(nu, mu, Sigma)`      | Scale matrix    |
+| Stan               | `multi_student_t_cholesky(nu, mu, L)` | Cholesky factor |
+| SciPy              | `multivariate_t(loc, shape, df)`      | Scale matrix    |
 
 : {tbl-colwidths="[20,55,25]"}
 
@@ -188,7 +190,8 @@ By default, `dmvt()` returns the logarithm of the density.
 
 If $\boldsymbol{Z} \sim \text{N}_k(\boldsymbol{0}, \boldsymbol{\Sigma})$, and $V$ is independent of $\boldsymbol{Z}$ with a [Chi-squared distribution](chi-squared.qmd) on $\nu$ degrees of freedom, then
 $$
-  \boldsymbol{X} = \boldsymbol{\mu} + \frac{\boldsymbol{Z}}{\sqrt{V/\nu}} \sim t_{k,\nu}(\boldsymbol{\mu}, \boldsymbol{\Sigma}).
+  \boldsymbol{X} = \boldsymbol{\mu} + \frac{\boldsymbol{Z}}{\sqrt{V/\nu}}
+                 \sim t_{k,\nu}(\boldsymbol{\mu}, \boldsymbol{\Sigma}).
 $$
 All the variables are divided by the *same* $\sqrt{V/\nu}$.
 When $V$ is small, they all tend to be far from $\boldsymbol{\mu}$ together.
@@ -209,12 +212,12 @@ The marginal distribution of $\boldsymbol{X}_1$ is $t_{k_1,\nu}(\boldsymbol{\mu}
 
 [The conditional distribution]{#conditionals} of $\boldsymbol{X}_1$ given $\boldsymbol{X}_2 = \boldsymbol{x}_2$ is also Multivariate *t* [@Ding2016], with $\nu + k_2$ degrees of freedom, location
 $$
-  \boldsymbol{\mu}_1 + \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}(\boldsymbol{x}_2 - \boldsymbol{\mu}_2),
+  \boldsymbol{\mu}_1
+  + \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}(\boldsymbol{x}_2 - \boldsymbol{\mu}_2),
 $$
 and scale matrix
 $$
-  \frac{\nu + d_2^2}{\nu + k_2}
-  (\boldsymbol{\Sigma}_{11} - \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}\boldsymbol{\Sigma}_{21}),
+  \frac{\nu + d_2^2}{\nu + k_2} (\boldsymbol{\Sigma}_{11} - \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}\boldsymbol{\Sigma}_{21}),
 $$
 where $d_2^2 = (\boldsymbol{x}_2 - \boldsymbol{\mu}_2)^\top\boldsymbol{\Sigma}_{22}^{-1}(\boldsymbol{x}_2 - \boldsymbol{\mu}_2)$.
 The location is the same as the conditional mean for the Multivariate Normal, but here the spread depends on $\boldsymbol{x}_2$.
@@ -232,7 +235,10 @@ When the variables are independent, two extreme values rarely occur together, so
 #| code-fold: true
 #| message: false
 #| fig-asp: 0.55
-#| fig-cap: "Samples of 3000 points from two joint distributions. In both, the variables are uncorrelated and have a $t_3$ distribution. The axes leave out a few extreme points."
+#| fig-cap: >-
+#|   Samples of 3000 points from two joint distributions.
+#|   In both, the variables are uncorrelated and have a $t_3$ distribution.
+#|   The axes leave out a few extreme points.
 #| fig-alt: >-
 #|   Two scatterplots.
 #|   For the bivariate t distribution, the points form a round cloud, with scattered points in every direction.
@@ -274,7 +280,9 @@ This **coefficient of tail dependence** is positive even if $\rho \le 0$.
 #| code-fold: true
 #| message: false
 #| fig-asp: 0.55
-#| fig-cap: "Probability that one variable is above its $p$ quantile, given that the other is above its own, for bivariate *t* and Normal distributions with $\\rho = 0.5$. The thin horizontal lines show the limits as $p \\to 1$ for the *t* distributions."
+#| fig-cap: >-
+#|   Probability that one variable is above its $p$ quantile, given that the other is above its own, for bivariate *t* and Normal distributions with $\rho = 0.5$.
+#|   The thin horizontal lines show the limits as $p \to 1$ for the *t* distributions.
 #| fig-alt: >-
 #|   Line graph of the conditional probability against p, from 0.5 to 0.99999, with a logarithmic scale for 1 - p.
 #|   All curves start at two thirds.
@@ -286,7 +294,10 @@ library(ggplot2)
 rho <- 0.5
 sigma <- list(rbind(c(1, rho), c(rho, 1)))
 df <- c(2, 5, 10)
-curves <- expand.grid(above = 10^seq(log10(0.5), -5, length.out = 60), df = df) |>
+curves <- expand.grid(
+  above = 10^seq(log10(0.5), -5, length.out = 60),
+  df = df
+) |>
   rowwise() |>
   mutate(
     # By symmetry, use the lower tail
@@ -304,7 +315,11 @@ normal <- tibble(above = unique(curves$above), q = qnorm(above)) |>
     joint = cdf(dist_multivariate_normal(list(c(0, 0)), sigma), cbind(q, q))
   )
 ggplot(curves, aes(above, joint / above)) +
-  geom_hline(aes(yintercept = limit, colour = factor(df)), limits, linewidth = 0.3) +
+  geom_hline(
+    aes(yintercept = limit, colour = factor(df)),
+    limits,
+    linewidth = 0.3
+  ) +
   geom_line(data = normal, linewidth = 1) +
   geom_line(aes(colour = factor(df)), linewidth = 1) +
   annotate("text", x = 2e-5, y = 0.045, label = "Normal", hjust = 1) +
@@ -331,7 +346,7 @@ The sum of two *independent* Multivariate *t* vectors does not have a Multivaria
 When $\nu = 1$, every marginal distribution is [Cauchy](cauchy.qmd), and the density is
 $$
   \begin{aligned}
-    f(\boldsymbol{x}) & = \frac{\Gamma(\frac{k+1}{2})}{\pi^{(k+1)/2}\lvert\boldsymbol{\Sigma}\rvert^{1/2}} \\
+    f(\boldsymbol{x}) & = \frac{\Gamma(\frac{k + 1}{2})}{\pi^{(k+1)/2}\lvert\boldsymbol{\Sigma}\rvert^{1/2}} \\
                       & \qquad \times \left\{ 1 + d^2(\boldsymbol{x}) \right\}^{-(k+1)/2}.
   \end{aligned}
 $$
@@ -357,7 +372,7 @@ General methods are described in [Estimation](estimation.qmd).
 For known $\nu$, the maximum likelihood estimates satisfy
 $$
   \begin{aligned}
-    \hat{\boldsymbol{\mu}}    & = \frac{\sum_{i=1}^n w_i\boldsymbol{x}_i}{\sum_{i=1}^n w_i}, \\
+    \hat{\boldsymbol{\mu}}    & = \frac{\sum_{i=1}^n w_i\boldsymbol{x}_i}{\sum_{i=1}^n w_i},                                                              \\
     \hat{\boldsymbol{\Sigma}} & = \frac{1}{n}\sum_{i=1}^n w_i(\boldsymbol{x}_i - \hat{\boldsymbol{\mu}})(\boldsymbol{x}_i - \hat{\boldsymbol{\mu}})^\top,
   \end{aligned}
 $$
@@ -416,7 +431,10 @@ cov(returns)
 
 n <- nrow(returns)
 fitted <- parameters(returns_fit)
-normal_fit <- dist_multivariate_normal(list(colMeans(returns)), list(cov(returns)))
+normal_fit <- dist_multivariate_normal(
+  list(colMeans(returns)),
+  list(cov(returns))
+)
 # Expected number of days when both variables are below a limit, for a t distribution
 # with any degrees of freedom, by integrating the conditional distribution
 both_below <- function(dist, limit) {
@@ -441,12 +459,17 @@ summarise_pair <- function(x) {
     t_rises = nrow(x) * both_below(reflected, -2.5)
   )
 }
-all_pairs <- sapply(combn(4, 2, simplify = FALSE), \(i) summarise_pair(log_returns[, i]))
+all_pairs <- sapply(combn(4, 2, simplify = FALSE), \(i) {
+  summarise_pair(log_returns[, i])
+})
 pair <- summarise_pair(returns)
 beyond <- c(
-  normal = sum(mahalanobis(returns, colMeans(returns), cov(returns)) > qchisq(0.99, 2)),
+  normal = sum(
+    mahalanobis(returns, colMeans(returns), cov(returns)) > qchisq(0.99, 2)
+  ),
   t = sum(
-    mahalanobis(returns, fitted$mu[[1]], fitted$sigma[[1]]) > 2 * qf(0.99, 2, fitted$df)
+    mahalanobis(returns, fitted$mu[[1]], fitted$sigma[[1]]) >
+      2 * qf(0.99, 2, fitted$df)
   )
 )
 stopifnot(
@@ -483,7 +506,10 @@ library(ggplot2)
 
 normal <- dist_multivariate_normal(list(colMeans(returns)), list(cov(returns)))
 df <- parameters(returns_fit)$df
-grid <- expand.grid(DAX = seq(-10, 7.5, by = 0.05), CAC = seq(-8, 7.5, by = 0.05))
+grid <- expand.grid(
+  DAX = seq(-10, 7.5, by = 0.05),
+  CAC = seq(-8, 7.5, by = 0.05)
+)
 grid$normal <- density(normal, as.matrix(grid[1:2]))[[1]]
 grid$t <- density(returns_fit, as.matrix(grid[1:2]))[[1]]
 outside <- c(0.5, 0.01)

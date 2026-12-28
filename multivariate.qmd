@@ -97,7 +97,9 @@ import {conditionalSlice} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-conditional
 //| echo: false
-//| fig-cap: "Joint density of two Normal variables, with contours enclosing 50%, 90% and 99% of the probability (top). The conditional density of $Y$ along the orange line is compared with the marginal density of $Y$ (bottom)."
+//| fig-cap: >-
+//|   Joint density of two Normal variables, with contours enclosing 50%, 90% and 99% of the probability (top).
+//|   The conditional density of $Y$ along the orange line is compared with the marginal density of $Y$ (bottom).
 
 conditionalSlice({Plot, Inputs})
 ```
@@ -113,7 +115,7 @@ which is the basis of [Bayesian inference](estimation.qmd#bayesian).
 The **laws of total expectation and total variance** give the mean and variance of $Y$ from the conditional distributions:
 $$
   \begin{aligned}
-    \text{E}[Y]   & = \text{E}\{\text{E}[Y \mid X]\},                                  \\
+    \text{E}[Y]   & = \text{E}\{\text{E}[Y \mid X]\},                                      \\
     \text{Var}(Y) & = \text{E}\{\text{Var}(Y \mid X)\} + \text{Var}\{\text{E}[Y \mid X]\}.
   \end{aligned}
 $$
@@ -125,7 +127,8 @@ Variables are **independent** if knowing the values of some gives no information
 Equivalently, the joint cdf is the product of the marginal cdfs.
 The same is true of the density or mass function:
 $$
-  f(x_1,\dots,x_k) = f_1(x_1) \times \cdots \times f_k(x_k) \quad\text{for all } \boldsymbol{x}.
+  f(x_1,\dots,x_k) = f_1(x_1) \times \cdots
+                     \times f_k(x_k) \quad\text{for all } \boldsymbol{x}.
 $$
 Every conditional distribution is then equal to the corresponding marginal distribution.
 If $X$ and $Y$ are independent, $\text{E}[g(X)h(Y)] = \text{E}[g(X)]\,\text{E}[h(Y)]$ for any functions $g$ and $h$ where these means are finite.
@@ -149,7 +152,8 @@ $$
 $$
 The **covariance matrix** of $\boldsymbol{X}$ is
 $$
-  \text{Var}(\boldsymbol{X}) = \text{E}[(\boldsymbol{X} - \boldsymbol{\mu})(\boldsymbol{X} - \boldsymbol{\mu})^\top],
+  \text{Var}(\boldsymbol{X})
+  = \text{E}[(\boldsymbol{X} - \boldsymbol{\mu})(\boldsymbol{X} - \boldsymbol{\mu})^\top],
 $$
 which has $\text{Cov}(X_i, X_j)$ in row $i$ and column $j$, and the variances on the diagonal.
 It is symmetric, and no linear combination of the variables can have a negative variance, so the matrix is positive semi-definite.
@@ -160,7 +164,7 @@ $$
 $$
 The **correlation matrix** has $\text{Cor}(X_i, X_j)$ in row $i$ and column $j$, and ones on the diagonal.
 Correlations are between $-1$ and 1, and do not depend on the units of measurement.
-A correlation of $\pm 1$ means that all the values are on a straight line.
+A correlation of $\pm1$ means that all the values are on a straight line.
 
 Correlation measures only *linear* association.
 Independent variables with finite variances have zero correlation, but zero correlation does not imply independence, as shown in @fig-uncorrelated.
@@ -207,9 +211,11 @@ ggplot(samples, aes(x, y)) +
 
 If $\boldsymbol{A}$ is a matrix of constants and $\boldsymbol{b}$ is a vector of constants, then
 $$
-  \text{E}[\boldsymbol{A}\boldsymbol{X} + \boldsymbol{b}] = \boldsymbol{A}\boldsymbol{\mu} + \boldsymbol{b}
-  \qquad\text{and}\qquad
-  \text{Var}(\boldsymbol{A}\boldsymbol{X} + \boldsymbol{b}) = \boldsymbol{A}\,\text{Var}(\boldsymbol{X})\,\boldsymbol{A}^\top.
+  \text{E}[\boldsymbol{A}\boldsymbol{X} + \boldsymbol{b}]
+  = \boldsymbol{A}\boldsymbol{\mu} + \boldsymbol{b} \qquad\text{and}
+  \qquad
+  \text{Var}(\boldsymbol{A}\boldsymbol{X} + \boldsymbol{b})
+  = \boldsymbol{A}\,\text{Var}(\boldsymbol{X})\,\boldsymbol{A}^\top.
 $$
 For two variables, this gives $\text{Var}(X + Y) = \text{Var}(X) + \text{Var}(Y) + 2\,\text{Cov}(X, Y)$.
 So the variance of $X + Y$ is the sum of the variances if and only if $X$ and $Y$ are uncorrelated.
@@ -233,8 +239,8 @@ If $\boldsymbol{Y} = \boldsymbol{A}\boldsymbol{X} + \boldsymbol{b}$ and $\boldsy
 
 The moment generating function and characteristic function have a vector argument:
 $$
-  M(\boldsymbol{t}) = \text{E}[e^{\boldsymbol{t}^\top\boldsymbol{X}}]
-  \qquad\text{and}\qquad
+  M(\boldsymbol{t}) = \text{E}[e^{\boldsymbol{t}^\top\boldsymbol{X}}] \qquad\text{and}
+  \qquad
   \varphi(\boldsymbol{t}) = \text{E}[e^{i\boldsymbol{t}^\top\boldsymbol{X}}].
 $$
 Setting some elements of $\boldsymbol{t}$ to zero gives the function for the marginal distribution of the other variables.

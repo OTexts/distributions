@@ -42,7 +42,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -106,19 +110,19 @@ generate(dist, 5)
 
 The distribution is described by either its rate, often written as $\lambda$, or its mean.
 
-| Parameter                            | Conversion to rate $\beta$   | Mean              | Variance              |
-| :--                                  | :--                          | :--               | :--                   |
-| Mean or scale $\theta$               | $\beta = 1/\theta$           | $\theta$          | $\theta^2$            |
-| Half-life (the median) $m$           | $\beta = (\log 2)/m$         | $m/\log 2$        | $(m/\log 2)^2$        |
+| Parameter                  | Conversion to rate $\beta$ | Mean       | Variance       |
+| :--                        | :--                        | :--        | :--            |
+| Mean or scale $\theta$     | $\beta = 1/\theta$         | $\theta$   | $\theta^2$     |
+| Half-life (the median) $m$ | $\beta = (\log 2)/m$       | $m/\log 2$ | $(m/\log 2)^2$ |
 
-| Software           | Function                          | Uses             |
-| :--                | :--                               | :--              |
-| **distributional** | `dist_exponential(rate)`          | Rate             |
-| Base R             | `dexp(x, rate)`                   | Rate             |
-| Stan               | `exponential(beta)`               | Rate             |
-| SciPy              | `expon(scale=)`                   | Scale            |
-| NumPy              | `random.exponential(scale)`       | Scale            |
-| Excel              | `EXPON.DIST(x, lambda, cumulative)` | Rate           |
+| Software           | Function                            | Uses       |
+| :--                | :--                                 | :--        |
+| **distributional** | `dist_exponential(rate)`            | Rate       |
+| Base R             | `dexp(x, rate)`                     | Rate       |
+| Stan               | `exponential(beta)`                 | Rate       |
+| SciPy              | `expon(scale=)`                     | Scale      |
+| NumPy              | `random.exponential(scale)`         | Scale      |
+| Excel              | `EXPON.DIST(x, lambda, cumulative)` | Rate       |
 
 ## Where it comes from
 
@@ -128,8 +132,8 @@ Suppose events occur independently, one at a time, at a constant average rate of
 The number of events in the next $x$ units of time has a [Poisson distribution](poisson.qmd#poisson-process) with mean $\beta x$, so the probability of waiting longer than $x$ for the first event is
 $$
   \begin{aligned}
-    \text{P}(X > x) &= \text{P}(\text{no events by time } x) \\
-                    &= e^{-\beta x}.
+    \text{P}(X > x) & = \text{P}(\text{no events by time } x) \\
+                    & = e^{-\beta x}.
   \end{aligned}
 $$
 This is the survival function of an $\text{Exponential}(\beta)$ distribution.
@@ -178,7 +182,9 @@ ggplot() +
 ```{ojs}
 //| label: fig-exponential-memory
 //| echo: false
-//| fig-cap: "Density of an Exponential lifetime with rate 1 (black), and the density of the lifetimes longer than $s$ (blue). The shaded area is the proportion of lifetimes longer than $s$."
+//| fig-cap: >-
+//|   Density of an Exponential lifetime with rate 1 (black), and the density of the lifetimes longer than $s$ (blue).
+//|   The shaded area is the proportion of lifetimes longer than $s$.
 
 remainingLife({Plot, Inputs})
 ```
@@ -213,12 +219,14 @@ $$
   X_{(i)} - X_{(i-1)} \sim \text{Exponential}\{(n - i + 1)\beta\}, \qquad i = 1,\dots,n
 $$
 [@Renyi1953].
-The mean of the largest value is therefore $\frac{1}{\beta}\left(1 + \frac12 + \dots + \frac1n\right)$, which is approximately $(\log n + 0.577)/\beta$ for large $n$.
+The mean of the largest value is therefore $\frac{1}{\beta}\left( 1 + \frac12 + \dots + \frac1n \right)$, which is approximately $(\log n + 0.577)/\beta$ for large $n$.
 
 **Sums.** The sum of $n$ independent $\text{Exponential}(\beta)$ variables has a $\text{Gamma}(n, \beta)$ distribution.
 If $Y \sim \text{Exponential}(\beta_2)$ is independent of $X$ and $\beta_2 \ne \beta$, then $X + Y$ has density
 $$
-  \frac{\beta\beta_2}{\beta_2 - \beta}\left( e^{-\beta x} - e^{-\beta_2x} \right), \qquad x > 0.
+  \frac{\beta\beta_2}{\beta_2 - \beta}\left( e^{-\beta x} - e^{-\beta_2x} \right),
+  \qquad
+  x > 0.
 $$
 Sums with unequal rates have a hypoexponential distribution, which is a type of [phase-type distribution](phase-type.qmd).
 
@@ -356,7 +364,7 @@ For these `{r} length(later)` values, the ratio of the standard deviation to the
   @Pearson1895 referred to the "negative exponential curve", a name that is still sometimes used.
 - **Rate or mean.** Check whether software and books use the rate or the mean.
   `dist_exponential(20)` has a mean of 0.05, not 20.
-- **Shifted Exponential.** If the smallest possible value is $\mu$ instead of 0, then $\mu + X$ has density $\beta e^{-\beta(x - \mu)}$ for $x \ge \mu$.
+- **Shifted Exponential.** If the smallest possible value is $\mu$ instead of 0, then $\mu + X$ has density $\beta e^{-\beta(x-\mu)}$ for $x \ge \mu$.
   The maximum likelihood estimates are $\hat\mu = \min_i x_i$ and $\hat\beta = 1/(\bar{x} - \hat\mu)$.
   The support depends on $\mu$, so the [standard theory](estimation.qmd#support-parameter) does not apply: $\hat\mu - \mu \sim \text{Exponential}(n\beta)$.
 - **Mixtures.** When the rate varies between items, the lifetime of a randomly chosen item has a [mixture distribution](mixtures.qmd).

@@ -43,7 +43,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -59,7 +63,9 @@ import {explorer, tStatistics} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-student-t-density
 //| echo: false
-//| fig-cap: "Density of Student's *t* distribution. The median and mode are equal, and so is the mean if $\\nu > 1$."
+//| fig-cap: >-
+//|   Density of Student's *t* distribution.
+//|   The median and mode are equal, and so is the mean if $\nu > 1$.
 
 explorer({Plot, Inputs}, spec)
 ```
@@ -74,12 +80,12 @@ explorer({Plot, Inputs}, spec)
 The table shows how the tails of $t_\nu$ depend on the degrees of freedom.
 The last three rows give quantiles that are often used for confidence intervals.
 
-| $\nu$                         |      1 |     2 |     3 |     5 |     10 |     30 | $\infty$ (Normal) |
-| :--                           |    --: |   --: |   --: |   --: |    --: |    --: |               --: |
-| $\text{P}(\lvert T\rvert > 3)$ | 0.205 | 0.095 | 0.058 | 0.030 |  0.013 |  0.005 |             0.003 |
-| $Q(0.95)$                     |  6.314 | 2.920 | 2.353 | 2.015 |  1.812 |  1.697 |             1.645 |
-| $Q(0.975)$                    | 12.706 | 4.303 | 3.182 | 2.571 |  2.228 |  2.042 |             1.960 |
-| $Q(0.995)$                    | 63.657 | 9.925 | 5.841 | 4.032 |  3.169 |  2.750 |             2.576 |
+| $\nu$                          | 1      | 2     | 3     | 5     | 10    | 30    | $\infty$ (Normal) |
+| :--                            | --:    | --:   | --:   | --:   | --:   | --:   | --:               |
+| $\text{P}(\lvert T\rvert > 3)$ |  0.205 | 0.095 | 0.058 | 0.030 | 0.013 | 0.005 |             0.003 |
+| $Q(0.95)$                      |  6.314 | 2.920 | 2.353 | 2.015 | 1.812 | 1.697 |             1.645 |
+| $Q(0.975)$                     | 12.706 | 4.303 | 3.182 | 2.571 | 2.228 | 2.042 |             1.960 |
+| $Q(0.995)$                     | 63.657 | 9.925 | 5.841 | 4.032 | 3.169 | 2.750 |             2.576 |
 
 : {tbl-colwidths="[20,11,11,11,11,11,11,14]"}
 
@@ -135,23 +141,23 @@ generate(dist, 5)
 
 The degrees of freedom are always one of the parameters, but the scale can be replaced by the standard deviation or a precision.
 
-| Parameters                                              | Conversion to scale $\sigma$             | Mean  | Variance                 |
-| :--                                                     | :--                                      | :--   | :--                      |
-| Location $\mu$, squared scale $\theta$                  | $\sigma = \sqrt{\theta}$                 | $\mu$ | $\theta\nu/(\nu - 2)$    |
-| Location $\mu$, precision $\tau$                        | $\sigma = 1/\sqrt{\tau}$                 | $\mu$ | $\nu/\{\tau(\nu - 2)\}$  |
-| Mean $\mu$, standard deviation $\omega$ (for $\nu > 2$) | $\sigma = \omega\sqrt{(\nu - 2)/\nu}$    | $\mu$ | $\omega^2$               |
+| Parameters                                              | Conversion to scale $\sigma$          | Mean  | Variance                |
+| :--                                                     | :--                                   | :--   | :--                     |
+| Location $\mu$, squared scale $\theta$                  | $\sigma = \sqrt{\theta}$              | $\mu$ | $\theta\nu/(\nu - 2)$   |
+| Location $\mu$, precision $\tau$                        | $\sigma = 1/\sqrt{\tau}$              | $\mu$ | $\nu/\{\tau(\nu - 2)\}$ |
+| Mean $\mu$, standard deviation $\omega$ (for $\nu > 2$) | $\sigma = \omega\sqrt{(\nu - 2)/\nu}$ | $\mu$ | $\omega^2$              |
 
 The means in the table exist if $\nu > 1$, and the variances are finite if $\nu > 2$.
 The version with standard deviation $\omega = 1$ is common in models of financial volatility [e.g., @Bollerslev1987].
 
-| Software           | Function                              | Other parameters        |
-| :--                | :--                                   | :--                     |
-| **distributional** | `dist_student_t(df, mu, sigma, ncp)`  | Location, scale and [noncentrality](#noncentral) |
-| Base R             | `dt(x, df, ncp)`                      | Noncentrality           |
-| Stan               | `student_t(nu, mu, sigma)`            | Location and scale      |
-| JAGS               | `dt(mu, tau, k)`                      | Location and precision  |
-| SciPy              | `t(df, loc, scale)`                   | Location and scale      |
-| Excel              | `T.DIST(x, deg_freedom, cumulative)`  | None                    |
+| Software           | Function                             | Other parameters                                 |
+| :--                | :--                                  | :--                                              |
+| **distributional** | `dist_student_t(df, mu, sigma, ncp)` | Location, scale and [noncentrality](#noncentral) |
+| Base R             | `dt(x, df, ncp)`                     | Noncentrality                                    |
+| Stan               | `student_t(nu, mu, sigma)`           | Location and scale                               |
+| JAGS               | `dt(mu, tau, k)`                     | Location and precision                           |
+| SciPy              | `t(df, loc, scale)`                  | Location and scale                               |
+| Excel              | `T.DIST(x, deg_freedom, cumulative)` | None                                             |
 
 In Excel, the degrees of freedom should be an integer.
 
@@ -173,7 +179,7 @@ Its heavy tails come from samples in which $S$ is much smaller than $\sigma$.
 
 @fig-student-t-statistics simulates samples and collects their *t* statistics.
 The top panel shows the observations in the latest sample, with their mean marked.
-The axis of the histogram stops at $\pm 8$, so the most extreme statistics are not shown, especially when $n$ is small.
+The axis of the histogram stops at $\pm8$, so the most extreme statistics are not shown, especially when $n$ is small.
 @Student1908 did a similar simulation by hand, using 750 samples of size 4 from the heights of 3000 criminals, written on pieces of cardboard and shuffled.
 
 ```{r}
@@ -251,16 +257,16 @@ Averaging its density over the $\chi^2_\nu$ density of $V$ gives
 $$
   \begin{aligned}
     f(t) & = \int_0^\infty \sqrt{\frac{v}{2\pi\nu}}\,e^{-vt^2/(2\nu)}\,
-             \frac{v^{\nu/2-1}e^{-v/2}}{2^{\nu/2}\,\Gamma(\nu/2)}\,dv \\
+    \frac{v^{\nu/2-1}e^{-v/2}}{2^{\nu/2}\,\Gamma(\nu/2)}\,dv \\
          & = \frac{1}{\sqrt{\pi\nu}\;2^{(\nu+1)/2}\,\Gamma(\nu/2)}
-             \int_0^\infty v^{(\nu+1)/2-1}
-             e^{-\frac{v}{2}(1 + t^2/\nu)}\,dv.
+    \int_0^\infty v^{(\nu+1)/2-1}
+    e^{-\frac{v}{2}(1+t^2/\nu)}\,dv.
   \end{aligned}
 $$
-The integrand is an unscaled [Gamma](gamma.qmd) density with shape $(\nu + 1)/2$ and rate $(1 + t^2/\nu)/2$, so the integral is $\Gamma(\frac{\nu+1}{2})\,2^{(\nu+1)/2}(1 + t^2/\nu)^{-(\nu+1)/2}$, and
+The integrand is an unscaled [Gamma](gamma.qmd) density with shape $(\nu + 1)/2$ and rate $(1 + t^2/\nu)/2$, so the integral is $\Gamma(\frac{\nu + 1}{2})\,2^{(\nu+1)/2}(1 + t^2/\nu)^{-(\nu+1)/2}$, and
 $$
-  f(t) = \frac{\Gamma(\frac{\nu+1}{2})}{\sqrt{\pi\nu}\,\Gamma(\frac{\nu}{2})}
-         \left( 1 + \frac{t^2}{\nu} \right)^{-(\nu+1)/2}.
+  f(t)
+  = \frac{\Gamma(\frac{\nu + 1}{2})}{\sqrt{\pi\nu}\,\Gamma(\frac{\nu}{2})} \left( 1 + \frac{t^2}{\nu} \right)^{-(\nu+1)/2}.
 $$
 :::
 
@@ -269,14 +275,16 @@ $$
 **Tails.** The tails follow a [power law](univariate.qmd#tails).
 For $T \sim t_\nu$ and large $t$,
 $$
-  \text{P}(T > t) \approx \frac{\nu^{\nu/2-1}}{\text{B}(\frac{\nu}{2}, \frac12)}\,t^{-\nu}.
+  \text{P}(T > t)
+  \approx \frac{\nu^{\nu/2-1}}{\text{B}(\frac{\nu}{2}, \frac12)}\,t^{-\nu}.
 $$
 The moment $\text{E}\lvert X\rvert^r$ is therefore finite only if $r < \nu$.
 
 **Shape.** The density has a single peak, with points of inflection at $\mu \pm \sigma\sqrt{\nu/(\nu + 2)}$.
 If $\nu > 1$, the mean absolute deviation is
 $$
-  \text{E}\lvert X - \mu\rvert = \frac{2\sigma\sqrt{\nu}}{(\nu - 1)\,\text{B}(\frac{\nu}{2}, \frac12)}.
+  \text{E}\lvert X - \mu\rvert
+  = \frac{2\sigma\sqrt{\nu}}{(\nu - 1)\,\text{B}(\frac{\nu}{2}, \frac12)}.
 $$
 
 [**Small integer degrees of freedom.**]{#small-df} The cdf of $T \sim t_\nu$ has a closed form when $\nu$ is an integer, and is simple when $\nu$ is small.
@@ -295,14 +303,15 @@ The distribution is infinitely divisible for every $\nu$ [@Grosswald1976].
 This form is used for simulation and for [estimating](#maximum-likelihood) $\mu$ and $\sigma$.
 
 **Maximum entropy.** Of all distributions on the real line with the same value of $\text{E}[\log\{1 + (X - \mu)^2/(\nu\sigma^2)\}]$, the $t_\nu(\mu, \sigma^2)$ distribution has the largest entropy.
-The expected value is $\psi(\frac{\nu+1}{2}) - \psi(\frac{\nu}{2})$, where $\psi$ is the [digamma function](special-functions.qmd#digamma).
+The expected value is $\psi(\frac{\nu + 1}{2}) - \psi(\frac{\nu}{2})$, where $\psi$ is the [digamma function](special-functions.qmd#digamma).
 
 ## Noncentral and generalised versions {#variations}
 
 [**Noncentral *t*.**]{#noncentral} If $Z \sim \text{N}(0, 1)$ and $V \sim \chi^2_\nu$ are independent, then $(Z + \delta)/\sqrt{V/\nu}$ has a noncentral *t* distribution with **noncentrality parameter** $\delta$.
 The distribution is skewed if $\delta \ne 0$, with mean
 $$
-  \delta m, \qquad\text{where}\quad m = \sqrt{\frac{\nu}{2}}\,\frac{\Gamma(\frac{\nu-1}{2})}{\Gamma(\frac{\nu}{2})},
+  \delta m, \qquad\text{where}\quad m
+  = \sqrt{\frac{\nu}{2}}\,\frac{\Gamma(\frac{\nu - 1}{2})}{\Gamma(\frac{\nu}{2})},
 $$
 if $\nu > 1$, and variance $\nu(1 + \delta^2)/(\nu - 2) - \delta^2m^2$ if $\nu > 2$.
 The main use is to find the power of a *t* test.
@@ -320,7 +329,7 @@ statistic <- dist_student_t(n - 1, ncp = sqrt(n) * 0.5)
 
 **Generalised [Cauchy](cauchy.qmd).** Replacing the square in the density by another power gives a density proportional to
 $$
-  \left\{ 1 + \left\lvert\frac{x - \mu}{b}\right\rvert^k \right\}^{-h},
+  \left\{ 1 + \left\lvert \frac{x - \mu}{b} \right\rvert^k \right\}^{-h},
 $$
 for scale $b > 0$, $k > 0$ and $h > 1/k$ [@Rider1957].
 The *t* distribution is the case $k = 2$, $h = (\nu + 1)/2$ and $b = \sigma\sqrt{\nu}$.
@@ -385,11 +394,11 @@ fit_student_t <- function(x) {
 The [Fisher information](estimation.qmd#fisher-information) matrix for $(\mu, \sigma, \nu)$ from one observation has elements
 $$
   \begin{aligned}
-    I_{\mu\mu}       & = \frac{\nu + 1}{(\nu + 3)\sigma^2},       \\
-    I_{\sigma\sigma} & = \frac{2\nu}{(\nu + 3)\sigma^2},          \\
-    I_{\sigma\nu}    & = -\frac{2}{\sigma(\nu + 1)(\nu + 3)},     \\
+    I_{\mu\mu}       & = \frac{\nu + 1}{(\nu + 3)\sigma^2},                                                                 \\
+    I_{\sigma\sigma} & = \frac{2\nu}{(\nu + 3)\sigma^2},                                                                    \\
+    I_{\sigma\nu}    & = -\frac{2}{\sigma(\nu + 1)(\nu + 3)},                                                               \\
     I_{\nu\nu}       & = \tfrac14\left\{ \psi'\left( \tfrac{\nu}{2} \right) - \psi'\left( \tfrac{\nu+1}{2} \right) \right\} \\
-                    & \qquad - \frac{\nu + 5}{2\nu(\nu + 1)(\nu + 3)},
+                     & \qquad - \frac{\nu + 5}{2\nu(\nu + 1)(\nu + 3)},
   \end{aligned}
 $$
 where $\psi'$ is the trigamma function, and $I_{\mu\sigma} = I_{\mu\nu} = 0$.
@@ -444,9 +453,11 @@ stopifnot(
   min(returns) == returns[which.max(abs(returns))],
   min(returns) < quantile(fits[2], 0.5 / length(returns)),
   # The largest rises are smaller than the t distribution predicts
-  tail(sort(returns), 5) < tail(quantile(fits[2], ppoints(length(returns)))[[1]], 5),
+  tail(sort(returns), 5) <
+    tail(quantile(fits[2], ppoints(length(returns)))[[1]], 5),
   # Large changes follow large changes
-  acf(abs(returns), lag.max = 5, plot = FALSE)$acf[-1] > 2 * 2 / sqrt(length(returns))
+  acf(abs(returns), lag.max = 5, plot = FALSE)$acf[-1] >
+    2 * 2 / sqrt(length(returns))
 )
 ```
 
@@ -462,7 +473,9 @@ The points are close to the line if the distribution fits well.
 #| code-fold: true
 #| message: false
 #| fig-asp: 0.55
-#| fig-cap: "Daily log returns of the DAX index, 1991–1998, plotted against the quantiles of the fitted Normal and Student's *t* distributions. The line shows equal values."
+#| fig-cap: >-
+#|   Daily log returns of the DAX index, 1991–1998, plotted against the quantiles of the fitted Normal and Student's *t* distributions.
+#|   The line shows equal values.
 #| fig-alt: >-
 #|   Two scatterplots of the ordered returns against fitted quantiles, each with a diagonal line.
 #|   For the Normal distribution, the points bend away from the line at both ends, with the lowest returns well below the line and the highest above.
@@ -498,7 +511,7 @@ The fit treats the returns as independent, but large changes tend to be followed
 - **Scale and standard deviation.** A common mistake is to use the standard deviation of the data as $\sigma$.
   When $\nu = 3$, the standard deviation is $\sqrt3 \approx 1.73$ times the scale.
 - **Large samples.** The [Normal distribution](normal.qmd) is often used in place of $t_\nu$ when $\nu$ is more than about 30.
-  The relative error is largest in the tails: when $\nu = 30$, the probability of a value outside $\pm 1.96$ is 0.059, not 0.05.
+  The relative error is largest in the tails: when $\nu = 30$, the probability of a value outside $\pm1.96$ is 0.059, not 0.05.
 - [**Numerical care.**]{#numerical-care} For large $x$, `1 - cdf(dist, x)` loses accuracy, and is eventually rounded to zero.
   By symmetry, the same probability is `cdf(dist, 2 * mu - x)`, which is accurate.
   In the current version of **distributional**, `mean()` and `variance()` return `NaN` when $\nu$ is more than about 340, because a gamma function overflows.

@@ -47,7 +47,10 @@ import {comparison} from "./js/lookup.js"
 ```{ojs}
 //| label: fig-comparison
 //| echo: false
-//| fig-cap: "Two distributions, initially a Gamma and a Lognormal distribution with the same mean and variance. A continuous distribution is shown by its density, and a discrete one by its probabilities, drawn as spikes. The table gives properties of the same distributions."
+//| fig-cap: >-
+//|   Two distributions, initially a Gamma and a Lognormal distribution with the same mean and variance.
+//|   A continuous distribution is shown by its density, and a discrete one by its probabilities, drawn as spikes.
+//|   The table gives properties of the same distributions.
 
 comparison({Plot, Inputs}, specs)
 ```
@@ -62,7 +65,8 @@ A message says when an exact match isn't possible.
 
 - A distribution with one parameter, such as the [Poisson](poisson.qmd), usually matches only the mean.
 - A parameter that must be a whole number, such as the size of a [Binomial distribution](binomial.qmd), usually makes the match approximate.
-- Some values are out of reach. For example, a [Beta distribution](beta.qmd) can't have a mean of 3, and a Binomial distribution always has a variance less than its mean.
+- Some values are out of reach.
+  For example, a [Beta distribution](beta.qmd) can't have a mean of 3, and a Binomial distribution always has a variance less than its mean.
 - The mean or variance of the first distribution might be infinite or not exist, as for the [Cauchy distribution](cauchy.qmd).
 
 ## Reading the figure {#reading}

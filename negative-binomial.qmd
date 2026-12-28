@@ -126,12 +126,12 @@ generate(dist, 10)
 
 The Negative Binomial has several parameterisations in common use, so check which one is being used.
 
-| Parameters                                    | Conversion                           | Mean                 | Variance                  |
-| :--                                           | :--                                  | :--                  | :--                       |
-| Mean $\mu$, size $n$                          | $p = n/(n + \mu)$                    | $\mu$                | $\mu + \mu^2/n$           |
-| Mean $\mu$, dispersion $\alpha$               | $n = 1/\alpha$, $p = 1/(1 + \alpha\mu)$ | $\mu$             | $\mu + \alpha\mu^2$       |
-| Shape $a$ and rate $b$ of a [Gamma mixture](#mixture) | $n = a$, $p = b/(1 + b)$     | $a/b$                | $a(1 + b)/b^2$            |
-| Size $n$, probability $q$ of a failure        | $p = 1 - q$                          | $nq/(1 - q)$         | $nq/(1 - q)^2$            |
+| Parameters                                            | Conversion                              | Mean         | Variance            |
+| :--                                                   | :--                                     | :--          | :--                 |
+| Mean $\mu$, size $n$                                  | $p = n/(n + \mu)$                       | $\mu$        | $\mu + \mu^2/n$     |
+| Mean $\mu$, dispersion $\alpha$                       | $n = 1/\alpha$, $p = 1/(1 + \alpha\mu)$ | $\mu$        | $\mu + \alpha\mu^2$ |
+| Shape $a$ and rate $b$ of a [Gamma mixture](#mixture) | $n = a$, $p = b/(1 + b)$                | $a/b$        | $a(1 + b)/b^2$      |
+| Size $n$, probability $q$ of a failure                | $p = 1 - q$                             | $nq/(1 - q)$ | $nq/(1 - q)^2$      |
 
 : {tbl-colwidths="[30,33,17,20]"}
 
@@ -141,14 +141,14 @@ The mean and size are used in regression models for counts, where the log of the
 Some authors count the total number of trials, $Y = X + n$, instead of the failures.
 Then the smallest possible count is $n$, the mean is $n/p$, and the variance is unchanged.
 
-| Software           | Function                                                               | Uses                          |
-| :--                | :--                                                                    | :--                           |
-| **distributional** | `dist_negative_binomial(size, prob)`                                   | Size and probability          |
-| Base R             | `dnbinom(x, size, prob, mu)`                                           | Size and probability, or size and mean |
-| Stan               | `neg_binomial(alpha, beta)`                                            | Shape and rate                |
-| Stan               | `neg_binomial_2(mu, phi)`                                              | Mean and size                 |
-| SciPy              | `nbinom(n, p)`                                                         | Size and probability          |
-| Excel              | `NEGBINOM.DIST(number_f, number_s, probability_s, cumulative)`         | Size (an integer) and probability |
+| Software           | Function                                                       | Uses                                   |
+| :--                | :--                                                            | :--                                    |
+| **distributional** | `dist_negative_binomial(size, prob)`                           | Size and probability                   |
+| Base R             | `dnbinom(x, size, prob, mu)`                                   | Size and probability, or size and mean |
+| Stan               | `neg_binomial(alpha, beta)`                                    | Shape and rate                         |
+| Stan               | `neg_binomial_2(mu, phi)`                                      | Mean and size                          |
+| SciPy              | `nbinom(n, p)`                                                 | Size and probability                   |
+| Excel              | `NEGBINOM.DIST(number_f, number_s, probability_s, cumulative)` | Size (an integer) and probability      |
 
 : {tbl-colwidths="[20,48,32]"}
 
@@ -247,7 +247,7 @@ Then
 $$
   \begin{aligned}
     f(x) & = \int_0^\infty \frac{\lambda^xe^{-\lambda}}{x!}\,\frac{\beta^n}{\Gamma(n)}\lambda^{n-1}e^{-\beta\lambda}\,d\lambda \\
-         & = \frac{\beta^n}{x!\,\Gamma(n)}\int_0^\infty \lambda^{n+x-1}e^{-(1+\beta)\lambda}\,d\lambda                          \\
+         & = \frac{\beta^n}{x!\,\Gamma(n)}\int_0^\infty \lambda^{n+x-1}e^{-(1+\beta)\lambda}\,d\lambda                         \\
          & = \frac{\Gamma(n + x)}{x!\,\Gamma(n)}\left( \frac{\beta}{1 + \beta} \right)^n\left( \frac{1}{1 + \beta} \right)^x,
   \end{aligned}
 $$

@@ -56,7 +56,9 @@ import {explorer, inverseTransform} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-uniform-density
 //| echo: false
-//| fig-cap: "Density of the Uniform distribution. The mean and median are equal, and every value between $a$ and $b$ is a mode."
+//| fig-cap: >-
+//|   Density of the Uniform distribution.
+//|   The mean and median are equal, and every value between $a$ and $b$ is a mode.
 
 explorer({Plot, Inputs}, spec)
 ```
@@ -103,18 +105,18 @@ generate(dist, 5)
 
 ## Parameterisations
 
-| Parameters                                    | Conversion to limits                                   | Mean          | Variance     |
-| :--                                           | :--                                                    | :--           | :--          |
-| Minimum $a$, width $w$                        | $b = a + w$                                            | $a + w/2$     | $w^2/12$     |
-| Centre $\mu$, half-width $h$                  | $a = \mu - h$, $b = \mu + h$                           | $\mu$         | $h^2/3$      |
-| Mean $\mu$, standard deviation $\sigma$       | $a = \mu - \sigma\sqrt{3}$, $b = \mu + \sigma\sqrt{3}$ | $\mu$         | $\sigma^2$   |
+| Parameters                              | Conversion to limits                                   | Mean      | Variance   |
+| :--                                     | :--                                                    | :--       | :--        |
+| Minimum $a$, width $w$                  | $b = a + w$                                            | $a + w/2$ | $w^2/12$   |
+| Centre $\mu$, half-width $h$            | $a = \mu - h$, $b = \mu + h$                           | $\mu$     | $h^2/3$    |
+| Mean $\mu$, standard deviation $\sigma$ | $a = \mu - \sigma\sqrt{3}$, $b = \mu + \sigma\sqrt{3}$ | $\mu$     | $\sigma^2$ |
 
-| Software           | Function                  | Uses                |
-| :--                | :--                       | :--                 |
-| **distributional** | `dist_uniform(min, max)`  | Minimum and maximum |
-| Base R             | `dunif(x, min, max)`      | Minimum and maximum |
-| Stan               | `uniform(alpha, beta)`    | Minimum and maximum |
-| SciPy              | `uniform(loc, scale)`     | Minimum and width   |
+| Software           | Function                 | Uses                |
+| :----------------- | :----------------------- | :------------------ |
+| **distributional** | `dist_uniform(min, max)` | Minimum and maximum |
+| Base R             | `dunif(x, min, max)`     | Minimum and maximum |
+| Stan               | `uniform(alpha, beta)`   | Minimum and maximum |
+| SciPy              | `uniform(loc, scale)`    | Minimum and width   |
 
 ## Where it comes from
 
@@ -182,7 +184,9 @@ cdf_plot / density_plot
 ```{ojs}
 //| label: fig-uniform-inverse
 //| echo: false
-//| fig-cap: "Values from a Uniform distribution on $(0, 1)$, on the vertical axis of the top panel, converted to values from a Gamma distribution with shape 3 and rate 1. The arrow shows the latest value."
+//| fig-cap: >-
+//|   Values from a Uniform distribution on $(0, 1)$, on the vertical axis of the top panel, converted to values from a Gamma distribution with shape 3 and rate 1.
+//|   The arrow shows the latest value.
 
 inverseTransform({Plot, Inputs})
 ```
@@ -214,8 +218,10 @@ If $n \ge 2$, the range of the values, which is the largest minus the smallest, 
 
 **Sums and means.** The sum $S$ of $n$ independent $\text{Uniform}(0, 1)$ variables has an Irwin–Hall distribution [@Irwin1927; @Hall1927], with density
 $$
-  f_S(x) = \frac{1}{(n - 1)!}\sum_{k=0}^{\lfloor x \rfloor}(-1)^k\binom{n}{k}(x - k)^{n-1},
-  \qquad 0 \le x \le n.
+  f_S(x)
+  = \frac{1}{(n - 1)!}\sum_{k=0}^{\lfloor x\rfloor}(-1)^k\binom{n}{k}(x - k)^{n-1},
+  \qquad
+  0 \le x \le n.
 $$
 The mean is $n/2$ and the variance is $n/12$.
 The density is triangular for $n = 2$, and quickly approaches a [Normal](normal.qmd) density as $n$ increases, as shown in @fig-normal-limit of the Normal chapter.
@@ -281,8 +287,8 @@ These estimates always give an interval that is too short.
 The minimum-variance unbiased estimators
 $$
   \tilde{a} = x_{(1)} - \frac{x_{(n)} - x_{(1)}}{n - 1}
-  \qquad\text{and}\qquad
-  \tilde{b} = x_{(n)} + \frac{x_{(n)} - x_{(1)}}{n - 1}
+  \qquad
+  \text{and}\qquad \tilde{b} = x_{(n)} + \frac{x_{(n)} - x_{(1)}}{n - 1}
 $$
 extend the interval at each end by the average gap between the ordered observations.
 

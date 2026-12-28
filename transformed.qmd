@@ -23,11 +23,11 @@ Let $X$ have cdf $F_X$, quantile function $Q_X$ and, if continuous, density $f_X
 If $g$ is strictly increasing or strictly decreasing on the support of $X$, each value of $Y$ comes from exactly one value of $X$, which is $g^{-1}(y)$.
 If $X$ is continuous with a cdf that is strictly increasing on its support, and $g$ is continuous, probabilities and quantiles are found by converting between the two scales.
 
-| $Y = g(X)$            | $g$ increasing                     | $g$ decreasing                         |
-| :--                   | :--                                | :--                                    |
-| Cdf $F_Y(y)$          | $F_X\{g^{-1}(y)\}$                 | $1 - F_X\{g^{-1}(y)\}$                 |
-| Quantile $Q_Y(p)$     | $g\{Q_X(p)\}$                      | $g\{Q_X(1 - p)\}$                      |
-| Median                | $g$ (median of $X$)                | $g$ (median of $X$)                    |
+| $Y = g(X)$        | $g$ increasing      | $g$ decreasing              |
+| :--               | :--                 | :--                         |
+| Cdf $F_Y(y)$      | $F_X\{g^{-1}(y)\}$  | $1 - F_X\{g^{-1}(y)\}$      |
+| Quantile $Q_Y(p)$ | $g\{Q_X(p)\}$       | $g\{Q_X(1 - p)\}$           |
+| Median            | $g$ (median of $X$) | $g$ (median of $X$)         |
 
 The density needs an extra factor.
 If $g$ has a derivative that is not zero, then
@@ -85,7 +85,7 @@ transformedDensity({Plot, Inputs})
 ```
 
 The mode does not usually transform in the same way as the median, because of the Jacobian.
-If $\log Y$ has a $\text{N}(\mu, \sigma^2)$ distribution, then $Y$ is [Lognormal](lognormal.qmd) with median $e^\mu$ but mode $e^{\mu - \sigma^2}$.
+If $\log Y$ has a $\text{N}(\mu, \sigma^2)$ distribution, then $Y$ is [Lognormal](lognormal.qmd) with median $e^\mu$ but mode $e^{\mu-\sigma^2}$.
 Similarly, transforming the ends of a [highest density region](univariate.qmd#hdr) gives a region with the same probability, but not usually the highest density region of $Y$.
 The [entropy](univariate.qmd#entropy) of $Y$ is the entropy of $X$ plus $\text{E}[\log|g'(X)|]$.
 
@@ -147,7 +147,7 @@ There is no general formula for the quantiles, which are found by solving $F_Y(y
 
 If $X$ is discrete, so is $Y$, and the probabilities of the values of $X$ are added without a Jacobian:
 $$
-  \text{P}(Y = y) = \sum_{x:\,g(x) = y} \text{P}(X = x).
+  \text{P}(Y = y) = \sum_{x:\,g(x)=y} \text{P}(X = x).
 $$
 If $g$ is one-to-one, only the labels on the values change, not the probabilities.
 For decreasing $g$, the cdf is $\text{P}\{X \ge g^{-1}(y)\}$, which includes the probability of $g^{-1}(y)$ itself, for any value $y$ that $Y$ can take.
@@ -258,15 +258,15 @@ density(logit, 0)
 
 ### How results are calculated {#calculations}
 
-| Function                             | Method, where $Y = g(X)$                                                 | Result                             |
-| :--                                  | :--                                                                      | :--                                |
-| `generate()`                         | $g$ applied to simulated values of $X$                                   | Exact, for any $g$                 |
-| `quantile()`, `median()`, `hilo()`   | Formula above                                                            | Exact if $g$ is monotonic          |
-| `cdf()`                              | Formula above                                                            | Exact if $g$ is monotonic          |
-| `density()`                          | Formula above, with a numerical derivative                               | Very accurate if $g$ is monotonic  |
-| `mean()`, `variance()`               | Second-order Taylor series                                               | [Approximate](#accuracy)           |
-| `hdr()`                              | Density at 512 quantiles, if $X$ is continuous                           | Approximate                        |
-| `skewness()`, `kurtosis()`           |                                                                          | Not available                      |
+| Function                           | Method, where $Y = g(X)$                       | Result                            |
+| :--                                | :--                                            | :--                               |
+| `generate()`                       | $g$ applied to simulated values of $X$         | Exact, for any $g$                |
+| `quantile()`, `median()`, `hilo()` | Formula above                                  | Exact if $g$ is monotonic         |
+| `cdf()`                            | Formula above                                  | Exact if $g$ is monotonic         |
+| `density()`                        | Formula above, with a numerical derivative     | Very accurate if $g$ is monotonic |
+| `mean()`, `variance()`             | Second-order Taylor series                     | [Approximate](#accuracy)          |
+| `hdr()`                            | Density at 512 quantiles, if $X$ is continuous | Approximate                       |
+| `skewness()`, `kurtosis()`         |                                                | Not available                     |
 
 "Exact" here means as accurate as the functions for $X$.
 
@@ -304,7 +304,7 @@ cdf(dist_chisq(1), 1)
 For a transformed distribution, **distributional** uses the approximations
 $$
   \begin{aligned}
-    \text{E}[g(X)]     & \approx g(\mu) + \tfrac12 g''(\mu)\,\sigma^2, \\
+    \text{E}[g(X)]     & \approx g(\mu) + \tfrac12 g''(\mu)\,\sigma^2,            \\
     \text{Var}\{g(X)\} & \approx g'(\mu)^2\sigma^2 + \tfrac12 g''(\mu)^2\sigma^4,
   \end{aligned}
 $$
@@ -446,9 +446,9 @@ The logarithm is one of the **Box–Cox transformations** [@BoxCox1964], propose
 For $x > 0$, these are
 $$
   w = \begin{cases}
-    (x^\lambda - 1)/\lambda & \text{if } \lambda \ne 0, \\
-    \log x                  & \text{if } \lambda = 0.
-  \end{cases}
+        (x^\lambda - 1)/\lambda & \text{if } \lambda \ne 0, \\
+        \log x                  & \text{if } \lambda = 0.
+      \end{cases}
 $$
 For most values of $\lambda$, the distribution on the original scale has no name, so `dist_transformed()` is needed.
 The transformation is now the function that converts forecasts back to the original scale, and the inverse is the Box–Cox transformation.

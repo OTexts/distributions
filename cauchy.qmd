@@ -57,7 +57,9 @@ import {explorer, cauchyAverages} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-cauchy-density
 //| echo: false
-//| fig-cap: "Density of the Cauchy distribution. The median and mode are equal, and the mean does not exist."
+//| fig-cap: >-
+//|   Density of the Cauchy distribution.
+//|   The median and mode are equal, and the mean does not exist.
 
 explorer({Plot, Inputs}, spec)
 ```
@@ -109,21 +111,21 @@ generate(dist, 5)
 
 ## Parameterisations
 
-| Parameters                                | Conversion to $\mu$  | Conversion to $\sigma$   |
-| :--                                       | :--                  | :--                      |
-| Location $\mu$, precision $\tau$          | $\mu$                | $\sigma = 1/\sqrt{\tau}$ |
-| Location $\mu$, full width at half the maximum $h$ | $\mu$       | $\sigma = h/2$           |
-| Lower quartile $q_1$, upper quartile $q_3$ | $\mu = (q_1 + q_3)/2$ | $\sigma = (q_3 - q_1)/2$ |
+| Parameters                                         | Conversion to $\mu$   | Conversion to $\sigma$   |
+| :--                                                | :--                   | :--                      |
+| Location $\mu$, precision $\tau$                   | $\mu$                 | $\sigma = 1/\sqrt{\tau}$ |
+| Location $\mu$, full width at half the maximum $h$ | $\mu$                 | $\sigma = h/2$           |
+| Lower quartile $q_1$, upper quartile $q_3$         | $\mu = (q_1 + q_3)/2$ | $\sigma = (q_3 - q_1)/2$ |
 
 Physicists often use the full width.
 
-| Software           | Function                       | Parameters                                    |
-| :--                | :--                            | :--                                           |
-| **distributional** | `dist_cauchy(location, scale)` | Location and scale                            |
-| Base R             | `dcauchy(x, location, scale)`  | Location and scale                            |
-| Stan               | `cauchy(mu, sigma)`            | Location and scale                            |
-| JAGS               | `dt(mu, tau, 1)`               | Location and precision                        |
-| SciPy              | `cauchy(loc, scale)`           | Location and scale                            |
+| Software           | Function                       | Parameters                                     |
+| :--                | :--                            | :--                                            |
+| **distributional** | `dist_cauchy(location, scale)` | Location and scale                             |
+| Base R             | `dcauchy(x, location, scale)`  | Location and scale                             |
+| Stan               | `cauchy(mu, sigma)`            | Location and scale                             |
+| JAGS               | `dt(mu, tau, 1)`               | Location and precision                         |
+| SciPy              | `cauchy(loc, scale)`           | Location and scale                             |
 | Excel              | `T.DIST(x, 1, cumulative)`     | None: uses the *t* distribution with $\nu = 1$ |
 
 ## Where it comes from
@@ -134,7 +136,7 @@ If a flash makes an angle $\Theta$ with the line from the lighthouse to the near
 All directions towards the shore are equally likely, so $\Theta$ is [Uniform](uniform.qmd) on $(-\frac{\pi}{2}, \frac{\pi}{2})$, and
 $$
   \begin{aligned}
-    \text{P}(X \le x) & = \text{P}\left( \Theta \le \arctan\frac{x - \mu}{\sigma} \right) \\
+    \text{P}(X \le x) & = \text{P}\left( \Theta \le \arctan\frac{x - \mu}{\sigma} \right)      \\
                       & = \frac12 + \frac{1}{\pi}\arctan\left( \frac{x - \mu}{\sigma} \right),
   \end{aligned}
 $$
@@ -147,7 +149,9 @@ Those in directions almost parallel to the shore arrive very far away, which exp
 #| code-fold: true
 #| message: false
 #| fig-asp: 0.4
-#| fig-cap: "Flashes (black lines) from a lighthouse at height 1, with equal angles between them, and the points (orange) where they reach the shore. Four of the 24 flashes arrive beyond the ends of the figure."
+#| fig-cap: >-
+#|   Flashes (black lines) from a lighthouse at height 1, with equal angles between them, and the points (orange) where they reach the shore.
+#|   Four of the 24 flashes arrive beyond the ends of the figure.
 #| fig-alt: >-
 #|   Straight lines spread out from one point above a horizontal axis.
 #|   Where they meet the axis, the points are close together below the lighthouse, and further and further apart towards both ends.
@@ -260,7 +264,9 @@ quantile(half_cauchy, c(0.5, 0.95))
 The main use is for spectral lines, which are blurred by several physical effects, some approximately Normal and others Cauchy.
 The density is
 $$
-  \frac{\text{Re}\{w(z)\}}{\delta\sqrt{2\pi}}, \qquad z = \frac{x - \mu + i\sigma}{\delta\sqrt{2}},
+  \frac{\text{Re}\{w(z)\}}{\delta\sqrt{2\pi}},
+  \qquad
+  z = \frac{x - \mu + i\sigma}{\delta\sqrt{2}},
 $$
 where $\text{Re}$ is the real part, $w(z) = e^{-z^2}\text{erfc}(-iz)$ is the Faddeeva function, and $\text{erfc}$ is the [complementary error function](special-functions.qmd#error-function).
 The characteristic function is $\exp(i\mu t - \sigma\lvert t\rvert - \delta^2t^2/2)$.
@@ -304,8 +310,8 @@ In large samples, both estimators are approximately Normal with standard error $
 The estimates satisfy
 $$
   \begin{aligned}
-    \sum_{i=1}^n \frac{x_i - \hat\mu}{\hat\sigma^2 + (x_i - \hat\mu)^2} & = 0, \\
-    \sum_{i=1}^n \frac{\hat\sigma^2}{\hat\sigma^2 + (x_i - \hat\mu)^2} & = \frac{n}{2},
+    \sum_{i=1}^n \frac{x_i - \hat\mu}{\hat\sigma^2 + (x_i - \hat\mu)^2} & = 0,           \\
+    \sum_{i=1}^n \frac{\hat\sigma^2}{\hat\sigma^2 + (x_i - \hat\mu)^2}  & = \frac{n}{2},
   \end{aligned}
 $$
 and there are formulas for them if $n$ is 3 or 4 [@Ferguson1978].
@@ -338,7 +344,9 @@ This is less of a problem when both parameters are estimated: if $n \ge 3$ and t
 #| code-fold: true
 #| message: false
 #| fig-asp: 0.5
-#| fig-cap: "Log-likelihood for the location of a Cauchy distribution, given the five observations marked at the bottom (orange). It has two local maxima if the scale is known to be 1 (blue), and one if the scale is estimated separately for each location (black)."
+#| fig-cap: >-
+#|   Log-likelihood for the location of a Cauchy distribution, given the five observations marked at the bottom (orange).
+#|   It has two local maxima if the scale is known to be 1 (blue), and one if the scale is estimated separately for each location (black).
 #| fig-alt: >-
 #|   Two curves, with observations marked at -6, -5, 0, 1 and 6.
 #|   The blue curve has its highest peak near 0, and a lower peak near -5.
@@ -354,13 +362,22 @@ tibble(mu = seq(-10, 10, by = 0.05)) |>
   rowwise() |>
   mutate(
     "Known to be 1" = log_lik(mu, 1),
-    Estimated = optimize(\(s) log_lik(mu, s), c(0.01, 100), maximum = TRUE)$objective
+    Estimated = optimize(
+      \(s) log_lik(mu, s),
+      c(0.01, 100),
+      maximum = TRUE
+    )$objective
   ) |>
   ungroup() |>
   pivot_longer(-mu, names_to = "scale", values_to = "log_lik") |>
   ggplot(aes(x = mu, y = log_lik)) +
   geom_line(aes(colour = scale), linewidth = 1) +
-  geom_rug(aes(x = x, y = NULL), data = tibble(x), colour = "#E69F00", linewidth = 1) +
+  geom_rug(
+    aes(x = x, y = NULL),
+    data = tibble(x),
+    colour = "#E69F00",
+    linewidth = 1
+  ) +
   scale_colour_manual(values = c("#000000", "#0072B2")) +
   labs(x = "Location", y = "Log-likelihood", colour = "Scale")
 ```
@@ -402,7 +419,9 @@ extreme <- budget$year[abs(changes) > 10]
 # The degrees of freedom of a t distribution
 fit_t <- optim(
   c(estimates[1], log(estimates[2]), 0),
-  \(par) -sum(dt((changes - par[1]) / exp(par[2]), exp(par[3]), log = TRUE) - par[2]),
+  \(par) {
+    -sum(dt((changes - par[1]) / exp(par[2]), exp(par[3]), log = TRUE) - par[2])
+  },
   control = list(maxit = 5000, reltol = 1e-12)
 )
 df <- exp(fit_t$par[3])
@@ -421,7 +440,8 @@ stopifnot(
   # The Normal fits the centre badly
   outside(2)[1] > 2 * sum(abs(changes) > 2),
   outside(2)[2] < 1.3 * sum(abs(changes) > 2),
-  df > 1.5, df < 2,
+  df > 1.5,
+  df < 2,
   # Large changes occur close together
   acf(abs(changes), lag.max = 1, plot = FALSE)$acf[2] > 2 / sqrt(n),
   fit_t$convergence == 0

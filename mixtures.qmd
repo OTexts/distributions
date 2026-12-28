@@ -70,7 +70,9 @@ import {normalMixture} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-normal-mixture
 //| echo: false
-//| fig-cap: "Density of a mixture of $\\text{N}(0, 1)$, with weight $w_1$, and $\\text{N}(\\mu_2, \\sigma_2^2)$, with weight $w_2 = 1 - w_1$ (blue). The black lines are the densities of the components multiplied by their weights."
+//| fig-cap: >-
+//|   Density of a mixture of $\text{N}(0, 1)$, with weight $w_1$, and $\text{N}(\mu_2, \sigma_2^2)$, with weight $w_2 = 1 - w_1$ (blue).
+//|   The black lines are the densities of the components multiplied by their weights.
 
 normalMixture({Plot, Inputs})
 ```
@@ -98,15 +100,15 @@ If the components are vectors of distributions, the result is a vector of mixtur
 Multivariate components with the same dimension can also be mixed.
 This table shows how the properties of a mixture are found from the components, where $X_k$ has the distribution of component $k$, with mean $\mu_k$ and moment generating function $M_k$.
 
-| Property       | Mixture                        | **distributional** |
-| :---           | :-----                         | :---               |
-| Density        | $\sum_k w_k f_k(x)$            | Exact              |
-| Cdf            | $\sum_k w_k F_k(x)$            | Exact              |
-| Quantiles      | No closed form                 | Numerical          |
-| Mean           | $\sum_k w_k\mu_k$              | Exact              |
-| Variance       | See [below](#moments)          | Exact              |
-| $\text{E}[X^r]$ | $\sum_k w_k\text{E}[X_k^r]$   | Not available      |
-| Mgf            | $\sum_k w_k M_k(t)$            | Not available      |
+| Property        | Mixture                     | **distributional** |
+| :-------------- | :-------------------------- | :----------------- |
+| Density         | $\sum_k w_k f_k(x)$         | Exact              |
+| Cdf             | $\sum_k w_k F_k(x)$         | Exact              |
+| Quantiles       | No closed form              | Numerical          |
+| Mean            | $\sum_k w_k\mu_k$           | Exact              |
+| Variance        | See [below](#moments)       | Exact              |
+| $\text{E}[X^r]$ | $\sum_k w_k\text{E}[X_k^r]$ | Not available      |
+| Mgf             | $\sum_k w_k M_k(t)$         | Not available      |
 
 "Exact" assumes that the same property is exact for each component, and that $X$ is univariate.
 
@@ -159,7 +161,12 @@ w <- c(0.5, 0.5)
 combined <- c(
   "Mixture" = dist_mixture(first, second, weights = w),
   "Independent average" = w[1] * first + w[2] * second,
-  "Quantile average" = dist_mixture(first, second, weights = w, type = "quantile")
+  "Quantile average" = dist_mixture(
+    first,
+    second,
+    weights = w,
+    type = "quantile"
+  )
 )
 tibble(
   Method = forcats::fct_inorder(names(combined)),
@@ -182,7 +189,7 @@ Mixtures and quantile averages are both used to combine probability forecasts [@
 [**Mean and variance.**]{#moments} If component $k$ has mean $\mu_k$ and variance $\sigma_k^2$, the mixture has
 $$
   \begin{aligned}
-    \mu      & = \sum_{k=1}^K w_k\mu_k, \\
+    \mu      & = \sum_{k=1}^K w_k\mu_k,                                        \\
     \sigma^2 & = \sum_{k=1}^K w_k\sigma_k^2 + \sum_{k=1}^K w_k(\mu_k - \mu)^2.
   \end{aligned}
 $$
@@ -234,13 +241,13 @@ The result is also called a **compound distribution**, and $g$ is the **mixing d
 The mean and variance are found from the [laws of total expectation and total variance](multivariate.qmd#conditional).
 Several well-known distributions arise in this way.
 
-| $X$ given $\Theta$                 | $\Theta$      | Mixing distribution | Mixture |
-| :-----                             | :---          | :-----              | :----- |
-| [Normal](normal.qmd)               | Variance      | [Inverse Gamma](inverse-gamma.qmd) | [Student's *t*](student-t.qmd) |
-| [Normal](normal.qmd)               | Variance      | [Exponential](exponential.qmd)     | [Laplace](laplace.qmd) |
-| [Poisson](poisson.qmd)             | Mean          | [Gamma](gamma.qmd)                 | [Negative Binomial](negative-binomial.qmd#mixture) |
-| [Exponential](exponential.qmd)     | Rate          | [Gamma](gamma.qmd)                 | [Pareto type II](pareto.qmd) |
-| [Binomial](binomial.qmd)           | Probability   | [Beta](beta.qmd)                   | [Beta-Binomial](beta-binomial.qmd) |
+| $X$ given $\Theta$             | $\Theta$    | Mixing distribution                | Mixture                                            |
+| :-----                         | :---        | :-----                             | :-----                                             |
+| [Normal](normal.qmd)           | Variance    | [Inverse Gamma](inverse-gamma.qmd) | [Student's *t*](student-t.qmd)                     |
+| [Normal](normal.qmd)           | Variance    | [Exponential](exponential.qmd)     | [Laplace](laplace.qmd)                             |
+| [Poisson](poisson.qmd)         | Mean        | [Gamma](gamma.qmd)                 | [Negative Binomial](negative-binomial.qmd#mixture) |
+| [Exponential](exponential.qmd) | Rate        | [Gamma](gamma.qmd)                 | [Pareto type II](pareto.qmd)                       |
+| [Binomial](binomial.qmd)       | Probability | [Beta](beta.qmd)                   | [Beta-Binomial](beta-binomial.qmd)                 |
 
 The mixing distribution can also be discrete with infinitely many values, as in the [noncentral Chi-squared distribution](chi-squared.qmd#noncentral).
 
@@ -335,7 +342,7 @@ Start with a guess of all the parameters, then repeat two steps until the estima
   For Normal components,
   $$
     \begin{aligned}
-      \mu_k      & = \frac{\sum_i \rho_{ik}x_i}{\sum_i \rho_{ik}}, \\[4pt]
+      \mu_k      & = \frac{\sum_i \rho_{ik}x_i}{\sum_i \rho_{ik}},             \\[4pt]
       \sigma_k^2 & = \frac{\sum_i \rho_{ik}(x_i - \mu_k)^2}{\sum_i \rho_{ik}}.
     \end{aligned}
   $$

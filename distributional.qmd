@@ -76,24 +76,25 @@ items |>
 @tbl-functions lists the main functions, where `dist` is a vector of distributions.
 The terms are defined in [Univariate distributions](univariate.qmd).
 
-| Function                                 | Result                                                                       |
-| :--                                      | :--                                                                          |
-| `density(dist, at)`                      | [Density or probability mass](univariate.qmd#density)                        |
-| `cdf(dist, q)`                           | [Cumulative probability](univariate.qmd#cdf) $\text{P}(X \le q)$             |
-| `quantile(dist, p)`                      | [Quantiles](univariate.qmd#quantiles)                                        |
-| `generate(dist, times)`                  | Simulated values                                                             |
-| `mean(dist)`, `median(dist)`             | [Mean and median](univariate.qmd#averages)                                   |
-| `variance(dist)`                         | [Variance](univariate.qmd#moments)                                           |
-| `skewness(dist)`, `kurtosis(dist)`       | [Skewness and excess kurtosis](univariate.qmd#skewness-kurtosis)             |
-| `covariance(dist)`                       | [Covariance matrix](multivariate.qmd#covariance) of a multivariate distribution, or the variance of a univariate one |
-| `hilo(dist, size)`                       | Interval between quantiles                                                   |
-| `hdr(dist, size)`                        | [Highest density region](univariate.qmd#hdr)                                 |
-| `likelihood(dist, sample)`               | Likelihood of a sample                                                       |
-| `log_likelihood(dist, sample)`           | Log-likelihood of a sample                                                   |
-| `support(dist)`                          | [Support](univariate.qmd#support)                                            |
-| `parameters(dist)`, `family(dist)`       | Parameters and type of distribution                                          |
+| Function                           | Result                                                                                                               |
+| :--                                | :--                                                                                                                  |
+| `density(dist, at)`                | [Density or probability mass](univariate.qmd#density)                                                                |
+| `cdf(dist, q)`                     | [Cumulative probability](univariate.qmd#cdf) $\text{P}(X \le q)$                                                     |
+| `quantile(dist, p)`                | [Quantiles](univariate.qmd#quantiles)                                                                                |
+| `generate(dist, times)`            | Simulated values                                                                                                     |
+| `mean(dist)`, `median(dist)`       | [Mean and median](univariate.qmd#averages)                                                                           |
+| `variance(dist)`                   | [Variance](univariate.qmd#moments)                                                                                   |
+| `skewness(dist)`, `kurtosis(dist)` | [Skewness and excess kurtosis](univariate.qmd#skewness-kurtosis)                                                     |
+| `covariance(dist)`                 | [Covariance matrix](multivariate.qmd#covariance) of a multivariate distribution, or the variance of a univariate one |
+| `hilo(dist, size)`                 | Interval between quantiles                                                                                           |
+| `hdr(dist, size)`                  | [Highest density region](univariate.qmd#hdr)                                                                         |
+| `likelihood(dist, sample)`         | Likelihood of a sample                                                                                               |
+| `log_likelihood(dist, sample)`     | Log-likelihood of a sample                                                                                           |
+| `support(dist)`                    | [Support](univariate.qmd#support)                                                                                    |
+| `parameters(dist)`, `family(dist)` | Parameters and type of distribution                                                                                  |
 
-: The main functions for distributions. {#tbl-functions}
+: The main functions for distributions.
+  {#tbl-functions}
 
 There is no function for the mode, and `sd()` does not work, so take the square root of the variance.
 Skewness and kurtosis are not available for every distribution, and there is no density for the [Studentised Range](studentised-range.qmd).
@@ -229,18 +230,19 @@ Products and ratios of two distributions usually give an error, but some can be 
 
 Other functions create a new distribution from existing ones, and most of the functions in @tbl-functions work with the result.
 
-| Function                                 | Result                                             | Chapter                                    |
-| :--                                      | :--                                                | :--                                        |
-| `dist_transformed()`                     | Distribution of a function of the variable         | [Transformed](transformed.qmd)             |
-| `dist_truncated()`                       | Values restricted to an interval                   | [Truncated](truncated.qmd)                 |
-| `dist_inflated()`                        | Extra probability at one value                     | [Inflated](inflated.qmd)                   |
-| `dist_mixture()`                         | Weighted average of several distributions          | [Mixtures](mixtures.qmd)                   |
-| `dist_convolved()`                       | Sum of independent variables, as with `+`          | [Convolved](convolved.qmd)                 |
-| `dist_sample()`, `dist_quantile()`, `dist_percentile()`, `dist_density()`, `dist_cdf()` | Distribution given by data, quantiles, a density or a cdf | [From data](from-data.qmd) |
-| `dist_degenerate()`                      | A single value, with probability 1                 | [Special cases](special-cases.qmd#degenerate) |
-| `dist_wrap()`                            | Distribution given by functions in another package, or written by the user | [Special cases](special-cases.qmd#wrap) |
+| Function                                                                                | Result                                                                     | Chapter                                       |
+| :--                                                                                     | :--                                                                        | :--                                           |
+| `dist_transformed()`                                                                    | Distribution of a function of the variable                                 | [Transformed](transformed.qmd)                |
+| `dist_truncated()`                                                                      | Values restricted to an interval                                           | [Truncated](truncated.qmd)                    |
+| `dist_inflated()`                                                                       | Extra probability at one value                                             | [Inflated](inflated.qmd)                      |
+| `dist_mixture()`                                                                        | Weighted average of several distributions                                  | [Mixtures](mixtures.qmd)                      |
+| `dist_convolved()`                                                                      | Sum of independent variables, as with `+`                                  | [Convolved](convolved.qmd)                    |
+| `dist_sample()`, `dist_quantile()`, `dist_percentile()`, `dist_density()`, `dist_cdf()` | Distribution given by data, quantiles, a density or a cdf                  | [From data](from-data.qmd)                    |
+| `dist_degenerate()`                                                                     | A single value, with probability 1                                         | [Special cases](special-cases.qmd#degenerate) |
+| `dist_wrap()`                                                                           | Distribution given by functions in another package, or written by the user | [Special cases](special-cases.qmd#wrap)       |
 
-: Functions that create a distribution from other distributions, data or functions. {#tbl-building}
+: Functions that create a distribution from other distributions, data or functions.
+  {#tbl-building}
 
 ## Plotting {#plotting}
 
@@ -289,17 +291,18 @@ For example, `dist_logistic(0, -1)` is accepted, although a scale cannot be nega
 For most named distributions, densities, probabilities and quantiles come from base R or another package, and means and variances from formulas.
 @tbl-accuracy lists the main exceptions.
 
-| Distribution                                | Results                                | Method                                              |
-| :--                                         | :--                                    | :--                                                 |
-| Any that is continuous and not symmetric    | `hdr()`                                | Densities at 512 quantiles, or more if `n` is larger |
-| Transformed                                 | `mean()`, `variance()`                 | [Second-order Taylor series](univariate.qmd#moments) |
-| Sum, all counts                             | `density()`, `cdf()`, `quantile()`     | Convolution, exact apart from rounding and far tails |
-| Sum, any continuous                         | `density()`, `cdf()`, `quantile()`     | Convolution on a grid of at least 4096 cells        |
-| Mixture                                     | `quantile()`                           | Numerical search                                    |
-| Truncated or wrapped, continuous            | `mean()`, `variance()`                 | Numerical integration in most cases                 |
-| Truncated or wrapped, discrete              | `mean()`, `variance()`                 | Mean and variance of 1000 quantiles                 |
+| Distribution                             | Results                            | Method                                               |
+| :--                                      | :--                                | :--                                                  |
+| Any that is continuous and not symmetric | `hdr()`                            | Densities at 512 quantiles, or more if `n` is larger |
+| Transformed                              | `mean()`, `variance()`             | [Second-order Taylor series](univariate.qmd#moments) |
+| Sum, all counts                          | `density()`, `cdf()`, `quantile()` | Convolution, exact apart from rounding and far tails |
+| Sum, any continuous                      | `density()`, `cdf()`, `quantile()` | Convolution on a grid of at least 4096 cells         |
+| Mixture                                  | `quantile()`                       | Numerical search                                     |
+| Truncated or wrapped, continuous         | `mean()`, `variance()`             | Numerical integration in most cases                  |
+| Truncated or wrapped, discrete           | `mean()`, `variance()`             | Mean and variance of 1000 quantiles                  |
 
-: The main results that are not found from exact formulas. {#tbl-accuracy}
+: The main results that are not found from exact formulas.
+  {#tbl-accuracy}
 
 Some of these can have large errors, usually without a warning.
 
@@ -339,15 +342,16 @@ This is wrong if the density is lowest in the middle, as it is for a [Beta](beta
 
 Base R has four functions for each distribution, with names that start with `d`, `p`, `q` and `r`.
 
-| Base R                                  | **distributional**, with `dist <- dist_normal(10, 2)` |
-| :--                                     | :--                                                   |
-| `dnorm(x, 10, 2)`                       | `density(dist, x)`                                    |
-| `pnorm(q, 10, 2)`                       | `cdf(dist, q)`                                        |
-| `pnorm(q, 10, 2, lower.tail = FALSE)`   | `cdf(dist, q, tail = "upper")`                        |
-| `qnorm(p, 10, 2)`                       | `quantile(dist, p)`                                   |
-| `rnorm(n, 10, 2)`                       | `generate(dist, n)`                                   |
+| Base R                                | **distributional**, with `dist <- dist_normal(10, 2)` |
+| :--                                   | :--                                                   |
+| `dnorm(x, 10, 2)`                     | `density(dist, x)`                                    |
+| `pnorm(q, 10, 2)`                     | `cdf(dist, q)`                                        |
+| `pnorm(q, 10, 2, lower.tail = FALSE)` | `cdf(dist, q, tail = "upper")`                        |
+| `qnorm(p, 10, 2)`                     | `quantile(dist, p)`                                   |
+| `rnorm(n, 10, 2)`                     | `generate(dist, n)`                                   |
 
-: Equivalent functions in base R and distributional. {#tbl-base-r}
+: Equivalent functions in base R and distributional.
+  {#tbl-base-r}
 
 The base R functions return a vector.
 In the second column, `generate()` always returns a list, as do the others if `x`, `q` or `p` contains more than one value.

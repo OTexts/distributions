@@ -43,7 +43,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -116,24 +120,24 @@ The shape has the same meaning everywhere, although the symbol is often $k$, $\b
 In materials science, the shape is called the **Weibull modulus**.
 The other parameter varies.
 
-| Parameters | Survival function | Conversion to scale $\sigma$ |
-| :-- | :-- | :-- |
-| Shape $\alpha$, rate $\beta$ | $\exp\{-(\beta x)^\alpha\}$ | $\sigma = 1/\beta$ |
-| Shape $\alpha$, multiplier $b$ | $\exp(-bx^\alpha)$ | $\sigma = b^{-1/\alpha}$ |
-| Shape $\alpha$, median $M$ | $2^{-(x/M)^\alpha}$ | $\sigma = M(\log 2)^{-1/\alpha}$ |
+| Parameters                     | Survival function           | Conversion to scale $\sigma$     |
+| :--                            | :--                         | :--                              |
+| Shape $\alpha$, rate $\beta$   | $\exp\{-(\beta x)^\alpha\}$ | $\sigma = 1/\beta$               |
+| Shape $\alpha$, multiplier $b$ | $\exp(-bx^\alpha)$          | $\sigma = b^{-1/\alpha}$         |
+| Shape $\alpha$, median $M$     | $2^{-(x/M)^\alpha}$         | $\sigma = M(\log 2)^{-1/\alpha}$ |
 
 The second form is common in medical statistics, because the hazard is proportional to $b$.
 
-| Software | Function | Uses |
-| :-- | :-- | :-- |
-| **distributional** | `dist_weibull(shape, scale)` | Shape and scale |
-| Base R | `dweibull(x, shape, scale)` | Shape and scale |
-| Stan | `weibull(alpha, sigma)` | Shape and scale |
-| JAGS | `dweib(v, lambda)` | Shape, then the multiplier $b$ |
-| SciPy | `weibull_min(c, scale=)` | Shape and scale |
-| NumPy | `Generator.weibull(a)` | Shape, with a scale of 1 |
-| Excel | `WEIBULL.DIST(x, alpha, beta, ...)` | Shape, then scale |
-| **survival** | `survreg(dist = "weibull")` | The intercept is $\log\sigma$, and `scale` is $1/\alpha$ |
+| Software           | Function                            | Uses                                                     |
+| :--                | :--                                 | :--                                                      |
+| **distributional** | `dist_weibull(shape, scale)`        | Shape and scale                                          |
+| Base R             | `dweibull(x, shape, scale)`         | Shape and scale                                          |
+| Stan               | `weibull(alpha, sigma)`             | Shape and scale                                          |
+| JAGS               | `dweib(v, lambda)`                  | Shape, then the multiplier $b$                           |
+| SciPy              | `weibull_min(c, scale=)`            | Shape and scale                                          |
+| NumPy              | `Generator.weibull(a)`              | Shape, with a scale of 1                                 |
+| Excel              | `WEIBULL.DIST(x, alpha, beta, ...)` | Shape, then scale                                        |
+| **survival**       | `survreg(dist = "weibull")`         | The intercept is $\log\sigma$, and `scale` is $1/\alpha$ |
 
 ## Where it comes from
 
@@ -142,8 +146,8 @@ The second form is common in medical statistics, because the hazard is proportio
 If $E \sim \text{Exponential}(1)$, then $\sigma E^{1/\alpha} \sim \text{Weibull}(\alpha, \sigma)$, because
 $$
   \begin{aligned}
-    \text{P}(\sigma E^{1/\alpha} > x) &= \text{P}\{E > (x/\sigma)^\alpha\} \\
-                                    &= e^{-(x/\sigma)^\alpha}.
+    \text{P}(\sigma E^{1/\alpha} > x) & = \text{P}\{E > (x/\sigma)^\alpha\} \\
+                                      & = e^{-(x/\sigma)^\alpha}.
   \end{aligned}
 $$
 With $E = -\log U$, where $U$ is [Uniform](uniform.qmd) on $(0, 1)$, this gives a simple way to generate random values, by the [inverse transform method](uniform.qmd#inverse-transform).
@@ -157,9 +161,9 @@ Suppose a chain has $m$ links with independent strengths, each with cdf $F(x) \a
 If $Y$ is the strength of the chain, then
 $$
   \begin{aligned}
-    \text{P}(Y > x) &= \{1 - F(x)\}^m \\
-                    &\approx (1 - cx^\alpha)^m \\
-                    &\approx e^{-mcx^\alpha}.
+    \text{P}(Y > x) & = \{1 - F(x)\}^m          \\
+                    & \approx (1 - cx^\alpha)^m \\
+                    & \approx e^{-mcx^\alpha}.
   \end{aligned}
 $$
 So the chain has approximately a Weibull strength, with shape $\alpha$ and scale $(mc)^{-1/\alpha}$, whatever the rest of the distribution of the links looks like.
@@ -273,7 +277,8 @@ The [likelihood is unbounded](estimation.qmd#unbounded) if $\mu$ is unknown, and
 If an item can fail from either of two independent causes, each with a Weibull lifetime, the time to failure is the smaller of the two lifetimes.
 The result is a **bi-Weibull** distribution [@BergerSun1993], with survival function
 $$
-  S(x) = \exp\left\{ -\left(\frac{x}{\sigma_1}\right)^{\alpha_1} - \left(\frac{x}{\sigma_2}\right)^{\alpha_2} \right\}.
+  S(x)
+  = \exp\left\{ -\left( \frac{x}{\sigma_1} \right)^{\alpha_1} - \left( \frac{x}{\sigma_2} \right)^{\alpha_2} \right\}.
 $$
 The hazard is the sum of the two Weibull hazards.
 If one shape is less than 1 and the other is greater than 1, the hazard has a [bathtub shape](univariate.qmd#hazard).
@@ -305,8 +310,8 @@ General methods are described in [Estimation](estimation.qmd).
 
 The estimated shape is the solution of
 $$
-  \frac{\sum x_i^{\hat\alpha}\log x_i}{\sum x_i^{\hat\alpha}} - \frac{1}{\hat\alpha}
-  = \frac{1}{n}\sum_{i=1}^n \log x_i,
+  \frac{\sum x_i^{\hat\alpha}\log x_i}{\sum x_i^{\hat\alpha}}
+  - \frac{1}{\hat\alpha} = \frac{1}{n}\sum_{i=1}^n \log x_i,
 $$
 and the estimated scale is $\hat\sigma = \left( \frac{1}{n}\sum x_i^{\hat\alpha} \right)^{1/\hat\alpha}$.
 The left side of the first equation is an increasing function of $\hat\alpha$, so there is a unique solution unless the observations are all equal.
@@ -332,8 +337,8 @@ The estimated shape is too large on average, by about 17% when $n = 10$ and 3% w
 In large samples, the approximate variances are
 $$
   \begin{aligned}
-    \text{Var}(\hat\alpha) &\approx \frac{6\alpha^2}{\pi^2 n}, \\
-    \text{Var}(\hat\sigma) &\approx \frac{\sigma^2}{n\alpha^2}\left\{ 1 + \frac{6(1 - \gamma)^2}{\pi^2} \right\}.
+    \text{Var}(\hat\alpha) & \approx \frac{6\alpha^2}{\pi^2 n},                                                    \\
+    \text{Var}(\hat\sigma) & \approx \frac{\sigma^2}{n\alpha^2}\left\{ 1 + \frac{6(1 - \gamma)^2}{\pi^2} \right\}.
   \end{aligned}
 $$
 The standard errors are therefore about $0.78\alpha/\sqrt{n}$ and $1.05\sigma/(\alpha\sqrt{n})$.
@@ -351,7 +356,8 @@ See [Estimation](estimation.qmd#censoring) for other types of censoring.
 
 The ratio of the standard deviation to the mean depends only on the shape, so the moment estimator of $\alpha$ is the solution of
 $$
-  \frac{\Gamma(1 + 2/\hat\alpha)}{\Gamma(1 + 1/\hat\alpha)^2} = 1 + \frac{s^2}{\bar{x}^2},
+  \frac{\Gamma(1 + 2/\hat\alpha)}{\Gamma(1 + 1/\hat\alpha)^2} = 1
+                                                                + \frac{s^2}{\bar{x}^2},
 $$
 also found numerically, and then $\hat\sigma = \bar{x}/\Gamma(1 + 1/\hat\alpha)$.
 
@@ -387,7 +393,9 @@ In @fig-weibull-plot, $S(x)$ is estimated by $1 - (i - 0.5)/n$ for the $i$th sma
 #| label: fig-weibull-plot
 #| code-fold: true
 #| fig-asp: 0.65
-#| fig-cap: "Weibull plot of morning wind speeds at LaGuardia Airport, May to September 1973. The line is the Weibull distribution fitted by maximum likelihood."
+#| fig-cap: >-
+#|   Weibull plot of morning wind speeds at LaGuardia Airport, May to September 1973.
+#|   The line is the Weibull distribution fitted by maximum likelihood.
 #| fig-alt: >-
 #|   Scatterplot of the wind speeds, with a logarithmic horizontal axis from about 2 to 21 miles per hour.
 #|   The points follow the straight line closely above 7 miles per hour, are a little below the line from about 3 to 7, and are below again for the three largest values.

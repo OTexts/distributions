@@ -42,7 +42,11 @@ ggplot(mass, aes(x)) +
     linewidth = 1
   ) +
   geom_point(aes(y = probability), colour = "#0072B2", size = 2) +
-  geom_point(aes(y = y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(y = y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -112,14 +116,14 @@ There are two versions of the Geometric distribution, and both are widely used.
 If $X$ is the number of failures before the first success, the number of trials is $Y = X + 1$, because the success is counted too.
 In this book, $\text{Geometric}(p)$ is always the distribution of the number of failures.
 
-|                    | Failures $X$              | Trials $Y = X + 1$         |
-| :--                | :--                       | :--                        |
-| Smallest value     | 0                         | 1                          |
-| Probability        | $p(1 - p)^x$              | $p(1 - p)^{y-1}$           |
-| Mean               | $(1 - p)/p$               | $1/p$                      |
-| Variance           | $(1 - p)/p^2$             | $(1 - p)/p^2$              |
-| Exceeds $k$ with probability | $(1 - p)^{k+1}$ | $(1 - p)^k$                |
-| Estimate of $p$    | $1/(1 + \bar{x})$         | $1/\bar{y}$                |
+|                              | Failures $X$      | Trials $Y = X + 1$ |
+| :--                          | :--               | :--                |
+| Smallest value               | 0                 | 1                  |
+| Probability                  | $p(1 - p)^x$      | $p(1 - p)^{y-1}$   |
+| Mean                         | $(1 - p)/p$       | $1/p$              |
+| Variance                     | $(1 - p)/p^2$     | $(1 - p)/p^2$      |
+| Exceeds $k$ with probability | $(1 - p)^{k+1}$   | $(1 - p)^k$        |
+| Estimate of $p$              | $1/(1 + \bar{x})$ | $1/\bar{y}$        |
 
 The skewness, kurtosis and entropy are also the same for both.
 To find which version is being used, check whether zero is allowed, or whether the mean is $1/p$.
@@ -135,16 +139,16 @@ mean(trials)
 cdf(trials, 4)
 ```
 
-| Software           | Function                                 | Counts   |
-| :--                | :--                                      | :--      |
-| **distributional** | `dist_geometric(prob)`                   | Failures |
-| Base R             | `dgeom(x, prob)`                         | Failures |
-| MATLAB             | `geopdf(x, p)`                           | Failures |
-| Julia              | `Geometric(p)`                           | Failures |
-| Excel              | `NEGBINOM.DIST(x, 1, p, cumulative)`     | Failures |
-| Stan               | `neg_binomial(1, p / (1 - p))`           | Failures |
-| SciPy              | `geom(p)`                                | Trials   |
-| NumPy              | `Generator.geometric(p)`                 | Trials   |
+| Software           | Function                             | Counts    |
+| :--                | :--                                  | :--       |
+| **distributional** | `dist_geometric(prob)`               | Failures  |
+| Base R             | `dgeom(x, prob)`                     | Failures  |
+| MATLAB             | `geopdf(x, p)`                       | Failures  |
+| Julia              | `Geometric(p)`                       | Failures  |
+| Excel              | `NEGBINOM.DIST(x, 1, p, cumulative)` | Failures  |
+| Stan               | `neg_binomial(1, p / (1 - p))`       | Failures  |
+| SciPy              | `geom(p)`                            | Trials    |
+| NumPy              | `Generator.geometric(p)`             | Trials    |
 
 : {tbl-colwidths="[24,58,18]"}
 
@@ -175,7 +179,7 @@ This process is simulated in @fig-negative-binomial-trials of the Negative Binom
 Suppose there are $m$ trials in each unit of time, and each has probability $\beta/m$ of success.
 As $m$ increases, the time until the first success converges to an [Exponential distribution](exponential.qmd) with rate $\beta$, because the probability of no success up to time $x > 0$ is
 $$
-  \left( 1 - \frac{\beta}{m} \right)^{\lfloor mx \rfloor} \to e^{-\beta x}.
+  \left( 1 - \frac{\beta}{m} \right)^{\lfloor mx\rfloor} \to e^{-\beta x}.
 $$
 @fig-geometric-limit shows this for $\beta = 1$.
 Each bar covers the interval between one trial and the next, and its area is the probability that the first success occurs at the end of that interval.

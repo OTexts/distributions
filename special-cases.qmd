@@ -23,17 +23,17 @@ A **degenerate distribution** has only one possible value, $c$.
 It is also called a **point mass** or **Dirac distribution** at $c$.
 A constant can then be treated in the same way as a random variable.
 
-| Property                               | Value                                                                  |
-| :----------------------- | :--------------------------------- |
-| Support                                | $\{c\}$                                                                |
-| Probability mass                       | $\text{P}(X = c) = 1$                                                  |
-| Cdf                                    | $0$ if $x < c$, and $1$ if $x \ge c$                                   |
-| Quantile function                      | $c$ for $0 < p < 1$                                                    |
-| Mean, median and mode                  | $c$                                                                    |
-| Variance and entropy                   | $0$                                                                    |
-| Skewness and excess kurtosis           | Not defined, because the variance is zero                              |
-| Moment generating function             | $e^{ct}$                                                               |
-| Characteristic function                | $e^{ict}$                                                              |
+| Property                     | Value                                     |
+| :-----------------------     | :---------------------------------        |
+| Support                      | $\{c\}$                                   |
+| Probability mass             | $\text{P}(X = c) = 1$                     |
+| Cdf                          | $0$ if $x < c$, and $1$ if $x \ge c$      |
+| Quantile function            | $c$ for $0 < p < 1$                       |
+| Mean, median and mode        | $c$                                       |
+| Variance and entropy         | $0$                                       |
+| Skewness and excess kurtosis | Not defined, because the variance is zero |
+| Moment generating function   | $e^{ct}$                                  |
+| Characteristic function      | $e^{ict}$                                 |
 
 A degenerate variable is independent of every other variable, and even of itself.
 It is the only type of variable with a variance of zero.
@@ -235,12 +235,12 @@ stopifnot(abs(log(0.1 / 2e-5) / 0.1 - 85) < 0.5)
 
 ### How results are calculated {#wrap-calculations}
 
-| Function                             | Method                                                                              |
-| :--------------------- | :------------------------------------- |
-| `density()`, `cdf()`, `quantile()`, `generate()` | The original functions                                                  |
-| `mean()`, `variance()`               | Numerical integration if continuous, or 1000 quantiles if discrete                  |
-| `support()`                          | Quantiles for probabilities 0 and 1                                                 |
-| `skewness()`, `kurtosis()`           | Not available                                                                       |
+| Function                                         | Method                                                             |
+| :---------------------                           | :-------------------------------------                             |
+| `density()`, `cdf()`, `quantile()`, `generate()` | The original functions                                             |
+| `mean()`, `variance()`                           | Numerical integration if continuous, or 1000 quantiles if discrete |
+| `support()`                                      | Quantiles for probabilities 0 and 1                                |
+| `skewness()`, `kurtosis()`                       | Not available                                                      |
 
 A few problems are caused by this approach.
 

@@ -42,7 +42,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  geom_point(
+    aes(x, y, colour = name),
+    data = averages,
+    size = c(4, 2.75, 1.5)
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -267,7 +271,7 @@ $$
 **Exponential family.** The log density is
 $$
   \begin{aligned}
-    \log f(x) = {} & (\alpha - 1)\log x - \beta x \\
+    \log f(x) = {} & (\alpha - 1)\log x - \beta x            \\
                    & + \alpha\log\beta - \log\Gamma(\alpha).
   \end{aligned}
 $$
@@ -383,7 +387,7 @@ $$
 The approximate variances in large samples are
 $$
   \begin{aligned}
-    \text{Var}(\hat\alpha) & \approx \frac{\alpha}{n\{\alpha\psi'(\alpha) - 1\}}, \\
+    \text{Var}(\hat\alpha) & \approx \frac{\alpha}{n\{\alpha\psi'(\alpha) - 1\}},               \\
     \text{Var}(\hat\beta)  & \approx \frac{\beta^2\psi'(\alpha)}{n\{\alpha\psi'(\alpha) - 1\}}.
   \end{aligned}
 $$
