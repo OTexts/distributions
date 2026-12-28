@@ -1,6 +1,8 @@
 # Using this book {#sec-using .unnumbered}
 
 This is a reference book, so the chapters can largely be read in any order, although some of the introduction chapters are needed to understand the later chapters.
+You will need a knowledge of basic probability and statistics, including the concepts of random variables, probability distributions, and statistical inference.
+A useful introductory textbook is @EvansRosenthal2024, which is [free online](https://utstat.utoronto.ca/mikevans/jeffrosenthal/).
 
 ## Finding a distribution {#finding}
 
