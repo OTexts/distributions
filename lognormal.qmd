@@ -415,7 +415,7 @@ stopifnot(
 ```
 
 As @fig-prices shows, the prices are skewed to the right, while their logarithms are close to Normal.
-The fitted geometric standard deviation is $e^{`{r} I(sprintf("%.2f", price_fit$sigma))`} = `{r} I(sprintf("%.2f", spread))`$, and `{r} percent(within[1])` of the prices are within this factor of the fitted median, while `{r} percent(within[2])` are within the square of the factor.
+The fitted geometric standard deviation is $e^{`{r} I(sprintf("%.2f", price_fit[["sigma"]]))`} = `{r} I(sprintf("%.2f", spread))`$, and `{r} percent(within[1])` of the prices are within this factor of the fitted median, while `{r} percent(within[2])` are within the square of the factor.
 
 ```{r}
 #| label: fig-prices

@@ -415,7 +415,7 @@ ggplot(hkdeaths) +
 @fig-drownings shows that the Negative Binomial distribution fits much better than the Poisson.
 There were `{r} zeros[1]` corps-years without a drowning, compared with expected numbers of `{r} round(zeros[2])` for the Negative Binomial and `{r} round(zeros[3])` for the Poisson.
 The estimated size is `{r} sprintf("%.1f", drownings$size)`.
-If all of the extra variation is due to changes in the rate of drowning, the rate has a coefficient of variation of about $1/\sqrt{\hat{n}} = `{r} I(sprintf("%.2f", 1 / sqrt(drownings$size)))`$ between corps-years.
+If all of the extra variation is due to changes in the rate of drowning, the rate has a coefficient of variation of about $1/\sqrt{\hat{n}} = `{r} I(sprintf("%.2f", 1 / sqrt(drownings[["size"]])))`$ between corps-years.
 
 ## Notes
 

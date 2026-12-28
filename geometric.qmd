@@ -383,7 +383,7 @@ stopifnot(
 
 @fig-dry-spells shows that the fitted Geometric distribution is close to the data, and the sample variance is close to the variance of the fitted distribution.
 The estimated probability that a dry spell ends on any given day is `{r} sprintf("%.3f", spell_fit$p)`, with a 95% confidence interval from `{r} sprintf("%.3f", interval[1])` to `{r} sprintf("%.3f", interval[2])`.
-The mean length of a dry spell, including the first day, is $1/\hat{p} = `{r} I(sprintf("%.1f", 1 / spell_fit$p))`$ days.
+The mean length of a dry spell, including the first day, is $1/\hat{p} = `{r} I(sprintf("%.1f", 1 / spell_fit[["p"]]))`$ days.
 
 ```{r}
 #| label: fig-dry-spells
