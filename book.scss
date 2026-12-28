@@ -15,6 +15,16 @@ nav#quarto-sidebar .menu-text {
   display: none;
 }
 
+// Make the parts (buttons) the same size as the chapters (links), which Quarto
+// makes larger on narrow screens
+.sidebar-navigation .sidebar-item button.sidebar-link {
+  font-size: 0.875rem;
+
+  @media (max-width: 991.98px) {
+    font-size: 1rem;
+  }
+}
+
 // The theme makes the menu button in the top bar on phones white, but not this
 .quarto-secondary-nav .quarto-search-button {
   color: #fff;
