@@ -33,7 +33,7 @@ mass$probability <- density(dist, mass$x)[[1]]
 averages <- data.frame(
   name = c("Mean", "Median", "Mode"),
   x = c(mean(dist), median(dist), 0),
-  y = -c(0.05, 0.1, 0.15) * max(mass$probability)
+  y = -0.05 * max(mass$probability)
 )
 ggplot(mass, aes(x)) +
   geom_segment(
@@ -42,7 +42,7 @@ ggplot(mass, aes(x)) +
     linewidth = 1
   ) +
   geom_point(aes(y = probability), colour = "#0072B2", size = 2) +
-  geom_point(aes(y = y, colour = name), data = averages, size = 2.5) +
+  geom_point(aes(y = y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
@@ -58,7 +58,7 @@ import {explorer, geometricLimit} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-geometric-mass
 //| echo: false
-//| fig-cap: "Probability mass function of the Geometric distribution, with its mean, median and mode marked below the axis."
+//| fig-cap: "Probability mass function of the Geometric distribution, with its mean, median and mode."
 
 explorer({Plot, Inputs}, spec)
 ```

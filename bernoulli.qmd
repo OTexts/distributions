@@ -33,7 +33,7 @@ modes <- mass$x[dplyr::near(mass$probability, max(mass$probability))]
 averages <- data.frame(
   name = c("Mean", "Median", rep("Mode", length(modes))),
   x = c(mean(dist), as.numeric(median(dist)), modes),
-  y = -c(0.05, 0.1, rep(0.15, length(modes)))
+  y = -0.05
 )
 ggplot(mass, aes(x)) +
   geom_segment(
@@ -42,11 +42,15 @@ ggplot(mass, aes(x)) +
     linewidth = 1
   ) +
   geom_point(aes(y = probability), colour = "#0072B2", size = 2) +
-  geom_point(aes(y = y, colour = name), data = averages, size = 2.5) +
+  geom_point(
+    aes(y = y, colour = name),
+    data = averages,
+    size = c(4, 2.75, rep(1.5, length(modes)))
+  ) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
-  coord_cartesian(ylim = c(-0.15, 1)) +
+  coord_cartesian(ylim = c(-0.05, 1)) +
   labs(x = "x", y = "Probability f(x)", colour = NULL)
 ```
 
@@ -59,7 +63,7 @@ import {explorer} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-bernoulli-mass
 //| echo: false
-//| fig-cap: "Probability mass function of the Bernoulli distribution, with its mean, median and mode marked below the axis."
+//| fig-cap: "Probability mass function of the Bernoulli distribution, with its mean, median and mode."
 
 explorer({Plot, Inputs}, spec)
 ```

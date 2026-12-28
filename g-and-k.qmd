@@ -61,12 +61,18 @@ library(ggplot2)
 dist <- dist_gk(A = 0, B = 1, g = 0.5, k = 0.2)
 x <- seq(-10, 10, by = 0.05)
 fx <- density(dist, x)[[1]]
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean(dist), median(dist), x[which.max(fx)]),
+  y = -0.05 * max(fx)
+)
 ggplot() +
-  geom_vline(xintercept = mean(dist), colour = "#D55E00", linewidth = 0.8) +
-  geom_vline(xintercept = median(dist), colour = "#009E73", linewidth = 0.8) +
-  geom_vline(xintercept = x[which.max(fx)], colour = "#CC79A7", linewidth = 0.8) +
   geom_line(aes(x = x, y = fx), colour = "#0072B2", linewidth = 1) +
-  labs(x = "x", y = "Density f(x)")
+  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
 ```
 
 ```{ojs}
@@ -78,7 +84,7 @@ import {explorer} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-g-and-k-density
 //| echo: false
-//| fig-cap: "Density of the g-and-k distribution."
+//| fig-cap: "Density of the g-and-k distribution, with its mean, median and mode."
 
 explorer({Plot, Inputs}, spec_k)
 ```
@@ -93,18 +99,24 @@ library(ggplot2)
 dist <- dist_gh(A = 0, B = 1, g = 0.5, h = 0.2)
 x <- seq(-10, 10, by = 0.05)
 fx <- density(dist, x)[[1]]
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean(dist), median(dist), x[which.max(fx)]),
+  y = -0.05 * max(fx)
+)
 ggplot() +
-  geom_vline(xintercept = mean(dist), colour = "#D55E00", linewidth = 0.8) +
-  geom_vline(xintercept = median(dist), colour = "#009E73", linewidth = 0.8) +
-  geom_vline(xintercept = x[which.max(fx)], colour = "#CC79A7", linewidth = 0.8) +
   geom_line(aes(x = x, y = fx), colour = "#0072B2", linewidth = 1) +
-  labs(x = "x", y = "Density f(x)")
+  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
 ```
 
 ```{ojs}
 //| label: fig-g-and-h-density
 //| echo: false
-//| fig-cap: "Density of the g-and-h distribution. The mean is not shown if $h \\ge 1$, when it does not exist."
+//| fig-cap: "Density of the g-and-h distribution, with its mean, median and mode. The mean is not shown if $h \\ge 1$, when it does not exist."
 
 explorer({Plot, Inputs}, spec_h)
 ```

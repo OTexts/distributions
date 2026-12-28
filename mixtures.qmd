@@ -46,14 +46,19 @@ modes <- c(
   optimise(f, c(-1, 1), maximum = TRUE)$maximum,
   optimise(f, c(2, 4), maximum = TRUE)$maximum
 )
+averages <- data.frame(
+  name = c("Mean", "Mode", "Mode"),
+  x = c(mean(dist), modes),
+  y = -0.05 * max(f(modes))
+)
 ggplot() +
   xlim(-4, 10) +
-  geom_vline(xintercept = mean(dist), colour = "#D55E00", linewidth = 0.8) +
-  geom_vline(xintercept = modes, colour = "#CC79A7", linewidth = 0.8) +
   geom_function(fun = \(x) w[1] * density(first, x)[[1]], n = 401) +
   geom_function(fun = \(x) w[2] * density(second, x)[[1]], n = 401) +
   geom_function(fun = f, n = 401, colour = "#0072B2", linewidth = 1) +
-  labs(x = "x", y = "Density f(x)")
+  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 1.5, 1.5)) +
+  scale_colour_manual(values = c(Mean = "#D55E00", Mode = "#CC79A7")) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
 ```
 
 ```{ojs}

@@ -33,12 +33,18 @@ x <- seq(0, 10, by = 0.05)
 # There is no density() method, so use the slope of the cdf
 fx <- (cdf(dist, x + 0.01)[[1]] - cdf(dist, x - 0.01)[[1]]) / 0.02
 mean_x <- integrate(\(x) 1 - cdf(dist, x)[[1]], 0, 50)$value
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
+  x = c(mean_x, median(dist), x[which.max(fx)]),
+  y = -0.05 * max(fx)
+)
 ggplot() +
-  geom_vline(xintercept = mean_x, colour = "#D55E00", linewidth = 0.8) +
-  geom_vline(xintercept = median(dist), colour = "#009E73", linewidth = 0.8) +
-  geom_vline(xintercept = x[which.max(fx)], colour = "#CC79A7", linewidth = 0.8) +
   geom_line(aes(x = x, y = fx), colour = "#0072B2", linewidth = 1) +
-  labs(x = "x", y = "Density f(x)")
+  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
 ```
 
 ```{ojs}

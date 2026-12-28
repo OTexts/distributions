@@ -28,9 +28,13 @@ The [Discrete Uniform distribution](discrete-uniform.qmd), which describes the r
 library(ggplot2)
 
 dist <- dist_uniform(min = 0, max = 2)
-ggplot() +
+averages <- data.frame(
+  name = c("Mean", "Median"),
   # The mean and median are equal, and every value is a mode
-  geom_vline(xintercept = mean(dist), colour = "#D55E00", linewidth = 0.8) +
+  x = mean(dist),
+  y = -0.05 * density(dist, mean(dist))[[1]]
+)
+ggplot() +
   geom_function(
     fun = \(x) density(dist, x)[[1]],
     xlim = c(-5, 5),
@@ -38,7 +42,9 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  labs(x = "x", y = "Density f(x)")
+  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75)) +
+  scale_colour_manual(values = c(Mean = "#D55E00", Median = "#009E73")) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
 ```
 
 ```{ojs}

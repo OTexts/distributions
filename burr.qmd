@@ -42,12 +42,8 @@ averages <- data.frame(
   name = c("Mean", "Median", "Mode"),
   x = c(mean(dist), median(dist), 2 * (2 / 7)^(1 / 3))
 )
+averages$y <- -0.05 * max(density(dist, averages$x)[[1]])
 ggplot() +
-  geom_vline(
-    aes(xintercept = x, colour = name),
-    data = averages,
-    linewidth = 0.8
-  ) +
   geom_function(
     fun = \(x) density(dist, x)[[1]],
     xlim = c(0, quantile(dist, 0.995)),
@@ -55,6 +51,7 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
+  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +

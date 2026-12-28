@@ -45,17 +45,13 @@ library(patchwork)
 
 dist <- dist_tweedie(mean = 4, dispersion = 2, power = 1.5)
 averages <- data.frame(name = c("Mean", "Median"), x = c(mean(dist), median(dist)))
+averages$y <- -0.05 * max(density(dist, seq(0.1, 20, by = 0.1))[[1]])
 zero <- ggplot(data.frame(x = "0", p = cdf(dist, 0)[[1]]), aes(x, p)) +
   geom_segment(aes(yend = 0), colour = "#0072B2", linewidth = 1) +
   geom_point(colour = "#0072B2", size = 3) +
   ylim(0, 1) +
   labs(x = "x", y = "P(X = 0)")
 positive <- ggplot() +
-  geom_vline(
-    aes(xintercept = x, colour = name),
-    data = averages,
-    linewidth = 0.8
-  ) +
   geom_function(
     fun = \(x) density(dist, x)[[1]],
     xlim = c(0.001, 20),
@@ -63,6 +59,7 @@ positive <- ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
+  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75)) +
   scale_colour_manual(values = c(Mean = "#D55E00", Median = "#009E73")) +
   labs(x = "x", y = "Density f(x)", colour = NULL)
 zero + positive + plot_layout(widths = c(1, 6))

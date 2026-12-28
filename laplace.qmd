@@ -28,9 +28,13 @@ Other names are the [double exponential distribution](#name), the bilateral expo
 library(ggplot2)
 
 dist <- dist_laplace(mu = 0, sigma = 1)
-ggplot() +
+averages <- data.frame(
+  name = c("Mean", "Median", "Mode"),
   # The mean, median and mode are all equal
-  geom_vline(xintercept = mean(dist), colour = "#D55E00", linewidth = 0.8) +
+  x = mean(dist),
+  y = -0.05 * density(dist, mean(dist))[[1]]
+)
+ggplot() +
   geom_function(
     fun = \(x) density(dist, x)[[1]],
     xlim = c(-10, 10),
@@ -38,7 +42,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  labs(x = "x", y = "Density f(x)")
+  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
+  scale_colour_manual(
+    values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
+  ) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
 ```
 
 ```{ojs}

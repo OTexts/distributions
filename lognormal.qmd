@@ -34,12 +34,8 @@ averages <- data.frame(
   name = c("Mean", "Median", "Mode"),
   x = c(mean(dist), median(dist), exp(mu - sigma^2))
 )
+averages$y <- -0.08
 ggplot() +
-  geom_vline(
-    aes(xintercept = x, colour = name),
-    data = averages,
-    linewidth = 0.8
-  ) +
   geom_function(
     fun = \(x) density(dist, x)[[1]],
     xlim = c(0, 6),
@@ -47,10 +43,11 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
+  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75, 1.5)) +
   scale_colour_manual(
     values = c(Mean = "#D55E00", Median = "#009E73", Mode = "#CC79A7")
   ) +
-  coord_cartesian(ylim = c(0, 1.5)) +
+  coord_cartesian(ylim = c(-0.08, 1.5)) +
   labs(x = "x", y = "Density f(x)", colour = NULL)
 ```
 
@@ -180,6 +177,11 @@ m <- log_moment(1)
 v <- log_moment(2) - m^2
 dist <- dist_lognormal(n_periods * m, sqrt(n_periods * v))
 limit <- quantile(dist, 0.98)
+averages <- data.frame(
+  name = c("Mean", "Median"),
+  x = c(mean(dist), median(dist)),
+  y = -0.05 * max(density(dist, seq(0, limit, length.out = 401))[[1]])
+)
 
 paths <- growth |>
   filter(run <= 40) |>
@@ -203,8 +205,6 @@ final_sizes <- growth |>
     fill = "#56B4E9",
     alpha = 0.6
   ) +
-  geom_vline(xintercept = median(dist), colour = "#009E73", linewidth = 0.8) +
-  geom_vline(xintercept = mean(dist), colour = "#D55E00", linewidth = 0.8) +
   geom_function(
     fun = \(x) density(dist, x)[[1]],
     xlim = c(0, limit),
@@ -212,8 +212,10 @@ final_sizes <- growth |>
     colour = "#0072B2",
     linewidth = 1
   ) +
+  geom_point(aes(x, y, colour = name), data = averages, size = c(4, 2.75)) +
+  scale_colour_manual(values = c(Mean = "#D55E00", Median = "#009E73")) +
   coord_cartesian(xlim = c(0, limit)) +
-  labs(x = "Size after 20 periods", y = "Density")
+  labs(x = "Size after 20 periods", y = "Density", colour = NULL)
 
 paths / final_sizes + plot_layout(heights = c(2, 3))
 ```

@@ -29,9 +29,13 @@ In physics, the Cauchy distribution is called the [Lorentz, Cauchy–Lorentz or 
 library(ggplot2)
 
 dist <- dist_cauchy(location = 0, scale = 1)
-ggplot() +
+averages <- data.frame(
+  name = c("Median", "Mode"),
   # The median and mode are equal
-  geom_vline(xintercept = median(dist), colour = "#009E73", linewidth = 0.8) +
+  x = median(dist),
+  y = -0.05 * density(dist, median(dist))[[1]]
+)
+ggplot() +
   geom_function(
     fun = \(x) density(dist, x)[[1]],
     xlim = c(-10, 10),
@@ -39,7 +43,9 @@ ggplot() +
     colour = "#0072B2",
     linewidth = 1
   ) +
-  labs(x = "x", y = "Density f(x)")
+  geom_point(aes(x, y, colour = name), data = averages, size = c(2.75, 1.5)) +
+  scale_colour_manual(values = c(Median = "#009E73", Mode = "#CC79A7")) +
+  labs(x = "x", y = "Density f(x)", colour = NULL)
 ```
 
 ```{ojs}

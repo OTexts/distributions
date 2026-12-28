@@ -142,6 +142,20 @@ export function dotKey(colour) {
   return key;
 }
 
+// The mean, median and mode are marked by points just below zero. They often coincide,
+// so the points have different sizes, with the smallest on top. The vertical axis should
+// start at -0.05 * top
+const averagePoints = (Plot, averages, top) =>
+  Object.entries({ Mean: 7, Median: 5, Mode: 3 }).map(([name, r]) =>
+    Plot.dot(averages.filter((a) => a.name === name), {
+      x: "x",
+      y: () => -0.05 * top,
+      fill: "colour",
+      r,
+      clip: true,
+    })
+  );
+
 // ---- Density or mass function, with sliders for the parameters ----
 
 export function explorer({ Plot, Inputs }, spec) {
@@ -194,16 +208,12 @@ export function explorer({ Plot, Inputs }, spec) {
             curve(f, [lower, upper]).slice(0.02 * POINTS).map((d) => d.y);
       return { xlim: [lower, upper], top: 1.08 * Math.max(...heights) };
     });
-    // The averages of a count often coincide, so they are marked by points in
-    // separate rows below the axis, not by lines
-    const ylim = [spec.discrete ? -0.15 * top : 0, top];
 
     const marks = [
       { name: "Mean", x: mean, colour: colours.mean },
       { name: "Median", x: median, colour: colours.median },
       ...modes.map((x) => ({ name: "Mode", x, colour: colours.mode })),
-    ].sort((a, b) => a.x - b.x); // so the legend matches the order of the lines
-    const rows = { Mean: 1, Median: 2, Mode: 3 }; // for a discrete distribution
+    ].sort((a, b) => a.x - b.x); // so the legend matches the order of the points
     const { width, height } = plotSize(plots);
     const zeroWidth = zero === undefined ? 0 : 115; // a panel beside the density
     const density = themedPlot(Plot, {
@@ -212,28 +222,14 @@ export function explorer({ Plot, Inputs }, spec) {
       ariaLabel: `Probability ${spec.discrete ? "mass" : "density"} function`,
       ariaDescription: `${spec.discrete ? "Probabilities" : "Density"} of ${code(spec, par)}`,
       x: { domain: xlim, label: "x" },
-      y: { domain: ylim, label: spec.discrete ? "Probability f(x)" : "Density f(x)" },
+      y: { domain: [-0.05 * top, top], label: spec.discrete ? "Probability f(x)" : "Density f(x)" },
       marks: spec.discrete
         ? [
             ...spikes(Plot, mass(f, xlim), colours.curve),
-            ...marks.map((m) =>
-              Plot.dot([m.x], {
-                x: (d) => d,
-                y: () => -0.05 * rows[m.name] * top,
-                fill: m.colour,
-                r: 4.5,
-                clip: true,
-              })
-            ),
+            ...averagePoints(Plot, marks, top),
           ]
         : [
-            ...marks.map((m) =>
-              Plot.ruleX([m.x], {
-                stroke: m.colour,
-                strokeWidth: 2,
-                clip: true,
-              })
-            ),
+            ...averagePoints(Plot, marks, top),
             Plot.line(curve(f, xlim), {
               x: "x",
               y: "y",
@@ -266,12 +262,7 @@ export function explorer({ Plot, Inputs }, spec) {
     call.textContent = code(spec, par);
     summary.replaceChildren(
       ...marks.map((m) =>
-        element(
-          "span",
-          "",
-          spec.discrete ? dotKey(m.colour) : lineKey(m.colour),
-          `${m.name} ${format(m.x)}`
-        )
+        element("span", "", dotKey(m.colour), `${m.name} ${format(m.x)}`)
       ),
       element("span", "", `Standard deviation ${format(dist.sd(par))}`),
       ...(zero === undefined ? [] : [element("span", "", `P(X = 0) = ${format(zero)}`)])
@@ -1814,13 +1805,14 @@ export function growthPaths({ Plot, Inputs }) {
       { name: "Median", x: Math.exp(par.mu), colour: colours.median },
       { name: "Mean", x: Math.exp(par.mu + par.sigma ** 2 / 2), colour: colours.mean },
     ];
+    const top = 1.3 * Math.max(...density.map((d) => d.y));
     const histogram = themedPlot(Plot, {
       width,
       height,
       ariaLabel: "Histogram of the final sizes",
       ariaDescription: `${runs} simulations of ${n} periods, with the Lognormal density`,
       x: { domain: limits, label: `Size after ${n} period${n === 1 ? "" : "s"}` },
-      y: { domain: [0, 1.3 * Math.max(...density.map((d) => d.y))], label: "Density" },
+      y: { domain: [-0.05 * top, top], label: "Density" },
       marks: [
         Plot.rect(bins, {
           x1: "x1",
@@ -1832,16 +1824,14 @@ export function growthPaths({ Plot, Inputs }) {
           shapeRendering: "crispEdges",
           clip: true,
         }),
-        ...averages.map((a) =>
-          Plot.ruleX([a.x], { stroke: a.colour, strokeWidth: 2, clip: true })
-        ),
+        ...averagePoints(Plot, averages, top),
         line(Plot, density, colours.curve),
       ],
     });
     plots.replaceChildren(growth, histogram);
     summary.replaceChildren(
       item(lineKey(colours.curve), "Lognormal density"),
-      ...averages.map((a) => item(lineKey(a.colour), `${a.name} ${format(a.x)}`))
+      ...averages.map((a) => item(dotKey(a.colour), `${a.name} ${format(a.x)}`))
     );
   });
 }
@@ -2418,10 +2408,10 @@ export function categoricalMass({ Plot, Inputs }) {
         ariaLabel: "Probability mass function",
         ariaDescription: `Probabilities ${values.map((d) => format(d.y)).join(", ")}`,
         x: { domain: [1, w.length], label: "Category" },
-        y: { domain: [-0.1, 1], label: "Probability" },
+        y: { domain: [-0.05, 1], label: "Probability" },
         marks: [
           ...spikes(Plot, values, colours.curve),
-          Plot.dot(modes, { x: "x", y: () => -0.06, fill: colours.mode, r: 4.5 }),
+          Plot.dot(modes, { x: "x", y: () => -0.05, fill: colours.mode, r: 3 }),
         ],
       })
     );
@@ -2855,11 +2845,9 @@ export function normalMixture({ Plot, Inputs }) {
         ariaLabel: "Density of a mixture of two Normal distributions",
         ariaDescription: `Weight ${par.w} on N(0, 1), and the rest on a Normal distribution with mean ${par.mu} and standard deviation ${par.sigma}`,
         x: { domain: xlim, label: "x" },
-        y: { domain: [0, top], label: "Density f(x)" },
+        y: { domain: [-0.05 * top, top], label: "Density f(x)" },
         marks: [
-          ...averages.map((a) =>
-            Plot.ruleX([a.x], { stroke: a.colour, strokeWidth: 2, clip: true })
-          ),
+          ...averagePoints(Plot, averages, top),
           ...mixture.parts.map((part) =>
             Plot.line(
               curve((x) => mixture.component(part, x), xlim),
@@ -2871,7 +2859,7 @@ export function normalMixture({ Plot, Inputs }) {
       })
     );
     summary.replaceChildren(
-      ...averages.map((a) => item(lineKey(a.colour), `${a.name} ${format(a.x)}`)),
+      ...averages.map((a) => item(dotKey(a.colour), `${a.name} ${format(a.x)}`)),
       item(`Standard deviation ${format(mixture.sd)}`),
       item(`Skewness ${mixture.skewness.toFixed(2)}`),
       item(`Excess kurtosis ${mixture.kurtosis.toFixed(2)}`)
