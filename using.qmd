@@ -8,84 +8,34 @@ source("before-each-chapter.R")
 ```
 
 This is a reference book, so the chapters can be read in any order.
-Most of them describe one distribution each, with the same layout.
 
 ## Finding a distribution {#finding}
 
-The distributions are grouped in the sidebar by the values they can take, such as the real line or positive values.
-The search box is at the top of the sidebar.
-On a phone, the sidebar opens from the button at the top left of the page, and the magnifying glass at the top right opens the search box.
-
-Many distributions have several names.
-The search box looks through the text of every chapter, so it also finds other names.
-For example, a search for "Erlang" leads to the [Gamma distribution](gamma.qmd).
-If the name is unknown, the [distribution finder](finder.qmd) looks up distributions by their properties.
-The [relationship map](relationship-map.qmd) shows which distributions are related, and the [comparison tool](comparison.qmd) draws two of them together.
+The distributions are grouped in the sidebar by the values they can take.
+The search box also finds alternative names; for example, a search for "Erlang" leads to the [Gamma distribution](gamma.qmd).
+If you don't know the name, try the [distribution finder](finder.qmd) to look up a distribution based on its properties.
+The [relationship map](relationship-map.qmd) shows which distributions are related.
 The [property tables](property-tables.qmd) and [software names](software-names.qmd) list every distribution in the book.
 
-## Layout of a chapter {#layout}
+## Conventions {#conventions}
 
-The chapter on a distribution has these sections, in this order.
-Some are left out when there is little to say.
-Some chapters also have a section on variants of the distribution, just before Related distributions.
+The symbols used are listed in [Notation](notation.qmd).
+[Special functions](special-functions.qmd) describes any functions used in the formulas.
 
-| Section                               | Contents                                                                      |
-| :-------------------- | :--------------------------------------------- |
-| Opening                               | What the distribution describes, its other names, and the symbols for its parameters |
-| Density, or Probability mass function | An interactive figure, and the effect of each parameter                       |
-| Key facts                             | A table of formulas for the cdf, mean, variance and so on                     |
-| Using distributional                  | The R function that creates the distribution, with an example that can be edited and run |
-| Parameterisations                     | Other ways to write the parameters, and those used by other software          |
-| Where it comes from                   | A process that leads to the distribution, often with a simulation             |
-| Properties                            | Results that are useful or that characterise the distribution                 |
-| Related distributions                 | A table of special cases, limits and transformations                          |
-| Estimation                            | Methods for estimating the parameters from data                               |
-| Example                               | An analysis of real data                                                      |
-| Notes                                 | The origin of the name, common problems and further reading                   |
-
-Each property in the key facts table links to its definition, usually in [Describing a distribution](describing.qmd).
-Some derivations are folded, and open when their heading is clicked.
-
-The same distribution is often written with different parameters.
-For example, the second parameter of a Gamma distribution can be a rate or a scale, and one is the reciprocal of the other.
-The formulas in a chapter use the parameters given in its opening, unless stated otherwise, so check the Parameterisations section before comparing them with another book, or using them with other software.
-
-## Notation {#notation}
-
-The symbols are listed in [Notation](notation.qmd).
-Three conventions differ between books.
-
-- $\text{N}(\mu, \sigma^2)$ is written with the variance, although `dist_normal()` takes the standard deviation.
-- Kurtosis is always [excess kurtosis](describing.qmd#skewness-kurtosis), which is zero for a Normal distribution.
-- $\log$ is the natural logarithm.
-
-## Interactive figures {#figures}
-
-Most of the interactive figures have sliders, usually for the parameters.
-The first figure in the chapter on a univariate distribution also has the features described here.
-
-A value can be typed in the box beside a slider, including values beyond the ends of the slider.
-If the value isn't allowed, such as a negative rate, the figure keeps the last valid one.
-The line of R code above the figure creates the distribution shown, and its mean, median, mode and standard deviation are given below.
-
-The axes change to suit the parameters unless **Fix axes** is ticked.
-Fixed axes make it easier to compare the spread of two distributions.
-The box is already ticked for distributions such as the [Normal](normal.qmd), whose density would otherwise look the same for any parameters.
-
-The main colours usually have the same meaning throughout the book.
+In plots, the main colours usually have the same meaning throughout the book.
 
 ```{r}
 #| label: colours
 #| echo: false
 
 tibble::tribble(
-  ~role       , ~Colour        , ~Meaning                                                 ,
-  "curve"     , "Blue"         , "Density, probability mass function or cdf"              ,
-  "area"      , "Light blue"   , "Probabilities, and histograms of data or simulations"   ,
-  "mean"      , "Red-orange"   , "Mean"                                                   ,
-  "median"    , "Green"        , "Median"                                                 ,
-  "mode"      , "Pink"         , "Mode"                                                   ,
-  "event"     , "Light orange" , "Single observations or events"                          ,
+  ~role       , ~Colour        , ~Meaning                                               ,
+  "curve"     , "Blue"         , "Density, probability mass function or cdf"            ,
+  "area"      , "Light blue"   , "Probabilities, and histograms of data or simulations" ,
+  "mean"      , "Red-orange"   , "Mean"                                                 ,
+  "median"    , "Green"        , "Median"                                               ,
+  "mode"      , "Pink"         , "Mode"                                                 ,
+  "event"     , "Light orange" , "Single observations or events"                        ,
   "reference" , "Black"        , "Limits, and other distributions or values to compare"
 ) |>
   dplyr::mutate(
@@ -95,39 +45,30 @@ tibble::tribble(
   knitr::kable(format = "pipe")
 ```
 
-The mean, median and mode are vertical lines for a continuous distribution, and points below the axis for a discrete one.
-In figures that compare several distributions, the colours only tell them apart, and are explained in a legend or the caption.
+## Interactive figures {#figures}
 
-Some figures simulate data when a button is pressed, so the results are different each time.
+In the first figure of most chapters, the box beside a slider accepts values beyond the ends of the slider.
+The axes change to suit the parameters unless **Fix axes** is ticked.
 
 ## Running R code in the browser {#live}
 
-A box labelled **R Code**, with a **Run Code** button, contains code that can be edited and run on the page.
+Code in a box labelled **R Code** can be edited and run on the page.
 R itself runs in the browser, so nothing needs to be installed, and the code and any data in it stay on the reader's computer.
 
-Pressing **Run Code** for the first time downloads R and the packages it needs, about 25 MB, or 40 MB if the code draws a plot.
-This takes several seconds on a fast connection, and longer on a slow one.
-After that, code runs almost immediately until the page is closed or another is opened, when R has to start again.
-The restart is quicker, because the browser usually keeps the downloaded files.
-
-**Start Over** restores the original code.
-Changes are also lost when the page is closed.
+The first run downloads R and the packages it needs, about 25 MB, or 40 MB if the code draws a plot, so it takes several seconds or more depending on the speed of the internet connection.
+Changes to the code are lost when the page is closed.
 The **distributional** package is already loaded, and many other packages can be used by calling `library()`, which downloads them first.
 
 ## Running R code on a computer {#code}
 
-All the code assumes that **distributional** has been installed and loaded, as described in [The distributional package](distributional.qmd).
-Other packages are loaded where they are first used in a chapter.
+All the other code shown also assumes that **distributional** has been installed and loaded, as described in [The distributional package](distributional.qmd).
 Later code can depend on earlier code in the same chapter, so run it in order.
 
 The code for most figures is folded under "R code for this figure".
-For an interactive figure, it draws a static version with the initial settings.
-A button at the top right of each block copies the code, and appears when the pointer is over the block.
-Functions from **distributional** are underlined with dots, and link to their help pages.
+For an interactive figure, the R code draws a static version with the initial settings.
+Functions from **distributional** link to their help pages.
 
-The data in the examples are typed in the code, come with R or a package, or are in a CSV file that is linked in the text.
-Clicking the link to a CSV file downloads it.
-The code reads the CSV files from a folder called `data` inside the working directory, but they can also be read directly from the website:
+The code reads CSV files from a folder called `data` inside the working directory, but they can also be read directly from the website:
 
 ```{r}
 #| label: read-data
