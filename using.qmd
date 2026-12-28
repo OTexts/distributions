@@ -8,7 +8,8 @@ The distributions are grouped in the sidebar by the values they can take.
 The search box also finds alternative names; for example, a search for "Erlang" leads to the [Gamma distribution](gamma.qmd).
 If you don't know the name, try the [distribution finder](finder.qmd) to look up a distribution based on its properties.
 The [relationship map](relationship-map.qmd) shows which distributions are related.
-The [property tables](property-tables.qmd) and [software names](software-names.qmd) list every distribution in the book.
+The [property tables](property-tables.qmd) show the formulas for all the distributions side by side, including their densities, cdfs, means and variances.
+The table of [software names](software-names.qmd) gives the function and arguments for each distribution in R, SciPy and Stan, and how the arguments are related to the parameters used in this book.
 
 ## Conventions {#conventions}
 
