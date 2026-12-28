@@ -496,7 +496,7 @@ These processes are named after the French mathematician Paul Lévy (1886–1971
 - The [Laplace distribution](laplace.qmd) is infinitely divisible, as the difference between two independent Exponential variables with the same rate.
 - So are the [Lognormal](lognormal.qmd) [@Thorin1977] and [Student's *t*](student-t.qmd) [@Grosswald1976] distributions, but the proofs are much harder.
 - All compound Poisson distributions are infinitely divisible.
-  Conversely, every infinitely divisible distribution is a limit of compound Poisson distributions [@MainardiRogosin2008].
+  Conversely, every infinitely divisible distribution is a limit of compound Poisson distributions [@MainardiRogosin2006].
 
 **Distributions that are not infinitely divisible.** No distribution with bounded support is infinitely divisible, unless it is a constant.
 Each of the $n$ variables would have to lie in an interval of width at most $w/n$, where $w$ is the width of the support, giving a sum with variance at most $w^2/(4n)$, which tends to zero.
@@ -505,7 +505,7 @@ The [Binomial](binomial.qmd), [Uniform](uniform.qmd) and [Beta](beta.qmd) distri
 **Kurtosis.** The excess kurtosis of the sum of $n$ independent variables with the same distribution is $1/n$ times that of each variable, so it cannot be less than $-2/n$.
 An infinitely divisible distribution with a finite fourth moment therefore never has negative excess kurtosis.
 
-**Origin.** The Italian statistician Bruno de Finetti (1906–1985) began the theory in 1929, and the name was first printed in a 1936 paper by G. M. Bawly, a student of Andrei Kolmogorov in Moscow [@MainardiRogosin2008].
+**Origin.** The Italian statistician Bruno de Finetti (1906–1985) began the theory in 1929, and the name was first printed in a 1936 paper by G. M. Bawly, a student of Andrei Kolmogorov in Moscow [@MainardiRogosin2006].
 
 ## Further reading {#further-reading}
 
