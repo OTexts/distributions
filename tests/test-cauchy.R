@@ -141,12 +141,6 @@ test_that("the likelihood equations and the number of maxima are correct", {
   expect_equal(maxima(profile), 1)
 })
 
-test_that("adding Cauchy distributions is inaccurate, as the notes say", {
-  # If this fails, delete the note
-  total <- cdf1(dist_cauchy(0, 1) + dist_cauchy(1, 2), 2)
-  expect_gt(abs(total - pcauchy(2, 1, 3)), 0.01)
-})
-
 test_that("the JavaScript functions are accurate in the tails", {
   skip_if(Sys.which("node") == "", "node is not installed")
   x <- c(-1e12, 1e12)

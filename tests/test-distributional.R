@@ -62,11 +62,12 @@ test_that("results described as approximate or exact are", {
   expect_equal(mean(1 / dist_exponential(1)), 2, tolerance = 1e-6)
   expect_equal(median(sqrt(dist_chisq(3))), sqrt(qchisq(0.5, 3)))
   # The sum of two Cauchy variables, with no warning
-  expect_no_warning(p <- cdf(dist_cauchy(0, 1) + dist_cauchy(0, 1), 2))
+  X <- dist_cauchy(0, 1)
+  expect_equal(cdf(X + X, 2), 0.75)
+  expect_no_warning(p <- cdf(dist_convolved(X, X), 2))
   expect_lt(p, 0.6)
-  expect_equal(cdf(dist_cauchy(0, 2), 2), 0.75)
   expect_equal(
-    density(dist_poisson(2) + dist_poisson(3), 0:12)[[1]],
+    density(dist_convolved(dist_poisson(2), dist_poisson(3)), 0:12)[[1]],
     dpois(0:12, 5),
     tolerance = 1e-8
   )
@@ -88,12 +89,13 @@ test_that("other limits of the functions are as described", {
   gamma <- dist_gamma(3, 1)
   expect_error(gamma * dist_exponential(1), "not supported")
   expect_error(gamma / dist_exponential(1), "not supported")
+  expect_equal(family(dist_lognormal(0, 1) / dist_lognormal(1, 1)), "lognormal")
   expect_equal(mean(2 * gamma + 1), 7)
   expect_equal(variance(2 * gamma + 1), 12)
   # Small upper tail probabilities of sums
-  expect_equal(cdf(gamma + gamma, 60, tail = "upper"), 0)
+  expect_equal(cdf(dist_convolved(gamma, gamma), 60, tail = "upper"), 0)
   expect_gt(pgamma(60, 6, lower.tail = FALSE), 0)
-  sum_poisson <- dist_poisson(2) + dist_poisson(3)
+  sum_poisson <- dist_convolved(dist_poisson(2), dist_poisson(3))
   expect_equal(quantile(sum_poisson, 1:9 / 10)[[1]], qpois(1:9 / 10, 5))
 })
 

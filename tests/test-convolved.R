@@ -65,8 +65,8 @@ test_that("moments of a sum are as stated", {
   sd <- sqrt(shapes)
   expect_equal(sum(sd^3 * 2 / sqrt(shapes)) / sum(sd^2)^1.5, 2 / sqrt(5))
   expect_equal(sum(sd^4 * 6 / shapes) / sum(sd^2)^2, 6 / 5)
-  expect_error(skewness(G + G), "no applicable method")
-  expect_error(kurtosis(G + G), "no applicable method")
+  expect_error(skewness(dist_convolved(G, G)), "no applicable method")
+  expect_error(kurtosis(dist_convolved(G, G)), "no applicable method")
   # Intervals which are too wide
   added <- 2 * qgamma(c(0.05, 0.95), 3)
   expect_gt(diff(pgamma(added, 6)), 0.9)
@@ -101,8 +101,25 @@ test_that("operators return the distributions described", {
   expect_equal(family(G + 3), "transformed")
   expect_equal(family(dist_normal(0, 1) + 3), "normal")
   expect_equal(unlist(parameters(s + s)$x), c(2, 4, 6))
-  expect_error(mean(s + G))
-  expect_equal(mean(dist_convolved(s, G)), 5)
+  expect_equal(mean(s + G), 5)
+  expect_equal(family(G + dist_degenerate(3)), "transformed")
+  # Sums with a known distribution
+  known <- function(sum, exact) {
+    expect_equal(family(sum), family(exact))
+    expect_equal(parameters(sum), parameters(exact))
+  }
+  known(dist_cauchy(0, 1) + dist_cauchy(1, 2), dist_cauchy(1, 3))
+  known(dist_cauchy(0, 1) - dist_cauchy(1, 2), dist_cauchy(-1, 3))
+  known(dist_poisson(2) + dist_poisson(3), dist_poisson(5))
+  known(dist_chisq(2) + dist_chisq(3), dist_chisq(5))
+  known(dist_binomial(3, 0.2) + dist_binomial(4, 0.2), dist_binomial(7, 0.2))
+  known(
+    dist_negative_binomial(3, 0.2) + dist_negative_binomial(4, 0.2),
+    dist_negative_binomial(7, 0.2)
+  )
+  known(G + dist_exponential(1), dist_gamma(4, 1))
+  known(sum(rep(dist_exponential(1), 3)), dist_gamma(3, 1))
+  expect_equal(family(dist_convolved(G, G)), "convolved")
   # The smallest value of a sample is lost, unless a zero is added. An atom is centred
   # on an interval, so half of it is included at the value itself
   two <- dist_sample(list(c(1, 2)))
@@ -127,7 +144,9 @@ test_that("the accuracy of sums is as described", {
   }
   wide <- dist_exponential(1) + dist_exponential(1000)
   expect_warning(cdf(wide, 0.01), "too coarse")
-  expect_no_warning(cauchy <- cdf(dist_cauchy(0, 1) + dist_cauchy(0, 1), 2))
+  expect_no_warning(
+    cauchy <- cdf(dist_convolved(dist_cauchy(0, 1), dist_cauchy(0, 1)), 2)
+  )
   expect_lt(cauchy, 0.6)
 })
 
@@ -136,8 +155,10 @@ test_that("an atom at the smallest value is lost from a sum", {
   claim <- dist_inflated(G, prob = 0.3)
   exact <- 0.09 + 0.42 * pgamma(1, 3) + 0.49 * pgamma(1, 6)
   expect_lt(cdf(claim + claim, 1), 0.001)
-  expect_equal(cdf(claim + claim + dist_degenerate(0), 1), exact, tolerance = 1e-4)
-  expect_equal(cdf(claim + dist_degenerate(0), 0), 0.15, tolerance = 1e-4)
+  zero <- dist_degenerate(0)
+  expect_equal(cdf(dist_convolved(claim, claim, zero), 1), exact, tolerance = 1e-4)
+  expect_equal(cdf(dist_convolved(claim, zero), 0), 0.15, tolerance = 1e-4)
+  expect_lt(cdf(claim + claim + zero, 1), 0.001)
   # Kept if another variable is an integer, or can be negative
   expect_equal(
     cdf(claim + dist_poisson(1), 0.5),

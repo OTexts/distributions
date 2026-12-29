@@ -1778,10 +1778,10 @@ dependencies = [
     "vctrs",
     "generics",
 ]
-sources = ["git+https://github.com/mitchelloharawild/distributional.git#commit=3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"]
-target = "git/github/mitchelloharawild/distributional/3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"
+sources = ["git+https://github.com/mitchelloharawild/distributional.git#commit=3781e836b92dbba24c097bfb86c87ae820513f3c"]
+target = "git/github/mitchelloharawild/distributional/3781e836b92dbba24c097bfb86c87ae820513f3c"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "mitchelloharawild/distributional", RemoteSha = "3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6", RemoteType = "github", RemoteUrl = "https://github.com/mitchelloharawild/distributional.git", RemoteUsername = "mitchelloharawild" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "mitchelloharawild/distributional", RemoteSha = "3781e836b92dbba24c097bfb86c87ae820513f3c", RemoteType = "github", RemoteUrl = "https://github.com/mitchelloharawild/distributional.git", RemoteUsername = "mitchelloharawild" }
 
 [[targets.packages]]
 package = "testthat"
@@ -3748,10 +3748,10 @@ dependencies = [
     "vctrs",
     "generics",
 ]
-sources = ["git+https://github.com/mitchelloharawild/distributional.git#commit=3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"]
-target = "git/github/mitchelloharawild/distributional/3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"
+sources = ["git+https://github.com/mitchelloharawild/distributional.git#commit=3781e836b92dbba24c097bfb86c87ae820513f3c"]
+target = "git/github/mitchelloharawild/distributional/3781e836b92dbba24c097bfb86c87ae820513f3c"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "mitchelloharawild/distributional", RemoteSha = "3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6", RemoteType = "github", RemoteUrl = "https://github.com/mitchelloharawild/distributional.git", RemoteUsername = "mitchelloharawild" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "mitchelloharawild/distributional", RemoteSha = "3781e836b92dbba24c097bfb86c87ae820513f3c", RemoteType = "github", RemoteUrl = "https://github.com/mitchelloharawild/distributional.git", RemoteUsername = "mitchelloharawild" }
 
 [[targets.packages]]
 package = "testthat"
@@ -5713,10 +5713,10 @@ dependencies = [
     "vctrs",
     "generics",
 ]
-sources = ["git+https://github.com/mitchelloharawild/distributional.git#commit=3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"]
-target = "git/github/mitchelloharawild/distributional/3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"
+sources = ["git+https://github.com/mitchelloharawild/distributional.git#commit=3781e836b92dbba24c097bfb86c87ae820513f3c"]
+target = "git/github/mitchelloharawild/distributional/3781e836b92dbba24c097bfb86c87ae820513f3c"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "mitchelloharawild/distributional", RemoteSha = "3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6", RemoteType = "github", RemoteUrl = "https://github.com/mitchelloharawild/distributional.git", RemoteUsername = "mitchelloharawild" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "mitchelloharawild/distributional", RemoteSha = "3781e836b92dbba24c097bfb86c87ae820513f3c", RemoteType = "github", RemoteUrl = "https://github.com/mitchelloharawild/distributional.git", RemoteUsername = "mitchelloharawild" }
 
 [[targets.packages]]
 package = "testthat"
@@ -7683,10 +7683,10 @@ dependencies = [
     "vctrs",
     "generics",
 ]
-sources = ["git+https://github.com/mitchelloharawild/distributional.git#commit=3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"]
-target = "git/github/mitchelloharawild/distributional/3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"
+sources = ["git+https://github.com/mitchelloharawild/distributional.git#commit=3781e836b92dbba24c097bfb86c87ae820513f3c"]
+target = "git/github/mitchelloharawild/distributional/3781e836b92dbba24c097bfb86c87ae820513f3c"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "mitchelloharawild/distributional", RemoteSha = "3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6", RemoteType = "github", RemoteUrl = "https://github.com/mitchelloharawild/distributional.git", RemoteUsername = "mitchelloharawild" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "mitchelloharawild/distributional", RemoteSha = "3781e836b92dbba24c097bfb86c87ae820513f3c", RemoteType = "github", RemoteUrl = "https://github.com/mitchelloharawild/distributional.git", RemoteUsername = "mitchelloharawild" }
 
 [[targets.packages]]
 package = "testthat"
@@ -9648,10 +9648,10 @@ dependencies = [
     "vctrs",
     "generics",
 ]
-sources = ["git+https://github.com/mitchelloharawild/distributional.git#commit=3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"]
-target = "git/github/mitchelloharawild/distributional/3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6"
+sources = ["git+https://github.com/mitchelloharawild/distributional.git#commit=3781e836b92dbba24c097bfb86c87ae820513f3c"]
+target = "git/github/mitchelloharawild/distributional/3781e836b92dbba24c097bfb86c87ae820513f3c"
 groups = ["main"]
-metadata = { RemoteHost = "github.com", RemoteRepo = "mitchelloharawild/distributional", RemoteSha = "3ed8cb83fce44b93dbda51fb58bcfec1a0e2dca6", RemoteType = "github", RemoteUrl = "https://github.com/mitchelloharawild/distributional.git", RemoteUsername = "mitchelloharawild" }
+metadata = { RemoteHost = "github.com", RemoteRepo = "mitchelloharawild/distributional", RemoteSha = "3781e836b92dbba24c097bfb86c87ae820513f3c", RemoteType = "github", RemoteUrl = "https://github.com/mitchelloharawild/distributional.git", RemoteUsername = "mitchelloharawild" }
 
 [[targets.packages]]
 package = "testthat"

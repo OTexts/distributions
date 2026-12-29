@@ -97,8 +97,7 @@ Degenerate distributions have three main uses.
   `dist_inflated()` is simpler, and its quantiles are exact, but a mixture can have extra probability at several values.
 - **A total of zero terms**, when finding the distribution of a [random sum](convolved.qmd#random-sums).
 
-To shift a distribution, add a number, not a degenerate distribution.
-`dist_gamma(3, 1) + 1.5` has exact probabilities, but `dist_gamma(3, 1) + dist_degenerate(1.5)` is a [convolution](convolved.qmd#calculations), and is only approximate.
+Adding a degenerate distribution is the same as adding its value, so `dist_gamma(3, 1) + dist_degenerate(1.5)` and `dist_gamma(3, 1) + 1.5` are the same shifted distribution, with exact probabilities.
 
 **Several variables.** A list of vectors gives a multivariate degenerate distribution, as in `dist_degenerate(list(c(1, 2)))`.
 A multivariate distribution is also called degenerate if all its values are in a space with fewer dimensions, such as a line in a plane.

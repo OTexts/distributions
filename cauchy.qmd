@@ -530,6 +530,5 @@ All three models treat the changes as independent, but the large ones tend to oc
   The ratio of the means, or the median of the ratios, is better.
 - [**Numerical care.**]{#numerical-care} For large $x$, `1 - cdf(dist, x)` loses accuracy, and is eventually rounded to zero.
   By symmetry, `cdf(dist, 2 * mu - x)`, where `mu` is the location, is the same probability, computed accurately.
-  In the current version of **distributional**, adding two Cauchy distributions with `+` gives an inaccurate approximation, so use the formula in the table of [related distributions](#related-distributions).
 - **Several variables.** The [Multivariate *t* distribution](multivariate-t.qmd) with 1 degree of freedom is a multivariate Cauchy distribution.
 - **Further reading.** @JohnsonKotzBalakrishnan1994 give a comprehensive account.

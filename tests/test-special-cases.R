@@ -33,9 +33,7 @@ test_that("inflated distributions and shifts are as described", {
   expect_gt(quantile(mixture, 0.2), 0)
   exact <- pgamma(1:4 - 1.5, 3)
   expect_equal(cdf1(G + 1.5, 1:4), exact)
-  approximate <- cdf1(G + dist_degenerate(1.5), 1:4)
-  expect_equal(approximate, exact, tolerance = 0.01)
-  expect_false(isTRUE(all.equal(approximate, exact, tolerance = 1e-5)))
+  expect_equal(cdf1(G + dist_degenerate(1.5), 1:4), exact)
 })
 
 test_that("missing distributions are handled as described", {
