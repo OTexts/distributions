@@ -143,26 +143,26 @@ More details are in [Special functions](special-functions.qmd), including how to
 
 These are the usual roles of each letter.
 
-| Letter                    | Usual role                                                                                                                                        |
-| :------------------------ | :------------------------------------------------                                                                                                 |
-| $a$, $b$                  | Limits of an interval, parameters of a prior distribution, or other constants                                                                     |
-| $\boldsymbol{a}$          | Parameters of a [Dirichlet](dirichlet.qmd) prior distribution, or a vector of constants                                                           |
-| $k$                       | Number of variables or categories, or the position of an [order statistic](families.qmd#order-statistics)                                         |
-| $m$                       | A second size or sample size, when $n$ has another meaning                                                                                        |
-| $n$                       | Sample size, or the size of a [Binomial](binomial.qmd), [Negative Binomial](negative-binomial.qmd) or [Multinomial](multinomial.qmd) distribution |
-| $p$                       | Probability of success, or any other probability, as in $Q(p)$                                                                                    |
-| $\alpha$                  | [Shape](univariate.qmd#parameters)                                                                                                                |
-| $\beta$                   | [Rate](univariate.qmd#parameters), or the second shape of a [Beta distribution](beta.qmd)                                                         |
-| $\delta$                  | Small width, or the noncentrality parameter of a [*t* distribution](student-t.qmd#noncentral)                                                     |
-| $\eta$                    | [Natural parameter](families.qmd#exponential-family), such as the log odds                                                                        |
-| $\theta$                  | Any parameter, or a scale when the rate is $\beta$                                                                                                |
-| $\Theta$, $\Lambda$       | Parameter that is itself a random variable, as in a [mixture](families.qmd#mixtures)                                                              |
-| $\kappa$                  | Precision of a [Beta distribution](beta.qmd#parameterisations)                                                                                    |
-| $\lambda$                 | Mean of a [Poisson distribution](poisson.qmd), or the noncentrality parameter of a [Chi-squared distribution](chi-squared.qmd#noncentral)         |
-| $\mu$                     | Mean, or another [location](univariate.qmd#parameters)                                                                                            |
-| $\nu$                     | Degrees of freedom                                                                                                                                |
-| $\xi$                     | Shape of an [extreme value](generalised-extreme-value.qmd) or [Generalised Pareto](generalised-pareto.qmd) distribution                           |
-| $\rho$                    | Correlation                                                                                                                                       |
-| $\sigma$                  | Standard deviation, or another [scale](univariate.qmd#parameters)                                                                                 |
-| $\tau$                    | Precision, $1/\sigma^2$                                                                                                                           |
-| $\omega$                  | [Odds](bernoulli.qmd#parameterisations), or the standard deviation when $\sigma$ is a different scale                                             |
+| Letter                    | Usual role                                                                                                                                                         |
+| :------------------------ | :------------------------------------------------                                                                                                                  |
+| $a$, $b$                  | Limits of an interval, parameters of a prior distribution, or other constants                                                                                      |
+| $\boldsymbol{a}$          | Parameters of a [Dirichlet](dirichlet.qmd) prior distribution, or a vector of constants                                                                            |
+| $k$                       | Number of variables or categories, or the position of an [order statistic](families.qmd#order-statistics)                                                          |
+| $m$                       | A second size or sample size, when $n$ has another meaning                                                                                                         |
+| $n$                       | Sample size, or the size of a [Binomial](binomial.qmd), [Negative Binomial](negative-binomial.qmd) or [Multinomial](multinomial.qmd) distribution                  |
+| $p$                       | Probability of success, or any other probability, as in $Q(p)$                                                                                                     |
+| $\alpha$                  | [Shape](univariate.qmd#parameters)                                                                                                                                 |
+| $\beta$                   | [Rate](univariate.qmd#parameters), or the second shape of a [Beta distribution](beta.qmd)                                                                          |
+| $\delta$                  | Small width, or the noncentrality parameter of a [*t* distribution](student-t.qmd#noncentral)                                                                      |
+| $\eta$                    | [Natural parameter](families.qmd#exponential-family), such as the log odds                                                                                         |
+| $\theta$                  | Any parameter, or a scale when the rate is $\beta$                                                                                                                 |
+| $\Theta$, $\Lambda$       | Parameter that is itself a random variable, as in a [mixture](families.qmd#mixtures)                                                                               |
+| $\kappa$                  | Precision of a [Beta distribution](beta.qmd#parameterisations)                                                                                                     |
+| $\lambda$                 | Mean of a [Poisson distribution](poisson.qmd), or the noncentrality parameter of a [Chi-squared](chi-squared.qmd#noncentral) or [F](f.qmd#noncentral) distribution |
+| $\mu$                     | Mean, or another [location](univariate.qmd#parameters)                                                                                                             |
+| $\nu$                     | Degrees of freedom                                                                                                                                                 |
+| $\xi$                     | Shape of an [extreme value](generalised-extreme-value.qmd) or [Generalised Pareto](generalised-pareto.qmd) distribution                                            |
+| $\rho$                    | Correlation                                                                                                                                                        |
+| $\sigma$                  | Standard deviation, or another [scale](univariate.qmd#parameters)                                                                                                  |
+| $\tau$                    | Precision, $1/\sigma^2$                                                                                                                                            |
+| $\omega$                  | [Odds](bernoulli.qmd#parameterisations), or the standard deviation when $\sigma$ is a different scale                                                              |

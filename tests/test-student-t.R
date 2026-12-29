@@ -99,6 +99,12 @@ test_that("results for the noncentral and generalised versions are correct", {
   expect_equal(delta * m, first)
   expect_equal(formula, second - first^2)
   expect_equal(c(mean(X), variance(X)), c(delta * m, formula))
+  # The square has a noncentral F distribution
+  x <- c(0.3, 2, 10)
+  expect_equal(
+    cdf1(X, sqrt(x)) - cdf1(X, -sqrt(x)),
+    cdf1(dist_f(1, df, ncp = delta^2), x)
+  )
   # The power is the same as from power.t.test()
   critical <- qt(0.975, 19)
   statistic <- dist_student_t(19, ncp = sqrt(20) * 0.5)

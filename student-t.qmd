@@ -315,6 +315,7 @@ $$
   = \sqrt{\frac{\nu}{2}}\,\frac{\Gamma(\frac{\nu - 1}{2})}{\Gamma(\frac{\nu}{2})},
 $$
 if $\nu > 1$, and variance $\nu(1 + \delta^2)/(\nu - 2) - \delta^2m^2$ if $\nu > 2$.
+The square of a noncentral *t* variable has a [noncentral F distribution](f.qmd#noncentral) with 1 and $\nu$ degrees of freedom, and noncentrality parameter $\lambda = \delta^2$.
 The main use is to find the power of a *t* test.
 If the hypothesis $\mu = 0$ is tested using $n$ observations from $\text{N}(\mu, \sigma^2)$, the statistic $\sqrt{n}\,\bar{X}/S$ has $n - 1$ degrees of freedom and noncentrality parameter $\delta = \sqrt{n}\,\mu/\sigma$.
 This code finds the power of a two-sided test at the 5% level when $n = 20$ and $\mu = \sigma/2$.
