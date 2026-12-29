@@ -33,6 +33,13 @@ $$
 $$
 Continuous variables do not always have a joint density: if $X$ is continuous and $Y = X$, all the probability is on a line.
 
+Some of the variables can be discrete and others continuous.
+For example, $Y$ can have a [Poisson distribution](poisson.qmd) with a mean $X$ that has a [Gamma distribution](gamma.qmd).
+If $X$ is continuous and $Y$ is discrete, $f(x, y)$ is a density in $x$ and a mass function in $y$, so that
+$$
+  \text{P}(X \in A, Y = y) = \int_A f(x, y)\,dx.
+$$
+
 The density of two variables is usually drawn with contours.
 The contours in this book enclose [highest density regions](univariate.qmd#hdr) with given probabilities, usually 50%, 90% and 99%.
 
@@ -119,6 +126,7 @@ $$
   f_{X \mid Y}(x \mid y) = \frac{f_{Y \mid X}(y \mid x)\,f_X(x)}{f_Y(y)},
 $$
 which is the basis of [Bayesian inference](estimation.qmd#bayesian).
+These results also apply when one variable is discrete and the other is continuous.
 
 The **laws of total expectation and total variance** give the mean and variance of $Y$ from the conditional distributions:
 $$
@@ -273,7 +281,7 @@ ggplot(grid, aes(x, y)) +
   coord_equal()
 ```
 
-## Linear combinations {#linear}
+## Linear combinations and quadratic forms {#linear}
 
 If $\boldsymbol{A}$ is a matrix of constants and $\boldsymbol{b}$ is a vector of constants, then
 $$
@@ -287,7 +295,23 @@ For two variables, this gives $\text{Var}(X + Y) = \text{Var}(X) + \text{Var}(Y)
 So the variance of $X + Y$ is the sum of the variances if and only if $X$ and $Y$ are uncorrelated.
 With more than two variables, the variances add if every pair is uncorrelated.
 
+If $\boldsymbol{B}$ is another matrix of constants, the covariances between the elements of $\boldsymbol{A}\boldsymbol{X}$ and those of $\boldsymbol{B}\boldsymbol{X}$ are
+$$
+  \text{Cov}(\boldsymbol{A}\boldsymbol{X}, \boldsymbol{B}\boldsymbol{X})
+  = \boldsymbol{A}\,\text{Var}(\boldsymbol{X})\,\boldsymbol{B}^\top,
+$$
+with the covariance of the $i$th element of $\boldsymbol{A}\boldsymbol{X}$ and the $j$th element of $\boldsymbol{B}\boldsymbol{X}$ in row $i$ and column $j$.
+
 The joint distribution is determined by the distributions of all the linear combinations $\boldsymbol{a}^\top\boldsymbol{X}$ [@CramerWold1936].
+
+A **quadratic form** is $\boldsymbol{X}^\top\boldsymbol{A}\boldsymbol{X}$, where $\boldsymbol{A}$ is a square matrix.
+If the variances are finite, the mean of a quadratic form depends only on the mean and covariance matrix of $\boldsymbol{X}$:
+$$
+  \text{E}[\boldsymbol{X}^\top\boldsymbol{A}\boldsymbol{X}]
+  = \text{tr}\{\boldsymbol{A}\,\text{Var}(\boldsymbol{X})\}
+    + \boldsymbol{\mu}^\top\boldsymbol{A}\boldsymbol{\mu},
+$$
+where $\text{tr}$ is the trace, the sum of the diagonal elements.
 
 ## Transformations {#transformations}
 

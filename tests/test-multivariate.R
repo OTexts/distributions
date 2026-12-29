@@ -211,6 +211,34 @@ test_that("Poisson variables with the same random mean are not independent", {
   expect_true(all(diff(c(joint[1:10, ] %*% x) / marginal[1:10]) > 0))
 })
 
+test_that("covariances of linear combinations and means of quadratic forms are correct", {
+  # Three dependent variables, with four possible vectors of values
+  x <- rbind(c(0, 1, 3), c(2, -1, 0), c(1, 4, 1), c(5, 0, 2))
+  p <- c(0.1, 0.4, 0.3, 0.2)
+  covariance_of <- \(u, v) {
+    crossprod(u * p, v) - colSums(u * p) %o% colSums(v * p)
+  }
+  A <- rbind(c(2, 1, 0), c(0.5, -1, 3))
+  B <- rbind(c(1, 0, 4), c(-2, 1, 1), c(0, 3, 0))
+  expect_equal(covariance_of(x %*% t(A), x %*% t(B)), A %*% covariance_of(x, x) %*% t(B))
+  # B is not symmetric
+  mu <- colSums(x * p)
+  expect_equal(
+    sum(p * rowSums((x %*% B) * x)),
+    sum(diag(B %*% covariance_of(x, x))) + c(mu %*% B %*% mu)
+  )
+})
+
+test_that("the results hold for a continuous X and a discrete Y", {
+  # X is Gamma with shape 3 and rate 2, and Y given X is Poisson with mean X
+  f <- \(x, y) dgamma(x, 3, 2) * dpois(y, x)
+  below <- sapply(0:40, \(y) quad(\(x) f(x, y), 0, 1))
+  expect_equal(sum(below), pgamma(1, 3, 2), tolerance = 1e-6)
+  # Dividing by the marginal mass function of Y gives the conditional density of X
+  expect_equal(quad(\(x) f(x, 2), 0, Inf), dnbinom(2, 3, mu = 1.5), tolerance = 1e-6)
+  expect_equal(f(0.7, 2) / dnbinom(2, 3, mu = 1.5), dgamma(0.7, 3 + 2, 2 + 1))
+})
+
 test_that("the density of a transformed vector is correct", {
   A <- rbind(c(2, 1), c(0.5, -1))
   mu <- c(1, 2)
