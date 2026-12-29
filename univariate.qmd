@@ -674,4 +674,4 @@ Families of distributions built from a location and a scale are discussed furthe
 
 Chapters 2 and 3 of @EvansRosenthal2024 introduce random variables, distributions and expectation.
 Chapters 4, 5 and 7 of @Ross2014 cover the same topics with many worked examples.
-Although @JohnsonKempKotz2005 is about discrete distributions, Section 1.2 covers moments, cumulants and generating functions for continuous distributions too.
+Chapter 5 of @GrimmettStirzaker2020 has more on generating functions and characteristic functions.
