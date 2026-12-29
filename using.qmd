@@ -1,5 +1,16 @@
 # Using this book {#sec-using .unnumbered}
 
+```{r}
+#| label: year
+#| include: false
+
+# The year of the latest commit, or the current year in a copy without git
+commit <- suppressWarnings(
+  system2("git", c("log", "-1", "--format=%cs"), stdout = TRUE, stderr = FALSE)
+)
+year <- substr(c(commit, format(Sys.Date()))[1], 1, 4)
+```
+
 This is a reference book, so the chapters can largely be read in any order, although some of the introduction chapters are needed to understand the later chapters.
 You will need a knowledge of basic probability and statistics, including the concepts of random variables, probability distributions, and statistical inference.
 A useful introductory textbook is @EvansRosenthal2024, which is [free online](https://utstat.utoronto.ca/mikevans/jeffrosenthal/).
@@ -50,3 +61,15 @@ The AI assistant [Claude](https://claude.com) (using Opus 5.6) was used to draft
 The author is responsible for the content, including any errors.
 
 The bow and arrows on the front page were designed by [Mitchell O'Hara-Wild](https://mitchelloharawild.com) for the hex sticker of the [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package.
+
+## Citing the book and reporting errors {#citing}
+
+Please cite the book as:
+
+> Hyndman, R. J. (`{r} year`).
+> *The Interactive Encyclopedia of Probability Distributions*.
+> OTexts: Melbourne, Australia.
+> <https://OTexts.com/distributions>.
+> Accessed on \[date\].
+
+Errors and suggestions can be reported on [GitHub](https://github.com/OTexts/distributions/issues).

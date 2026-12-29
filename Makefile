@@ -88,9 +88,9 @@ R_SOURCES := $(DATA) $(wildcard R/*.R data/*.*) before-each-chapter.R _quarto.ym
 	rm -rf _freeze
 	@touch $@
 
-# These use the other chapters, or the data for all the distributions, so always run them
+# These use the other chapters, the data for all the distributions, or the date, so always run them
 ALWAYS_RUN := index finder relationship-map comparison property-tables software-names \
-  function-index notation
+  function-index notation using
 
 # .rendered has the time that the last successful render started
 html: .rendered
