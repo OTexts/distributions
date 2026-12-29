@@ -15,3 +15,6 @@ no-break-abbreviations = [
 
 [formatters]
 r = "air"
+
+[lint]
+ignore = ["citation-nonbreaking-space"]
