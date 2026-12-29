@@ -15,6 +15,7 @@ It covers univariate distributions (i.e., of a single variable); joint distribut
 A random variable is written as an uppercase letter, such as $X$, and a value it can take as the matching lowercase letter, $x$.
 The symbol $\sim$ means "has the distribution", and is followed by the name of a distribution and its parameters.
 For example, $X \sim \text{Gamma}(\alpha, \beta)$ means that $X$ has a [Gamma distribution](gamma.qmd) with parameters $\alpha$ and $\beta$.
+The types of parameter are described under [Parameters](#parameters).
 
 The **support** is the set of values that $X$ can take.
 For a continuous variable, it is the set where the density is positive.
@@ -182,13 +183,99 @@ Some quantiles have their own names.
 | Deciles                   | $0.1, 0.2, \dots, 0.9$    |
 | Percentiles               | $0.01, 0.02, \dots, 0.99$ |
 
-The **interquartile range** is $Q(0.75) - Q(0.25)$.
-This measure of spread exists even when the variance does not.
-The interquartile range of a [Normal distribution](normal.qmd) is 1.349 times the standard deviation.
-
 **Probability integral transform.** The cdf transforms any continuous variable into a [Uniform](uniform.qmd) variable: if $X$ is continuous with cdf $F$, then $F(X) \sim \text{Uniform}(0, 1)$.
 Conversely, if $U$ is Uniform on $(0, 1)$, then $Q(U)$ has cdf $F$, whether that distribution is continuous, discrete or mixed.
 Values from any distribution can therefore be simulated by applying its quantile function to Uniform random numbers.
+
+## Survival and hazard functions {#hazard}
+
+The survival and hazard functions are mainly used when $X$ is a lifetime, or the time until some event.
+
+The **survival function**, also called the reliability function or complementary cdf, is the probability of lasting beyond $x$:
+$$
+  S(x) = \text{P}(X > x) = 1 - F(x).
+$$
+
+The **hazard function**, or force of mortality, of a continuous distribution is the failure rate at age $x$ among those that have survived so far:
+$$
+  h(x) = \frac{f(x)}{S(x)}.
+$$
+Because the hazard is a rate, its value can be greater than 1.
+For a small width $\delta$, the probability of failing between $x$ and $x + \delta$, given survival to $x$, is approximately $h(x)\,\delta$.
+
+The hazard function determines the distribution.
+The survival function of a positive variable is related to the **cumulative hazard**, $\int_0^x h(u)\,du$, by
+$$
+  S(x) = \exp\left( -\int_0^x h(u)\,du \right).
+$$
+
+For a discrete lifetime, the hazard is the probability $\text{P}(X = x \mid X \ge x)$, so $h(x) = f(x)/(S(x) + f(x))$.
+This probability is constant for the [Geometric distribution](geometric.qmd).
+
+@fig-hazard-shapes shows some common shapes.
+Among continuous distributions, only the [Exponential](exponential.qmd) has a constant hazard, where age has no effect on the risk of failure.
+Decreasing hazards are used for items with early faults, and increasing hazards for items that wear out.
+Human mortality has a bathtub-shaped hazard, which combines the two.
+
+```{r}
+#| label: fig-hazard-shapes
+#| code-fold: true
+#| fig-asp: 0.6
+#| fig-cap: >-
+#|   Five shapes of hazard function.
+#|   Those that decrease, stay constant and increase are from Weibull distributions with shapes 0.5, 1 and 2.
+#|   The one that rises then falls is Lognormal.
+#|   The bathtub is from the smaller of two independent Weibull variables.
+#| fig-alt: >-
+#|   Five hazard functions.
+#|   One falls steeply then levels off, one is a horizontal line, one is a straight line rising from zero, one rises to a peak then slowly falls, and one falls, is almost flat, then rises steeply.
+
+library(ggplot2)
+
+hazard <- function(dist, x) density(dist, x)[[1]] / (1 - cdf(dist, x)[[1]])
+x <- seq(0.01, 2.5, length.out = 401)
+hazards <- list(
+  Decreasing = hazard(dist_weibull(shape = 0.5, scale = 1), x),
+  Constant = hazard(dist_weibull(shape = 1, scale = 1), x),
+  Increasing = hazard(dist_weibull(shape = 2, scale = 1.5), x),
+  "Rises then falls" = hazard(dist_lognormal(0, 0.8), x),
+  # The hazard of the smaller of two independent variables is the sum of theirs
+  Bathtub = hazard(dist_weibull(shape = 0.5, scale = 3), x) +
+    hazard(dist_weibull(shape = 6, scale = 2.5), x)
+)
+purrr::imap(hazards, \(h, shape) data.frame(shape, x, h)) |>
+  purrr::list_rbind() |>
+  ggplot(aes(x, h, colour = factor(shape, levels = names(hazards)))) +
+  geom_line(linewidth = 0.8) +
+  coord_cartesian(ylim = c(0, 2.5)) +
+  labs(x = "x", y = "Hazard h(x)", colour = NULL)
+```
+
+## Mean, median and mode {#averages}
+
+The **mean**, or expected value, is the average of the possible values, weighted by their probabilities:
+$$
+  \mu = \text{E}[X] = \int_{-\infty}^\infty x f(x)\,dx.
+$$
+Similarly, the mean of any function of $X$ is $\text{E}[g(X)] = \int_{-\infty}^\infty g(x)f(x)\,dx$.
+If $X$ cannot be negative, its mean is also the area under the [survival function](#hazard), $\text{E}[X] = \int_0^\infty S(x)\,dx$.
+The mean can be infinite, as for a [Pareto distribution](pareto.qmd) with shape 1 or less.
+The mean is undefined if the positive and negative parts of the integral are both infinite, as for the [Cauchy distribution](cauchy.qmd).
+
+The **median**, $Q(0.5)$, always exists.
+If the cdf is equal to 0.5 over an interval, any value in that interval divides the probability in half, and $Q(0.5)$ is the smallest such value.
+If the variance is finite, the mean and median are never more than one standard deviation apart [@HotellingSolomons1932].
+The mean is the value of $c$ that minimises $\text{E}[(X - c)^2]$ if the variance is finite, and the median minimises $\text{E}|X - c|$ if the mean is finite.
+
+A **mode** is a value where the density or mass function has its maximum.
+There can be more than one mode: every point in the support of a [Uniform distribution](uniform.qmd) is a mode, and a [Poisson distribution](poisson.qmd) with integer mean $\lambda$ has two modes, $\lambda - 1$ and $\lambda$.
+A distribution with several separate peaks is called **multimodal**, even if the peaks have different heights, and one with a single peak is **unimodal**.
+
+The centre of a symmetric distribution is a median, and is also the mean if there is one.
+If there is a single peak, the centre is a mode as well.
+
+For a skewed distribution with a single peak, the median is often between the mode and the mean, with the mean furthest towards the longer tail.
+There are exceptions: a [Weibull distribution](weibull.qmd) with shape 3.5 has a slightly positive [skewness](#skewness-kurtosis), but its mean is less than its median, which is less than its mode.
 
 ## Highest density regions {#hdr}
 
@@ -263,31 +350,6 @@ ggplot() +
   labs(x = "x", y = "Density f(x)", colour = "90% region")
 ```
 
-## Mean, median and mode {#averages}
-
-The **mean**, or expected value, is the average of the possible values, weighted by their probabilities:
-$$
-  \mu = \text{E}[X] = \int_{-\infty}^\infty x f(x)\,dx.
-$$
-Similarly, the mean of any function of $X$ is $\text{E}[g(X)] = \int_{-\infty}^\infty g(x)f(x)\,dx$.
-The mean can be infinite, as for a [Pareto distribution](pareto.qmd) with shape 1 or less.
-The mean is undefined if the positive and negative parts of the integral are both infinite, as for the [Cauchy distribution](cauchy.qmd).
-
-The **median**, $Q(0.5)$, always exists.
-If the cdf is equal to 0.5 over an interval, any value in that interval divides the probability in half, and $Q(0.5)$ is the smallest such value.
-If the variance is finite, the mean and median are never more than one standard deviation apart [@HotellingSolomons1932].
-The mean is the value of $c$ that minimises $\text{E}[(X - c)^2]$ if the variance is finite, and the median minimises $\text{E}|X - c|$ if the mean is finite.
-
-A **mode** is a value where the density or mass function has its maximum.
-There can be more than one mode: every point in the support of a [Uniform distribution](uniform.qmd) is a mode, and a [Poisson distribution](poisson.qmd) with integer mean $\lambda$ has two modes, $\lambda - 1$ and $\lambda$.
-A distribution with several separate peaks is called **multimodal**, even if the peaks have different heights, and one with a single peak is **unimodal**.
-
-The centre of a symmetric distribution is a median, and is also the mean if there is one.
-If there is a single peak, the centre is a mode as well.
-
-For a skewed distribution with a single peak, the median is often between the mode and the mean, with the mean furthest towards the longer tail.
-There are exceptions: a [Weibull distribution](weibull.qmd) with shape 3.5 has a slightly positive skewness, but its mean is less than its median, which is less than its mode.
-
 ## Variance and other moments {#moments}
 
 The **variance** is the mean squared distance from the mean, and the **standard deviation** $\sigma$ is its square root:
@@ -304,6 +366,10 @@ The actual probability is usually much smaller: for $k = 2$, the limit is 0.25, 
 The inequality is named after the Russian mathematician Pafnuty Chebyshev (1821–1894), who published it in 1867, but an equivalent result was implicit in an 1853 paper by his French friend Jules Bienaymé (1796–1878) [@HeydeSeneta1972].
 
 For positive variables, spread is often described relative to the mean by the **coefficient of variation**, $\sigma/\mu$, which has no units.
+
+The **interquartile range** is $Q(0.75) - Q(0.25)$.
+Unlike the variance, this measure of spread always exists.
+The interquartile range of a Normal distribution is 1.349 times the standard deviation.
 
 The mean and variance are examples of moments.
 
@@ -449,89 +515,6 @@ The derivatives at one give the **factorial moments**, $\text{E}[X(X - 1)\cdots(
 **Sums.** If $X$ and $Y$ are independent, the mgf of $X + Y$ is $M_X(t)M_Y(t)$.
 Characteristic functions and probability generating functions multiply in the same way, and cumulants add.
 
-## Entropy {#entropy}
-
-**Entropy** measures how unpredictable a variable is [@Shannon1948]:
-$$
-  H(X) = -\text{E}[\log f(X)].
-$$
-This book uses natural logarithms.
-Logarithms to base 2 give the entropy in bits, which is $H(X)/\log 2$.
-
-For a discrete distribution, $f$ is the mass function, and the entropy is never negative.
-The entropy is zero only when one value has probability 1.
-Changing the values of $X$, while keeping their probabilities the same, has no effect on the entropy.
-
-For a continuous distribution, $f$ is the density, and $H(X)$ is called the **differential entropy**.
-Differential entropy can be negative, and changes with the units of measurement: $H(cX) = H(X) + \log|c|$.
-For example, a [Uniform distribution](uniform.qmd) on $(0, c)$ has entropy $\log c$, which is negative if $c < 1$.
-Differential entropies can therefore be compared only for variables measured in the same units.
-
-## Survival and hazard functions {#hazard}
-
-These functions are mainly used when $X$ is a lifetime, or the time until some event.
-
-The **survival function**, also called the reliability function or complementary cdf, is the probability of lasting beyond $x$:
-$$
-  S(x) = \text{P}(X > x) = 1 - F(x).
-$$
-If $X$ cannot be negative, its mean is the area under the survival function, $\text{E}[X] = \int_0^\infty S(x)\,dx$.
-
-The **hazard function**, or force of mortality, of a continuous distribution is the failure rate at age $x$ among those that have survived so far:
-$$
-  h(x) = \frac{f(x)}{S(x)}.
-$$
-Because the hazard is a rate, its value can be greater than 1.
-For a small width $\delta$, the probability of failing between $x$ and $x + \delta$, given survival to $x$, is approximately $h(x)\,\delta$.
-
-The hazard function determines the distribution.
-The survival function of a positive variable is related to the **cumulative hazard**, $\int_0^x h(u)\,du$, by
-$$
-  S(x) = \exp\left( -\int_0^x h(u)\,du \right).
-$$
-
-For a discrete lifetime, the hazard is the probability $\text{P}(X = x \mid X \ge x)$, so $h(x) = f(x)/(S(x) + f(x))$.
-This probability is constant for the [Geometric distribution](geometric.qmd).
-
-@fig-hazard-shapes shows some common shapes.
-Among continuous distributions, only the [Exponential](exponential.qmd) has a constant hazard, where age has no effect on the risk of failure.
-Decreasing hazards are used for items with early faults, and increasing hazards for items that wear out.
-Human mortality has a bathtub-shaped hazard, which combines the two.
-
-```{r}
-#| label: fig-hazard-shapes
-#| code-fold: true
-#| fig-asp: 0.6
-#| fig-cap: >-
-#|   Five shapes of hazard function.
-#|   Those that decrease, stay constant and increase are from Weibull distributions with shapes 0.5, 1 and 2.
-#|   The one that rises then falls is Lognormal.
-#|   The bathtub is from the smaller of two independent Weibull variables.
-#| fig-alt: >-
-#|   Five hazard functions.
-#|   One falls steeply then levels off, one is a horizontal line, one is a straight line rising from zero, one rises to a peak then slowly falls, and one falls, is almost flat, then rises steeply.
-
-library(ggplot2)
-
-hazard <- function(dist, x) density(dist, x)[[1]] / (1 - cdf(dist, x)[[1]])
-x <- seq(0.01, 2.5, length.out = 401)
-hazards <- list(
-  Decreasing = hazard(dist_weibull(shape = 0.5, scale = 1), x),
-  Constant = hazard(dist_weibull(shape = 1, scale = 1), x),
-  Increasing = hazard(dist_weibull(shape = 2, scale = 1.5), x),
-  "Rises then falls" = hazard(dist_lognormal(0, 0.8), x),
-  # The hazard of the smaller of two independent variables is the sum of theirs
-  Bathtub = hazard(dist_weibull(shape = 0.5, scale = 3), x) +
-    hazard(dist_weibull(shape = 6, scale = 2.5), x)
-)
-purrr::imap(hazards, \(h, shape) data.frame(shape, x, h)) |>
-  purrr::list_rbind() |>
-  ggplot(aes(x, h, colour = factor(shape, levels = names(hazards)))) +
-  geom_line(linewidth = 0.8) +
-  coord_cartesian(ylim = c(0, 2.5)) +
-  labs(x = "x", y = "Hazard h(x)", colour = NULL)
-```
-
 ## Tails {#tails}
 
 The right tail of a distribution is described by how quickly $S(x)$ approaches zero as $x$ increases, and the left tail by how quickly $F(x)$ approaches zero as $x$ decreases.
@@ -584,6 +567,24 @@ purrr::map2(names(dists), dists, \(name, dist) {
 ```
 
 The right tail also determines which [extreme value distribution](generalised-extreme-value.qmd), if any, describes the largest of many independent values.
+
+## Entropy {#entropy}
+
+**Entropy** measures how unpredictable a variable is [@Shannon1948]:
+$$
+  H(X) = -\text{E}[\log f(X)].
+$$
+This book uses natural logarithms.
+Logarithms to base 2 give the entropy in bits, which is $H(X)/\log 2$.
+
+For a discrete distribution, $f$ is the mass function, and the entropy is never negative.
+The entropy is zero only when one value has probability 1.
+Changing the values of $X$, while keeping their probabilities the same, has no effect on the entropy.
+
+For a continuous distribution, $f$ is the density, and $H(X)$ is called the **differential entropy**.
+Differential entropy can be negative, and changes with the units of measurement: $H(cX) = H(X) + \log|c|$.
+For example, a [Uniform distribution](uniform.qmd) on $(0, c)$ has entropy $\log c$, which is negative if $c < 1$.
+Differential entropies can therefore be compared only for variables measured in the same units.
 
 ## Parameters {#parameters}
 
