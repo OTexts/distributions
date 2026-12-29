@@ -1,7 +1,7 @@
 <script>
 // quarto-live downloads R (webR) and its packages as soon as a page opens. This
-// waits until a reader first presses "Run Code", then runs that cell when R is
-// ready. It replaces the runtime's WebR class with one whose construction,
+// waits until a reader first presses "Run Code", Ctrl+Enter, Cmd+Enter or
+// Shift+Enter, then runs that cell when R is ready. It replaces the runtime's WebR class with one whose construction,
 // which starts the download, is put off until init() is allowed to proceed.
 (() => {
   let start;
@@ -39,9 +39,24 @@
 
   const runButton = ".exercise-editor-btn-run-code";
   function request(event) {
-    if (event.type === "keydown" && !["Enter", " "].includes(event.key)) return;
-    const button = event.target.closest?.(runButton);
-    if (!button || document.documentElement.classList.contains("r-requested")) return;
+    const requested = document.documentElement.classList.contains("r-requested");
+    let button = event.target.closest?.(runButton);
+    if (event.type === "keydown") {
+      const modified = event.ctrlKey || event.metaKey || event.shiftKey;
+      if (!button && event.key === "Enter" && modified) {
+        // In the code. The editor knows only Ctrl+Enter and Cmd+Enter, and only once R is ready
+        button = event.target.closest?.(".exercise-editor")?.querySelector(runButton);
+        if (button && requested) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (!event.repeat && !button.classList.contains("disabled")) button.click();
+          return;
+        }
+      } else if (!["Enter", " "].includes(event.key)) {
+        return;
+      }
+    }
+    if (!button || requested) return;
     event.preventDefault();
     event.stopPropagation();
     document.documentElement.classList.add("r-requested");

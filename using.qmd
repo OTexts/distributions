@@ -25,7 +25,7 @@ The axes change to suit the parameters unless **Fix axes** is ticked.
 
 ## Running R code in the browser {#live}
 
-Code in a box labelled **R Code** can be edited and run on the page.
+Code in a box labelled **R Code** can be edited and run on the page, by pressing **Run Code** or Ctrl+Enter (Cmd+Enter on a Mac).
 R itself runs in the browser, so nothing needs to be installed, and the code and any data in it stay on the reader's computer.
 
 The first run downloads R and the packages it needs, about 25 MB, or 40 MB if the code draws a plot, so it takes several seconds or more depending on the speed of the internet connection.
