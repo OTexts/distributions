@@ -213,7 +213,7 @@ For a discrete lifetime, the hazard is the probability $\text{P}(X = x \mid X \g
 This probability is constant for the [Geometric distribution](geometric.qmd).
 
 @fig-hazard-shapes shows some common shapes.
-Among continuous distributions, only the [Exponential](exponential.qmd) has a constant hazard, where age has no effect on the risk of failure.
+Among continuous distributions on $(0, \infty)$, only the [Exponential](exponential.qmd) has a constant hazard, where age has no effect on the risk of failure.
 Decreasing hazards are used for items with early faults, and increasing hazards for items that wear out.
 Human mortality has a bathtub-shaped hazard, which combines the two.
 
@@ -581,7 +581,7 @@ For a discrete distribution, $f$ is the mass function, and the entropy is never 
 The entropy is zero only when one value has probability 1.
 Changing the values of $X$, while keeping their probabilities the same, has no effect on the entropy.
 
-For a continuous distribution, $f$ is the density, and $H(X)$ is called the **differential entropy**.
+For a continuous distribution, $f$ is the density, and $H(X)$ is called the **differential entropy** [@Shannon1948continued].
 Differential entropy can be negative, and changes with the units of measurement: $H(cX) = H(X) + \log|c|$.
 For example, a [Uniform distribution](uniform.qmd) on $(0, c)$ has entropy $\log c$, which is negative if $c < 1$.
 Differential entropies can therefore be compared only for variables measured in the same units.
