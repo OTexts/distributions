@@ -18,7 +18,7 @@ support:
   tex: '\boldsymbol{x} \in \mathbb{R}^k'
 facts:
   density:
-    tex: '\begin{aligned} f(\boldsymbol{x}) & = \dfrac{\Gamma(\frac{\nu + k}{2})}{\Gamma(\frac{\nu}{2})\,(\nu\pi)^{k/2}\lvert\boldsymbol{\Sigma}\rvert^{1/2}} \\ & \quad \times \left\{ 1 + \tfrac{1}{\nu}(\boldsymbol{x} - \boldsymbol{\mu})^\top \boldsymbol{\Sigma}^{-1} (\boldsymbol{x} - \boldsymbol{\mu}) \right\}^{-(\nu + k)/2} \end{aligned}'
+    tex: '\begin{aligned} f(\boldsymbol{x}) & = \dfrac{\Gamma(\frac{\nu + k}{2})}{\Gamma(\frac{\nu}{2})\,(\nu\pi)^{k/2}(\det\boldsymbol{\Sigma})^{1/2}} \\ & \quad \times \left\{ 1 + \tfrac{1}{\nu}(\boldsymbol{x} - \boldsymbol{\mu})^\top \boldsymbol{\Sigma}^{-1} (\boldsymbol{x} - \boldsymbol{\mu}) \right\}^{-(\nu + k)/2} \end{aligned}'
     r: with(list(k = length(mu)), gamma((df + k) / 2) / gamma(df / 2) / sqrt(det(df * pi * sigma)) * (1 + colSums((t(x) - mu) * solve(sigma, t(x) - mu)) / df)^(-(df + k) / 2))
   mean:
     tex: '\boldsymbol{\mu}'
@@ -45,7 +45,7 @@ facts:
   conditional:
     text: '[Multivariate *t*](#conditionals), with more degrees of freedom'
   entropy:
-    tex: '\begin{aligned} & \log\left\{ (\nu\pi)^{k/2}\lvert\boldsymbol{\Sigma}\rvert^{1/2}\,\Gamma(\tfrac{\nu}{2})/\Gamma(\tfrac{\nu + k}{2}) \right\} \\ & \quad + \tfrac12(\nu + k)\left\{ \psi(\tfrac{\nu + k}{2}) - \psi(\tfrac{\nu}{2}) \right\} \end{aligned}'
+    tex: '\begin{aligned} & \log\left\{ (\nu\pi)^{k/2}(\det\boldsymbol{\Sigma})^{1/2}\,\Gamma(\tfrac{\nu}{2})/\Gamma(\tfrac{\nu + k}{2}) \right\} \\ & \quad + \tfrac12(\nu + k)\left\{ \psi(\tfrac{\nu + k}{2}) - \psi(\tfrac{\nu}{2}) \right\} \end{aligned}'
     note: 'where $\psi$ is the [digamma function](special-functions.qmd#digamma)'
     r: with(list(k = length(mu)), log(sqrt(det(df * pi * sigma)) * gamma(df / 2) / gamma((df + k) / 2)) + (df + k) / 2 * (digamma((df + k) / 2) - digamma(df / 2)))
   mgf:

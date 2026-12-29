@@ -16,7 +16,7 @@ support:
   tex: '\boldsymbol{x} \in \mathbb{R}^k'
 facts:
   density:
-    tex: 'f(\boldsymbol{x}) = (2\pi)^{-k/2}\lvert\boldsymbol{\Sigma}\rvert^{-1/2} \exp\left\{ -\tfrac12(\boldsymbol{x} - \boldsymbol{\mu})^\top \boldsymbol{\Sigma}^{-1} (\boldsymbol{x} - \boldsymbol{\mu}) \right\}'
+    tex: 'f(\boldsymbol{x}) = (2\pi)^{-k/2}(\det\boldsymbol{\Sigma})^{-1/2} \exp\left\{ -\tfrac12(\boldsymbol{x} - \boldsymbol{\mu})^\top \boldsymbol{\Sigma}^{-1} (\boldsymbol{x} - \boldsymbol{\mu}) \right\}'
     r: exp(-colSums((t(x) - mu) * solve(sigma, t(x) - mu)) / 2) / sqrt(det(2 * pi * sigma))
   mean:
     tex: '\boldsymbol{\mu}'
@@ -35,7 +35,7 @@ facts:
   conditional:
     text: '[Multivariate Normal](#conditionals)'
   entropy:
-    tex: '\tfrac12\log\,\lvert 2\pi e\boldsymbol{\Sigma}\rvert'
+    tex: '\tfrac12\log\det(2\pi e\boldsymbol{\Sigma})'
     r: log(det(2 * pi * exp(1) * sigma)) / 2
   mgf:
     tex: 'M(\boldsymbol{t}) = \exp\left( \boldsymbol{\mu}^\top\boldsymbol{t} + \tfrac12\boldsymbol{t}^\top\boldsymbol{\Sigma}\boldsymbol{t} \right)'

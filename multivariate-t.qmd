@@ -347,7 +347,7 @@ The sum of two *independent* Multivariate *t* vectors does not have a Multivaria
 When $\nu = 1$, every marginal distribution is [Cauchy](cauchy.qmd), and the density is
 $$
   \begin{aligned}
-    f(\boldsymbol{x}) & = \frac{\Gamma(\frac{k + 1}{2})}{\pi^{(k+1)/2}\lvert\boldsymbol{\Sigma}\rvert^{1/2}} \\
+    f(\boldsymbol{x}) & = \frac{\Gamma(\frac{k + 1}{2})}{\pi^{(k+1)/2}(\det\boldsymbol{\Sigma})^{1/2}} \\
                       & \qquad \times \left\{ 1 + d^2(\boldsymbol{x}) \right\}^{-(k+1)/2}.
   \end{aligned}
 $$
@@ -404,7 +404,7 @@ The search starts at $\nu = 1$ because the [likelihood is unbounded](estimation.
 An estimate close to `max_df` means that the data show little or no sign of heavier tails than a Multivariate Normal distribution.
 
 **Bayesian inference.** The Multivariate *t* is also a posterior distribution, for the mean vector $\boldsymbol{\mu}$ of [Multivariate Normal](multivariate-normal.qmd#estimation) data when the covariance matrix $\boldsymbol{\Sigma}$ is unknown.
-With $n > k$ observations, and the prior $\pi(\boldsymbol{\mu}, \boldsymbol{\Sigma}) \propto \lvert\boldsymbol{\Sigma}\rvert^{-(k+1)/2}$, the posterior distribution of $\boldsymbol{\mu}$ is
+With $n > k$ observations, and the prior $\pi(\boldsymbol{\mu}, \boldsymbol{\Sigma}) \propto (\det\boldsymbol{\Sigma})^{-(k+1)/2}$, the posterior distribution of $\boldsymbol{\mu}$ is
 $$
   t_{k,n-k}\left( \bar{\boldsymbol{x}},\, \frac{n - 1}{n(n - k)}\boldsymbol{S} \right),
 $$

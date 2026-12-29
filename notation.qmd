@@ -77,18 +77,18 @@ For a [Lognormal](lognormal.qmd) variable $X$, they are the mean and standard de
 
 [Vectors and matrices](multivariate.qmd#joint) are in bold, and vectors are columns.
 
-| Symbol                                             | Meaning                                                                                                                                            |
-| :------------------------                          | :------------------------------------------------                                                                                                  |
-| $\boldsymbol{X} = (X_1,\dots,X_k)^\top$            | [Random vector](multivariate.qmd#joint) with $k$ elements                                                                                          |
-| $\boldsymbol{x}$                                   | Value of $\boldsymbol{X}$                                                                                                                          |
-| $\boldsymbol{\mu}$                                 | [Mean vector](multivariate.qmd#covariance)                                                                                                         |
-| $\text{Var}(\boldsymbol{X})$                       | [Covariance matrix](multivariate.qmd#covariance), which is $\boldsymbol{\Sigma}$ for a [Multivariate Normal](multivariate-normal.qmd) distribution |
-| $\Sigma_{ij}$                                      | Element of $\boldsymbol{\Sigma}$ in row $i$ and column $j$                                                                                         |
-| $\boldsymbol{A}^\top$, $\boldsymbol{A}^{-1}$       | Transpose and inverse of $\boldsymbol{A}$                                                                                                          |
-| $\det\boldsymbol{A}$, $\lvert\boldsymbol{A}\rvert$ | Determinant of $\boldsymbol{A}$                                                                                                                    |
-| $\text{diag}(\boldsymbol{a})$                      | Diagonal matrix with the elements of $\boldsymbol{a}$ on the diagonal                                                                              |
-| $\boldsymbol{0}$                                   | Vector or matrix of zeros                                                                                                                          |
-| $\mathbb{R}^k$                                     | All vectors of $k$ real numbers                                                                                                                    |
+| Symbol                                       | Meaning                                                                                                                                            |
+| :------------------------                    | :------------------------------------------------                                                                                                  |
+| $\boldsymbol{X} = (X_1,\dots,X_k)^\top$      | [Random vector](multivariate.qmd#joint) with $k$ elements                                                                                          |
+| $\boldsymbol{x}$                             | Value of $\boldsymbol{X}$                                                                                                                          |
+| $\boldsymbol{\mu}$                           | [Mean vector](multivariate.qmd#covariance)                                                                                                         |
+| $\text{Var}(\boldsymbol{X})$                 | [Covariance matrix](multivariate.qmd#covariance), which is $\boldsymbol{\Sigma}$ for a [Multivariate Normal](multivariate-normal.qmd) distribution |
+| $\Sigma_{ij}$                                | Element of $\boldsymbol{\Sigma}$ in row $i$ and column $j$                                                                                         |
+| $\boldsymbol{A}^\top$, $\boldsymbol{A}^{-1}$ | Transpose and inverse of $\boldsymbol{A}$                                                                                                          |
+| $\det\boldsymbol{A}$                         | Determinant of $\boldsymbol{A}$                                                                                                                    |
+| $\text{diag}(\boldsymbol{a})$                | Diagonal matrix with the elements of $\boldsymbol{a}$ on the diagonal                                                                              |
+| $\boldsymbol{0}$                             | Vector or matrix of zeros                                                                                                                          |
+| $\mathbb{R}^k$                               | All vectors of $k$ real numbers                                                                                                                    |
 
 ## Distributions {#distributions}
 
