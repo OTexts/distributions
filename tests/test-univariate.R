@@ -185,6 +185,41 @@ test_that("Chebyshev's inequality holds, and the limit can be reached", {
   expect_equal(outer * k^2, rep(1, 3))
 })
 
+test_that("the Vysochanskij-Petunin inequality holds, and the limit can be reached", {
+  limit <- \(k) 4 / (9 * k^2)
+  expect_equal(round(limit(2:3), 3), c(0.111, 0.049))
+  k <- c(sqrt(8 / 3), 2, 3, 5)
+  dists <- c(
+    gamma,
+    dist_exponential(1),
+    dist_uniform(0, 1),
+    dist_laplace(0, 1),
+    dist_student_t(3)
+  )
+  for (i in seq_along(dists)) {
+    mu <- mean(dists[i])
+    sigma <- sqrt(variance(dists[i]))
+    outside <- cdf1(dists[i], mu - k * sigma) + 1 - cdf1(dists[i], mu + k * sigma)
+    expect_true(all(outside <= limit(k)))
+  }
+  # Uniform on (-3k/2, 3k/2) with probability 4 / (3k^2), and otherwise 0. This is the
+  # limit of continuous distributions with a peak at 0
+  p <- 4 / (3 * k^2)
+  expect_equal(p * (3 * k)^2 / 12, rep(1, 4))
+  expect_equal(p * (1 - 2 * k / (3 * k)), limit(k))
+})
+
+test_that("the mean absolute deviation is as stated", {
+  mad <- \(f, mu, from, to) {
+    quad(\(x) (mu - x) * f(x), from, mu) + quad(\(x) (x - mu) * f(x), mu, to)
+  }
+  expect_equal(mad(dnorm, 0, -Inf, Inf), sqrt(2 / pi), tolerance = 1e-6)
+  expect_equal(round(sqrt(2 / pi), 3), 0.798)
+  expect_lt(mad(\(x) dgamma(x, 3), 3, 0, Inf), sqrt(3))
+  # Equal to the standard deviation for two equally likely values
+  expect_equal(mean(abs(c(-1, 1))), sqrt(variance(2 * dist_bernoulli(0.5) - 1)))
+})
+
 test_that("the approximations for functions of a variable are correct", {
   # log(X) for X ~ Gamma(50, 5), with exact mean and variance
   mu <- 10
