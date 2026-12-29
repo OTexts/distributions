@@ -62,6 +62,11 @@ related:
     # A = (2 1; 0 3), with determinant 6, and b = 0
     lhs: dens1(X, x) / 6
     rhs: with(list(A = rbind(c(2, 1), c(0, 3))), dens1(dist_multivariate_normal(list(c(A %*% mu)), list(A %*% sigma %*% t(A))), x %*% t(A)))
+  - to: lognormal
+    type: Transformation
+    text: '$(e^{X_1},\dots,e^{X_k})$ has a multivariate Lognormal distribution, and each $e^{X_i}$ is Lognormal.'
+    lhs: sapply(1:3, \(z) quad(\(y) dens1(X, cbind(log(z), y)), -Inf, Inf) / z)
+    rhs: dens1(dist_lognormal(mu[1], sqrt(sigma[1, 1])), 1:3)
   - to: multivariate-normal
     name: Multivariate Normal
     type: Sum

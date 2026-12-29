@@ -105,6 +105,13 @@ related:
     lhs: cdf1(dist_student_t(1e8), qnorm(p))
     rhs: cdf1(X, mu + sigma * qnorm(p))
     tolerance: 1.0e-4
+  - to: studentised-range
+    name: Studentised Range
+    type: Ratio
+    text: 'If $Z_1,\dots,Z_k \sim \text{N}(0, 1)$ and $V \sim \chi^2_\nu$ are independent, then $\{\max_i(Z_i) - \min_i(Z_i)\}/\sqrt{V/\nu} \sim \text{SR}(k, \nu, 1)$.'
+    # With k = 3 and nu = 10
+    lhs: sapply(1:5, \(x) quad(\(v) normal_range(x * sqrt(v / 10), 3) * dens1(dist_chisq(10), v), 0, Inf))
+    rhs: cdf1(dist_studentized_range(3, 10, 1), 1:5)
   - to: cauchy
     type: Ratio
     text: 'If $Z_1$ and $Z_2$ are independent $\text{N}(0, 1)$ variables, then $Z_1/Z_2 \sim \text{Cauchy}(0, 1)$.'
@@ -153,6 +160,14 @@ related:
     type: Limit
     text: 'If $Y_n \sim \text{Binomial}(n, p)$, then $(Y_n - np)/\sqrt{np(1 - p)}$ converges to $\text{N}(0, 1)$ as $n \to \infty$.'
     lhs: cdf1(dist_binomial(1e8, 0.5), 5e7 + 5e3 * qnorm(p))
+    rhs: cdf1(X, mu + sigma * qnorm(p))
+    tolerance: 1.0e-3
+  - to: negative-binomial
+    name: Negative Binomial
+    type: Limit
+    text: 'If $Y_n \sim \text{Negative Binomial}(n, p)$ with $p < 1$, then $\{pY_n - n(1 - p)\}/\sqrt{n(1 - p)}$ converges to $\text{N}(0, 1)$ as $n \to \infty$.'
+    # With a probability of 0.4
+    lhs: cdf1(dist_negative_binomial(1e8, 0.4), (6e7 + sqrt(6e7) * qnorm(p)) / 0.4)
     rhs: cdf1(X, mu + sigma * qnorm(p))
     tolerance: 1.0e-3
   - to: poisson

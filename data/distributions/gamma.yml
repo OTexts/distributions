@@ -173,6 +173,13 @@ related:
     text: 'If $Y \mid X \sim \text{Exponential}(X)$, then $Y \sim \text{Pareto}(\alpha, \beta)$, the type II distribution.'
     lhs: sapply(1:4, \(z) quad(\(b) (1 - exp(-b * z)) * dens1(X, b), 0, Inf))
     rhs: cdf1(dist_pareto(shape, rate), 1:4)
+  - to: student-t
+    name: Student's *t*
+    type: Mixture
+    text: 'If $Y \mid X \sim \text{N}(\mu, 1/X)$, so that $X$ is the precision, then $Y \sim t_{2\alpha}(\mu, \beta/\alpha)$.'
+    # With mu = 0.5 and X = u^2
+    lhs: sapply(-2:2, \(z) quad(\(u) 2 * u * stats::pnorm(z, 0.5, 1 / u) * dens1(X, u^2), 0, Inf))
+    rhs: cdf1(dist_student_t(2 * shape, 0.5, sqrt(rate / shape)), -2:2)
 tests:
   - {shape: 0.5, rate: 1}
   - {shape: 1, rate: 2}

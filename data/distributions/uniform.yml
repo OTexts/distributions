@@ -101,6 +101,12 @@ related:
     # At least k = 2 of n = 5 are below the value
     lhs: 1 - cdf1(dist_binomial(5, cdf1(X, x[1])), 1)
     rhs: cdf1(dist_beta(2, 4), (x[1] - min) / (max - min))
+  - to: dirichlet
+    type: Spacings
+    text: 'If $k - 1$ independent $\text{Uniform}(0, 1)$ variables divide the interval $(0, 1)$ into $k$ parts, then the lengths of the parts, from left to right, have a $\text{Dirichlet}(1,\dots,1)$ distribution.'
+    # P(all three parts are longer than 0.2), from the area of the points (u1, u2) that give this
+    lhs: 2 * quad(\(u) (0.8 - (u + 0.2)) * dens1(dist_uniform(0, 1), u), 0.2, 0.6)
+    rhs: quad(\(y) sapply(y, \(a) quad(\(b) dens1(dist_dirichlet(list(c(1, 1, 1))), cbind(a, b, 1 - a - b)), 0.2, 0.8 - a)), 0.2, 0.6)
   - to: exponential
     type: Transformation
     text: 'If $U \sim \text{Uniform}(0, 1)$, then $-\log(U)/\beta \sim \text{Exponential}(\beta)$.'

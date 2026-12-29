@@ -135,6 +135,12 @@ related:
     text: 'If $Y_n \sim \text{Negative Binomial}(n, n/(n + \lambda))$, which has mean $\lambda$, then the distribution of $Y_n$ converges to that of $X$ as $n \to \infty$.'
     lhs: cdf1(dist_negative_binomial(1e8, 1e8 / (1e8 + lambda)), x)
     rhs: cdf1(X, x)
+  - to: hypergeometric
+    type: Limit
+    text: 'If $Y \sim \text{Hypergeometric}(m, n, k)$ and $N = m + n$, then the distribution of $Y$ converges to that of $X$ as $N \to \infty$ with $m/N \to 0$, $k/N \to 0$ and $km/N \to \lambda$.'
+    lhs: cdf1(dist_hypergeometric(round(lambda * 2e4), 2e9 - round(lambda * 2e4), 1e5), x)
+    rhs: cdf1(X, x)
+    tolerance: 1.0e-4
   - to: poisson-inverse-gaussian
     name: Poisson-Inverse Gaussian
     type: Mixture
