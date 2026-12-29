@@ -324,6 +324,7 @@ fits |> select(name, log_lik, over_30)
 #| include: false
 
 burr <- parameters(fits$dist[1])
+tail_power <- sprintf("%.1f", burr$s1 * burr$s2)
 dagum <- parameters(1 / fits$dist[2])
 sorted <- sort(wage)
 n <- length(wage)
@@ -350,7 +351,7 @@ stopifnot(
 ```
 
 The Burr and Dagum distributions fit about equally well, and much better than the Lognormal.
-The estimates for the Burr distribution are $\hat\alpha = `{r} I(sprintf("%.2f", burr[["s1"]]))`$, $\hat\gamma = `{r} I(sprintf("%.2f", burr[["s2"]]))`$ and $\hat\sigma = `{r} I(sprintf("%.2f", 1 / burr[["r"]]))`$, so its survival function decreases like $x^{-`{r} I(sprintf("%.1f", burr[["s1"]] * burr[["s2"]]))`}$ for large $x$.
+The estimates for the Burr distribution are $\hat\alpha = `{r} I(sprintf("%.2f", burr[["s1"]]))`$, $\hat\gamma = `{r} I(sprintf("%.2f", burr[["s2"]]))`$ and $\hat\sigma = `{r} I(sprintf("%.2f", 1 / burr[["r"]]))`$, so its survival function decreases like $x^{-`{r} I(tail_power)`}$ for large $x$.
 @fig-wages shows that this tail is much closer to the data than the Lognormal tail.
 Of `{r} format(n, big.mark = ",")` people, `{r} sum(wage > 30)` were paid more than €30 an hour, while the Lognormal distribution expects only `{r} round(fits$over_30[3])`.
 
