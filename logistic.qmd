@@ -325,7 +325,7 @@ If $C$ has a standard [Cauchy](cauchy.qmd) distribution, then $\frac{2}{\pi}\log
 Create one by truncating a Logistic distribution at zero.
 
 ```{r}
-#| label: half-logistic
+#| label: half-logistic-code
 
 half_logistic <- dist_truncated(dist_logistic(0, 2), lower = 0)
 mean(half_logistic)

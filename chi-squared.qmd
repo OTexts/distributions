@@ -374,7 +374,7 @@ The Scottish physicist James Clerk Maxwell (1831–1879) derived the distributio
 For nitrogen at 20°C, $\sigma$ is about 295 metres per second, and half the molecules have speeds between these [quantiles](transformed.qmd).
 
 ```{r}
-#| label: maxwell
+#| label: maxwell-code
 
 speed <- 295 * sqrt(dist_chisq(3))
 quantile(speed, c(0.25, 0.75))

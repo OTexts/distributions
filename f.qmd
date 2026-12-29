@@ -380,7 +380,7 @@ $$
 In **distributional**, this distribution is a [transformation](transformed.qmd) of an F distribution.
 
 ```{r}
-#| label: fisher-z
+#| label: fisher-z-code
 
 z <- log(dist_f(df1 = 5, df2 = 10)) / 2
 quantile(z, 0.95)

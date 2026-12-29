@@ -367,7 +367,7 @@ The `faithful` data in R contain the lengths of 272 eruptions, and the waiting t
 The EM algorithm is used here to fit a mixture of two Normal distributions to the waiting times.
 
 ```{r}
-#| label: em
+#| label: em-code
 
 wait <- faithful$waiting
 w <- c(0.5, 0.5)

@@ -255,7 +255,7 @@ It allows values near zero, and its heavy tail does not rule out large values.
 By symmetry, [truncating](truncated.qmd) the $\text{Cauchy}(0, \sigma)$ distribution to positive values gives the same distribution.
 
 ```{r}
-#| label: half-cauchy
+#| label: half-cauchy-code
 
 half_cauchy <- dist_truncated(dist_cauchy(0, 2), lower = 0)
 quantile(half_cauchy, c(0.5, 0.95))
