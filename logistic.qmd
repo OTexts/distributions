@@ -126,11 +126,11 @@ generate(dist, 5)
 The scale can be replaced by the standard deviation or by the reciprocal of the scale.
 In logistic regression with one predictor $x$, the probability $1/\{1 + e^{-(a+bx)}\}$ is the cdf of a Logistic distribution if $b > 0$, so the intercept and slope are also parameters.
 
-| Parameters                              | Location $\mu$ | Scale $\sigma$     | Variance          |
-| :--                                     | :--            | :--                | :--               |
-| Mean $\mu$, standard deviation $\omega$ | $\mu$          | $\omega\sqrt3/\pi$ | $\omega^2$        |
-| Mean $\mu$, reciprocal scale $\tau$     | $\mu$          | $1/\tau$           | $\pi^2/(3\tau^2)$ |
-| Intercept $a$, slope $b > 0$            | $-a/b$         | $1/b$              | $\pi^2/(3b^2)$    |
+| Parameters                              | Location $\mu$ | Scale $\sigma$     | Variance       |
+| :--                                     | :--            | :--                | :--            |
+| Mean $\mu$, standard deviation $\omega$ | $\mu$          | $\omega\sqrt3/\pi$ | $\omega^2$     |
+| Mean $\mu$, reciprocal scale $b$        | $\mu$          | $1/b$              | $\pi^2/(3b^2)$ |
+| Intercept $a$, slope $b > 0$            | $-a/b$         | $1/b$              | $\pi^2/(3b^2)$ |
 
 | Software           | Function                         | Second parameter |
 | :--                | :--                              | :--              |

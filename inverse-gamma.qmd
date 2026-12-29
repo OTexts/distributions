@@ -169,13 +169,13 @@ which has the form of an Inverse Gamma density in $\sigma^2$.
 The Inverse Gamma distribution is therefore the [conjugate prior](estimation.qmd#bayesian) for $\sigma^2$.
 If the prior is $\text{Inverse Gamma}(a, b)$, the posterior is $\text{Inverse Gamma}(a + n/2, b + nv/2)$.
 
-The update is easier to understand with the parameters of the [scaled inverse Chi-squared distribution](#scaled-inverse-chi-squared), which are the degrees of freedom $\nu = 2\alpha$ and the scale $\tau^2 = \beta/\alpha$.
-A prior with $\nu_0$ degrees of freedom and scale $\tau_0^2$ has the same effect as $\nu_0$ earlier observations with an average squared deviation of $\tau_0^2$.
+The update is easier to understand with the parameters of the [scaled inverse Chi-squared distribution](#scaled-inverse-chi-squared), which are the degrees of freedom $\nu = 2\alpha$ and the scale $\sigma_0^2 = \beta/\alpha$.
+A prior with $\nu_0$ degrees of freedom and scale $\sigma_0^2$ has the same effect as $\nu_0$ earlier observations with an average squared deviation of $\sigma_0^2$.
 The posterior has $\nu_0 + n$ degrees of freedom, and its scale is the weighted average
 $$
-  \frac{\nu_0\tau_0^2 + nv}{\nu_0 + n}.
+  \frac{\nu_0\sigma_0^2 + nv}{\nu_0 + n}.
 $$
-@fig-inverse-gamma-posterior shows an example where the prior scale is $\tau_0^2 = 1$ and the data have $v = 2$.
+@fig-inverse-gamma-posterior shows an example where the prior scale is $\sigma_0^2 = 1$ and the data have $v = 2$.
 
 ```{r}
 #| label: posterior-code
@@ -244,12 +244,12 @@ The occasional large variance gives the *t* distribution its heavy tails.
 
 ### Scaled inverse Chi-squared {#scaled-inverse-chi-squared}
 
-If $V \sim \chi^2_\nu$, then $1/V$ has an **inverse Chi-squared distribution** with $\nu$ degrees of freedom, and $\nu\tau^2/V$ has a **scaled inverse Chi-squared distribution** with scale $\tau^2$.
-The second is $\text{Inverse Gamma}(\nu/2, \nu\tau^2/2)$, and the first is the case $\tau^2 = 1/\nu$.
-In R, use `dist_inverse_gamma(nu / 2, scale = nu * tau^2 / 2)`.
-The mean is $\nu\tau^2/(\nu - 2)$ if $\nu > 2$, and the mode is $\nu\tau^2/(\nu + 2)$, so $\tau^2$ lies between them.
+If $V \sim \chi^2_\nu$, then $1/V$ has an **inverse Chi-squared distribution** with $\nu$ degrees of freedom, and $\nu\sigma_0^2/V$ has a **scaled inverse Chi-squared distribution** with scale $\sigma_0^2$.
+The second is $\text{Inverse Gamma}(\nu/2, \nu\sigma_0^2/2)$, and the first is the case $\sigma_0^2 = 1/\nu$.
+In R, use `dist_inverse_gamma(nu / 2, scale = nu * sigma_0^2 / 2)`.
+The mean is $\nu\sigma_0^2/(\nu - 2)$ if $\nu > 2$, and the mode is $\nu\sigma_0^2/(\nu + 2)$, so $\sigma_0^2$ lies between them.
 
-Stan has `inv_chi_square(nu)` and `scaled_inv_chi_square(nu, tau)`, where the second argument is $\tau$, not $\tau^2$.
+Stan has `inv_chi_square(nu)` and `scaled_inv_chi_square(nu, tau)`, where `tau` is $\sigma_0$, not $\sigma_0^2$.
 
 ### Inverse Exponential {#inverse-exponential}
 
