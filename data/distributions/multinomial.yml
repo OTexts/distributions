@@ -80,15 +80,15 @@ related:
     tolerance: 1.0e-5
   - to: dirichlet
     type: Conjugate prior
-    text: 'If $\boldsymbol{P} \sim \text{Dirichlet}(\boldsymbol{\alpha})$ and $\boldsymbol{Y} \mid \boldsymbol{P} \sim \text{Multinomial}(n, \boldsymbol{P})$, then $\boldsymbol{P} \mid \boldsymbol{Y} = \boldsymbol{y} \sim \text{Dirichlet}(\boldsymbol{\alpha} + \boldsymbol{y})$.'
-    # Relative to the density at the first point, when alpha = (2, 1, 2) and y = (n - 1, 0, 1)
+    text: 'If $\boldsymbol{P} \sim \text{Dirichlet}(\boldsymbol{a})$ and $\boldsymbol{Y} \mid \boldsymbol{P} \sim \text{Multinomial}(n, \boldsymbol{P})$, then $\boldsymbol{P} \mid \boldsymbol{Y} = \boldsymbol{y} \sim \text{Dirichlet}(\boldsymbol{a} + \boldsymbol{y})$.'
+    # Relative to the density at the first point, when a = (2, 1, 2) and y = (n - 1, 0, 1)
     lhs: with(list(z = unname(rbind(c(0.2, 0.3, 0.5), c(0.5, 0.3, 0.2), prob))), with(list(f = dens1(dist_dirichlet(list(c(2, 1, 2))), z) * apply(z, 1, \(q) stats::dmultinom(c(size - 1, 0, 1), prob = q))), f / f[1]))
     rhs: with(list(z = unname(rbind(c(0.2, 0.3, 0.5), c(0.5, 0.3, 0.2), prob))), with(list(f = dens1(dist_dirichlet(list(c(size + 1, 1, 3))), z)), f / f[1]))
   - to: dirichlet-multinomial
     name: Dirichlet-Multinomial
     type: Mixture
-    text: 'If $\boldsymbol{P} \sim \text{Dirichlet}(\boldsymbol{\alpha})$ and $\boldsymbol{Y} \mid \boldsymbol{P} \sim \text{Multinomial}(n, \boldsymbol{P})$, then $\boldsymbol{Y}$ has a Dirichlet-Multinomial distribution.'
-    # P(Y1 = n), as P1 has a Beta(2, 3) distribution when alpha = (2, 1, 2)
+    text: 'If $\boldsymbol{P} \sim \text{Dirichlet}(\boldsymbol{a})$ and $\boldsymbol{Y} \mid \boldsymbol{P} \sim \text{Multinomial}(n, \boldsymbol{P})$, then $\boldsymbol{Y}$ has a Dirichlet-Multinomial distribution.'
+    # P(Y1 = n), as P1 has a Beta(2, 3) distribution when a = (2, 1, 2)
     lhs: quad(\(u) u^size * dens1(dist_beta(2, 3), u), 0, 1)
     rhs: gamma(5) * gamma(size + 2) / (gamma(size + 5) * gamma(2))
   - to: multivariate-normal

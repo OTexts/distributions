@@ -167,7 +167,7 @@ $$
 $$
 which has the form of an Inverse Gamma density in $\sigma^2$.
 The Inverse Gamma distribution is therefore the [conjugate prior](estimation.qmd#bayesian) for $\sigma^2$.
-If the prior is $\text{Inverse Gamma}(\alpha, \beta)$, the posterior is $\text{Inverse Gamma}(\alpha + n/2, \beta + nv/2)$.
+If the prior is $\text{Inverse Gamma}(a, b)$, the posterior is $\text{Inverse Gamma}(a + n/2, b + nv/2)$.
 
 The update is easier to understand with the parameters of the [scaled inverse Chi-squared distribution](#scaled-inverse-chi-squared), which are the degrees of freedom $\nu = 2\alpha$ and the scale $\tau^2 = \beta/\alpha$.
 A prior with $\nu_0$ degrees of freedom and scale $\tau_0^2$ has the same effect as $\nu_0$ earlier observations with an average squared deviation of $\tau_0^2$.

@@ -418,7 +418,7 @@ Using the divisor $n - 1$ in the sample covariance makes the estimator of $1/\be
 ### Bayesian inference
 
 The Gamma distribution is the [conjugate prior](estimation.qmd#bayesian) for the rate of a [Poisson](poisson.qmd) or [Exponential](exponential.qmd) distribution, and for the precision (the reciprocal of the variance) of a [Normal distribution](normal.qmd) with known mean.
-For example, if the prior for a Poisson mean is $\text{Gamma}(\alpha, \beta)$, then after observing counts $y_1,\dots,y_n$ the posterior is $\text{Gamma}(\alpha + \sum y_i, \beta + n)$.
+For example, if the prior for a Poisson mean is $\text{Gamma}(a, b)$, then after observing counts $y_1,\dots,y_n$ the posterior is $\text{Gamma}(a + \sum y_i, b + n)$.
 
 ## Example: rainfall in Melbourne
 

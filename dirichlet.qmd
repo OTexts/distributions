@@ -299,9 +299,9 @@ The Dirichlet distribution has only $k$ parameters.
 Once the means are given, a single number determines all the variances, and no correlation can be positive.
 Two alternatives are more flexible.
 
-**Generalised Dirichlet distribution.** @ConnorMosimann1969 allow any parameters for the Beta distributions used to break the stick in [the construction above](#conditionals), $Z_i \sim \text{Beta}(a_i, b_i)$.
+**Generalised Dirichlet distribution.** @ConnorMosimann1969 allow any parameters for the Beta distributions used to break the stick in [the construction above](#conditionals), $Z_i \sim \text{Beta}(c_i, d_i)$.
 There are $2(k - 1)$ parameters, and parts after the first can be positively correlated.
-The distribution depends on the order of the parts, and is a Dirichlet distribution if $b_i = a_{i+1} + b_{i+1}$ for $i = 1,\dots,k - 2$.
+The distribution depends on the order of the parts, and is a Dirichlet distribution if $d_i = c_{i+1} + d_{i+1}$ for $i = 1,\dots,k - 2$.
 
 **Logistic-Normal distribution.** Let $\boldsymbol{Y} \sim \text{N}_{k-1}(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ have a [Multivariate Normal distribution](multivariate-normal.qmd), and let
 $$
@@ -373,14 +373,14 @@ fit_dirichlet <- function(x) {
 ### Bayesian inference {#bayesian}
 
 The Dirichlet distribution is the [conjugate prior](estimation.qmd#bayesian) for the probabilities of a [Multinomial](multinomial.qmd#estimation) or [Categorical](categorical.qmd) distribution.
-If the prior is $\text{Dirichlet}(\boldsymbol{\alpha})$ and the observed counts are $y_1,\dots,y_k$ with total $n$, the posterior is $\text{Dirichlet}(\alpha_1 + y_1,\dots,\alpha_k + y_k)$.
-So $\alpha_i$ acts like a number of earlier observations in category $i$.
-The posterior mean,
+If the prior is $\text{Dirichlet}(\boldsymbol{a})$ and the observed counts are $y_1,\dots,y_k$ with total $n$, the posterior is $\text{Dirichlet}(a_1 + y_1,\dots,a_k + y_k)$.
+So $a_i$ acts like a number of earlier observations in category $i$.
+With $a_0 = \sum_i a_i$, the posterior mean,
 $$
   \begin{aligned}
-     & \frac{\alpha_i + y_i}{\alpha_0 + n}                                   \\
-     & \quad = \frac{\alpha_0}{\alpha_0 + n} \cdot \frac{\alpha_i}{\alpha_0}
-    + \frac{n}{\alpha_0 + n} \cdot \frac{y_i}{n},
+     & \frac{a_i + y_i}{a_0 + n}                         \\
+     & \quad = \frac{a_0}{a_0 + n} \cdot \frac{a_i}{a_0}
+    + \frac{n}{a_0 + n} \cdot \frac{y_i}{n},
   \end{aligned}
 $$
 is a weighted average of the prior mean and the observed proportion.

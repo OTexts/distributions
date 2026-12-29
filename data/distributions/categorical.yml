@@ -76,8 +76,8 @@ related:
     rhs: dens1(X, seq_along(prob))
   - to: dirichlet
     type: Mixture
-    text: 'If $\boldsymbol{P} \sim \text{Dirichlet}(\boldsymbol{\alpha})$ and $Y \mid \boldsymbol{P} \sim \text{Categorical}(\boldsymbol{P})$, then $Y \sim \text{Categorical}(\boldsymbol{\alpha}/\sum_i\alpha_i)$.'
-    # P1 has a Beta(2, 3) distribution when alpha = (2, 1, 2)
+    text: 'If $\boldsymbol{P} \sim \text{Dirichlet}(\boldsymbol{a})$ and $Y \mid \boldsymbol{P} \sim \text{Categorical}(\boldsymbol{P})$, then $Y \sim \text{Categorical}(\boldsymbol{a}/\sum_i a_i)$.'
+    # P1 has a Beta(2, 3) distribution when a = (2, 1, 2)
     lhs: quad(\(u) u * dens1(dist_beta(2, 3), u), 0, 1)
     rhs: dens1(dist_categorical(list(c(2, 1, 2))), 1)
 tests:

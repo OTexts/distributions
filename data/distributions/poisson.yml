@@ -126,7 +126,7 @@ related:
   - to: negative-binomial
     name: Negative Binomial
     type: Mixture
-    text: 'If $\Lambda \sim \text{Gamma}(\alpha, \beta)$ and $Y \mid \Lambda \sim \text{Poisson}(\Lambda)$, then $Y \sim \text{Negative Binomial}(\alpha, \beta/(1 + \beta))$.'
+    text: 'If $\Lambda \sim \text{Gamma}(a, b)$ and $Y \mid \Lambda \sim \text{Poisson}(\Lambda)$, then $Y \sim \text{Negative Binomial}(a, b/(1 + b))$.'
     lhs: sapply(0:5, \(n) quad(\(y) stats::dpois(n, y) * dens1(dist_gamma(1.5, lambda), y), 0, Inf))
     rhs: dens1(dist_negative_binomial(1.5, lambda / (1 + lambda)), 0:5)
   - to: negative-binomial

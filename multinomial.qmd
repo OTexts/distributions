@@ -242,7 +242,7 @@ For example, if the categories are the cells of a table with $r$ rows and $c$ co
 ### Bayesian inference
 
 The [Dirichlet distribution](dirichlet.qmd) is the [conjugate prior](estimation.qmd#bayesian).
-If the prior for $\boldsymbol{p}$ is $\text{Dirichlet}(\alpha_1,\dots,\alpha_k)$, the posterior is $\text{Dirichlet}(\alpha_1 + x_1,\dots,\alpha_k + x_k)$.
+If the prior for $\boldsymbol{p}$ is $\text{Dirichlet}(a_1,\dots,a_k)$, the posterior is $\text{Dirichlet}(a_1 + x_1,\dots,a_k + x_k)$.
 The counts in future trials then have a [Dirichlet-Multinomial distribution](dirichlet-multinomial.qmd).
 
 ## Example: Mendel's peas

@@ -261,9 +261,9 @@ The maximum likelihood estimates are the proportions $\hat{p}_i = n_i/n$.
 A category that has not been observed is therefore given probability zero, which is a poor forecast if the category is possible.
 With a [Dirichlet](dirichlet.qmd) prior for $\boldsymbol{p}$, the next observation has a Categorical distribution with probabilities
 $$
-  \frac{\alpha_i + n_i}{\sum_{j=1}^k \alpha_j + n},
+  \frac{a_i + n_i}{\sum_{j=1}^k a_j + n},
 $$
-where $\alpha_1,\dots,\alpha_k > 0$ are the parameters of the prior.
+where $a_1,\dots,a_k > 0$ are the parameters of the prior.
 None of these is zero.
 
 If the probabilities depend on predictors, $\eta_i$ can be a different linear function of the predictors for each category.

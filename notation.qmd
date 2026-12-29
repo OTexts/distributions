@@ -146,6 +146,7 @@ These are the usual roles of each letter.
 | Letter                    | Usual role                                                                                                                                        |
 | :------------------------ | :------------------------------------------------                                                                                                 |
 | $a$, $b$                  | Limits of an interval, parameters of a prior distribution, or other constants                                                                     |
+| $\boldsymbol{a}$          | Parameters of a [Dirichlet](dirichlet.qmd) prior distribution, or a vector of constants                                                           |
 | $k$                       | Number of variables or categories, or the position of an [order statistic](families.qmd#order-statistics)                                         |
 | $m$                       | A second size or sample size, when $n$ has another meaning                                                                                        |
 | $n$                       | Sample size, or the size of a [Binomial](binomial.qmd), [Negative Binomial](negative-binomial.qmd) or [Multinomial](multinomial.qmd) distribution |
