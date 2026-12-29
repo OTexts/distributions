@@ -159,6 +159,9 @@ test_that("an atom at the smallest value is lost from a sum", {
   expect_equal(cdf(dist_convolved(claim, claim, zero), 1), exact, tolerance = 1e-4)
   expect_equal(cdf(dist_convolved(claim, zero), 0), 0.15, tolerance = 1e-4)
   expect_lt(cdf(claim + claim + zero, 1), 0.001)
+  rain <- dist_tweedie(1, 1, 1.5)
+  expect_equal(cdf(rain, 0), exp(-2))
+  expect_lt(cdf(rain + rain, 0.001), 0.001) # should be more than exp(-4)
   # Kept if another variable is an integer, or can be negative
   expect_equal(
     cdf(claim + dist_poisson(1), 0.5),

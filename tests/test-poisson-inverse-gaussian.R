@@ -151,6 +151,19 @@ test_that("density() and cdf() underflow when f(0) does", {
   expect_equal(dens1(pig(2000, 4e6), 2000), 0)
   expect_equal(dens1(pig(1e6, 1e6), 1e6), 0)
   expect_equal(cdf1(pig(2000, 4e6), 2000), 0)
+  # quantile() doesn't finish, and only stopping the process interrupts it
+  code <- "distributional::dist_poisson_inverse_gaussian(2000, 4e6) |> quantile(0.5)"
+  expect_warning(
+    status <- system2(
+      file.path(R.home("bin"), "Rscript"),
+      c("-e", shQuote(code)),
+      stdout = FALSE,
+      stderr = FALSE,
+      timeout = 10
+    ),
+    "timed out"
+  )
+  expect_equal(status, 124)
 })
 
 test_that("the JavaScript is accurate for extreme parameters", {

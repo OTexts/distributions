@@ -131,6 +131,13 @@ test_that("zeros in a likelihood need care for inflated distributions", {
   expect_gt(dens1(dist_inflated(dist_gamma(1, 1), 0.3), 0), 0.3)
 })
 
+test_that("only powers between 1 and 2 are allowed", {
+  # If this fails, change the introduction
+  for (power in c(0, 1, 2, 3)) {
+    expect_error(dist_tweedie(4, 2, power), "interval (1, 2)", fixed = TRUE)
+  }
+})
+
 test_that("hdr() can leave out zero", {
   # The fault described in the notes. If this fails, delete the note
   X <- dist_tweedie(1, 0.2, 1.1)
