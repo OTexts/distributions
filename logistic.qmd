@@ -75,9 +75,9 @@ explorer({Plot, Inputs}, spec)
 - The **scale** $\sigma$ stretches the distribution, but is not the standard deviation, which is $\pi\sigma/\sqrt3 \approx 1.814\,\sigma$.
   The height of the peak is $1/(4\sigma)$.
 
-The table compares the probability of a value more than $k$ standard deviations from the mean for the Logistic and [Normal](normal.qmd) distributions.
+The table compares the probability of a value more than $c$ standard deviations from the mean for the Logistic and [Normal](normal.qmd) distributions.
 
-| $k$      | 1     | 2      | 3      | 4       | 5         |
+| $c$      | 1     | 2      | 3      | 4       | 5         |
 | :------- | ----: | -----: | -----: | ------: | --------: |
 | Logistic | 0.280 | 0.0518 | 0.0086 |  0.0014 |    0.0002 |
 | Normal   | 0.317 | 0.0455 | 0.0027 | 0.00006 | 0.0000006 |
@@ -271,7 +271,7 @@ $$
 where $\text{B}$ is the [beta function](special-functions.qmd#beta).
 The mean is $\psi(\alpha) - \psi(\beta)$ and the variance is $\psi'(\alpha) + \psi'(\beta)$, where $\psi$ is the [digamma function](special-functions.qmd#digamma) and $\psi'$ the trigamma function.
 The shape $\alpha$ controls the left tail and $\beta$ the right tail, with larger values giving lighter tails, as in @fig-generalised-logistic.
-In samples of size $n$ from $\text{Logistic}(0, 1)$, the $r$th smallest value has this distribution with $\alpha = r$ and $\beta = n - r + 1$.
+In samples of size $n$ from $\text{Logistic}(0, 1)$, the $k$th smallest value has this distribution with $\alpha = k$ and $\beta = n - k + 1$.
 
 ```{r}
 #| label: fig-generalised-logistic

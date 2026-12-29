@@ -307,8 +307,8 @@ Let $x_{(1)} \le \dots \le x_{(n)}$ be the ordered observations, and
 $$
   \begin{aligned}
     b_0 & = \bar{x},                                                                \\
-    b_1 & = \frac{1}{n}\sum_{j=2}^n \frac{j - 1}{n - 1}\,x_{(j)},                   \\
-    b_2 & = \frac{1}{n}\sum_{j=3}^n \frac{(j - 1)(j - 2)}{(n - 1)(n - 2)}\,x_{(j)}.
+    b_1 & = \frac{1}{n}\sum_{i=2}^n \frac{i - 1}{n - 1}\,x_{(i)},                   \\
+    b_2 & = \frac{1}{n}\sum_{i=3}^n \frac{(i - 1)(i - 2)}{(n - 1)(n - 2)}\,x_{(i)}.
   \end{aligned}
 $$
 The estimate $\tilde\xi$ is the solution of
