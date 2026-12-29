@@ -121,10 +121,10 @@ generate(dist, 5)
 This book uses the mean $\mu$ and variance $\sigma^2$ of $\log X$.
 The alternatives describe $X$ itself.
 
-| Parameters                                          | $\mu$                         | $\sigma^2$                     |
-| :--                                                 | :--                           | :--                            |
-| Median $m$, geometric standard deviation $\sigma_g$ | $\log m$                      | $(\log\sigma_g)^2$             |
-| Mean $\mu_X$, standard deviation $\sigma_X$         | $\log\mu_X - \frac12\sigma^2$ | $\log(1 + \sigma_X^2/\mu_X^2)$ |
+| Parameters                                            | $\mu$                         | $\sigma^2$                     |
+| :--                                                   | :--                           | :--                            |
+| Median $q_2$, geometric standard deviation $\sigma_g$ | $\log q_2$                    | $(\log\sigma_g)^2$             |
+| Mean $\mu_X$, standard deviation $\sigma_X$           | $\log\mu_X - \frac12\sigma^2$ | $\log(1 + \sigma_X^2/\mu_X^2)$ |
 
 The **geometric standard deviation** is $\sigma_g = e^\sigma$, and the median $e^\mu$ is also the geometric mean of the distribution, $\exp(\text{E}[\log X])$.
 The ratio $\sigma_X/\mu_X$ is the coefficient of variation of $X$.

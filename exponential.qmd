@@ -111,10 +111,10 @@ generate(dist, 5)
 
 The distribution is described by either its rate, often written as $\lambda$, or its mean.
 
-| Parameter                  | Conversion to rate $\beta$ | Mean       | Variance       |
-| :--                        | :--                        | :--        | :--            |
-| Mean or scale $\theta$     | $\beta = 1/\theta$         | $\theta$   | $\theta^2$     |
-| Half-life (the median) $m$ | $\beta = (\log 2)/m$       | $m/\log 2$ | $(m/\log 2)^2$ |
+| Parameter                    | Conversion to rate $\beta$ | Mean         | Variance         |
+| :--                          | :--                        | :--          | :--              |
+| Mean or scale $\theta$       | $\beta = 1/\theta$         | $\theta$     | $\theta^2$       |
+| Half-life (the median) $q_2$ | $\beta = (\log 2)/q_2$     | $q_2/\log 2$ | $(q_2/\log 2)^2$ |
 
 | Software           | Function                            | Uses       |
 | :--                | :--                                 | :--        |

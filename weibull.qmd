@@ -121,11 +121,11 @@ The shape has the same meaning everywhere, although the symbol is often $k$, $\b
 In materials science, the shape is called the **Weibull modulus**.
 The other parameter varies.
 
-| Parameters                     | Survival function           | Conversion to scale $\sigma$     |
-| :--                            | :--                         | :--                              |
-| Shape $\alpha$, rate $\beta$   | $\exp\{-(\beta x)^\alpha\}$ | $\sigma = 1/\beta$               |
-| Shape $\alpha$, multiplier $b$ | $\exp(-bx^\alpha)$          | $\sigma = b^{-1/\alpha}$         |
-| Shape $\alpha$, median $M$     | $2^{-(x/M)^\alpha}$         | $\sigma = M(\log 2)^{-1/\alpha}$ |
+| Parameters                     | Survival function           | Conversion to scale $\sigma$       |
+| :--                            | :--                         | :--                                |
+| Shape $\alpha$, rate $\beta$   | $\exp\{-(\beta x)^\alpha\}$ | $\sigma = 1/\beta$                 |
+| Shape $\alpha$, multiplier $b$ | $\exp(-bx^\alpha)$          | $\sigma = b^{-1/\alpha}$           |
+| Shape $\alpha$, median $q_2$   | $2^{-(x/q_2)^\alpha}$       | $\sigma = q_2/(\log 2)^{1/\alpha}$ |
 
 The second form is common in medical statistics, because the hazard is proportional to $b$.
 
