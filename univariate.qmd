@@ -669,3 +669,9 @@ Skewness and excess kurtosis do not depend on the location or scale.
 
 Many distributions can be written with different sets of parameters, so each chapter includes a table of alternatives and conversions.
 Families of distributions built from a location and a scale are discussed further in [Families and relationships](families.qmd#location-scale).
+
+## Further reading {#further-reading}
+
+Chapters 2 and 3 of @EvansRosenthal2024 introduce random variables, distributions and expectation.
+Chapters 4, 5 and 7 of @Ross2014 cover the same topics with many worked examples.
+Although @JohnsonKempKotz2005 is about discrete distributions, Section 1.2 covers moments, cumulants and generating functions for continuous distributions too.
