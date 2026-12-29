@@ -136,7 +136,7 @@ Many packages have functions for a distribution that follow the pattern of base 
 ### From a package {#package}
 
 The first argument is the name without its first letter, and the parameters follow.
-This is the [Log-logistic distribution](log-logistic.qmd) from **actuar**, which has the functions `dllogis()`, `pllogis()`, `qllogis()` and `rllogis()`.
+This is the [Log-logistic distribution](burr.qmd#log-logistic) from **actuar**, which has the functions `dllogis()`, `pllogis()`, `qllogis()` and `rllogis()`.
 
 ```{r}
 #| label: wrap

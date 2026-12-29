@@ -39,7 +39,6 @@ johnson
 kumaraswamy
 laplace
 lkj
-log-logistic
 logarithmic
 logistic
 lognormal

@@ -16,7 +16,17 @@ test_that("linked chapters are written or planned", {
   }
   for (name in names(entries)) {
     related <- purrr::map_chr(entries[[name]]$related, "to")
-    expect_equal(setdiff(related, known), character(), label = paste(name, "data"))
+    expect_equal(
+      setdiff(sub("#.*", "", related), known),
+      character(),
+      label = paste(name, "data")
+    )
+    # A variant can be linked to its section, such as burr#log-logistic
+    for (to in grep("#", related, value = TRUE)) {
+      parts <- strsplit(to, "#")[[1]]
+      text <- readLines(here::here(paste0(parts[1], ".qmd")))
+      expect_true(any(grepl(paste0("{#", parts[2], "}"), text, fixed = TRUE)), label = to)
+    }
   }
 })
 

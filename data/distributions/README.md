@@ -15,6 +15,7 @@ Each supplies the key facts table, the interactive figures, the table of related
   A mixed distribution, for which zero has positive probability and the other values have a density, has `zero` as well as `density`.
   Its probability is shown beside the density in the interactive figure.
 - `related`: `text` is displayed.
+  `to` is the chapter to link to, or a section of it for a variant, such as `burr#log-logistic`.
   `lhs` and `rhs` are R expressions which the tests check are equal.
   They can use `X` (the distribution), the parameters, `x` and `p`.
 - `parameters`: `title` is an optional name for the slider, in place of `name`.

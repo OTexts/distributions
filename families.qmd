@@ -31,7 +31,7 @@ If a large sample comes from any member of the family, a plot of its quantiles a
 - **Scale families**, where $\mu = 0$: [Exponential](exponential.qmd), and [Gamma](gamma.qmd) and [Weibull](weibull.qmd) for a fixed shape.
 
 A **log-location-scale family** contains the distributions of $e^X$, where $X$ is in a location-scale family.
-If $X$ is Normal, $e^X$ is [Lognormal](lognormal.qmd); if $X$ is Logistic, $e^X$ is [Log-logistic](log-logistic.qmd); and if $-X$ is Gumbel, $e^X$ is Weibull.
+If $X$ is Normal, $e^X$ is [Lognormal](lognormal.qmd); if $X$ is Logistic, $e^X$ is [Log-logistic](burr.qmd#log-logistic); and if $-X$ is Gumbel, $e^X$ is Weibull.
 The scale of $e^X$ is $e^\mu$, and its shape is determined by $\sigma$.
 
 ## Transformations {#transformations}

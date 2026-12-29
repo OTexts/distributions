@@ -105,10 +105,10 @@ related:
     # The logarithms of the characteristic functions, at t = p / scale, with the end of the sum approximated
     lhs: log(pi * p / sinh(pi * p))
     rhs: sapply(p, \(t) sum(log(sapply(1:200, \(j) 2 * quad(\(y) cos(t / scale * y) * dens1(dist_laplace(0, scale / j), y), 0, 60 * scale / j)))) - t^2 / 200.5)
-  - to: log-logistic
+  - to: burr#log-logistic
     name: Log-logistic
     type: Transformation
-    text: '$e^X$ has a Log-logistic distribution with scale $e^\mu$ and shape $1/\sigma$, which is a [Burr](burr.qmd#log-logistic) distribution.'
+    text: '$e^X$ has a Log-logistic distribution with scale $e^\mu$ and shape $1/\sigma$, which is a [Burr](burr.qmd) distribution.'
     lhs: cdf1(X, x)
     rhs: cdf1(dist_burr(1, 1 / scale, scale = exp(location)), exp(x))
   - to: bernoulli
