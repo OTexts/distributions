@@ -129,14 +129,16 @@ $$
 $$
 These results are useful for [mixtures](mixtures.qmd), such as the [Negative Binomial](negative-binomial.qmd#mixture) distribution.
 
+The conditional mean $\text{E}[Y \mid X]$, as a function of $X$, is called the **regression** of $Y$ on $X$.
+If $Y$ has a finite variance, no other function of $X$ has a smaller mean squared distance from $Y$.
+
 ## Independence {#independence}
 
 Variables are **independent** if knowing the values of some gives no information about the others.
 Equivalently, the joint cdf is the product of the marginal cdfs.
-The same is true of the density or mass function:
+The same is true of the density or mass function, for all $\boldsymbol{x}$:
 $$
-  f(x_1,\dots,x_k) = f_1(x_1) \times \cdots
-                     \times f_k(x_k) \quad\text{for all } \boldsymbol{x}.
+  f(x_1,\dots,x_k) = f_1(x_1) \times \cdots \times f_k(x_k).
 $$
 Every conditional distribution is then equal to the corresponding marginal distribution.
 If $X$ and $Y$ are independent, $\text{E}[g(X)h(Y)] = \text{E}[g(X)]\,\text{E}[h(Y)]$ for any functions $g$ and $h$ where these means are finite.
@@ -149,6 +151,7 @@ For example, if $X$ and $Y$ are the results of two tosses of a fair coin (0 or 1
 Variables are **conditionally independent** given $Z$ if they are independent in their conditional distribution for each value of $Z$.
 Neither type of independence implies the other.
 In the example, $X$ and $Y$ are independent, but not conditionally independent given $Z$.
+Conversely, two [Poisson](poisson.qmd) variables with the same random mean can be independent given that mean, but are not independent, because a large value of one suggests that the mean is large.
 
 ## Mean, covariance and correlation {#covariance}
 

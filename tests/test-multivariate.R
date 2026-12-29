@@ -186,6 +186,31 @@ test_that("Bayes' theorem and the laws of total expectation and variance hold", 
   expect_equal(dpois(4, 1.2) * dgamma(1.2, 3, 2) / f_y[5], dgamma(1.2, 3 + 4, 2 + 1))
 })
 
+test_that("no function of X is closer to Y than the conditional mean", {
+  p <- rbind(c(4, 1, 2), c(1, 5, 3), c(2, 2, 10)) / 30 # P(X = row, Y = column)
+  y <- c(0, 1, 5)
+  distance <- \(g) sum(p * outer(g, y, `-`)^2)
+  regression <- c(p %*% y) / rowSums(p)
+  best <- optim(c(0, 0, 0), distance, method = "BFGS")
+  expect_equal(best$par, regression, tolerance = 1e-5)
+})
+
+test_that("Poisson variables with the same random mean are not independent", {
+  # The mean is Gamma with shape 3 and rate 2, so the covariance is its variance, 3/4
+  x <- 0:60
+  joint <- outer(x, x, \(a, b) {
+    exp(lgamma(3 + a + b) - lgamma(3) - lgamma(a + 1) - lgamma(b + 1)) *
+      (2 / 4)^3 /
+      4^(a + b)
+  })
+  expect_equal(sum(joint), 1)
+  marginal <- rowSums(joint)
+  expect_equal(marginal, dnbinom(x, 3, mu = 1.5))
+  expect_equal(sum(joint * (x %o% x)) - sum(marginal * x)^2, 3 / 4)
+  # A large value of one suggests that the other is large
+  expect_true(all(diff(c(joint[1:10, ] %*% x) / marginal[1:10]) > 0))
+})
+
 test_that("the density of a transformed vector is correct", {
   A <- rbind(c(2, 1), c(0.5, -1))
   mu <- c(1, 2)
