@@ -55,6 +55,7 @@ ggplot(mass, aes(x)) +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {explorer} from "./js/widgets.js"
@@ -100,7 +101,7 @@ generate(dist, 5)
 The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
 Some are used in this editable example.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_bernoulli(prob = 0.3)
 mean(dist)

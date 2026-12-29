@@ -63,6 +63,7 @@ ggplot(mass, aes(x)) +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {explorer, logarithmicLimit} from "./js/widgets.js"
@@ -110,7 +111,7 @@ A value of $p$ that gives a required mean can be found numerically, as in [Estim
 The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
 Some are used in this editable example.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_logarithmic(prob = 0.8)
 mean(dist)

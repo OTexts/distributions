@@ -54,6 +54,7 @@ ggplot() +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {explorer, sumsOfSquares} from "./js/widgets.js"
@@ -120,7 +121,7 @@ cdf(dist_chisq(df = 4), 9.488, tail = "upper")
 The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
 Some are used in this editable example.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_chisq(df = 4)
 mean(dist)

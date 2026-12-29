@@ -58,12 +58,13 @@ The functions that apply to every distribution are described in [The distributio
 Some are used in this editable example.
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {kernelDensity} from "./js/widgets.js"
 ```
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_sample(list(faithful$eruptions))
 mean(dist)

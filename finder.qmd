@@ -17,6 +17,7 @@ The filters keep those that can have the chosen property, for at least some valu
 For help with finding a distribution for a set of data, see [Choosing and checking a distribution](choosing.qmd).
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 //| output: false
 

@@ -134,6 +134,7 @@ ggplot(qq, aes(x = normal, y = observed)) +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {qqPatterns} from "./js/widgets.js"
@@ -433,7 +434,7 @@ The Exponential and Gamma distributions are almost equal, and both are much bett
 The three distributions are compared in this editable example, which also finds the best according to the AIC, and draws the QQ plot for that distribution.
 The data are the February rainfall totals from 1991 to 2010, and can be replaced by any other positive observations.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 x <- c(
   0.6, 32, 58.8, 106.8, 22, 87, 4.6, 71.6, 47.6, 33.4,

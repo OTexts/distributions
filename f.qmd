@@ -56,6 +56,7 @@ ggplot() +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {explorer, fStatistics} from "./js/widgets.js"
@@ -126,7 +127,7 @@ In the current version of **distributional**, the mean and variance are `NA` whe
 The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
 Some are used in this editable example.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_f(df1 = 5, df2 = 10)
 mean(dist)

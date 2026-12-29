@@ -45,7 +45,8 @@ test_that("live R code has the packages that its distributions need", {
   )
   for (chapter in fs::dir_ls(here::here(), glob = "*.qmd")) {
     text <- paste(readLines(chapter, warn = FALSE), collapse = "\n")
-    cells <- stringr::str_extract_all(text, "(?s)```\\{webr\\}.*?```")[[1]]
+    cells <- stringr::str_extract_all(text, "(?s)```\\{webr[^}]*\\}.*?```")[[1]]
+    expect_equal(length(cells), stringr::str_count(text, stringr::fixed("```{webr")))
     used <- needs[purrr::map_lgl(names(needs), \(f) any(grepl(f, cells, fixed = TRUE)))]
     listed <- stringr::str_match(text, "packages: \\[(.*?)\\]")[2]
     for (package in used) {
@@ -57,7 +58,7 @@ test_that("live R code has the packages that its distributions need", {
 test_that("live R code for estimation gives the maximum likelihood estimates", {
   run_cell <- function(chapter) {
     text <- paste(readLines(here::here(chapter)), collapse = "\n")
-    cell <- stringr::str_match(text, "(?s)```\\{webr\\}\n(.*?)```")[2]
+    cell <- stringr::str_match(text, "(?s)```\\{webr[^}]*\\}\n(.*?)```")[2]
     env <- new.env()
     withr::with_pdf(withr::local_tempfile(), print(eval(parse(text = cell), env)))
     env

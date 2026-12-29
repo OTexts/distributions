@@ -48,6 +48,7 @@ ggplot() +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {explorer, inverseTransform} from "./js/widgets.js"
@@ -94,7 +95,7 @@ dist_uniform(min = 0, max = 1)
 The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
 Some are used in this editable example.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_uniform(min = 0, max = 10)
 variance(dist)

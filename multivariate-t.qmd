@@ -64,6 +64,7 @@ ggplot(grid, aes(x1, x2)) +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {tContours} from "./js/widgets.js"
@@ -137,7 +138,7 @@ quantile(dist, 0.9, kind = "marginal")
 The functions that apply to every multivariate distribution are described in [Multivariate distributions](multivariate.qmd#using).
 Some are used in this editable example.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_multivariate_t(
   df = 5,

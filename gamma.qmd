@@ -54,6 +54,7 @@ ggplot() +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {explorer, hazard, waitingTimes} from "./js/widgets.js"
@@ -105,7 +106,7 @@ dist_gamma(shape = 3, scale = 2)
 The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
 Some are used in this editable example.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_gamma(shape = 3, rate = 1)
 mean(dist)

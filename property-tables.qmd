@@ -18,6 +18,7 @@ A column of formulas is sorted by whether the property always has a formula, has
 A few formulas use symbols other than the parameters, which are defined in the chapter linked from the name.
 
 ```{ojs}
+//| label: js-tables
 //| echo: false
 //| output: false
 

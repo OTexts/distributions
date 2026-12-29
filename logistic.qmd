@@ -55,6 +55,7 @@ ggplot() +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {explorer, binaryThreshold} from "./js/widgets.js"
@@ -110,7 +111,7 @@ c(sd = sqrt(variance(dist)))
 The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
 Some are used in this editable example.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_logistic(location = 10, scale = 2)
 variance(dist)

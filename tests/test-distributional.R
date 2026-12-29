@@ -117,7 +117,11 @@ test_that("numerical integration and hdr() fail in the cases given", {
 test_that("the page has what the live R cell needs", {
   chapter <- readLines(here::here("distributional.qmd"))
   expect_in(
-    c("```{webr}", "```{ojs}", "{{< include _extensions/r-wasm/live/_knitr.qmd >}}"),
+    c(
+      "```{webr, live-example}",
+      "```{ojs}",
+      "{{< include _extensions/r-wasm/live/_knitr.qmd >}}"
+    ),
     chapter
   )
 })

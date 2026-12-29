@@ -362,6 +362,7 @@ With **distributional**, the same code works for almost any univariate distribut
 The distributions in this editable example can be replaced by others.
 
 ```{ojs}
+//| label: js-runtime
 //| echo: false
 //| output: false
 
@@ -370,7 +371,7 @@ The distributions in this editable example can be replaced by others.
 null
 ```
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- c(dist_normal(10, 2), dist_gamma(3, 1))
 mean(dist)

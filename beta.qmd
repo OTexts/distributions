@@ -54,6 +54,7 @@ ggplot() +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {explorer, orderStatistics} from "./js/widgets.js"
@@ -107,7 +108,7 @@ dist_beta(shape1 = 2, shape2 = 4)
 The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
 Some are used in this editable example.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_beta(shape1 = 2, shape2 = 4)
 mean(dist)

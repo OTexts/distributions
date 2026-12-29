@@ -24,6 +24,7 @@ software_table(distributions)
 :::
 
 ```{ojs}
+//| label: js-tables
 //| echo: false
 //| output: false
 

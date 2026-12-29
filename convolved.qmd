@@ -84,6 +84,7 @@ top / bottom
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {convolution} from "./js/widgets.js"
@@ -297,7 +298,7 @@ cdf(claim + claim + dist_degenerate(0), 1)
 
 These functions can be tried in this editable example.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_uniform(0, 1) + dist_exponential(2)
 mean(dist)

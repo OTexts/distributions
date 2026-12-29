@@ -65,6 +65,7 @@ ggplot(mass, aes(x)) +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {explorer, poissonMixtures} from "./js/widgets.js"
@@ -120,7 +121,7 @@ variance(dist)
 The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
 Some are used in this editable example.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_poisson_inverse_gaussian(mean = 5, shape = 5)
 variance(dist)

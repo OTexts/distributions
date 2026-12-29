@@ -303,6 +303,7 @@ ggplot() +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {skewedDensities} from "./js/widgets.js"

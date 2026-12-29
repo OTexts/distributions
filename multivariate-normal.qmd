@@ -53,6 +53,7 @@ ggplot(grid, aes(x1, x2)) +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {normalContours} from "./js/widgets.js"
@@ -129,7 +130,7 @@ quantile(dist, 0.9, kind = "equicoordinate")
 The functions that apply to every multivariate distribution are described in [Multivariate distributions](multivariate.qmd#using).
 Some are used in this editable example.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_multivariate_normal(
   mu = list(c(1, 2)),

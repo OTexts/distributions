@@ -96,7 +96,7 @@ The sum is harmless only if $f_Y(c) = 0$, as for a Gamma distribution with shape
 
 The same problem affects `log_likelihood()`, so zeros need [separate treatment](#continuous-estimation), and `hdr()`, but not `hilo()`, which uses quantiles.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_inflated(dist_poisson(3), prob = 0.2)
 mean(dist)
@@ -156,6 +156,7 @@ ggplot(zip, aes(x, y)) +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {zeroInflation} from "./js/widgets.js"

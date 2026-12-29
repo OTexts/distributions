@@ -16,6 +16,7 @@ Clicking a line shows the relationship in words, and clicking a name opens the c
 Where several lines are close together, buttons below the map give a choice between the relationships.
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 //| output: false
 

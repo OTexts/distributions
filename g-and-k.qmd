@@ -82,6 +82,7 @@ ggplot() +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {explorer} from "./js/widgets.js"
@@ -182,7 +183,7 @@ The parameters are not checked, so `dist_gk()` also accepts values for which the
 The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
 Some are used in this editable example.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_gk(A = 10, B = 2, g = 0.5, k = 0.2)
 mean(dist)

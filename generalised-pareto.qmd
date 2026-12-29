@@ -57,6 +57,7 @@ ggplot() +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {explorer, thresholdExcess} from "./js/widgets.js"
@@ -107,7 +108,7 @@ dist_gpd(location = 20, scale = 11, shape = 0.1)
 The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
 Some are used in this editable example.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_gpd(location = 20, scale = 11, shape = 0.1)
 mean(dist)

@@ -259,6 +259,7 @@ A few problems are caused by this approach.
 If **distributional** has a function for a distribution, it is better than `dist_wrap()`, because more of the results come from formulas.
 
 ```{ojs}
+//| label: js-runtime
 //| echo: false
 //| output: false
 
@@ -269,7 +270,7 @@ null
 
 This editable example uses the distribution of the Wilcoxon signed-rank statistic for 10 observations, from base R.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_wrap("signrank", n = 10)
 mean(dist)

@@ -49,6 +49,7 @@ ggplot() +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {explorer, cauchyAverages} from "./js/widgets.js"
@@ -98,7 +99,7 @@ The functions that apply to every distribution are described in [The distributio
 Some are used in this editable example.
 The mean and variance are `NA`, because they do not exist.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_cauchy(location = 10, scale = 2)
 mean(dist)

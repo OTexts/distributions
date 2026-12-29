@@ -54,6 +54,7 @@ ggplot() +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {explorer, remainingLife} from "./js/widgets.js"
@@ -97,7 +98,7 @@ mean(dist_exponential(rate = 1 / 20))
 The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
 Some are used in this editable example.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_exponential(rate = 0.5)
 median(dist)

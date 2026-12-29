@@ -136,6 +136,7 @@ density_plot / cdf_plot
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {densityCdf, locationScale} from "./js/widgets.js"

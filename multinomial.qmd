@@ -49,6 +49,7 @@ ggplot(counts, aes(x1, x2)) +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {multinomialMass} from "./js/widgets.js"
@@ -96,7 +97,7 @@ density(dist, cbind(3, 2, 1))
 The functions that apply to every multivariate distribution are described in [Multivariate distributions](multivariate.qmd#using).
 Some are used in this editable example.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_multinomial(size = 6, prob = list(c(0.5, 0.3, 0.2)))
 mean(dist)

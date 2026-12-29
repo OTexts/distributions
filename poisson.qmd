@@ -54,6 +54,7 @@ ggplot(mass, aes(x)) +
 ```
 
 ```{ojs}
+//| label: js-import
 //| echo: false
 
 import {explorer, eventCounts, binomialLimit} from "./js/widgets.js"
@@ -100,7 +101,7 @@ density(dist_poisson(lambda = 4), 0:3)
 The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
 Some are used in this editable example.
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 dist <- dist_poisson(lambda = 4)
 variance(dist)

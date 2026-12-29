@@ -254,6 +254,7 @@ The data are the February rainfall totals from 1991 to 2010.
 The data, the distribution and the starting values can be replaced by others, provided the parameters are positive.
 
 ```{ojs}
+//| label: js-runtime
 //| echo: false
 //| output: false
 
@@ -262,7 +263,7 @@ The data, the distribution and the starting values can be replaced by others, pr
 null
 ```
 
-```{webr}
+```{webr, live-example}
 #| echo: true
 x <- c(
   0.6, 32, 58.8, 106.8, 22, 87, 4.6, 71.6, 47.6, 33.4,
