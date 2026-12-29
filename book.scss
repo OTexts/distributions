@@ -45,6 +45,16 @@ nav#quarto-sidebar .menu-text {
   color: #fff;
 }
 
+// Links in the text are too close to the colour of the words around them to be told apart
+// without an underline. Tables, lists of chapters and interactive figures don't need one
+#quarto-document-content :is(p, li, dd) a:not(.btn, :is(table, nav, pre, .widget, .front, .front-tools) *) {
+  text-decoration: underline 1px #7d94b5;
+
+  &:hover {
+    text-decoration-color: currentcolor;
+  }
+}
+
 // Text which the theme colours with $theme-main
 dt,
 .nav-page a,
