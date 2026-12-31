@@ -570,7 +570,7 @@ The Lognormal has the highest likelihood, but gives too many days with more than
 - [**Name.**]{#name} @Lambert1992 called the distribution the "zero-inflated Poisson", or ZIP, but it is older.
   According to @Greene1994, @Mullahy1986 used the same model under the name "with zeros", taken from a 1969 book by Johnson and Kotz.
   The rectified Normal is like the output of a rectifier, an electrical device that lets current flow in only one direction.
-  The Tobit model is named after James Tobin (1918–2002), an American economist, with an ending that echoes the related probit model.
+  The Tobit model is named after the economist [James Tobin](people.qmd#tobin), with an ending that echoes the related probit model.
 - [**Inflation at other values.**]{#other-values} Any value can be inflated, such as one for the number of items in an order, or 100% for a test score.
   `dist_inflated()` can be applied twice to inflate two values.
 - **Further reading.** @MinAgresti2002 review models for counts and amounts with many zeros.

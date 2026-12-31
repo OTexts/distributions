@@ -271,7 +271,7 @@ half_cauchy <- dist_truncated(dist_cauchy(0, 2), lower = 0)
 quantile(half_cauchy, c(0.5, 0.95))
 ```
 
-[**Voigt.**]{#voigt} The sum of independent $\text{Cauchy}(\mu, \sigma)$ and $\text{N}(0, \delta^2)$ variables has a Voigt distribution, named after the German physicist Woldemar Voigt (1850–1919).
+[**Voigt.**]{#voigt} The sum of independent $\text{Cauchy}(\mu, \sigma)$ and $\text{N}(0, \delta^2)$ variables has a Voigt distribution, named after [Woldemar Voigt](people.qmd#voigt).
 The main use is for spectral lines, which are blurred by several physical effects, some approximately Normal and others Cauchy.
 The density is
 $$
@@ -532,12 +532,12 @@ All three models treat the changes as independent, but the large ones tend to oc
 
 ## Notes
 
-- [**Name.**]{#name} The distribution is named after the French mathematician Augustin-Louis Cauchy (1789–1857), who used it in 1853.
-  Another French mathematician, Siméon Denis Poisson (1781–1840), had already done so in 1824, as an example where the average of many observations is no better than one [@Stigler1974].
-  The other names come from physics: Hendrik Lorentz (1853–1928) was Dutch, and studied spectral lines, while Gregory Breit (1899–1981) and Eugene Wigner (1902–1995), who both moved from Europe to the United States, used the same curve for the capture of neutrons by atomic nuclei [@BreitWigner1936].
+- [**Name.**]{#name} The distribution is named after [Augustin-Louis Cauchy](people.qmd#cauchy), who used it in 1853.
+  [Siméon Denis Poisson](people.qmd#poisson) had already done so in 1824, as an example where the average of many observations is no better than one [@Stigler1974].
+  The other names come from physics: [Hendrik Lorentz](people.qmd#lorentz) studied spectral lines, while [Gregory Breit](people.qmd#breit) and [Eugene Wigner](people.qmd#wigner) used the same curve for the capture of neutrons by atomic nuclei [@BreitWigner1936].
 - **Witch of Agnesi.** The curve is much older than its use in probability.
-  The Italian mathematician Maria Agnesi (1718–1799) included it in her calculus textbook of 1748, as *la versiera*.
-  Her English translator, John Colson, confused this word with the Italian for "witch", and the curve is still called the witch of Agnesi.
+  [Maria Agnesi](people.qmd#agnesi) included it in her calculus textbook of 1748, as *la versiera*.
+  Her English translator, [John Colson](people.qmd#colson), confused this word with the Italian for "witch", and the curve is still called the witch of Agnesi.
 - **Averages are not always better.** Taking the mean of repeated measurements is not safe if each one is a ratio whose denominator can be close to zero.
   The ratio of the means, or the median of the ratios, is better.
 - [**Numerical care.**]{#numerical-care} For large $x$, `1 - cdf(dist, x)` loses accuracy, and is eventually rounded to zero.

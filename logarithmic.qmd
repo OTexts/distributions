@@ -426,7 +426,7 @@ Doubling a large sample adds about $\alpha\log 2$ species, or `{r} round(alpha *
 ## Notes
 
 - [**Name.**]{#name} The probabilities are proportional to the terms of the power series for $-\log(1 - p)$, given above.
-  The British statistician Ronald Fisher (1890–1962) derived the distribution to describe the numbers of butterflies and moths collected by the entomologists A. Steven Corbet and C. B. Williams [@FisherCorbetWilliams1943].
+  [Ronald Fisher](people.qmd#fisher) derived the distribution to describe the numbers of butterflies and moths collected by the entomologists [A. Steven Corbet](people.qmd#corbet) and [C. B. Williams](people.qmd#williams) [@FisherCorbetWilliams1943].
   He compared its connection to the logarithm with that of the Negative Binomial distribution to the binomial expansion.
   Terms of the series had been used by R. Lüders in 1934, in a derivation of the Negative Binomial distribution [@JohnsonKempKotz2005, p. 303].
 - **Another meaning.** In work on floating-point arithmetic, the name has been used for a continuous distribution that gives [Benford's law](uniform.qmd#log-uniform) for the leading digits of numbers [@JohnsonKempKotz2005, p. 303].

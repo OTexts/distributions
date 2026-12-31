@@ -432,8 +432,8 @@ ggplot() +
 
 - [**Name.**]{#name} The word comes from the Latin *truncare*, to cut off.
   Early writers used "truncated" for both truncated and censored data.
-  @Hald1949 separated the two, and credited the word "censored" to J. E. Kerrich.
-- [**An early example.**]{#trotting-horses} The English scientist Francis Galton (1822–1911) studied the speeds of American trotting horses, which were registered only if they covered a mile in no more than 2 minutes 30 seconds [@Galton1898].
+  @Hald1949 separated the two, and credited the word "censored" to [J. E. Kerrich](people.qmd#kerrich).
+- [**An early example.**]{#trotting-horses} [Francis Galton](people.qmd#galton) studied the speeds of American trotting horses, which were registered only if they covered a mile in no more than 2 minutes 30 seconds [@Galton1898].
   He drew Normal curves through the registered times, although slower horses were missing.
   Many times were just inside the limit, so he left out the group closest to it.
 - **Further reading.** @JohnsonKotzBalakrishnan1994 cover truncated Normal distributions, and @JohnsonKempKotz2005 cover truncated discrete distributions.

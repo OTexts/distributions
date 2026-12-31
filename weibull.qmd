@@ -459,7 +459,7 @@ The corresponding ratio for the data is `{r} sprintf("%.2f", observed_ratio)`.
 
 ## Notes
 
-- [**Name.**]{#name} Waloddi Weibull (1887–1979) was a Swedish engineer, who used the distribution for the strength of materials [@Weibull1939], and then for a wide range of other data [@Weibull1951].
+- [**Name.**]{#name} The distribution is named after the engineer [Waloddi Weibull](people.qmd#weibull), who applied it to the strength of materials [@Weibull1939], and then for a wide range of other data [@Weibull1951].
   He was not the first.
   @FisherTippett1928 had already derived the distribution of $-X$ as a limit for the largest of many values.
   Rosin, Rammler, Sperling and Bennett used the distribution for the sizes of particles between 1932 and 1936 [@Stoyan2013].

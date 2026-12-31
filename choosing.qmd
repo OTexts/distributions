@@ -282,15 +282,15 @@ for $x > 0$.
 
 The test is available as `ks.test()` in R. For a discrete distribution, these limits give p-values that are too large.
 
-Andrei Kolmogorov (1903–1987) was a Russian mathematician, whose axioms are the foundation of probability theory.
-His compatriot Nikolai Smirnov (1900–1966) found the corresponding distribution for comparing two samples in 1939, and later published a table [@Smirnov1948], so the name Kolmogorov–Smirnov is used for both tests.
+The test is named after [Andrei Kolmogorov](people.qmd#kolmogorov), whose axioms are the foundation of probability theory.
+[Nikolai Smirnov](people.qmd#smirnov) found the corresponding distribution for comparing two samples in 1939, and later published a table [@Smirnov1948], so the name Kolmogorov–Smirnov is used for both tests.
 
 ### Estimated parameters {#estimated-parameters}
 
 If the parameters are estimated from the same data, the fitted cdf is closer to the empirical cdf than the true one usually is.
 The Kolmogorov distribution then gives p-values that are far too large.
 For a Normal distribution with estimated mean and variance, the 0.95 quantile of $\sqrt{n}\,D_n$ is about 0.89 rather than 1.36 in large samples.
-This version is called the **Lilliefors test**, after the American statistician Hubert Lilliefors (1928–2008), who published a table of the quantiles found by simulation [@Lilliefors1967].
+This version is called the **Lilliefors test**, after [Hubert Lilliefors](people.qmd#lilliefors), who published a table of the quantiles found by simulation [@Lilliefors1967].
 
 A **parametric bootstrap** gives an approximately valid p-value for most distributions, in large samples [@StuteEtAl1993; @GenestRemillard2008].
 Simulate samples from the fitted distribution, estimate the parameters again from each one, and find the proportion with a statistic at least as large as the one observed.
@@ -378,12 +378,12 @@ The **Cramér–von Mises** statistic leaves out the denominator.
 Both can replace $D_n$ in the parametric bootstrap.
 For the fitted Lognormal distribution, the p-value from the Anderson–Darling statistic is less than 0.001, because the poor fit is mostly in the tails.
 
-Theodore Anderson (1918–2016) and Donald Darling (1915–2014) were American statisticians.
-The Swedish mathematician Harald Cramér (1893–1985) and the Austrian mathematician Richard von Mises (1883–1953) proposed similar statistics around 1930.
+The statistic is named after [Theodore Anderson](people.qmd#anderson) and [Donald Darling](people.qmd#darling).
+[Harald Cramér](people.qmd#cramer) and [Richard von Mises](people.qmd#von-mises) proposed similar statistics around 1930.
 
 For a Normal distribution, the **Shapiro–Wilk** test [@ShapiroWilk1965], available as `shapiro.test()`, compares two estimates of the variance, one of which is based on the slope of a QQ plot.
 The test allows for the estimated parameters, and usually detects departures more often than the Lilliefors test.
-The authors were the American statistician Samuel Shapiro (1930–2023) and the Canadian statistician Martin Wilk (1922–2013).
+The authors were [Samuel Shapiro](people.qmd#shapiro) and [Martin Wilk](people.qmd#wilk).
 
 ## Comparing distributions {#aic}
 
@@ -394,7 +394,7 @@ $$
 $$
 where $\ell(\hat\theta)$ is the maximised [log-likelihood](estimation.qmd#maximum-likelihood) and $q$ is the number of estimated parameters [@Akaike1974].
 The distribution with the smallest AIC is preferred.
-The Japanese statistician Hirotugu Akaike (1927–2009) derived the penalty by considering how well the fitted distribution describes new observations from the same source.
+[Hirotugu Akaike](people.qmd#akaike) derived the penalty by considering how well the fitted distribution describes new observations from the same source.
 
 ```{r}
 #| label: rain-aic

@@ -211,7 +211,7 @@ centralLimit({Plot, Inputs})
 ```
 
 By the **Berry–Esseen theorem**, the largest difference between the cdf of $Z_n$ and $\Phi$ is at most a constant multiple of $\text{E}|Y - \mu|^3/(\sigma^3\sqrt{n})$, where the constant is the same for all distributions [@Berry1941].
-The theorem was proved independently by Andrew Berry, an American mathematician, and Carl-Gustav Esseen (1918–2001), a Swedish mathematician.
+The theorem was proved independently by [Andrew Berry](people.qmd#berry) and [Carl-Gustav Esseen](people.qmd#esseen).
 For sums of Exponential variables, the largest difference is 0.042 when $n = 10$, and 0.030 when $n = 20$.
 For 12 Uniform variables, the largest difference is 0.002.
 
@@ -282,11 +282,11 @@ so $\phi(z)/z$ is a good approximation to the tail probability when $z$ is large
 $$
   \text{E}[(X - \mu)g(X)] = \sigma^2\,\text{E}[g'(X)].
 $$
-The identity follows from integration by parts, and is named after Charles Stein (1920–2016), an American statistician.
+The identity follows from integration by parts, and is named after [Charles Stein](people.qmd#stein).
 @Stein1981 uses the identity to estimate the accuracy of estimators of a Normal mean.
 
 **Generating random values.** If $U_1$ and $U_2$ are independent [Uniform](uniform.qmd) variables on $(0, 1)$, and $R = \sqrt{-2\log U_1}$, then $R\cos(2\pi U_2)$ and $R\sin(2\pi U_2)$ are independent $\text{N}(0, 1)$ variables.
-This is the Box–Muller transform [@BoxMuller1958], named after the British statistician George Box (1919–2013) and the American mathematician Mervin Muller (1928–2018), although Raymond Paley and Norbert Wiener gave the result in 1934.
+This is the Box–Muller transform [@BoxMuller1958], named after [George Box](people.qmd#box) and [Mervin Muller](people.qmd#muller), although [Raymond Paley](people.qmd#paley) and [Norbert Wiener](people.qmd#wiener) gave the result in 1934.
 By default, R uses [inverse transform sampling](uniform.qmd#inverse-transform) instead.
 
 ## Folded, truncated and skewed versions {#variations}
@@ -397,7 +397,7 @@ When both parameters are unknown, the conjugate prior is the [Normal-Inverse-Gam
 
 ## Example: chest measurements of soldiers
 
-In 1846, Adolphe Quetelet used the chest measurements of Scottish militiamen, published in a medical journal in 1817, to show that human measurements follow the same curve as errors of observation [@Stigler1986].
+In 1846, [Adolphe Quetelet](people.qmd#quetelet) used the chest measurements of Scottish militiamen, published in a medical journal in 1817, to show that human measurements follow the same curve as errors of observation [@Stigler1986].
 Quetelet made some mistakes when combining the original tables.
 These are the corrected counts from @Stigler1986, as given in the **HistData** package [@HistData].
 
@@ -480,9 +480,9 @@ The fit is close, but other body measurements can be noticeably skewed, especial
 ## Notes
 
 - [**Name.**]{#name} "Normal" means usual or conforming to a standard, and does not imply that other distributions are abnormal.
-  The word was used for this distribution, apparently independently, by Charles Peirce in 1873, and by Wilhelm Lexis and Francis Galton in 1877 [@KruskalStigler1997].
-  The name Gaussian refers to Carl Friedrich Gauss (1777–1855), a German mathematician who derived the distribution in 1809 as a model for errors of observation.
-  Gauss was not the first: Abraham De Moivre (1667–1754), a French mathematician who worked in London, found the curve in 1733 as an approximation to the [Binomial distribution](binomial.qmd).
+  The word was used for this distribution, apparently independently, by [Charles Peirce](people.qmd#peirce) in 1873, and by [Wilhelm Lexis](people.qmd#lexis) and [Francis Galton](people.qmd#galton) in 1877 [@KruskalStigler1997].
+  The name Gaussian refers to [Carl Friedrich Gauss](people.qmd#gauss), who derived the distribution in 1809 as a model for errors of observation.
+  Gauss was not the first: [Abraham De Moivre](people.qmd#de-moivre) found the curve in 1733 as an approximation to the [Binomial distribution](binomial.qmd).
   @Stigler1986 gives a detailed history.
 - **Standard deviation or variance.** A common mistake is to give software a variance in place of a standard deviation.
   $\text{N}(10, 4)$ is `dist_normal(10, 2)`.

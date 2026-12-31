@@ -467,7 +467,7 @@ The circle for four claims is unreliable, because it depends on only `{r} expect
 
 - [**Name.**]{#name} The name describes the mixture of Poisson and Inverse Gaussian distributions, proposed by @Holla1967 for studies of repeated accidents and recurring symptoms of disease.
   The name Inverse Gaussian is explained in [its own chapter](inverse-gaussian.qmd).
-  The South African statistician Herbert Sichel (1915–1995) introduced a more general distribution with three parameters, now called the **Sichel distribution**, in which the Poisson mean has a [Generalised Inverse Gaussian](inverse-gaussian.qmd#generalised) distribution [@JohnsonKempKotz2005, pp. 485–486].
+  [Herbert Sichel](people.qmd#sichel) introduced a more general distribution with three parameters, now called the **Sichel distribution**, in which the Poisson mean has a [Generalised Inverse Gaussian](inverse-gaussian.qmd#generalised) distribution [@JohnsonKempKotz2005, pp. 485–486].
 - **Overdispersion with a known cause.** If the variation is due to predictors that have been measured, a regression model is more useful than a single distribution.
   @DeanLawlessWillmot1989 describe a model with Poisson-Inverse Gaussian observations.
 - [**Numerical care.**]{#numerical-care} For large $x$, the Bessel function and $x!$ can overflow even when their ratio is not extreme, so the recurrence is a safer way to calculate the probabilities.

@@ -468,8 +468,8 @@ The mixture does not describe the order of the waiting times, which are not inde
 ## Notes
 
 - [**Name.**]{#name} The distribution is that of a population made by mixing several others, in proportion to the weights.
-  The Canadian-American astronomer Simon Newcomb (1835–1909) used mixtures of Normal distributions with the same mean and different variances in 1886, to allow for occasional large errors in measurements [@Newcomb1886].
-  The English statistician Karl Pearson (1857–1936) estimated the parameters of a mixture of two Normal distributions in 1894, using measurements of 1000 crabs from Naples [@Pearson1894].
+  The astronomer [Simon Newcomb](people.qmd#newcomb) used mixtures of Normal distributions with the same mean and different variances in 1886, to allow for occasional large errors in measurements [@Newcomb1886].
+  [Karl Pearson](people.qmd#pearson-karl) estimated the parameters of a mixture of two Normal distributions in 1894, using measurements of 1000 crabs from Naples [@Pearson1894].
 - **Horseshoe.** The name refers to the weight $1/(1 + \Lambda^2)$, which gives the amount of shrinkage towards zero when a single observation has variance 1 and $\tau = 1$.
   The weight has a [$\text{Beta}(\frac12, \frac12)$](beta.qmd) distribution, whose density is shaped like a horseshoe.
 - [**Numerical care.**]{#numerical-care} The quantiles of a mixture are found by a numerical search, so they can be wrong by about 0.0001.

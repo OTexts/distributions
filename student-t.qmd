@@ -517,12 +517,12 @@ The fit treats the returns as independent, but large changes tend to be followed
 
 ## Notes
 
-- [**Name.**]{#name} "Student" was the pseudonym of William Sealy Gosset (1876–1937), an English chemist and statistician who worked for the Guinness brewery in Dublin.
+- [**Name.**]{#name} "Student" was the pseudonym of [William Sealy Gosset](people.qmd#gosset), who worked for the Guinness brewery in Dublin.
   Gosset derived the distribution for small samples of experimental results [@Student1908], but was not the first.
-  The German mathematician Jacob Lüroth (1844–1910) had obtained the distribution in 1876, as what would now be called a posterior distribution [@PfanzaglSheynin1996].
+  [Jacob Lüroth](people.qmd#luroth) had obtained the distribution in 1876, as what would now be called a posterior distribution [@PfanzaglSheynin1996].
   Gosset's statistic was $z = t/\sqrt{n - 1}$.
-  The change to $t$ came from correspondence in 1922 with the British statistician Ronald Fisher (1890–1962), who seems to have suggested the new form, while Gosset chose the letter [@Eisenhart1979].
-  Pearson type VII is the name of the same family of curves in the system of the English statistician Karl Pearson (1857–1936).
+  The change to $t$ came from correspondence in 1922 with [Ronald Fisher](people.qmd#fisher), who seems to have suggested the new form, while Gosset chose the letter [@Eisenhart1979].
+  Pearson type VII is the name of the same family of curves in the system of [Karl Pearson](people.qmd#pearson-karl).
 - **Scale and standard deviation.** A common mistake is to use the standard deviation of the data as $\sigma$.
   When $\nu = 3$, the standard deviation is $\sqrt3 \approx 1.73$ times the scale.
 - **Large samples.** The [Normal distribution](normal.qmd) is often used in place of $t_\nu$ when $\nu$ is more than about 30.

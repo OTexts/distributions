@@ -458,10 +458,10 @@ The estimates are still reasonable, but standard errors calculated as if the cha
 
 ## Notes
 
-- [**Name.**]{#name} The distribution is named after the French mathematician and astronomer Pierre-Simon Laplace (1749–1827), who proposed this model for errors of observation in 1774 [@Laplace1986].
+- [**Name.**]{#name} The distribution is named after [Pierre-Simon Laplace](people.qmd#laplace), who proposed this model for errors of observation in 1774 [@Laplace1986].
   His later work used the [Normal distribution](normal.qmd) instead [@Keynes1911].
   The two distributions have therefore been called Laplace's first and second laws of error [@JohnsonKotzBalakrishnan1995, p. 164].
-  The British statistician Ronald Fisher (1890–1962) called the Laplace density the "double exponential curve" [@Fisher1920].
+  [Ronald Fisher](people.qmd#fisher) called the Laplace density the "double exponential curve" [@Fisher1920].
   The name double exponential is also used for the [Gumbel distribution](gumbel.qmd), whose cdf contains an exponential function of an exponential function.
 - **Privacy.** Statistics are sometimes published with added Laplace noise, to protect the people in the data.
   If changing one person's data changes the statistic by at most $\Delta$, and the scale of the noise is $\Delta/\varepsilon$, where $\varepsilon > 0$, then the density of the published value changes by a factor of at most $e^\varepsilon$.

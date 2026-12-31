@@ -359,7 +359,7 @@ The probability that $S = 0$ is $G_N\{\text{P}(Y = 0)\}$ if $Y$ is never negativ
 **Wald's equation.** The formula for the mean, $\text{E}[S] = \text{E}[N]\,\text{E}[Y]$, also holds for some counts that depend on the $Y_i$.
 It is enough that the means are finite and that, for every $n$, whether there is an $n$th term is decided by $Y_1,\dots,Y_{n-1}$ alone.
 An example is adding positive variables until the total first exceeds a fixed limit.
-The result is named after the Hungarian-born statistician Abraham Wald (1902–1950) [@Wald1944].
+The result is named after [Abraham Wald](people.qmd#wald) [@Wald1944].
 
 **Calculating the distribution.** The distribution of $S$ is a [mixture](mixtures.qmd) of the distributions of sums of $0, 1, 2, \dots$ variables, with weights $\text{P}(N = n)$.
 When these sums have a known distribution, `dist_mixture()` gives the distribution of $S$, as in the example below.
@@ -473,10 +473,10 @@ ggplot(totals, aes(rain)) +
 
 ## Notes {#notes}
 
-- [**Name.**]{#name} The word for this operation in German is *Faltung*, meaning "folding", which David Hilbert used in 1906.
+- [**Name.**]{#name} The word for this operation in German is *Faltung*, meaning "folding", which [David Hilbert](people.qmd#hilbert) used in 1906.
   The name suits @fig-convolution, where one density is folded back before it is multiplied by the other.
-  Aurel Wintner used "convolution" as the English translation in 1934, in a paper on sums of Bernoulli variables [@Wintner1934].
-  The operation is much older: Pierre-Simon Laplace used it in a memoir written in 1778 and published in 1781 [@Dominguez2015].
+  [Aurel Wintner](people.qmd#wintner) used "convolution" as the English translation in 1934, in a paper on sums of Bernoulli variables [@Wintner1934].
+  The operation is much older: [Pierre-Simon Laplace](people.qmd#laplace) used it in a memoir written in 1778 and published in 1781 [@Dominguez2015].
 - **Other names for a random sum.** Older books and papers use "generalised", as in "a Poisson distribution generalised by a Logarithmic distribution".
   @JohnsonKempKotz2005 [Section 9.1] prefer "stopped-sum", because "generalised" has too many other meanings and "compound" is also used for a [mixture](mixtures.qmd#continuous).
 - **Further reading.** @Ross2024 [Chapter 3] derives the properties of random sums, and @JohnsonKempKotz2005 [Chapter 9] describe the distributions of random sums of counts.

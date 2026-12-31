@@ -366,11 +366,11 @@ The standard deviation has the same units as $X$.
 
 The probability of a value at least $k$ standard deviations from the mean is never more than $1/k^2$, for any $k > 0$ and any distribution with a finite, positive variance (**Chebyshev's inequality**).
 The actual probability is usually much smaller: for $k = 2$, the limit is 0.25, but the probability for a [Normal distribution](normal.qmd) is 0.046.
-The inequality is named after the Russian mathematician Pafnuty Chebyshev (1821–1894), who published it in 1867, but an equivalent result was implicit in an 1853 paper by his French friend Jules Bienaymé (1796–1878) [@HeydeSeneta1972].
+The inequality is named after [Pafnuty Chebyshev](people.qmd#chebyshev), who published it in 1867, but an equivalent result was implicit in an 1853 paper by his friend [Jules Bienaymé](people.qmd#bienayme) [@HeydeSeneta1972].
 
 If the distribution is also continuous with a single peak, the limit is reduced to $4/(9k^2)$ for $k \ge \sqrt{8/3} \approx 1.63$ (the **Vysochanskij–Petunin inequality**).
 The limit is then 0.111 for $k = 2$ and 0.049 for $k = 3$, so the probability of a value at least three standard deviations from the mean is less than 5%.
-This inequality was published in 1980 by D. F. Vysochanskij and Yu. I. Petunin, and extends an 1823 result by the German mathematician Carl Friedrich Gauss (1777–1855) for distances from the mode [@Pukelsheim1994].
+This inequality was published in 1980 by D. F. Vysochanskij and Yu. I. Petunin, and extends an 1823 result by [Carl Friedrich Gauss](people.qmd#gauss) for distances from the mode [@Pukelsheim1994].
 
 For positive variables, spread is often described relative to the mean by the **coefficient of variation**, $\sigma/\mu$, which has no units.
 

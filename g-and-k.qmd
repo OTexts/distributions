@@ -535,7 +535,7 @@ The widths of successive rings are correlated, so the distribution describes the
 ## Notes
 
 - [**Name.**]{#name} The letters are the names of the parameters.
-  The American statistician John Tukey (1915–2000) proposed the original g-and-h distribution in 1977 [@Prangle2020].
+  [John Tukey](people.qmd#tukey) proposed the original g-and-h distribution in 1977 [@Prangle2020].
   According to @Prangle2020, the g-and-k and generalised g-and-h distributions were first used by @HaynesMacGillivrayMengersen1997.
   "Metalog" is short for "metalogistic".
 - **Numerical care.** The **gk** package solves $T(z) = x$ with an error of up to about $10^{-5}$, so `cdf()` and `density()` have similar errors, and are slow for long vectors.

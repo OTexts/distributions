@@ -47,7 +47,7 @@ nav#quarto-sidebar .menu-text {
 
 // Links in the text are too close to the colour of the words around them to be told apart
 // without an underline. Tables, lists of chapters and interactive figures don't need one
-#quarto-document-content :is(p, li, dd) a:not(.btn, :is(table, nav, pre, .widget, .front, .front-tools) *) {
+#quarto-document-content :is(p, li, dd) a:not(.btn, .wikipedia-badge, :is(table, nav, pre, .widget, .front, .front-tools) *) {
   text-decoration: underline 1px #7d94b5;
 
   &:hover {
@@ -795,5 +795,25 @@ section:has(> .front) > h1 {
 
   .front-tools {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Links to Wikipedia in the Who's who (R/people.R)
+a.wikipedia-badge {
+  display: inline-block;
+  padding: 0.1em 0.6em;
+  border: 1px solid lighten($theme-text, 30%);
+  border-radius: 1em;
+  color: $theme-text;
+  font-size: 0.75em;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $theme-text;
+    background-color: $theme-text;
+    color: white;
   }
 }

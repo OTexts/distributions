@@ -205,7 +205,7 @@ This gives a simple way to simulate from the distribution.
 An urn contains balls of $k$ colours, with $\alpha_i$ of colour $i$.
 A ball is drawn at random, and put back with another ball of the same colour.
 If this is repeated indefinitely, the proportions of the colours converge to random values, which have a $\text{Dirichlet}(\boldsymbol{\alpha})$ distribution [@BlackwellMacQueen1973].
-This is called a Pólya urn, after the Hungarian mathematician George Pólya (1887–1985), who [studied the case of two colours](negative-binomial.qmd#name) with Florian Eggenberger [@EggenbergerPolya1923].
+This is called a Pólya urn, after [George Pólya](people.qmd#polya), who [studied the case of two colours](negative-binomial.qmd#name) with Florian Eggenberger [@EggenbergerPolya1923].
 The numbers of each colour in the first $n$ draws have a [Dirichlet-Multinomial distribution](dirichlet-multinomial.qmd).
 
 ## Properties
@@ -524,9 +524,9 @@ The Logistic-Normal distribution also fits the three periods better, but the log
 
 ## Notes
 
-- [**Name.**]{#name} Lejeune Dirichlet (1805–1859) was a German mathematician, best known for his work on number theory.
+- [**Name.**]{#name} The distribution is named after [Lejeune Dirichlet](people.qmd#dirichlet), who is best known for his work on number theory.
   In 1839 he published the integral that gives the constant $1/\text{B}(\boldsymbol{\alpha})$ in the density.
-  The distribution is older, and appears in a memoir on probability by Pierre-Simon Laplace, in the volume of the Paris Academy of Sciences for 1778 [@GuptaRichards2001].
+  The distribution is older, and appears in a memoir on probability by [Pierre-Simon Laplace](people.qmd#laplace), in the volume of the Paris Academy of Sciences for 1778 [@GuptaRichards2001].
 - [**Zeros.**]{#zeros} The distribution gives no probability to a proportion of exactly 0.
   A single zero in the data means that the shapes cannot be estimated by maximum likelihood, because $\log 0 = -\infty$.
 - **Many categories.** The **Dirichlet process** extends the distribution to an unlimited number of categories, and is used as a prior for an unknown distribution [@Ferguson1973].

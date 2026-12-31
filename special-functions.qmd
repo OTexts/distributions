@@ -450,11 +450,11 @@ sapply(1:4, \(k) stirling2(4, k))
 
 ## Notes {#notes}
 
-- [**Names.**]{#names} The gamma and beta functions are due to Leonhard Euler (1707–1783).
-  The symbol $\Gamma$ was chosen by the French mathematician Adrien-Marie Legendre in 1811, and $\text{B}$ by his compatriot Jacques Binet in 1839.
-  James Glaisher named the error function in 1871, after its use in the theory of errors.
-  The Bessel functions are named after the German astronomer Friedrich Wilhelm Bessel (1784–1846), the zeta function after Bernhard Riemann (1826–1866), and the constant $\gamma$ after Euler.
-  Bernoulli numbers are in Jacob Bernoulli's *Ars Conjectandi* of 1713.
+- [**Names.**]{#names} The gamma and beta functions are due to [Leonhard Euler](people.qmd#euler).
+  The symbol $\Gamma$ was chosen by [Adrien-Marie Legendre](people.qmd#legendre) in 1811, and $\text{B}$ by [Jacques Binet](people.qmd#binet) in 1839.
+  [James Glaisher](people.qmd#glaisher) named the error function in 1871, after its use in the theory of errors.
+  The Bessel functions are named after [Friedrich Wilhelm Bessel](people.qmd#bessel), the zeta function after [Bernhard Riemann](people.qmd#riemann), and the constant $\gamma$ after Euler.
+  Bernoulli numbers are in [Jacob Bernoulli](people.qmd#bernoulli)'s *Ars Conjectandi* of 1713.
   The [Bernoulli distribution](bernoulli.qmd#name) is also named after him, and the origin of the [Stirling numbers](poisson.qmd#stirling) is described in the Poisson chapter.
 - [**Different definitions.**]{#definitions} Some sources define a function with the same name differently.
   For example, the Bernoulli numbers can be defined with $B_1 = \frac12$, and $U$ and the incomplete gamma functions have several notations.

@@ -235,7 +235,7 @@ The prior has the same effect as $a$ successes and $b$ failures that have alread
 Three choices are often used when little is known about $p$: the Uniform prior $\text{Beta}(1, 1)$, the Jeffreys prior $\text{Beta}(\frac12, \frac12)$ [@Jeffreys1946], and the Haldane prior $\text{Beta}(0, 0)$.
 With the Uniform prior, the posterior mean is $(x + 1)/(x + y + 2)$, which is known as the rule of succession.
 The Haldane prior is improper, with density proportional to $1/\{p(1 - p)\}$, and the posterior mean is the observed proportion if $x$ and $y$ are both positive.
-Harold Jeffreys (1891–1989) was an English geophysicist and statistician, whose general rule for choosing a prior gives $\text{Beta}(\frac12, \frac12)$ for a probability. J. B. S. Haldane (1892–1964) was a British-born geneticist.
+These priors are named after [Harold Jeffreys](people.qmd#jeffreys), whose general rule for choosing a prior gives $\text{Beta}(\frac12, \frac12)$ for a probability, and [J. B. S. Haldane](people.qmd#haldane).
 
 ```{r}
 #| label: update
@@ -463,8 +463,8 @@ In January, more afternoons have humidity near 0.5 than the fitted distribution 
 ## Notes
 
 - [**Name.**]{#name} The distribution is named after the beta function $\text{B}(\alpha, \beta)$ in its density.
-  The Italian statistician Corrado Gini (1884–1965) used the name in 1911.
-  Thomas Bayes (c. 1701–1761), an English minister, had already found the distribution as the posterior for an unknown probability, in an essay published after his death [@Bayes1763].
+  [Corrado Gini](people.qmd#gini) used the name in 1911.
+  [Thomas Bayes](people.qmd#bayes) had already found the distribution as the posterior for an unknown probability, in an essay published after his death [@Bayes1763].
   An older name is Type I, from the family of curves defined by @Pearson1895.
   Another name is the Beta distribution of the first kind, where the second kind is the [Beta prime distribution](beta-prime.qmd).
 - [**Zeros and ones.**]{#zeros} The Beta distribution gives no probability to 0 or 1.

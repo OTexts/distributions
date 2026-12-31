@@ -296,16 +296,16 @@ Three intervals are common.
 
 - **Wald**: $\hat{p} \pm z\sqrt{\hat{p}(1 - \hat{p})/n}$.
   The coverage is often well below $1 - \alpha$, even for large $n$.
-  Abraham Wald developed the [general method](estimation.qmd#confidence-intervals) in 1943, but Laplace had used this interval in 1812 [@AgrestiCoull1998].
+  [Abraham Wald](people.qmd#wald) developed the [general method](estimation.qmd#confidence-intervals) in 1943, but Laplace had used this interval in 1812 [@AgrestiCoull1998].
 - **Wilson** [@Wilson1927]:
   $$
     \frac{1}{1 + z^2/n}\left( \hat{p} + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat{p}(1 - \hat{p})}{n} + \frac{z^2}{4n^2}} \right).
   $$
   The coverage averages close to $1 - \alpha$, but is lower for some values of $p$.
-  Edwin Bidwell Wilson (1879–1964) was an American mathematician and statistician, who proposed the interval in 1927.
+  [Edwin Bidwell Wilson](people.qmd#wilson) proposed the interval in 1927.
 - **Clopper–Pearson** [@ClopperPearson1934]: the limits are the $\alpha/2$ quantile of $\text{Beta}(x, n - x + 1)$, or 0 if $x = 0$, and the $1 - \alpha/2$ quantile of $\text{Beta}(x + 1, n - x)$, or 1 if $x = n$.
   The coverage is at least $1 - \alpha$ for every $p$, and usually higher.
-  The interval was proposed in 1934 by C. J. Clopper and Egon Pearson (1895–1980), an English statistician and the son of Karl Pearson.
+  The interval was proposed in 1934 by C. J. Clopper and [Egon Pearson](people.qmd#pearson-egon), the son of [Karl Pearson](people.qmd#pearson-karl).
 
 @fig-binomial-coverage shows the coverage of the three intervals.
 In R, `binom.test()` gives the Clopper–Pearson interval, and `prop.test()` with `correct = FALSE` gives the Wilson interval.
@@ -389,7 +389,7 @@ Estimates of $n$ are [highly unstable](estimation.qmd#flat) when $p$ is small.
 
 ## Example: Weldon's dice {#dice}
 
-In 1894, the English biologist W. F. R. Weldon wrote to Francis Galton with the results of throwing 12 dice 26,306 times, counting the number of dice that showed a 5 or a 6 [@Labby2009].
+In 1894, [W. F. R. Weldon](people.qmd#weldon) wrote to [Francis Galton](people.qmd#galton) with the results of throwing 12 dice 26,306 times, counting the number of dice that showed a 5 or a 6 [@Labby2009].
 @Pearson1900 used these data in the paper that introduced the Chi-squared test.
 
 ```{r}
@@ -483,7 +483,7 @@ Ones and sixes were the most common, which does not fit Pearson's explanation, a
 
 - [**Name.**]{#name} "Binomial" means having two terms.
   The probabilities are the terms in the binomial expansion of $\{p + (1 - p)\}^n$.
-  Pascal had considered equal chances of success and failure in the 17th century, and the general formula was derived by Jacob Bernoulli (1655–1705), for whom the [Bernoulli distribution](bernoulli.qmd#name) is named [@Hald1990, pp. 61, 227].
+  Pascal had considered equal chances of success and failure in the 17th century, and the general formula was derived by [Jacob Bernoulli](people.qmd#bernoulli), for whom the [Bernoulli distribution](bernoulli.qmd#name) is named [@Hald1990, pp. 61, 227].
 - [**Overdispersion.**]{#overdispersion} Counts often vary more than a Binomial distribution allows, because the probability changes from one group of trials to another, or because trials in the same group are positively correlated.
   The [Beta-Binomial distribution](beta-binomial.qmd) allows the probability to vary between groups.
 - **Numerical care.** For large $n$, the binomial coefficients can overflow if they are calculated directly.

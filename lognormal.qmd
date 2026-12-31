@@ -245,7 +245,7 @@ The median of the approximating distribution grows by only about 3%, because $e^
 The mean is kept above the median by a small number of very large values.
 
 @Galton1879 gave the growth of populations and of capital, where increases are in proportion to size, as reasons to use the geometric mean.
-The multiplicative argument is often called Gibrat's law, after Robert Gibrat (1904–1980), a French engineer and economist who applied the idea to incomes and the sizes of firms in 1931, building on earlier work by the Dutch astronomer Jacobus Kapteyn (1851–1922) [@Sutton1997].
+The multiplicative argument is often called Gibrat's law, after [Robert Gibrat](people.qmd#gibrat), who applied the idea to incomes and the sizes of firms in 1931, building on earlier work by the astronomer [Jacobus Kapteyn](people.qmd#kapteyn) [@Sutton1997].
 Its continuous-time version, geometric Brownian motion, is the model for share prices in the Black–Scholes theory of option prices [@Tsay2010, Chapter 6].
 
 ## Properties
@@ -483,9 +483,8 @@ The estimated median is lower, at `{r} dollars(price_fit$median)` dollars.
 - [**Name.**]{#name} The distribution is named after the Normal distribution of $\log X$.
   Although the name might suggest the logarithm of a Normal variable, it is the *exponential* of a Normal variable that is Lognormal.
   @Gaddum1945 proposed the word "lognormal".
-  @Galton1879 argued that the geometric mean is often more suitable than the arithmetic mean for biological and social data, and asked Donald McAlister for the corresponding distribution, which was derived by @McAlister1879.
-  McAlister (1854–1934), later spelt MacAlister, was a Scottish physician and mathematician.
-  The name Galton distribution refers to Francis Galton (1822–1911), an English scientist who worked on heredity and statistics.
+  @Galton1879 argued that the geometric mean is often more suitable than the arithmetic mean for biological and social data, and asked [Donald McAlister](people.qmd#macalister) for the corresponding distribution, which was derived by @McAlister1879.
+  The name Galton distribution refers to [Francis Galton](people.qmd#galton).
 - **Transforming back.** The exponential of the mean of $\log X$ is the median of $X$, not the mean.
   If a model is fitted to logarithms, such as a regression or a forecasting model, the exponential of a predicted mean is therefore a predicted median.
   If the errors are Normal with variance $\sigma^2$, multiplying by $e^{\sigma^2/2}$ gives the mean.

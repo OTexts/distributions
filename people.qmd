@@ -1,0 +1,30 @@
+# Who's who {#sec-people .unnumbered}
+
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+source("R/people.R")
+```
+
+This page lists the people whose work is described in this book, in order of surname, along with why they are included in the book.
+Many of them made substantial contributions beyond probability distributions, but these are not described here.
+Some of them held views, or did things, that caused harm, and others were persecuted.
+Where this is well documented, the entry says so.
+The absence of a note does not mean that there is nothing to say.
+
+```{r}
+#| label: people
+#| echo: false
+#| output: asis
+#| fig-align: default
+
+people_list()
+```
+
+## Further reading {#further-reading}
+
+@JohnsonKotz1997 has short biographies of about 115 people who contributed to statistics, written by many authors.
+The [MacTutor archive](https://mathshistory.st-andrews.ac.uk/Biographies/) has longer biographies of many of the mathematicians on this page.
+@SiegmundSchultze2009 describes the mathematicians who fled from Nazi Germany.

@@ -376,7 +376,7 @@ In large samples, the standard errors of the maximum likelihood estimates are th
 
 **Other estimators of location.** The variance of $\bar{x}$ is $\pi^2\sigma^2/(3n)$, 10% more than the large-sample variance of the maximum likelihood estimator, and the large-sample variance of the median is 33% more.
 The **Hodges–Lehmann estimator** [@HodgesLehmann1963] is the median of the averages of all pairs of observations, including each observation paired with itself, and has the same large-sample variance as the maximum likelihood estimator.
-The estimator is named after the American statisticians Joseph Hodges (1922–2000) and Erich Lehmann (1917–2009).
+The estimator is named after [Joseph Hodges](people.qmd#hodges) and [Erich Lehmann](people.qmd#lehmann).
 
 ## Example: age at first menstruation
 
@@ -453,8 +453,8 @@ The fitted probabilities differ by less than 0.025 in every group, and both dist
 ## Notes
 
 - [**Name.**]{#name} The distribution is named after its cdf.
-  The Belgian mathematician Pierre François Verhulst (1804–1849) used the curve in 1838 to describe the growth of populations, and called it *logistique* in a later paper [@Verhulst1845], without explaining why [@Cramer2002].
-  The American statistician Joseph Berkson (1899–1982) proposed the logistic function in place of the [Normal](normal.qmd) cdf for the analysis of biological assays, and invented the word **logit** for the log odds [@Berkson1944].
+  [Pierre François Verhulst](people.qmd#verhulst) used the curve in 1838 to describe the growth of populations, and called it *logistique* in a later paper [@Verhulst1845], without explaining why [@Cramer2002].
+  [Joseph Berkson](people.qmd#berkson) proposed the logistic function in place of the [Normal](normal.qmd) cdf for the analysis of biological assays, and invented the word **logit** for the log odds [@Berkson1944].
 - **Scale and standard deviation.** A common mistake is to use the standard deviation of the data as $\sigma$, which gives a distribution that is 81% too wide.
 - **Coefficients.** Coefficients from logistic regression are usually about 1.6 to 1.8 times those from probit regression on the same data, because the logistic function is close to $\Phi(z/1.7)$.
 - [**Numerical care.**]{#numerical-care} For $x$ more than about $37\sigma$ above $\mu$, `1 - cdf(dist, x)` is rounded to zero.

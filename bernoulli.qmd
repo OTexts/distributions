@@ -199,7 +199,7 @@ related_distributions("bernoulli")
 A **Rademacher** variable takes the values $-1$ and 1 with equal probability.
 If $X \sim \text{Bernoulli}(0.5)$, then $2X - 1$ has this distribution, which has mean 0 and variance 1.
 Rademacher variables are used to give random signs to residuals in the wild bootstrap [@DavidsonFlachaire2008].
-The name refers to Hans Rademacher (1892–1969), a German-born mathematician, who introduced a sequence of functions with values $-1$ and 1 in 1922.
+The name refers to [Hans Rademacher](people.qmd#rademacher), who introduced a sequence of functions with values $-1$ and 1 in 1922.
 
 ## Estimation {#estimation}
 
@@ -211,9 +211,9 @@ The [Fisher information](estimation.qmd#fisher-information) about $p$ from one t
 
 ## Notes
 
-- [**Name.**]{#name} Jacob Bernoulli (1655–1705) was a Swiss mathematician, and one of several in his family.
+- [**Name.**]{#name} The distribution is named after [Jacob Bernoulli](people.qmd#bernoulli), one of several mathematicians in his family.
   His book *Ars Conjectandi*, published in 1713 after his death, covers repeated trials with two outcomes, and includes the first proof of the law of large numbers [@Stigler1986].
-  He was not the first to study such trials: Blaise Pascal and Pierre de Fermat had discussed games of this kind in 1654.
+  He was not the first to study such trials: [Blaise Pascal](people.qmd#pascal) and [Pierre de Fermat](people.qmd#fermat) had discussed games of this kind in 1654.
   In older books, "Bernoulli distribution" often means the [Binomial distribution](binomial.qmd).
 - **Dependent trials.** For two Bernoulli variables, zero correlation implies independence, which is not true in general.
   For three or more, even independence of every pair does not imply that they are all independent.

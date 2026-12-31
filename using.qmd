@@ -29,6 +29,7 @@ The table of [software names](software-names.qmd) gives the function and argumen
 
 The symbols used are listed in [Notation](notation.qmd).
 [Special functions](special-functions.qmd) describes any functions used in the formulas.
+The names of people are linked to the [Who's who](people.qmd), which has brief details of their lives.
 
 ## Interactive figures {#figures}
 

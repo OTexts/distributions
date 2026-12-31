@@ -327,8 +327,8 @@ In a package, the methods also need to be registered in the `NAMESPACE` file.
 
 ## Notes {#notes}
 
-- [**Name.**]{#name} The Dirac distribution is named after the English physicist Paul Dirac (1902–1984), who used the *delta function* in quantum mechanics.
+- [**Name.**]{#name} The Dirac distribution is named after [Paul Dirac](people.qmd#dirac), who used the *delta function* in quantum mechanics.
   The delta function behaves like a density with all its probability at zero, although no ordinary function can do this.
-- **Gompertz.** Benjamin Gompertz (1779–1865) was an English actuary, who proposed in 1825 that mortality increases exponentially with age [@Gompertz1825].
+- **Gompertz.** [Benjamin Gompertz](people.qmd#gompertz) proposed in 1825 that mortality increases exponentially with age [@Gompertz1825].
 - **Further reading.** The [help page for `dist_wrap()`](https://pkg.mitchelloharawild.com/distributional/dev/reference/dist_wrap.html) has more examples.
   The [help page for `new_dist()`](https://pkg.mitchelloharawild.com/distributional/dev/reference/new_dist.html) describes how to create new types.

@@ -395,11 +395,10 @@ Extrapolating from the many smaller events would therefore overstate the risk, a
 
 ## Notes
 
-- [**Name.**]{#name} Emil Julius Gumbel (1891–1966) was a German statistician and pacifist, who was dismissed from Heidelberg University for his political views and later worked in France and the United States.
-  He did not discover the distribution.
+- [**Name.**]{#name} The distribution is named after [Emil Julius Gumbel](people.qmd#gumbel), who did not discover it.
   @FisherTippett1928 derived it as one of the three possible limits for the largest of many values.
   @Gumbel1935 credited their work, and developed the methods and applications over the next 25 years, especially for floods [@Gumbel1941; @Gumbel1958].
-- **Earlier uses.** The lifetime distribution proposed by Benjamin Gompertz in 1825 is a truncated Gumbel distribution for minima.
+- **Earlier uses.** The lifetime distribution proposed by [Benjamin Gompertz](people.qmd#gompertz) in 1825 is a truncated Gumbel distribution for minima.
 - **Type I.** The numbering of the three types of extreme value distribution is unrelated to the type I and type II [Pareto distributions](pareto.qmd).
 - **Numerical care.** Probabilities far into the right tail are inaccurate for `dist_gumbel()`, even with `tail = "upper"`: $\text{P}(X > \mu + 40\sigma)$ is given as zero, but is about $4 \times 10^{-18}$.
   Use `dist_gev(mu, sigma, 0)` instead, which is the same distribution and is accurate with `tail = "upper"`.

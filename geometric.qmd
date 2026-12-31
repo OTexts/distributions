@@ -428,7 +428,7 @@ Of the `{r} n` spells, `{r} length(later)` had at least three further dry days, 
 
 - [**Name.**]{#name} The probabilities $p, p(1 - p), p(1 - p)^2, \dots$ form a geometric sequence.
   The name appeared in the textbook by @Feller1950, but the probabilities are much older.
-  In a letter to Blaise Pascal in 1654, Pierre de Fermat, a French lawyer and mathematician, considered a player who undertakes to throw a six with one die in eight throws.
+  In a letter to [Blaise Pascal](people.qmd#pascal) in 1654, [Pierre de Fermat](people.qmd#fermat) considered a player who undertakes to throw a six with one die in eight throws.
   He found that the first four throws are worth $\frac16$, $\frac5{36}$, $\frac{25}{216}$ and $\frac{125}{1296}$ of the stake, which are the probabilities of the first six on each throw [the letter is translated in @Smith1929, pp. 546–547].
 - **Varying probabilities.** If $p < 1$ varies from one sequence to another, the counts have a mixture of Geometric distributions, with a hazard that decreases because the sequences with a high probability of success tend to end first.
   @WeinbergGladen1986 used the [Beta-Geometric distribution](beta-binomial.qmd) in studies of fertility, where the probability of conceiving in a menstrual cycle varies between couples.

@@ -513,7 +513,7 @@ The mean weight is `{r} sprintf("%.2f", group_means["ctrl"])` for the control gr
 
 ## Notes
 
-- [**Name.**]{#name} The American statistician George Snedecor (1881–1974) tabulated the variance ratio and introduced the letter F [@Snedecor1934], apparently as a compliment to the British statistician Ronald Fisher (1890–1962).
+- [**Name.**]{#name} [George Snedecor](people.qmd#snedecor) tabulated the variance ratio and introduced the letter F [@Snedecor1934], apparently as a compliment to [Ronald Fisher](people.qmd#fisher).
   Fisher had found the distribution earlier, but in terms of $z = \tfrac12\log F$.
   He presented the [$z$ distribution](#fisher-z) at a congress in 1924 as a family that includes the Normal, [Chi-squared](chi-squared.qmd) and [Student's *t*](student-t.qmd) distributions as special cases, and used it in the analysis of variance [@Fisher1928].
 - **One tail or two.** The analysis of variance uses only the upper tail, because differences between the true means make the statistic larger.

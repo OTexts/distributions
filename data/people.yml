@@ -1,0 +1,1027 @@
+# The people in people.qmd. The key is the anchor, as in people.qmd#pearson-karl, and is the
+# surname, with a first name if it is shared.
+#
+# - name: in full, as the person is known. surname: for sorting, if it isn't the last word.
+# - lived: years of birth and death. who: nationality and field.
+# - text: the connection with this book, in a sentence or two.
+# - history: documented conduct or treatment that a reader should know about, with a citation
+#   to a reliable source, not Wikipedia. Optional.
+# - wikipedia: the end of the address of the English article, or with a language, as in
+#   fr:Robert_Gibrat. If there is no article, `url` can be another biography.
+#
+# The chapters listed with each person are those that link to the entry.
+# tests/test-people.R checks the entries and the links.
+
+abbe:
+  name: Ernst Abbe
+  lived: 1840–1905
+  who: German physicist
+  text: >-
+    Derived the Chi-squared distribution in 1863.
+  wikipedia: Ernst_Abbe
+adrain:
+  name: Robert Adrain
+  lived: 1775–1843
+  who: Irish-American mathematician
+  text: >-
+    Found an early version of the bivariate Normal distribution.
+  wikipedia: Robert_Adrain
+agnesi:
+  name: Maria Agnesi
+  lived: 1718–1799
+  who: Italian mathematician
+  text: >-
+    Her calculus textbook of 1748 includes the curve now called the witch of Agnesi, which is the shape of the Cauchy density.
+  wikipedia: Maria_Gaetana_Agnesi
+akaike:
+  name: Hirotugu Akaike
+  lived: 1927–2009
+  who: Japanese statistician
+  text: >-
+    Proposed the information criterion now called the AIC.
+  wikipedia: Hirotugu_Akaike
+anderson:
+  name: Theodore Anderson
+  lived: 1918–2016
+  who: American statistician
+  text: >-
+    Proposed the Anderson–Darling test with Donald Darling.
+  wikipedia: Theodore_Wilbur_Anderson
+azzalini:
+  name: Adelchi Azzalini
+  lived: born 1951
+  who: Italian statistician
+  text: >-
+    Developed the Skew-Normal distribution and a general method of making distributions skewed.
+  wikipedia: Adelchi_Azzalini
+bachelier:
+  name: Louis Bachelier
+  lived: 1870–1946
+  who: French mathematician
+  text: >-
+    His thesis of 1900, on the prices of financial assets, has a special case of the Inverse Gaussian distribution.
+  wikipedia: Louis_Bachelier
+bates:
+  name: Grace Bates
+  lived: 1914–1996
+  who: American mathematician
+  text: >-
+    The Bates distribution is the distribution of the mean of independent Uniform variables.
+  wikipedia: Grace_Bates
+bayes:
+  name: Thomas Bayes
+  lived: c. 1701–1761
+  who: English Presbyterian minister and mathematician
+  text: >-
+    His essay on probability, published after his death, has the first case of Bayesian inference.
+  wikipedia: Thomas_Bayes
+benford:
+  name: Frank Benford
+  lived: 1883–1948
+  who: American physicist
+  text: >-
+    Tested the law for the first digits of numbers on 20 sets of data.
+  wikipedia: Frank_Benford
+berkson:
+  name: Joseph Berkson
+  lived: 1899–1982
+  who: American statistician
+  text: >-
+    Proposed the logistic function for the analysis of biological assays and invented the word "logit".
+  wikipedia: Joseph_Berkson
+bernoulli:
+  name: Jacob Bernoulli
+  lived: 1655–1705
+  who: Swiss mathematician
+  text: >-
+    His *Ars Conjectandi*, published in 1713, has the general formula for the Binomial distribution.
+  wikipedia: Jacob_Bernoulli
+berry:
+  name: Andrew Berry
+  lived: 1906–1998
+  who: American mathematician
+  text: >-
+    Proved the Berry–Esseen theorem independently of Carl-Gustav Esseen.
+  wikipedia: Andrew_C._Berry
+bessel:
+  name: Friedrich Wilhelm Bessel
+  lived: 1784–1846
+  who: German astronomer
+  text: >-
+    The Bessel functions are named after him.
+  wikipedia: Friedrich_Wilhelm_Bessel
+bienayme:
+  name: Irenée-Jules Bienaymé
+  lived: 1796–1878
+  who: French statistician
+  text: >-
+    Derived the Chi-squared distribution in 1852, and had a result equivalent to Chebyshev's inequality in 1853.
+  wikipedia: Irénée-Jules_Bienaymé
+binet:
+  name: Jacques Binet
+  lived: 1786–1856
+  who: French mathematician, physicist and astronomer
+  text: >-
+    Chose the symbol $\text{B}$ for the beta function.
+  wikipedia: Jacques_Philippe_Marie_Binet
+box:
+  name: George Box
+  lived: 1919–2013
+  who: British statistician
+  text: >-
+    Proposed the Box–Muller transform for simulating Normal variables, and the Box–Cox transformations.
+  wikipedia: George_E._P._Box
+bravais:
+  name: Auguste Bravais
+  lived: 1811–1863
+  who: French physicist
+  text: >-
+    Found an early version of the Normal distribution for two and three variables.
+  wikipedia: Auguste_Bravais
+breit:
+  name: Gregory Breit
+  lived: 1899–1981
+  who: American physicist born in what is now Ukraine
+  text: >-
+    Used the Cauchy curve with Eugene Wigner, for the capture of neutrons by atomic nuclei.
+  wikipedia: Gregory_Breit
+burr:
+  name: Irving W. Burr
+  lived: 1908–1989
+  who: American statistician
+  text: >-
+    Listed twelve forms for a cdf in 1942.
+  wikipedia: Irving_W._Burr
+cantelli:
+  name: Francesco Cantelli
+  lived: 1875–1966
+  who: Italian mathematician
+  text: >-
+    Proved in 1933 that the empirical distribution converges to the true one, as did Valery Glivenko.
+  wikipedia: Francesco_Paolo_Cantelli
+cauchy:
+  name: Augustin-Louis Cauchy
+  lived: 1789–1857
+  who: French mathematician
+  text: >-
+    Used the Cauchy distribution in 1853.
+  wikipedia: Augustin-Louis_Cauchy
+chebyshev:
+  name: Pafnuty Chebyshev
+  lived: 1821–1894
+  who: Russian mathematician
+  text: >-
+    Published Chebyshev's inequality in 1867.
+  wikipedia: Pafnuty_Chebyshev
+cholesky:
+  name: André-Louis Cholesky
+  lived: 1875–1918
+  who: French army officer and surveyor
+  text: >-
+    Used the Cholesky factorisation of a matrix to solve least squares problems.
+  wikipedia: André-Louis_Cholesky
+cochran:
+  name: William Cochran
+  lived: 1909–1980
+  who: Scottish-American statistician
+  text: >-
+    Proved Cochran's theorem on when quadratic forms are independent.
+  wikipedia: William_Gemmell_Cochran
+colson:
+  name: John Colson
+  lived: 1680–1760
+  who: English clergyman and mathematician
+  text: >-
+    Translated Maria Agnesi's textbook, and mistook the name of a curve for the Italian for "witch".
+  wikipedia: John_Colson
+corbet:
+  name: A. Steven Corbet
+  lived: 1896–1948
+  who: British chemist and naturalist
+  text: >-
+    Collected the butterflies in Malaya that were part of the data for which Ronald Fisher derived the Logarithmic distribution.
+  wikipedia: Alexander_Steven_Corbet
+cornish:
+  name: Edmund Cornish
+  lived: 1909–1973
+  who: Australian statistician
+  text: >-
+    Introduced the Multivariate *t* distribution in 1954.
+  wikipedia: Edmund_Alfred_Cornish
+cox:
+  name: David Cox
+  lived: 1924–2022
+  who: British statistician
+  text: >-
+    Proposed the Box–Cox transformations with George Box.
+  wikipedia: David_Cox_(statistician)
+cramer:
+  name: Harald Cramér
+  lived: 1893–1985
+  who: Swedish mathematician and statistician
+  text: >-
+    Found the Cramér–Rao bound and proposed a version of the Cramér–von Mises statistic.
+  wikipedia: Harald_Cramér
+dagum:
+  name: Camilo Dagum
+  lived: 1925–2005
+  who: Argentine statistician and econometrician
+  text: >-
+    Derived the Dagum distribution as a model for incomes.
+  wikipedia: 'es:Camilo_Dagum'
+darling:
+  name: Donald Darling
+  lived: 1915–2014
+  who: American statistician
+  text: >-
+    Proposed the Anderson–Darling test with Theodore Anderson.
+darmois:
+  name: Georges Darmois
+  lived: 1888–1960
+  who: French mathematician and statistician
+  text: >-
+    Was one of several people to describe the exponential family in the 1930s.
+  wikipedia: Georges_Darmois
+de-finetti:
+  name: Bruno de Finetti
+  surname: De Finetti
+  lived: 1906–1985
+  who: Italian statistician and actuary
+  text: >-
+    Began the theory of infinitely divisible distributions in 1929.
+  history: >-
+    De Finetti was an enthusiastic Fascist as a young man, and described himself as a "faithful Blackshirt" at the end of an essay on probability published in 1931 [@deFinetti1989].
+    After the fall of Fascism he sympathised with left-wing movements [@LijoiPrunster2011].
+  wikipedia: Bruno_de_Finetti
+de-moivre:
+  name: Abraham De Moivre
+  surname: De Moivre
+  lived: 1667–1754
+  who: French mathematician who worked in London
+  text: >-
+    Found the Normal curve in 1733, as an approximation to the Binomial distribution.
+  history: >-
+    De Moivre was a Protestant, and was imprisoned in France for his religion after the Edict of Nantes was revoked in 1685 [@MacTutorDeMoivre].
+    He moved to London to avoid further persecution [@JohnsonKotz1997, p. 26].
+  wikipedia: Abraham_de_Moivre
+dirac:
+  name: Paul Dirac
+  lived: 1902–1984
+  who: English physicist
+  text: >-
+    Used the delta function in quantum mechanics.
+  wikipedia: Paul_Dirac
+dirichlet:
+  name: Lejeune Dirichlet
+  lived: 1805–1859
+  who: German mathematician
+  text: >-
+    Published the integral that gives the constant in the density of the Dirichlet distribution, in 1839.
+  wikipedia: Peter_Gustav_Lejeune_Dirichlet
+dunnett:
+  name: Charles Dunnett
+  lived: 1921–2007
+  who: Canadian statistician
+  text: >-
+    Published on the bivariate *t* distribution in 1954, with Milton Sobel.
+  wikipedia: Charles_Dunnett
+dvoretzky:
+  name: Aryeh Dvoretzky
+  lived: 1916–2008
+  who: Israeli mathematician born in what is now Ukraine
+  text: >-
+    Is one of the authors of the Dvoretzky–Kiefer–Wolfowitz inequality.
+  wikipedia: Aryeh_Dvoretzky
+edgeworth:
+  name: Francis Edgeworth
+  lived: 1845–1926
+  who: Irish economist and statistician
+  text: >-
+    Wrote down the general Multivariate Normal distribution for correlated measurements, and anticipated some of the theory of maximum likelihood.
+  wikipedia: Francis_Ysidro_Edgeworth
+erlang:
+  name: Agner Krarup Erlang
+  lived: 1878–1929
+  who: Danish mathematician and engineer
+  text: >-
+    Used the Gamma distribution in the study of telephone networks.
+  wikipedia: Agner_Krarup_Erlang
+esseen:
+  name: Carl-Gustav Esseen
+  lived: 1918–2001
+  who: Swedish mathematician
+  text: >-
+    Proved the Berry–Esseen theorem independently of Andrew Berry.
+  wikipedia: Carl-Gustav_Esseen
+euler:
+  name: Leonhard Euler
+  lived: 1707–1783
+  who: Swiss mathematician
+  text: >-
+    Introduced the gamma and beta functions.
+  wikipedia: Leonhard_Euler
+fechner:
+  name: Gustav Fechner
+  lived: 1801–1887
+  who: German physicist and psychologist
+  text: >-
+    The two-piece Normal distribution is in his book of 1897, published after his death.
+  wikipedia: Gustav_Fechner
+fermat:
+  name: Pierre de Fermat
+  surname: Fermat
+  lived: died 1665
+  who: French lawyer and mathematician
+  text: >-
+    Discussed games of chance in letters with Blaise Pascal in 1654.
+  wikipedia: Pierre_de_Fermat
+fisher:
+  name: Ronald Fisher
+  lived: 1890–1962
+  who: British statistician and geneticist
+  text: >-
+    Developed likelihood inference and much of the theory of statistical tests, and derived or corrected many of the distributions in this book.
+  history: >-
+    Fisher was a lifelong advocate of eugenics, who campaigned to legalise the voluntary sterilisation of people then called "mentally deficient".
+    After the Second World War he objected to a UNESCO statement on race, and supported the rehabilitation of Otmar von Verschuer, a geneticist who had been involved in Nazi racial policies [@AylwardFairbanksKiladiRadick2026].
+    @BodmerEtAl2021 gives a more sympathetic account of his views.
+    From 1957 he disputed the evidence that smoking causes lung cancer, while he was a paid consultant to the tobacco industry [@Stolley1991].
+  wikipedia: Ronald_Fisher
+frechet:
+  name: Maurice Fréchet
+  lived: 1878–1973
+  who: French mathematician
+  text: >-
+    Found one of the limiting distributions for the maximum of many values.
+  wikipedia: René_Maurice_Fréchet
+galton:
+  name: Francis Galton
+  lived: 1822–1911
+  who: English scientist
+  text: >-
+    Developed the bivariate Normal distribution to describe correlated measurements.
+  history: >-
+    Galton coined the word *eugenics*, and left money to University College London for a professorship in the subject.
+    He ranked races by their supposed ability [@Galton1869].
+    He also ranked British cities by the beauty of their women, using his own subjective assessment, with London highest and Aberdeen lowest [@Galton1908, pp. 315--316; @JohnsonKotz1997, p. 109].
+    The university removed his name from a lecture theatre in 2020 [@UCL2020].
+  wikipedia: Francis_Galton
+gauss:
+  name: Carl Friedrich Gauss
+  lived: 1777–1855
+  who: German mathematician and astronomer
+  text: >-
+    Derived the Normal distribution in 1809 as a model for errors of observation.
+  wikipedia: Carl_Friedrich_Gauss
+gibrat:
+  name: Robert Gibrat
+  lived: 1904–1980
+  who: French engineer and economist
+  text: >-
+    Used the Lognormal distribution for incomes and the sizes of firms.
+  history: >-
+    Gibrat was Secretary of State for Communications in the Vichy government from April to November 1942.
+    In 1946 he was sentenced to ten years of *dégradation nationale*, the loss of civic rights, after a year in prison [@AnnalesGibrat; @Armatte2018].
+  wikipedia: 'fr:Robert_Gibrat'
+gini:
+  name: Corrado Gini
+  lived: 1884–1965
+  who: Italian statistician and demographer
+  text: >-
+    Named the Beta distribution, and introduced the Gini index of inequality.
+  history: >-
+    Gini supported Fascist rule in his writings, including "The scientific basis of Fascism" [@Gini1927], and advised Mussolini on population policy, although his support was not unconditional.
+    He was also a leading eugenicist, and the first president of the Latin International Federation of Eugenic Societies [@Berlivet2016].
+  wikipedia: Corrado_Gini
+glaisher:
+  name: James Glaisher
+  lived: 1848–1928
+  who: English mathematician and astronomer
+  text: >-
+    Named the error function.
+  wikipedia: James_Whitbread_Lee_Glaisher
+glivenko:
+  name: Valery Glivenko
+  lived: 1897–1940
+  who: Ukrainian mathematician
+  text: >-
+    Proved in 1933 that the empirical distribution converges to the true one, as did Francesco Cantelli.
+  wikipedia: Valery_Glivenko
+gnedenko:
+  name: Boris Gnedenko
+  lived: 1912–1995
+  who: Soviet mathematician
+  text: >-
+    Gave the first complete proof of the possible limits for the maximum of many values.
+  history: >-
+    Gnedenko was arrested in December 1937, after a colleague denounced him, and was held for six months.
+    Kolmogorov and Aleksandr Khinchin helped him to return to work [@MacTutorGnedenko; @JohnsonKotz1997, p. 245].
+  wikipedia: Boris_Vladimirovich_Gnedenko
+gompertz:
+  name: Benjamin Gompertz
+  lived: 1779–1865
+  who: English actuary and mathematician
+  text: >-
+    Proposed in 1825 that mortality increases exponentially with age.
+  wikipedia: Benjamin_Gompertz
+gosset:
+  name: William Sealy Gosset
+  lived: 1876–1937
+  who: English chemist and statistician
+  text: >-
+    Derived Student's *t* distribution while working for the Guinness brewery in Dublin, and published under the name "Student".
+  wikipedia: William_Sealy_Gosset
+greenwood:
+  name: Major Greenwood
+  lived: 1880–1949
+  who: English epidemiologist and statistician
+  text: >-
+    Derived a formula for the variance of an estimated survival function. Major was his first name.
+  wikipedia: Major_Greenwood
+gumbel:
+  name: Emil Julius Gumbel
+  lived: 1891–1966
+  who: German statistician
+  text: >-
+    Applied the Gumbel distribution to extreme values such as floods.
+  history: >-
+    Gumbel was a pacifist, who showed that most political murders by the right in Weimar Germany went unpunished, while those by the left were punished severely [@Brenner2001, p. 72].
+    He was dismissed from Heidelberg University in 1932, before the Nazis came to power, and in 1933 was one of the first people they stripped of German citizenship [@Brenner2001, pp. 2, 138].
+    He later worked in France and the United States.
+  wikipedia: Emil_Julius_Gumbel
+haldane:
+  name: J. B. S. Haldane
+  lived: 1892–1964
+  who: British geneticist
+  text: >-
+    The Haldane prior for a probability is a limit of Beta distributions.
+  history: >-
+    Haldane was a prominent Marxist, and a Communist from the late 1930s.
+    He opposed Nazi ideas about race, and supported Jewish academics who had fled from Germany [@AylwardFairbanksKiladiRadick2026].
+  wikipedia: J._B._S._Haldane
+hall:
+  name: Philip Hall
+  lived: 1904–1982
+  who: English mathematician
+  text: >-
+    Derived the distribution of the sum of Uniform variables in 1927, as did Joseph Irwin.
+  wikipedia: Philip_Hall
+helmert:
+  name: Friedrich Robert Helmert
+  lived: 1843–1917
+  who: German geodesist
+  text: >-
+    Derived the Chi-squared distribution in 1876, in work on the sample variance.
+  wikipedia: Friedrich_Robert_Helmert
+hilbert:
+  name: David Hilbert
+  lived: 1862–1943
+  who: German mathematician
+  text: >-
+    Used the German word for a convolution, *Faltung*, in 1906.
+  wikipedia: David_Hilbert
+hodges:
+  name: Joseph Hodges
+  lived: 1922–2000
+  who: American statistician
+  text: >-
+    Proposed the Hodges–Lehmann estimator with Erich Lehmann.
+  wikipedia: Joseph_Lawson_Hodges_Jr.
+hotelling:
+  name: Harold Hotelling
+  lived: 1895–1973
+  who: American statistician and economist
+  text: >-
+    Extended the square of Student's $t$ statistic to several variables.
+  wikipedia: Harold_Hotelling
+huygens:
+  name: Christiaan Huygens
+  lived: 1629–1695
+  who: Dutch mathematician and physicist
+  text: >-
+    Posed two problems about sampling without replacement in 1657.
+  wikipedia: Christiaan_Huygens
+irwin:
+  name: Joseph Irwin
+  lived: 1898–1982
+  who: British statistician
+  text: >-
+    Derived the distribution of the sum of Uniform variables in 1927, as did Philip Hall, and published a version of Fisher's exact test.
+  wikipedia: Joseph_Oscar_Irwin
+jacobi:
+  name: Carl Jacobi
+  lived: 1804–1851
+  who: German mathematician
+  text: >-
+    Published a study of the determinants now called Jacobians in 1841.
+  wikipedia: Carl_Gustav_Jacob_Jacobi
+jeffreys:
+  name: Harold Jeffreys
+  lived: 1891–1989
+  who: English geophysicist and statistician
+  text: >-
+    Proposed a general rule for choosing a prior distribution.
+  wikipedia: Harold_Jeffreys
+jensen:
+  name: Johan Jensen
+  lived: 1859–1925
+  who: Danish mathematician and telephone engineer
+  text: >-
+    Published Jensen's inequality in 1906.
+  wikipedia: Johan_Jensen_(mathematician)
+kaplan:
+  name: Edward Kaplan
+  lived: 1920–2006
+  who: American mathematician
+  text: >-
+    Published the Kaplan–Meier estimator with Paul Meier.
+  wikipedia: Edward_L._Kaplan
+kapteyn:
+  name: Jacobus Kapteyn
+  lived: 1851–1922
+  who: Dutch astronomer
+  text: >-
+    Worked on the origins of skewed distributions such as the Lognormal.
+  wikipedia: Jacobus_Kapteyn
+kerrich:
+  name: J. E. Kerrich
+  lived: 1903–1985
+  who: Mathematician who worked in South Africa
+  text: >-
+    Is credited with the word "censored" for data.
+  wikipedia: John_Edmund_Kerrich
+kiefer:
+  name: Jack Kiefer
+  lived: 1924–1981
+  who: American statistician
+  text: >-
+    Is one of the authors of the Dvoretzky–Kiefer–Wolfowitz inequality.
+  wikipedia: Jack_Kiefer_(statistician)
+kolmogorov:
+  name: Andrei Kolmogorov
+  lived: 1903–1987
+  who: Russian mathematician
+  text: >-
+    Set out the axioms of probability theory, and found the limiting distribution of the Kolmogorov–Smirnov statistic.
+  history: >-
+    In 1936 Kolmogorov was one of the former students of Nikolai Luzin who took part in a politically motivated case against him.
+    In 1940 he published a statistical defence of Mendel's laws, against the followers of Trofim Lysenko [@Fascitiello2022].
+  wikipedia: Andrey_Kolmogorov
+koopman:
+  name: Bernard Koopman
+  lived: 1900–1981
+  who: American mathematician
+  text: >-
+    Was one of several people to describe the exponential family in the 1930s.
+  wikipedia: Bernard_Koopman
+kronecker:
+  name: Leopold Kronecker
+  lived: 1823–1891
+  who: German mathematician
+  text: >-
+    The Kronecker product of matrices is named after him, but was first studied by Johann Georg Zehfuss.
+  wikipedia: Leopold_Kronecker
+lagrange:
+  name: Joseph-Louis Lagrange
+  lived: 1736–1813
+  who: Italian-French mathematician
+  text: >-
+    Found the distribution of the sum of Uniform variables in the 1770s.
+  wikipedia: Joseph-Louis_Lagrange
+laplace:
+  name: Pierre-Simon Laplace
+  lived: 1749–1827
+  who: French mathematician and astronomer
+  text: >-
+    Proposed the Laplace distribution for errors of observation in 1774, and developed the general method of Bayesian inference.
+  wikipedia: Pierre-Simon_Laplace
+legendre:
+  name: Adrien-Marie Legendre
+  lived: 1752–1833
+  who: French mathematician
+  text: >-
+    Chose the symbol $\Gamma$ for the gamma function.
+  wikipedia: Adrien-Marie_Legendre
+lehmann:
+  name: Erich Lehmann
+  lived: 1917–2009
+  who: German-born American statistician
+  text: >-
+    Proposed the Hodges–Lehmann estimator with Joseph Hodges.
+  wikipedia: Erich_Leo_Lehmann
+levy:
+  name: Paul Lévy
+  lived: 1886–1971
+  who: French mathematician
+  text: >-
+    Studied the stable distributions, which include the Lévy distribution, and the processes now named after him.
+  history: >-
+    Lévy was Jewish, and lost his post at the École Polytechnique under the laws of the Vichy government.
+    From November 1942 he lived in hiding, with false documents [@MacTutorLevy].
+  wikipedia: Paul_Lévy_(mathematician)
+lexis:
+  name: Wilhelm Lexis
+  lived: 1837–1914
+  who: German statistician and economist
+  text: >-
+    Was one of three people to call the distribution "Normal" in the 1870s.
+  wikipedia: Wilhelm_Lexis
+lilliefors:
+  name: Hubert Lilliefors
+  lived: 1928–2008
+  who: American statistician
+  text: >-
+    Published a table for a Kolmogorov–Smirnov test with estimated parameters.
+  wikipedia: Hubert_Lilliefors
+lincoln:
+  name: Frederick Lincoln
+  lived: 1892–1960
+  who: American ornithologist
+  text: >-
+    Used the Lincoln–Petersen estimate of the size of a population.
+  wikipedia: Frederick_Charles_Lincoln
+lorentz:
+  name: Hendrik Lorentz
+  lived: 1853–1928
+  who: Dutch physicist
+  text: >-
+    Studied spectral lines, for which the Cauchy curve is called Lorentzian.
+  wikipedia: Hendrik_Lorentz
+luroth:
+  name: Jacob Lüroth
+  lived: 1844–1910
+  who: German mathematician
+  text: >-
+    Obtained Student's *t* distribution in 1876, before Student.
+  wikipedia: Jacob_Lüroth
+macalister:
+  name: Donald MacAlister
+  lived: 1854–1934
+  who: Scottish physician and mathematician
+  text: >-
+    Described the Lognormal distribution in 1879, when his name was spelt McAlister.
+  wikipedia: Donald_MacAlister
+maddala:
+  name: G. S. Maddala
+  lived: 1933–1999
+  who: Indian-American economist
+  text: >-
+    Proposed the Singh–Maddala distribution for incomes.
+  wikipedia: G._S._Maddala
+mahalanobis:
+  name: Prasanta Chandra Mahalanobis
+  lived: 1893–1972
+  who: Indian statistician
+  text: >-
+    Introduced the Mahalanobis distance to measure how much groups of people differ.
+  wikipedia: Prasanta_Chandra_Mahalanobis
+markov:
+  name: Andrei Markov
+  lived: 1856–1922
+  who: Russian mathematician
+  text: >-
+    Introduced Markov chains in 1906.
+  wikipedia: Andrey_Markov
+maxwell:
+  name: James Clerk Maxwell
+  lived: 1831–1879
+  who: Scottish physicist
+  text: >-
+    Derived the distribution of the speeds of molecules in a gas.
+  wikipedia: James_Clerk_Maxwell
+meier:
+  name: Paul Meier
+  lived: 1924–2011
+  who: American statistician
+  text: >-
+    Published the Kaplan–Meier estimator with Edward Kaplan.
+  wikipedia: Paul_Meier_(statistician)
+montmort:
+  name: Pierre Rémond de Montmort
+  surname: Montmort
+  lived: 1678–1719
+  who: French mathematician
+  text: >-
+    Obtained the Multinomial and Negative Binomial distributions when studying games of chance.
+  wikipedia: Pierre_Remond_de_Montmort
+muller:
+  name: Mervin Muller
+  lived: 1928–2018
+  who: American mathematician and computer scientist
+  text: >-
+    Proposed the Box–Muller transform with George Box.
+  wikipedia: Mervin_E._Muller
+newcomb:
+  name: Simon Newcomb
+  lived: 1835–1909
+  who: Canadian-American astronomer
+  text: >-
+    Used mixtures of Normal distributions in 1886, and had published the probabilities in Benford's law in 1881.
+  wikipedia: Simon_Newcomb
+paley:
+  name: Raymond Paley
+  lived: 1907–1933
+  who: English mathematician
+  text: >-
+    Gave the result behind the Box–Muller transform in 1934, with Norbert Wiener, in a book published after his death.
+  wikipedia: Raymond_Paley
+pareto:
+  name: Vilfredo Pareto
+  lived: 1848–1923
+  who: Italian economist and sociologist
+  text: >-
+    Proposed the Pareto distribution for incomes.
+  history: >-
+    Pareto welcomed the rise of Fascism in Italy, and Mussolini's government made him a senator, but how far he supported Fascism is disputed.
+    @Schumpeter1949 and @Cirillo1983 argue that he never embraced its ideas and kept defending freedom of expression.
+    @Bianchi2025 concludes that from August 1922 he supported a Fascist dictatorship as a necessary stage in restoring the authority of the state, and then collaborated with Mussolini's government while keeping some independence.
+  wikipedia: Vilfredo_Pareto
+pascal:
+  name: Blaise Pascal
+  lived: 1623–1662
+  who: French mathematician and philosopher
+  text: >-
+    Studied how to divide the stakes when a game is interrupted.
+  wikipedia: Blaise_Pascal
+pearson-egon:
+  name: Egon Pearson
+  lived: 1895–1980
+  who: English statistician
+  text: >-
+    Proposed the Clopper–Pearson interval with C. J. Clopper, and was the son of Karl Pearson.
+  wikipedia: Egon_Pearson
+pearson-karl:
+  name: Karl Pearson
+  lived: 1857–1936
+  who: English statistician
+  text: >-
+    Introduced the Chi-squared test, the method of moments and the Pearson family of curves.
+  history: >-
+    Pearson was the first Galton Professor of Eugenics, from 1911 to 1933.
+    He claimed that civilisation had been produced only by "the struggle of race with race" [@Pearson1905, p. 21], and used a study of Jewish children in London to argue against immigration [@PearsonMoul1925; @DelzellPoliak2013].
+    University College London removed his name from a building and a lecture theatre in 2020 [@UCL2020].
+  wikipedia: Karl_Pearson
+peirce:
+  name: Charles Peirce
+  lived: 1839–1914
+  who: American philosopher and scientist
+  text: >-
+    Was one of three people to call the distribution "Normal" in the 1870s.
+  wikipedia: Charles_Sanders_Peirce
+petersen:
+  name: Johannes Petersen
+  lived: 1860–1928
+  who: Danish fisheries biologist
+  text: >-
+    The Lincoln–Petersen estimate is partly named after him, but whether he used the estimate has been questioned.
+  wikipedia: C.G._Johannes_Petersen
+pitman:
+  name: Edwin Pitman
+  lived: 1897–1993
+  who: Australian mathematician
+  text: >-
+    Was one of several people to describe the exponential family in the 1930s.
+  wikipedia: E._J._G._Pitman
+poisson:
+  name: Siméon Denis Poisson
+  lived: 1781–1840
+  who: French mathematician
+  text: >-
+    Obtained the Poisson distribution as a limit of the Binomial, and used the Cauchy distribution before Cauchy.
+  wikipedia: Siméon_Denis_Poisson
+polya:
+  name: George Pólya
+  lived: 1887–1985
+  who: Hungarian-American mathematician
+  text: >-
+    Studied the Pólya urn, with Florian Eggenberger.
+  wikipedia: George_Pólya
+quetelet:
+  name: Adolphe Quetelet
+  lived: 1796–1874
+  who: Belgian astronomer and statistician
+  text: >-
+    Used the chest measurements of soldiers to show that human characteristics follow a Normal distribution.
+  wikipedia: Adolphe_Quetelet
+rademacher:
+  name: Hans Rademacher
+  lived: 1892–1969
+  who: German-American mathematician
+  text: >-
+    Introduced a sequence of functions with values $-1$ and 1.
+  history: >-
+    Rademacher was a pacifist and a member of the International League for Human Rights.
+    The Nazis forced him out of his professorship at Breslau in 1934 because of his views, and he moved to the United States [@MacTutorRademacher].
+  wikipedia: Hans_Rademacher
+rao:
+  name: C. R. Rao
+  lived: 1920–2023
+  who: Indian-American statistician
+  text: >-
+    Found the Cramér–Rao bound.
+  wikipedia: C._R._Rao
+riemann:
+  name: Bernhard Riemann
+  lived: 1826–1866
+  who: German mathematician
+  text: >-
+    The Riemann zeta function is named after him.
+  wikipedia: Bernhard_Riemann
+schrodinger:
+  name: Erwin Schrödinger
+  lived: 1887–1961
+  who: Austrian physicist
+  text: >-
+    Found the Inverse Gaussian distribution in 1915, as did Marian Smoluchowski.
+  wikipedia: Erwin_Schrödinger
+shapiro:
+  name: Samuel Shapiro
+  lived: 1930–2023
+  who: American statistician
+  text: >-
+    Proposed the Shapiro–Wilk test with Martin Wilk.
+  wikipedia: Samuel_Sanford_Shapiro
+sichel:
+  name: Herbert Sichel
+  lived: 1915–1995
+  who: South African statistician
+  text: >-
+    Introduced the Sichel distribution, which includes the Poisson-Inverse Gaussian.
+  wikipedia: Herbert_Sichel
+simpson:
+  name: Thomas Simpson
+  lived: 1710–1761
+  who: English mathematician
+  text: >-
+    Gave a formula in 1756 that is equivalent to the distribution of the sum of Uniform variables.
+  wikipedia: Thomas_Simpson
+smirnov:
+  name: Nikolai Smirnov
+  lived: 1900–1966
+  who: Russian mathematician
+  text: >-
+    Found the limiting distribution of the Kolmogorov–Smirnov statistic for comparing two samples.
+  wikipedia: Nikolai_Smirnov_(mathematician)
+smoluchowski:
+  name: Marian Smoluchowski
+  lived: 1872–1917
+  who: Polish physicist
+  text: >-
+    Found the Inverse Gaussian distribution in 1915, as did Erwin Schrödinger.
+  wikipedia: Marian_Smoluchowski
+snedecor:
+  name: George Snedecor
+  lived: 1881–1974
+  who: American statistician
+  text: >-
+    Tabulated the F distribution and introduced the letter F.
+  wikipedia: George_W._Snedecor
+sobel:
+  name: Milton Sobel
+  lived: 1919–2002
+  who: American statistician
+  text: >-
+    Published on the bivariate *t* distribution in 1954, with Charles Dunnett.
+  wikipedia: Milton_Sobel
+stein:
+  name: Charles Stein
+  lived: 1920–2016
+  who: American statistician
+  text: >-
+    Stein's lemma for the Normal distribution is named after him.
+  history: >-
+    Stein refused to sign the loyalty oath required by the University of California in 1950, and never accepted military funding for his research.
+    In 1985 he was arrested at a sit-in against apartheid at Stanford University [@MacTutorStein].
+  wikipedia: Charles_M._Stein
+stirling:
+  name: James Stirling
+  lived: 1692–1770
+  who: Scottish mathematician
+  text: >-
+    Introduced the Stirling numbers in 1730.
+  wikipedia: James_Stirling_(mathematician)
+tobin:
+  name: James Tobin
+  lived: 1918–2002
+  who: American economist
+  text: >-
+    The Tobit model is named after him.
+  wikipedia: James_Tobin
+tukey:
+  name: John Tukey
+  lived: 1915–2000
+  who: American statistician
+  text: >-
+    Proposed the g-and-h distribution, and the intervals for all pairs of means based on the Studentised Range.
+  wikipedia: John_Tukey
+tweedie:
+  name: Maurice Tweedie
+  lived: 1919–1996
+  who: British medical physicist and statistician
+  text: >-
+    Described the Tweedie family of distributions.
+  wikipedia: Maurice_Tweedie
+verhulst:
+  name: Pierre François Verhulst
+  lived: 1804–1849
+  who: Belgian mathematician
+  text: >-
+    Used the logistic curve in 1838, to describe the growth of populations.
+  wikipedia: Pierre_François_Verhulst
+voigt:
+  name: Woldemar Voigt
+  lived: 1850–1919
+  who: German physicist
+  text: >-
+    The Voigt distribution is the sum of independent Cauchy and Normal variables.
+  wikipedia: Woldemar_Voigt
+von-mises:
+  name: Richard von Mises
+  surname: Von Mises
+  lived: 1883–1953
+  who: Austrian mathematician
+  text: >-
+    Proposed the formula for the Generalised Extreme Value distribution in 1936, and a version of the Cramér–von Mises statistic.
+  history: >-
+    Von Mises was a Catholic of Jewish descent, and left Berlin for Turkey after the Nazis began to remove such people from the universities in 1933 [@MacTutorvonMises; @JohnsonKotz1997, p. 384].
+  wikipedia: Richard_von_Mises
+wald:
+  name: Abraham Wald
+  lived: 1902–1950
+  who: Hungarian-American statistician born in what is now Romania
+  text: >-
+    Founded sequential analysis, and developed the general theory of Wald tests and intervals.
+  history: >-
+    Wald was Jewish, and left Austria in 1938, after the Nazis took over the country.
+    All but one of the nine members of his family who stayed behind were murdered at Auschwitz [@MacTutorWald; @JohnsonKotz1997, p. 164].
+  wikipedia: Abraham_Wald
+weibull:
+  name: Waloddi Weibull
+  lived: 1887–1979
+  who: Swedish engineer
+  text: >-
+    Used the Weibull distribution for the strength of materials.
+  wikipedia: Waloddi_Weibull
+weldon:
+  name: W. F. R. Weldon
+  lived: 1860–1906
+  who: English biologist
+  text: >-
+    Recorded the throws of dice that Karl Pearson used in the paper on the Chi-squared test.
+  wikipedia: Raphael_Weldon
+wiener:
+  name: Norbert Wiener
+  lived: 1894–1964
+  who: American mathematician
+  text: >-
+    Gave the result behind the Box–Muller transform in 1934, with Raymond Paley.
+  wikipedia: Norbert_Wiener
+wigner:
+  name: Eugene Wigner
+  lived: 1902–1995
+  who: Hungarian-American physicist
+  text: >-
+    Used the Cauchy curve with Gregory Breit, for the capture of neutrons by atomic nuclei.
+  wikipedia: Eugene_Wigner
+wilk:
+  name: Martin Wilk
+  lived: 1922–2013
+  who: Canadian statistician
+  text: >-
+    Proposed the Shapiro–Wilk test with Samuel Shapiro.
+  wikipedia: Martin_Wilk
+williams:
+  name: C. B. Williams
+  lived: 1889–1981
+  who: English entomologist
+  text: >-
+    Collected the moths that were part of the data for which Ronald Fisher derived the Logarithmic distribution.
+  wikipedia: C._B._Williams
+wilson:
+  name: Edwin Bidwell Wilson
+  lived: 1879–1964
+  who: American mathematician and statistician
+  text: >-
+    Proposed the Wilson interval for a probability in 1927.
+  wikipedia: Edwin_Bidwell_Wilson
+wintner:
+  name: Aurel Wintner
+  lived: 1903–1958
+  who: Hungarian-American mathematician
+  text: >-
+    Used "convolution" as the English word for the operation in 1934.
+  wikipedia: Aurel_Wintner
+wolfowitz:
+  name: Jacob Wolfowitz
+  lived: 1910–1981
+  who: Polish-American statistician
+  text: >-
+    Is one of the authors of the Dvoretzky–Kiefer–Wolfowitz inequality.
+  wikipedia: Jacob_Wolfowitz
+zehfuss:
+  name: Johann Georg Zehfuss
+  lived: 1832–1901
+  who: German mathematician
+  text: >-
+    Studied the Kronecker product in 1858.
+  wikipedia: 'de:Georg_Zehfuss'

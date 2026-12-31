@@ -436,7 +436,7 @@ A [zero-inflated Gamma distribution](inflated.qmd#rain) also has three parameter
 
 ## Notes
 
-- [**Name.**]{#name} Maurice Tweedie (1919–1996) was a British medical physicist and statistician.
+- [**Name.**]{#name} The distribution is named after [Maurice Tweedie](people.qmd#tweedie).
   @Tweedie1984 described this family of distributions, and others, including @BarLevEnis1986, found the same family independently.
   @Jorgensen1987 studied these distributions as models for regression, and they became known by Tweedie's name.
 - **Numerical care.** The density is a sum of positive terms, but a large number of terms may be needed if $p$ is close to 2, $\phi$ is small or $x$ is large.

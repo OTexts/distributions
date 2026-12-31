@@ -313,7 +313,7 @@ In a **capture–recapture** study, $m$ animals are caught, marked and released.
 Later, $k$ animals are caught, and $x$ of them are marked.
 If the population has not changed, and every sample is equally likely, $x$ has a Hypergeometric distribution with $N$ unknown.
 The **Lincoln–Petersen** estimate is $mk/x$, and rounding it down gives a maximum likelihood estimate.
-Frederick Lincoln (1892–1960) was an American ornithologist, and Johannes Petersen (1860–1928) was a Danish fisheries biologist.
+The estimate is named after [Frederick Lincoln](people.qmd#lincoln), who studied birds, and [Johannes Petersen](people.qmd#petersen), who studied fish.
 Whether Petersen used the estimate has been questioned [@GoudieGoudie2007].
 
 If $x = 0$, there is no finite estimate.
@@ -453,10 +453,9 @@ This difference between the combined and separate results is an example of **Sim
 
 - [**Name.**]{#name} The ratio of successive probabilities, $f(x)/f(x - 1)$, is a ratio of polynomials in $x$.
   A series with this property is called a hypergeometric series, because it extends the geometric series, in which the ratio is constant.
-  Christiaan Huygens (1629–1695), a Dutch mathematician and physicist, posed two problems about sampling without replacement in 1657, one of them from Pierre de Fermat, and Jacob Bernoulli and Abraham De Moivre later gave the general formula [@Hald1990, pp. 75–76, 202].
+  [Christiaan Huygens](people.qmd#huygens) posed two problems about sampling without replacement in 1657, one of them from [Pierre de Fermat](people.qmd#fermat), and [Jacob Bernoulli](people.qmd#bernoulli) and [Abraham De Moivre](people.qmd#de-moivre) later gave the general formula [@Hald1990, pp. 75–76, 202].
   The present name was in use by 1936 [@Gonin1936].
-- **Fisher's exact test.** Ronald Fisher (1890–1962) was a British statistician and geneticist.
-  He published the test in 1934, in the fifth edition of *Statistical Methods for Research Workers*.
+- **Fisher's exact test.** [Ronald Fisher](people.qmd#fisher) published the test in 1934, in the fifth edition of *Statistical Methods for Research Workers*.
   In the same year, @Yates1934 published the test and credited Fisher with the idea.
-  The name Fisher–Irwin test is also used, because the British statistician Joseph Irwin (1898–1982) published the test too, apparently independently.
+  The name Fisher–Irwin test is also used, because [Joseph Irwin](people.qmd#irwin) published the test too, apparently independently.
 - **Further reading.** @JohnsonKempKotz2005 give a comprehensive account.

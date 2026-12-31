@@ -92,6 +92,7 @@ book:
         - function-index.qmd
         - notation.qmd
         - special-functions.qmd
+        - people.qmd
     - references.qmd
   sidebar:
     id: book

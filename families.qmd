@@ -268,7 +268,7 @@ is a density for all real $\alpha$ [@Azzalini1985; @Azzalini2020].
 If $f$ and $G$ are the standard Normal density and cdf, the result is the [Skew-Normal distribution](skew-normal.qmd).
 The density is unchanged when $\alpha = 0$, and changing the sign of $\alpha$ reflects the distribution.
 The distribution of $|X|$ is the same for every $\alpha$, and so are the even moments $\text{E}[X^2], \text{E}[X^4], \dots$, if they exist.
-The method is named after Adelchi Azzalini (born 1951), an Italian statistician, although @OHaganLeonard1976 had already used skewed Normal densities as prior distributions.
+The method is named after [Adelchi Azzalini](people.qmd#azzalini), although @OHaganLeonard1976 had already used skewed Normal densities as prior distributions.
 
 **Fernández and Steel's method** stretches the density by a factor $\gamma > 0$ on one side of zero, and compresses it by the same factor on the other [@FernandezSteel1998]:
 $$
@@ -280,7 +280,7 @@ $$
 The density is unchanged when $\gamma = 1$, and replacing $\gamma$ with $1/\gamma$ reflects the distribution.
 A mode at zero stays there, and $\text{P}(X \ge 0) = \gamma^2/(1 + \gamma^2)$.
 For Student's *t* distribution, both tails still decrease like powers of $|x|$ with the same exponent.
-With a Normal density, the result is the two-piece Normal distribution, which was published in 1897 in a posthumous book by the German scientist Gustav Fechner (1801–1887) [@Wallis2014].
+With a Normal density, the result is the two-piece Normal distribution, which was published in 1897 in a posthumous book by [Gustav Fechner](people.qmd#fechner) [@Wallis2014].
 
 The methods are compared in @fig-skewing.
 If $Y$ has density $f$, Azzalini's method gives a density close to that of $|Y|$ when $\alpha$ is large, and Fernández and Steel's method gives a density close to that of $\gamma|Y|$ when $\gamma$ is large.
@@ -417,7 +417,7 @@ This function, with the range of possible means, identifies the family, as shown
 Apart from changes of location and scale and sums of independent variables, only one other family, based on the hyperbolic secant distribution, has a variance that is at most quadratic in the mean [@Morris1982].
 The variance function is also used in **generalised linear models**, where the mean depends on explanatory variables, and the variance is proportional to a function of the mean.
 
-**Name.** The form was discussed by several authors in 1934–1936: the British statistician Ronald Fisher (1890–1962), the French mathematician Georges Darmois (1888–1960), the Australian mathematician Edwin Pitman (1897–1993) and the American mathematician Bernard Koopman (1900–1981).
+**Name.** The form was discussed by several authors in 1934–1936: [Ronald Fisher](people.qmd#fisher), [Georges Darmois](people.qmd#darmois), [Edwin Pitman](people.qmd#pitman) and [Bernard Koopman](people.qmd#koopman).
 The name "exponential family" has been common since about 1950.
 It refers to the exponential function in the density, not to the [Exponential distribution](exponential.qmd).
 
@@ -511,7 +511,7 @@ A distribution is **infinitely divisible** if, for every positive integer $n$, i
 Equivalently, for every $n$, its characteristic function is the $n$th power of another characteristic function.
 Each infinitely divisible distribution corresponds to a **Lévy process**, which has independent changes over separate intervals of time, with a distribution that depends only on the length of the interval.
 The [Poisson process](poisson.qmd#poisson-process) is an example, and so is Brownian motion, where the changes are Normal.
-These processes are named after the French mathematician Paul Lévy (1886–1971).
+These processes are named after [Paul Lévy](people.qmd#levy).
 
 - The [Normal](normal.qmd), [Cauchy](cauchy.qmd), [Gamma](gamma.qmd), [Chi-squared](chi-squared.qmd), [Inverse Gaussian](inverse-gaussian.qmd), [Poisson](poisson.qmd) and [Negative Binomial](negative-binomial.qmd) distributions are infinitely divisible.
   All follow from @tbl-families-sums.
@@ -527,7 +527,7 @@ The [Binomial](binomial.qmd), [Uniform](uniform.qmd) and [Beta](beta.qmd) distri
 **Kurtosis.** The excess kurtosis of the sum of $n$ independent variables with the same distribution is $1/n$ times that of each variable, so it cannot be less than $-2/n$.
 An infinitely divisible distribution with a finite fourth moment therefore never has negative excess kurtosis.
 
-**Origin.** The Italian statistician Bruno de Finetti (1906–1985) began the theory in 1929, and the name was first printed in a 1936 paper by G. M. Bawly, a student of Andrei Kolmogorov in Moscow [@MainardiRogosin2006].
+**Origin.** [Bruno de Finetti](people.qmd#de-finetti) began the theory in 1929, and the name was first printed in a 1936 paper by G. M. Bawly, a student of [Andrei Kolmogorov](people.qmd#kolmogorov) in Moscow [@MainardiRogosin2006].
 
 ## Further reading {#further-reading}
 

@@ -97,7 +97,7 @@ $$
 $$
 which is called the **Dvoretzky–Kiefer–Wolfowitz inequality** [@DvoretzkyKieferWolfowitz1956].
 The original paper had an unspecified constant in place of the 2, which is due to @Massart1990.
-Aryeh Dvoretzky (1916–2008) was an Israeli mathematician, and Jack Kiefer (1924–1981) and Jacob Wolfowitz (1910–1981) were American statisticians.
+The authors were [Aryeh Dvoretzky](people.qmd#dvoretzky), [Jack Kiefer](people.qmd#kiefer) and [Jacob Wolfowitz](people.qmd#wolfowitz).
 
 Setting the right side to 0.05 gives $c = 1.358/\sqrt{n}$, so the band $\hat{F}(x) \pm 1.358/\sqrt{n}$ contains the whole of $F$ with a probability of at least 0.95.
 The same limit is used in the [Kolmogorov test](choosing.qmd#kolmogorov).
@@ -136,7 +136,7 @@ ggplot(ecdf_data, aes(x = x, y = p)) +
 ```
 
 As $n$ increases, the largest error of $\hat{F}$ tends to zero with probability 1, which is called the **Glivenko–Cantelli theorem**.
-The Ukrainian mathematician Valery Glivenko (1897–1940) and the Italian mathematician Francesco Cantelli (1875–1966) both published the result in 1933, in the same volume as the paper by @Kolmogorov1933.
+[Valery Glivenko](people.qmd#glivenko) and [Francesco Cantelli](people.qmd#cantelli) both published the result in 1933, in the same volume as the paper by @Kolmogorov1933.
 
 ### Sample quantiles {#sample-quantiles}
 
@@ -368,9 +368,9 @@ $$
   \text{Var}\{\hat{S}(t)\}
   \approx \hat{S}(t)^2 \sum_{j:\, t_j \le t} \frac{d_j}{n_j(n_j - d_j)}.
 $$
-The English epidemiologist Major Greenwood (1880–1949) derived the formula in a report on the survival of cancer patients [@Greenwood1926].
+[Major Greenwood](people.qmd#greenwood) derived the formula in a report on the survival of cancer patients [@Greenwood1926].
 
-The Kaplan–Meier estimate is named after the Americans Edward Kaplan (1920–2006) and Paul Meier (1924–2011), who published it in a joint paper [@KaplanMeier1958].
+The Kaplan–Meier estimate is named after [Edward Kaplan](people.qmd#kaplan) and [Paul Meier](people.qmd#meier), who published it in a joint paper [@KaplanMeier1958].
 
 ### Example: remission from leukaemia {#remission}
 

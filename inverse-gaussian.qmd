@@ -312,7 +312,7 @@ hazard({Plot, Inputs}, spec)
 ### Wald {#wald}
 
 The name **Wald distribution** is used by some authors for every Inverse Gaussian distribution, and by others only for those with $\mu = 1$.
-Abraham Wald (1902–1950), who was born in what is now Romania and moved to the United States, founded sequential analysis.
+[Abraham Wald](people.qmd#wald) founded sequential analysis.
 He obtained the case $\mu = 1$ as the approximate distribution of the number of observations needed to reach a decision in a sequential test with one boundary, divided by its mean [@Wald1947].
 
 ### Generalised Inverse Gaussian {#generalised}
@@ -499,13 +499,13 @@ Six intervals are far too few to show which distribution fits best, so the case 
 
 ## Notes
 
-- [**Name.**]{#name} Maurice Tweedie introduced the name [@Tweedie1947].
+- [**Name.**]{#name} [Maurice Tweedie](people.qmd#tweedie) introduced the name [@Tweedie1947].
   The position of a particle after a fixed time is Normal, or Gaussian.
   "Inverse" refers to the cumulant generating functions: that of the time taken to cover a unit distance is the inverse of that of the position after a unit of time, apart from signs.
   In 1945, he had suggested calling any two variables related in this way "inverse variates" [@Tweedie1945].
 - [**History.**]{#history} The distribution was derived several times before it was named.
-  In 1900, Louis Bachelier found the distribution of the time when a price first reaches a given level, if the price has no drift [@Bachelier1900].
-  In 1915, the physicists Erwin Schrödinger and Marian Smoluchowski independently added the drift, to analyse experiments that timed the fall of tiny particles through a gas, in order to measure the charge of the electron [@Schrodinger1915; @Smoluchowski1915].
+  In 1900, [Louis Bachelier](people.qmd#bachelier) found the distribution of the time when a price first reaches a given level, if the price has no drift [@Bachelier1900].
+  In 1915, the physicists [Erwin Schrödinger](people.qmd#schrodinger) and [Marian Smoluchowski](people.qmd#smoluchowski) independently added the drift, to analyse experiments that timed the fall of tiny particles through a gas, in order to measure the charge of the electron [@Schrodinger1915; @Smoluchowski1915].
 - **Birnbaum–Saunders.** The [Birnbaum–Saunders distribution](birnbaum-saunders.qmd) is an equal mixture of an Inverse Gaussian distribution and the distribution of the reciprocal of another.
 - **Numerical care.** The factor $e^{2\lambda/\mu}$ in the cdf overflows when $\lambda/\mu$ is more than about 355, although the product with $\Phi(-b)$ is never more than 1.
   The function `cdf()` avoids this problem, and @GinerSmyth2016 describe accurate methods.

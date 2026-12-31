@@ -44,7 +44,7 @@ For one parameter, the mean is usually matched to the sample mean $\bar{x}$.
 For two parameters, the variance is also matched to the sample variance $s^2$.
 The sample mean and variance are unbiased for any distribution with a finite variance $\sigma^2$.
 The variance of $\bar{x}$ is $\sigma^2/n$, and the variance of $s^2$ is $\sigma^4\{2/(n - 1) + \gamma_2/n\}$ if the [excess kurtosis](univariate.qmd#skewness-kurtosis) $\gamma_2$ is finite.
-Karl Pearson (1857–1936), an English statistician, introduced the method in 1894 to fit a mixture of two [Normal distributions](normal.qmd) [@Pearson1894].
+[Karl Pearson](people.qmd#pearson-karl) introduced the method to fit a mixture of two [Normal distributions](normal.qmd) [@Pearson1894].
 
 The estimators are often simple formulas, and make good starting values for other methods, but have some disadvantages.
 
@@ -216,7 +216,7 @@ $$
 $$
 For several parameters, $I(\theta)$ is the matrix with $-\text{E}[\partial^2 \log f(X; \theta) / \partial\theta_j\partial\theta_k]$ in row $j$ and column $k$.
 Under standard conditions, $\partial\log f(X; \theta)/\partial\theta$, called the **score**, has mean zero and variance $I(\theta)$.
-Ronald Fisher (1890–1962), a British statistician and geneticist, developed the idea in the 1920s [@Fisher1925], although Francis Edgeworth had anticipated some of the results on the efficiency of maximum likelihood in 1908–1909 [@Pratt1976].
+[Ronald Fisher](people.qmd#fisher) developed the idea in the 1920s [@Fisher1925], although [Francis Edgeworth](people.qmd#edgeworth) had anticipated some of the results on the efficiency of maximum likelihood in 1908–1909 [@Pratt1976].
 
 Under standard conditions, the distribution of $\hat\theta$ in large samples is approximately [Normal](normal.qmd) with mean $\theta$ and variance
 $$
@@ -225,7 +225,7 @@ $$
 Standard errors are the square roots of the diagonal elements of this matrix, with $\theta$ replaced by $\hat\theta$.
 
 Under similar conditions, the variance of an unbiased estimator can't be smaller than $I(\theta)^{-1}/n$ (the **Cramér–Rao bound**).
-The Swedish mathematician Harald Cramér (1893–1985) and the Indian statistician C. R. Rao (1920–2023) found the bound independently in the 1940s, as did Maurice Fréchet and Georges Darmois.
+[Harald Cramér](people.qmd#cramer) and [C. R. Rao](people.qmd#rao) found the bound independently in the 1940s, as did [Maurice Fréchet](people.qmd#frechet) and [Georges Darmois](people.qmd#darmois).
 For an unbiased estimator of $g(\theta)$, where $\theta$ is a single parameter, the bound is multiplied by $g'(\theta)^2$.
 
 The **efficiency** of an unbiased estimator is the bound divided by its variance.
@@ -300,7 +300,7 @@ This percentage is the **coverage** of the method.
 Three general methods give intervals with approximately the right coverage.
 
 - **Wald intervals** are $\hat\theta \pm z\,\text{se}(\hat\theta)$, where $z \approx 1.96$ for a 95% interval.
-  Abraham Wald (1902–1950) was a Hungarian-born statistician, who developed the general theory in 1943 [@Wald1943], but intervals of this kind were used long before.
+  [Abraham Wald](people.qmd#wald) developed the general theory in 1943 [@Wald1943], but intervals of this kind were used long before.
   Wald intervals depend on the choice of parameter, so an interval found for $\log\theta$ and then transformed is different from one found directly for $\theta$.
   For a positive parameter, the log scale also avoids negative limits.
 - **Profile likelihood intervals** use the largest log-likelihood for each value of $\theta$, maximised over any other parameters.
@@ -448,9 +448,9 @@ For truncated data, use `log_likelihood()` with a distribution from `dist_trunca
 ## Bayesian inference {#bayesian}
 
 Bayesian inference treats the parameters as random variables.
-Thomas Bayes (c. 1701–1761) was an English minister, whose essay on probability was published in 1763, after his death [@Bayes1763].
+The name refers to [Thomas Bayes](people.qmd#bayes), whose essay on probability was published in 1763, after his death [@Bayes1763].
 The essay covers a single problem, the unknown probability of success in repeated trials.
-The general method was developed independently by the French mathematician Pierre-Simon Laplace (1749–1827), from 1774.
+The general method was developed independently by [Pierre-Simon Laplace](people.qmd#laplace), from 1774.
 
 The **prior** density $\pi(\theta)$ describes what is known about $\theta$ before seeing the data, and the **posterior** density describes what is known afterwards:
 $$
@@ -485,7 +485,7 @@ For the mean of a Normal distribution, $1/v = 1/b + n/\sigma^2$.
 
 Without a conjugate prior, the posterior is usually explored by simulation, such as Markov chain Monte Carlo.
 A Markov chain is a sequence in which each value depends on the past only through the previous value.
-Such chains are named after Andrei Markov (1856–1922), a Russian mathematician who introduced them in 1906.
+Such chains are named after [Andrei Markov](people.qmd#markov), who introduced them in 1906.
 Monte Carlo is the district of Monaco known for its casino, and the name refers to the use of random numbers.
 The combination was first published in 1953, for calculations in physics [@Metropolis1953].
 

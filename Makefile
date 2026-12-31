@@ -50,7 +50,7 @@ $(TESTS): .tests/%: tests/test-%.R $$(wildcard $$*.qmd data/distributions/$$*.ym
 
 # Tests that read all the chapters, which are quick
 $(addprefix .tests/,chapters colours front-page function-index links live navigation notation \
-  software-names special-functions): $(CHAPTERS) $(NAMES)
+  people software-names special-functions): $(CHAPTERS) $(NAMES)
 
 # Tests that use the data for all the distributions
 $(addprefix .tests/,chapters facts finder function-index js links lookup multivariate \
@@ -70,6 +70,7 @@ $(call mention,planned-chapters): data/planned-chapters.txt
 .tests/function-index: _quarto.yml
 .tests/function-links: js/function-links.html
 .tests/g-and-k: data/distributions/g-and-h.yml
+.tests/people: R/people.R data/people.yml references.bib _quarto.yml
 .tests/live: _extensions/r-wasm/live/resources/live-runtime.js
 .tests/multivariate-t: data/distributions/student-t.yml
 
@@ -81,8 +82,9 @@ SOURCES := $(CHAPTERS) $(DATA) $(wildcard *.R *.lua R/*.R js/* figs/* data/*.*) 
 # Quarto keeps the results of the R code in _freeze, and runs a chapter's code again only if
 # its .qmd file has changed. It doesn't notice changes to the other files that the code uses,
 # so remove all the results when any of these change
-R_SOURCES := $(DATA) $(wildcard R/*.R data/*.*) before-each-chapter.R _quarto.yml \
-  rproj.lock $(shell find _extensions -type f)
+# (except those for people.qmd, which always runs)
+R_SOURCES := $(DATA) $(filter-out %/people.R %/people.yml,$(wildcard R/*.R data/*.*)) \
+  before-each-chapter.R _quarto.yml rproj.lock $(shell find _extensions -type f)
 
 .rendered-code: $(R_SOURCES)
 	rm -rf _freeze
@@ -90,7 +92,7 @@ R_SOURCES := $(DATA) $(wildcard R/*.R data/*.*) before-each-chapter.R _quarto.ym
 
 # These use the other chapters, the data for all the distributions, or the date, so always run them
 ALWAYS_RUN := index finder relationship-map comparison property-tables software-names \
-  function-index notation using
+  function-index notation people using
 
 # .rendered has the time that the last successful render started
 html: .rendered

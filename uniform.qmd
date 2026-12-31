@@ -239,10 +239,8 @@ The mean is $n/2$ and the variance is $n/12$.
 The density is triangular for $n = 2$, and quickly approaches a [Normal](normal.qmd) density as $n$ increases, as shown in @fig-normal-limit of the Normal chapter.
 The distribution of the average, $S/n$, is called the Bates distribution.
 
-Joseph Oscar Irwin (1898–1982) was a British statistician, and Philip Hall (1904–1982) was a British mathematician best known for his work on groups.
-They published separate derivations in 1927, but an equivalent formula had been given by Thomas Simpson in 1756, and by Lagrange and Laplace in the 1770s [@HwangChernDuh2020].
-Grace Bates (1914–1996) was an American mathematician.
-The Bates distribution is a rescaled Irwin–Hall distribution, so the same early work covers both.
+[Joseph Irwin](people.qmd#irwin) and [Philip Hall](people.qmd#hall) published separate derivations in 1927, but an equivalent formula had been given by [Thomas Simpson](people.qmd#simpson) in 1756, and by [Joseph-Louis Lagrange](people.qmd#lagrange) and [Pierre-Simon Laplace](people.qmd#laplace) in the 1770s [@HwangChernDuh2020].
+The Bates distribution is named after [Grace Bates](people.qmd#bates), and is a rescaled Irwin–Hall distribution, so the same early work covers both.
 
 **Products.** If $U_1,\dots,U_n$ are independent $\text{Uniform}(0, 1)$ variables, then $-\log\prod_i U_i$ has a [Gamma distribution](gamma.qmd) with shape $n$ and rate 1.
 
@@ -272,8 +270,8 @@ $$
 $$
 so 30% of values start with 1, and only 5% with 9.
 This is Benford's law, which is close to the distribution of first digits in many collections of numbers that cover several orders of magnitude.
-The law is named after Frank Benford (1883–1948), an American physicist who tested the formula on 20 sets of data [@Benford1938].
-The astronomer Simon Newcomb (1835–1909) had already published the same probabilities [@Newcomb1881], after noticing that the first pages of books of logarithms were the most worn.
+The law is named after the physicist [Frank Benford](people.qmd#benford), who tested the formula on 20 sets of data [@Benford1938].
+The astronomer [Simon Newcomb](people.qmd#newcomb) had already published the same probabilities [@Newcomb1881], after noticing that the first pages of books of logarithms were the most worn.
 @Hill1995 shows that the law also arises when values are pooled from many randomly chosen distributions, provided the choice does not favour any particular scale.
 
 ## Related distributions

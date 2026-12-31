@@ -311,8 +311,8 @@ If the theory is correct, `{r} round(100 * p_value)`% of experiments of this siz
 
 - [**Name.**]{#name} "Multinomial" means having many terms.
   The probabilities are the terms in the expansion of $(p_1 + \dots + p_k)^n$.
-  The French mathematician Pierre Rémond de Montmort (1678–1719) obtained the distribution with equal probabilities when studying games of dice [@Hald1990, p. 293].
-  He and Abraham De Moivre (1667–1754), a French mathematician who worked in London, independently used the general version to divide the stakes when a game between several players is interrupted [@Hald1990, p. 197].
+  [Pierre Rémond de Montmort](people.qmd#montmort) obtained the distribution with equal probabilities when studying games of dice [@Hald1990, p. 293].
+  He and [Abraham De Moivre](people.qmd#de-moivre) independently used the general version to divide the stakes when a game between several players is interrupted [@Hald1990, p. 197].
 - **Overdispersion.** Counts often vary more than the Multinomial allows, because the probabilities differ from one group of trials to another.
   The [Dirichlet-Multinomial distribution](dirichlet-multinomial.qmd) allows for this variation.
 - **Numerical care.** For large $n$, the multinomial coefficient can overflow if it is calculated directly.

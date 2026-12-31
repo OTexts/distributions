@@ -384,10 +384,10 @@ The function `TukeyHSD()` in R gives the same intervals.
 ## Notes
 
 - [**Name.**]{#name} To **Studentise** a quantity is to divide by an estimate of its standard deviation.
-  The term comes from "Student", the pseudonym of William Sealy Gosset (1876–1937), the English chemist and statistician who worked for the Guinness brewery in Dublin.
+  The term comes from "Student", the pseudonym of [William Sealy Gosset](people.qmd#gosset), who worked for the Guinness brewery in Dublin.
   Gosset discussed the range in a paper on the errors of routine analyses [@Student1927].
   @Newman1939 studied the distribution of the range divided by an independent estimate of the standard deviation.
-  The American statistician John Tukey (1915–2000) used it to make intervals for all pairs of means, but did not discover the distribution.
+  [John Tukey](people.qmd#tukey) used it to make intervals for all pairs of means, but did not discover the distribution.
 - **A different ratio.** The standard deviation must be independent of the range.
   The range of one sample divided by the standard deviation of the same sample has another distribution [@DavidHartleyPearson1954], which is bounded.
 - **Numerical care.** The functions in R that **distributional** uses, `ptukey()` and `qtukey()`, are unreliable away from the usual critical values.

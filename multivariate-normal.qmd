@@ -155,7 +155,7 @@ The covariance matrix can be replaced by the parameters in @tbl-multivariate-nor
 : Alternative parameters for the Multivariate Normal distribution.
   {#tbl-multivariate-normal-parameters}
 
-The Cholesky factor is named after André-Louis Cholesky (1875–1918), a French army officer who used the factorisation to solve least squares problems in surveying.
+The Cholesky factor is named after [André-Louis Cholesky](people.qmd#cholesky), a French army officer who used the factorisation to solve least squares problems in surveying.
 The method was published in 1924, after he was killed in the First World War.
 
 With $k$ variables there are $k$ means, $k$ variances and $k(k - 1)/2$ correlations.
@@ -278,7 +278,7 @@ $$
   = (\boldsymbol{x} - \boldsymbol{\mu})^\top\boldsymbol{\Sigma}^{-1}(\boldsymbol{x} - \boldsymbol{\mu}),
 $$
 which has a [Chi-squared distribution](chi-squared.qmd) with $k$ degrees of freedom.
-Prasanta Chandra Mahalanobis (1893–1972) was an Indian statistician, who introduced the distance in the 1930s to measure how much groups of people differ.
+[Prasanta Chandra Mahalanobis](people.qmd#mahalanobis) introduced the distance in the 1930s to measure how much groups of people differ.
 The contour that encloses probability $1 - \alpha$ is the ellipsoid where $d^2(\boldsymbol{x})$ is equal to the $1 - \alpha$ quantile of $\chi^2_k$.
 Its axes are in the directions of the eigenvectors of $\boldsymbol{\Sigma}$, with lengths proportional to the square roots of the eigenvalues.
 Distributions with contours of this shape are called **elliptical**.
@@ -313,7 +313,7 @@ related_distributions("multivariate-normal")
 
 **Matrix Normal.** An $m \times k$ matrix $\boldsymbol{X}$ has a matrix Normal distribution if its elements are jointly Normal and $\text{Cov}(X_{ij}, X_{rs}) = U_{ir}V_{js}$, where $\boldsymbol{U}$ describes the covariances between rows and $\boldsymbol{V}$ those between columns.
 When the columns are stacked in a single vector, the covariance matrix is the Kronecker product $\boldsymbol{V} \otimes \boldsymbol{U}$.
-Leopold Kronecker (1823–1891) was a German mathematician, but the product was first studied by Johann Georg Zehfuss in 1858 [@HendersonPukelsheimSearle1983].
+The product is named after [Leopold Kronecker](people.qmd#kronecker), but was first studied by [Johann Georg Zehfuss](people.qmd#zehfuss) in 1858 [@HendersonPukelsheimSearle1983].
 
 ## Estimation {#estimation}
 
@@ -334,12 +334,12 @@ $$
   \frac{n - k}{k(n - 1)}\,T^2 \sim \text{F}(k, n - k).
 $$
 The values of $\boldsymbol{\mu}$ where this statistic is less than the $1 - \alpha$ quantile of the [F distribution](f.qmd) form an elliptical confidence region.
-Harold Hotelling (1895–1973) was an American statistician and economist, and his statistic extends the square of Student's $t$ to several variables.
+The statistic is named after [Harold Hotelling](people.qmd#hotelling), and extends the square of Student's $t$ to several variables.
 
 **Correlation.** The sample correlation $r$ of $n$ pairs is the maximum likelihood estimate of the correlation $\rho$.
 Its distribution is skewed unless $\rho = 0$, but $\tanh^{-1}(r) = \frac12\log\{(1 + r)/(1 - r)\}$ is approximately [Normal](normal.qmd) with mean $\tanh^{-1}(\rho)$ and variance $1/(n - 3)$.
 An approximate 95% confidence interval for $\rho$ is therefore $\tanh\{\tanh^{-1}(r) \pm 1.96/\sqrt{n - 3}\}$.
-The transformation is called **Fisher's $z$ transformation**, after the British statistician Ronald Fisher (1890–1962) [@Fisher1921], and is not the same as [Fisher's $z$ distribution](f.qmd#fisher-z), which is related to the [F distribution](f.qmd).
+The transformation is called **Fisher's $z$ transformation**, after [Ronald Fisher](people.qmd#fisher) [@Fisher1921], and is not the same as [Fisher's $z$ distribution](f.qmd#fisher-z), which is related to the [F distribution](f.qmd).
 If $\rho = 0$, there is an exact result based on [Student's *t* distribution](student-t.qmd#where-it-comes-from).
 
 **Many variables.** If $n \le k$, the sample covariance matrix has no inverse, and can't be used in the density.
@@ -430,10 +430,10 @@ The mean is `{r} sprintf("%.2f", c(mean(long)) - mu[["mass"]])` kg more than the
 ## Notes
 
 - [**Name.**]{#name} The name Normal is explained in the [Normal chapter](normal.qmd#name).
-  Several people found versions for two or three variables, including the Irish-American mathematician Robert Adrain (1775–1843) and the French physicist Auguste Bravais (1811–1863).
+  Several people found versions for two or three variables, including [Robert Adrain](people.qmd#adrain) and [Auguste Bravais](people.qmd#bravais).
   Gauss derived the form for any number of variables in 1823, but only as the distribution of linear combinations of independent errors.
-  The English scientist Francis Galton (1822–1911) developed the bivariate Normal distribution in the 1880s to describe correlated measurements, such as the heights of parents and their children [@Pearson1920].
-  The Irish economist and statistician Francis Edgeworth (1845–1926) wrote down the general form for correlated measurements in 1892 [@Edgeworth1892].
+  [Francis Galton](people.qmd#galton) developed the bivariate Normal distribution in the 1880s to describe correlated measurements, such as the heights of parents and their children [@Pearson1920].
+  [Francis Edgeworth](people.qmd#edgeworth) wrote down the general form for correlated measurements in 1892 [@Edgeworth1892].
 - **Normal marginals are not enough.** Variables that are each Normal need not be Multivariate Normal, as shown in @fig-uncorrelated in [Multivariate distributions](multivariate.qmd#covariance).
   Checking each variable separately is therefore not sufficient, although a plot of the squared Mahalanobis distances against the quantiles of $\chi^2_k$ can show some other problems.
 - **Singular covariance matrices.** If one variable is a linear function of the others, $\boldsymbol{\Sigma}$ has no inverse, and the distribution has no density on $\mathbb{R}^k$.

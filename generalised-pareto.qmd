@@ -485,7 +485,7 @@ Doing this for runs of consecutive days leaves `{r} nrow(peaks)` values, and giv
 
 ## Notes
 
-- [**Name.**]{#name} The distribution generalises the [Pareto distribution](pareto.qmd#name), named after Vilfredo Pareto, by allowing $\xi \le 0$.
+- [**Name.**]{#name} The distribution generalises the [Pareto distribution](pareto.qmd#name), named after [Vilfredo Pareto](people.qmd#pareto), by allowing $\xi \le 0$.
   @Pickands1975 introduced it for estimating the tail of a distribution.
 - **Other generalisations.** Several other distributions are called generalised Pareto, including the beta prime distribution with a scale, as in **actuar**.
 - **Threshold methods.** Hydrologists were using floods above a threshold, with Exponential excesses, before the general theory was available [@TodorovicZelenhasic1970].

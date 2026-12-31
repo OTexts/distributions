@@ -426,10 +426,10 @@ If all of the extra variation is due to changes in the rate of drowning, the rat
 ## Notes
 
 - [**Name.**]{#name} The probabilities are the terms in the expansion of $p^n{\{1 - (1 - p)\}}^{-n}$, which is a binomial series with a negative exponent.
-  Blaise Pascal (1623–1662) was a French mathematician and philosopher, who studied how to divide the stakes when a game between equal players is interrupted.
-  @Hald1990 [p. 61] argues that Pierre de Fermat used the distribution with $p = \frac12$ to solve this problem in 1654.
-  The general distribution was obtained by another French mathematician, Pierre Rémond de Montmort (1678–1719), when solving the same problem for unequal players in 1713 [@Todhunter1865; @Hald1990, p. 197].
-  Another name is the Pólya distribution, after George Pólya (1887–1985), a Hungarian mathematician.
+  The name Pascal distribution refers to [Blaise Pascal](people.qmd#pascal), who studied how to divide the stakes when a game between equal players is interrupted.
+  @Hald1990 [p. 61] argues that [Pierre de Fermat](people.qmd#fermat) used the distribution with $p = \frac12$ to solve this problem in 1654.
+  The general distribution was obtained by [Pierre Rémond de Montmort](people.qmd#montmort), when solving the same problem for unequal players in 1713 [@Todhunter1865; @Hald1990, p. 197].
+  Another name is the Pólya distribution, after [George Pólya](people.qmd#polya).
   @EggenbergerPolya1923 studied an urn where each ball drawn makes the same colour more likely in later draws, and the Negative Binomial is a limit of the resulting distribution.
 - **Overdispersion with a known cause.** If the variation is due to predictors that have been measured, such as the year and the corps in the example above, a regression model that includes them is more useful than a single Negative Binomial distribution.
 - **Alternatives.** The [Poisson-Inverse Gaussian distribution](poisson-inverse-gaussian.qmd) has a heavier tail for the same mean and variance.

@@ -529,7 +529,7 @@ The observed proportions were `{r} sprintf("%.2f", observed[["Feb"]])` and `{r} 
 - [**Name.**]{#name} The distribution is named after the gamma function $\Gamma(\alpha)$ in its density.
   The name became standard in the 1930s and 1940s; until then it was usually known as Type III, from the family of curves defined by @Pearson1895.
   A Gamma distribution with an added location parameter is still called a **Pearson type III** distribution.
-  Agner Krarup Erlang (1878–1929) was a Danish mathematician and engineer at the Copenhagen Telephone Company, who studied waiting times in telephone networks by dividing them into Exponential stages.
+  The name Erlang refers to [Agner Krarup Erlang](people.qmd#erlang) of the Copenhagen Telephone Company, who studied waiting times in telephone networks by dividing them into Exponential stages.
   The Gamma distribution was already known, so Erlang applied the distribution rather than discovering it.
 - [**Zeros.**]{#zeros} The Gamma distribution gives no probability to zero.
   If the data include exact zeros, such as days without rain, model them separately.

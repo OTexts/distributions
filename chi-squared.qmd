@@ -280,7 +280,7 @@ Analysis of variance depends on splitting a sum of squares in this way.
 **Cochran's theorem** gives the condition for the parts to be independent [@Cochran1934].
 If $\sum_{i=1}^n Z_i^2$, for independent $\text{N}(0, 1)$ variables, is the sum of several quadratic forms in $Z_1,\dots,Z_n$, then the forms are independent Chi-squared variables if and only if their ranks add to $n$.
 The rank of each form is its degrees of freedom.
-William Cochran (1909–1980) was a Scottish-born statistician who worked mostly in the United States.
+The theorem is named after [William Cochran](people.qmd#cochran).
 
 [**Integer degrees of freedom.**]{#integer-df} When $\nu$ is even, the survival function is the [Poisson](poisson.qmd) probability of fewer than $\nu/2$ events when the mean is $x/2$:
 $$
@@ -387,7 +387,7 @@ $$
   f(x) = \sqrt{\frac{2}{\pi}}\,\frac{x^2}{\sigma^3}\,e^{-x^2/(2\sigma^2)}, \qquad x > 0,
 $$
 mean $2\sigma\sqrt{2/\pi}$, mode $\sigma\sqrt{2}$ and variance $\sigma^2(3 - 8/\pi)$.
-The Scottish physicist James Clerk Maxwell (1831–1879) derived the distribution for the speeds of molecules in a gas [@Maxwell1860].
+[James Clerk Maxwell](people.qmd#maxwell) derived the distribution for the speeds of molecules in a gas [@Maxwell1860].
 For nitrogen at 20°C, $\sigma$ is about 295 metres per second, and half the molecules have speeds between these [quantiles](transformed.qmd).
 
 ```{r}
@@ -518,13 +518,13 @@ This penguin has the longest bill of its species, `{r} sprintf("%.0f", largest$b
 
 ## Notes
 
-- [**Name.**]{#name} The name comes from the notation of the English statistician Karl Pearson (1857–1936), who wrote the exponent of the Multivariate Normal density as $-\tfrac12\chi^2$, using the Greek letter chi.
+- [**Name.**]{#name} The name comes from the notation of [Karl Pearson](people.qmd#pearson-karl), who wrote the exponent of the Multivariate Normal density as $-\tfrac12\chi^2$, using the Greek letter chi.
   @Pearson1900 found the probability that $\chi^2$ exceeds an observed value, and used the result to test goodness of fit.
   The distribution was already known [@Sheynin2017].
-  The French statistician Irenée-Jules Bienaymé (1796–1878) derived it in 1852, and the German physicist Ernst Abbe (1840–1905) in 1863.
-  The German geodesist Friedrich Robert Helmert (1843–1917) gave the distribution without proof in 1875, then derived it in 1876 in work on the sample variance.
+  [Irenée-Jules Bienaymé](people.qmd#bienayme) derived it in 1852, and [Ernst Abbe](people.qmd#abbe) in 1863.
+  [Friedrich Robert Helmert](people.qmd#helmert) gave the distribution without proof in 1875, then derived it in 1876 in work on the sample variance.
 - **Degrees of freedom.** Pearson did not reduce the degrees of freedom when the expected values are calculated from the data.
-  The British statistician Ronald Fisher (1890–1962) corrected the test for contingency tables [@Fisher1922a].
+  [Ronald Fisher](people.qmd#fisher) corrected the test for contingency tables [@Fisher1922a].
 - **Small expected values.** Pearson's statistic is discrete, so the Chi-squared approximation is poor when the expected values are small.
 - **Upper tail.** Tests usually use only the upper tail, because a small sum of squares shows a good fit.
 - [**Numerical care.**]{#numerical-care} For large $x$, `1 - cdf(dist, x)` loses accuracy and is eventually zero, but `cdf(dist, x, tail = "upper")` is accurate.

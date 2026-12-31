@@ -178,7 +178,7 @@ $$
   \text{E}[g(X)] \ge g(\mu),
 $$
 and the inequality is reversed if $g$ is concave, such as $\log x$ or $\sqrt{x}$.
-This is **Jensen's inequality**, named after the Danish mathematician Johan Jensen (1859–1925), an engineer at a telephone company who published it in 1906 [@Jensen1906].
+This is **Jensen's inequality**, named after [Johan Jensen](people.qmd#jensen), who published it in 1906 [@Jensen1906].
 [Functions of a variable](univariate.qmd#moments) gives an approximation to the size of the difference.
 
 A finite mean for $X$ does not ensure a finite mean for $Y$.
@@ -451,7 +451,7 @@ stopifnot(
 )
 ```
 
-The logarithm is one of the **Box–Cox transformations** [@BoxCox1964], proposed by the British statisticians George Box (1919–2013) and David Cox (1924–2022).
+The logarithm is one of the **Box–Cox transformations** [@BoxCox1964], proposed by [George Box](people.qmd#box) and [David Cox](people.qmd#cox).
 For $x > 0$, these are
 $$
   w = \begin{cases}
