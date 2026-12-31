@@ -277,68 +277,6 @@ tibble(
 The [**ggdist**](https://mjskay.github.io/ggdist/) package has functions for plotting distributions and intervals, which take a vector of distributions directly.
 In version 3.3.3, these work with **distributional** 0.9.0 from CRAN, but not with the development version used here.
 
-## Missing and invalid values {#missing}
-
-A vector of distributions can have missing elements, just as a vector of numbers can.
-Most functions return `NA` for a [missing distribution](special-cases.qmd#missing), and `is.na()` finds the distributions that are missing.
-
-Most functions that create distributions give an error if a parameter is impossible, but a few do not.
-For example, `dist_logistic(0, -1)` is accepted, although a scale cannot be negative, and the densities are then `NaN`.
-
-## Accuracy {#accuracy}
-
-For most named distributions, densities, probabilities and quantiles come from base R or another package, and means and variances from formulas.
-@tbl-accuracy lists the main exceptions.
-
-| Distribution                             | Results                            | Method                                               |
-| :--                                      | :--                                | :--                                                  |
-| Any that is continuous and not symmetric | `hdr()`                            | Densities at 512 quantiles, or more if `n` is larger |
-| Transformed                              | `mean()`, `variance()`             | [Second-order Taylor series](univariate.qmd#moments) |
-| Convolved, all counts                    | `density()`, `cdf()`, `quantile()` | Convolution, exact apart from rounding and far tails |
-| Convolved, any continuous                | `density()`, `cdf()`, `quantile()` | Convolution on a grid of at least 4096 cells         |
-| Mixture                                  | `quantile()`                       | Numerical search                                     |
-| Truncated or wrapped, continuous         | `mean()`, `variance()`             | Numerical integration in most cases                  |
-| Truncated or wrapped, discrete           | `mean()`, `variance()`             | Mean and variance of 1000 quantiles                  |
-
-: The main results that are not found from exact formulas.
-  {#tbl-accuracy}
-
-Some of these can have large errors, usually without a warning.
-
-**Transformed means and variances.** The Taylor series depends only on the function near the mean of the original variable.
-The mean is exact for linear functions, and the error is small for `mean(sqrt(dist_chisq(3)))`, which gives `{r} sprintf("%.3f", mean(sqrt(dist_chisq(3))))` instead of `{r} sprintf("%.3f", sqrt(2) * gamma(2) / gamma(1.5))`.
-But if $X$ is Exponential with rate 1, the mean of $1/X$ is infinite, and the approximation is `{r} mean(1 / dist_exponential(1))`.
-For functions that are always increasing or always decreasing, the quantiles are exact, including the median and `hilo()` intervals.
-
-**Sums of heavy-tailed distributions.** Some sums, such as those of Normal or Cauchy distributions, have [exact results](convolved.qmd#using), but others are found by convolution on a grid.
-The grid covers all but a very small probability in each tail.
-For distributions such as the [Cauchy](cauchy.qmd), that range is so wide that the cells are too coarse.
-The sum of two standard Cauchy variables is Cauchy with scale 2, and so is less than 2 with probability 0.75.
-The `+` operator uses this result, but `dist_convolved()` does not, which shows how large the error can be.
-
-```{r}
-#| label: cauchy
-
-cdf(dist_cauchy(0, 1) + dist_cauchy(0, 1), 2)
-cdf(dist_convolved(dist_cauchy(0, 1), dist_cauchy(0, 1)), 2)
-```
-
-For any convolution, `tail = "upper"` still subtracts from 1, so very small probabilities are lost.
-
-**Numerical integration.** The integral is over the whole support, and can miss a density that is concentrated in a small part of it.
-The mean of this wrapped Normal distribution is 1000, as simulation shows.
-
-```{r}
-#| label: integration
-
-wrapped <- dist_wrap("norm", mean = 1000, sd = 1)
-mean(wrapped)
-mean(generate(wrapped, 1e4)[[1]])
-```
-
-**Symmetric distributions.** For most symmetric distributions that are continuous, `hdr()` returns the same interval as `hilo()`.
-This is wrong if the density is lowest in the middle, as it is for a [Beta](beta.qmd) distribution with both shapes equal to 0.5.
-
 ## Comparison with base R {#base-r}
 
 Base R has four functions for each distribution, with names that start with `d`, `p`, `q` and `r`.
