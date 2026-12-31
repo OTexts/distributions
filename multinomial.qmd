@@ -74,8 +74,9 @@ multinomialMass({Plot, Inputs})
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-multinomial-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Multinomial distribution."
 
 key_facts("multinomial")
 ```
@@ -116,6 +117,7 @@ $$
 $$
 where $\eta_k = 0$.
 The conversion from log odds to probabilities is called the softmax function.
+@tbl-multinomial-software lists the functions in common software.
 
 | Software           | Function                       | Size                     | Probabilities                            |
 | :--                | :--                            | :--                      | :--                                      |
@@ -125,7 +127,8 @@ The conversion from log odds to probabilities is called the softmax function.
 | Stan               | `multinomial_logit(gamma)`     | Total of the counts      | Log odds, plus any constant              |
 | SciPy              | `multinomial(n, p)`            | Given                    | Last one replaced if they don't add to 1 |
 
-: {tbl-colwidths="[20,34,22,24]"}
+: Functions for the Multinomial distribution in common software.
+  {#tbl-multinomial-software tbl-colwidths="[20,34,22,24]"}
 
 The [Categorical distribution](categorical.qmd) is the case $n = 1$, although the result is then usually recorded as the number of the category, not as a vector of counts.
 The two names are often confused, particularly in machine learning.
@@ -196,11 +199,12 @@ If every $p_i > 0$, leaving out one of the categories gives a matrix that has an
 
 ## Related distributions
 
-In this table, $\boldsymbol{X} \sim \text{Multinomial}(n, \boldsymbol{p})$.
+In @tbl-multinomial-related, $\boldsymbol{X} \sim \text{Multinomial}(n, \boldsymbol{p})$.
 
 ```{r}
-#| label: related
+#| label: tbl-multinomial-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Multinomial distribution."
 
 related_distributions("multinomial")
 ```

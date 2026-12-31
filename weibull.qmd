@@ -86,8 +86,9 @@ In reliability, $\sigma$ is called the **characteristic life**.
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-weibull-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Weibull distribution."
 
 key_facts("weibull")
 ```
@@ -119,7 +120,7 @@ generate(dist, 5)
 
 The shape has the same meaning everywhere, although the symbol is often $k$, $\beta$ or $m$.
 In materials science, the shape is called the **Weibull modulus**.
-The other parameter varies.
+The other parameter varies, as shown in @tbl-weibull-parameters.
 
 | Parameters                     | Survival function           | Conversion to scale $\sigma$       |
 | :--                            | :--                         | :--                                |
@@ -127,7 +128,11 @@ The other parameter varies.
 | Shape $\alpha$, multiplier $b$ | $\exp(-bx^\alpha)$          | $\sigma = b^{-1/\alpha}$           |
 | Shape $\alpha$, median $q_2$   | $2^{-(x/q_2)^\alpha}$       | $\sigma = q_2/(\log 2)^{1/\alpha}$ |
 
+: Alternative parameters for the Weibull distribution.
+  {#tbl-weibull-parameters}
+
 The second form is common in medical statistics, because the hazard is proportional to $b$.
+@tbl-weibull-software lists the functions in common software.
 
 | Software           | Function                            | Uses                                                     |
 | :--                | :--                                 | :--                                                      |
@@ -139,6 +144,9 @@ The second form is common in medical statistics, because the hazard is proportio
 | NumPy              | `Generator.weibull(a)`              | Shape, with a scale of 1                                 |
 | Excel              | `WEIBULL.DIST(x, alpha, beta, ...)` | Shape, then scale                                        |
 | **survival**       | `survreg(dist = "weibull")`         | The intercept is $\log\sigma$, and `scale` is $1/\alpha$ |
+
+: Functions for the Weibull distribution in common software.
+  {#tbl-weibull-software}
 
 ## Where it comes from
 
@@ -293,11 +301,12 @@ The parameter $\omega$ is called the scale of the Rayleigh distribution, but the
 
 ## Related distributions
 
-In this table, $X \sim \text{Weibull}(\alpha, \sigma)$.
+In @tbl-weibull-related, $X \sim \text{Weibull}(\alpha, \sigma)$.
 
 ```{r}
-#| label: related
+#| label: tbl-weibull-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Weibull distribution."
 
 related_distributions("weibull")
 ```

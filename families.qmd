@@ -10,6 +10,7 @@ source("before-each-chapter.R")
 Most of the distributions in this book are related to each other.
 Some are built from simpler distributions by an operation such as adding or transforming variables, some are limits of others, and some belong to a general family with shared properties.
 The relationships of each distribution are listed in its own chapter.
+The operations are listed in @tbl-families-operations.
 
 | Operation                                      | Function in **distributional**      | Details                        |
 | :----------------------------------            | :------------------------           | :-------------------           |
@@ -19,11 +20,14 @@ The relationships of each distribution are listed in its own chapter.
 | Choose at random between several distributions | `dist_mixture()`                    | [Mixtures](mixtures.qmd)       |
 | Add independent variables                      | `dist_convolved()`                  | [Convolved](convolved.qmd)     |
 
+: Operations that create new distributions.
+  {#tbl-families-operations}
+
 ## Location and scale families {#location-scale}
 
 Let $Z$ be a variable with a fixed distribution, called the standard distribution.
 The distributions of $X = \mu + \sigma Z$, for all real $\mu$ and all $\sigma > 0$, form a **location-scale family**.
-All members have the same shape, and their densities, quantiles and moments are found from those of $Z$ with [this table](univariate.qmd#parameters).
+All members have the same shape, and their densities, quantiles and moments are found from those of $Z$ with the formulas in @tbl-location-scale of [Univariate distributions](univariate.qmd#parameters).
 For example, if $z_p$ is the $p$ quantile of $Z$, the $p$ quantile of $X$ is $\mu + \sigma z_p$.
 If a large sample comes from any member of the family, a plot of its quantiles against $z_p$ is therefore close to a straight line, except perhaps in the tails.
 
@@ -44,6 +48,7 @@ $$
 If $g$ is increasing and continuous, the quantiles are $Q_Y(p) = g(Q_X(p))$.
 If several values of $x$ give the same $y$, their contributions are added.
 For example, the density of $Y = X^2$ is $\{f_X(\sqrt{y}) + f_X(-\sqrt{y})\}/(2\sqrt{y})$ for $y > 0$.
+@tbl-families-transformations lists some common transformations.
 
 | Distribution of $X$           | Transformation               | Distribution of the result                                               |
 | :---------------------------- | :---------                   | :------------------------------------                                    |
@@ -54,6 +59,9 @@ For example, the density of $Y = X^2$ is $\{f_X(\sqrt{y}) + f_X(-\sqrt{y})\}/(2\
 | $\text{Exponential}(\alpha)$  | $e^X$                        | [Pareto type I](pareto.qmd) with shape $\alpha$ and minimum 1            |
 | $\text{Gamma}(\alpha, \beta)$ | $1/X$                        | [Inverse Gamma](inverse-gamma.qmd) with shape $\alpha$ and scale $\beta$ |
 | $\text{Beta}(\alpha, \beta)$  | $X/(1 - X)$                  | [Beta prime](beta-prime.qmd)                                             |
+
+: Transformations between distributions.
+  {#tbl-families-transformations}
 
 If $U \sim \text{Uniform}(0, 1)$, then $Q(U)$ has the distribution with quantile function $Q$.
 This is the basis of [inverse transform sampling](uniform.qmd#inverse-transform), and links any continuous distribution to any other distribution: if $X$ has a continuous cdf $F$, then $Q(F(X))$ has quantile function $Q$.
@@ -152,7 +160,7 @@ $$
 [Generating and characteristic functions](univariate.qmd#generating-functions) are multiplied, which is often easier than finding the convolution.
 Means, variances and other cumulants are added, if they exist.
 
-In this table, $X$ and $Y$ are independent.
+In @tbl-families-sums, $X$ and $Y$ are independent.
 The results extend to any number of variables.
 
 | Distribution of $X$ and $Y$                                                                                                                                      | Distribution of $X + Y$                                                                              |
@@ -170,6 +178,9 @@ The results extend to any number of variables.
 | [Negative Binomial](negative-binomial.qmd): sizes $n_1$, $n_2$; both with probability $p$                                                                        | $\text{Negative Binomial}(n_1 + n_2, p)$                                                             |
 | [Multinomial](multinomial.qmd): sizes $n_1$, $n_2$; both with probabilities $\boldsymbol{p}$                                                                     | $\text{Multinomial}(n_1 + n_2, \boldsymbol{p})$                                                      |
 | [Multivariate Normal](multivariate-normal.qmd): $\text{N}_k(\boldsymbol{\mu}_1, \boldsymbol{\Sigma}_1)$, $\text{N}_k(\boldsymbol{\mu}_2, \boldsymbol{\Sigma}_2)$ | $\text{N}_k(\boldsymbol{\mu}_1 + \boldsymbol{\mu}_2, \boldsymbol{\Sigma}_1 + \boldsymbol{\Sigma}_2)$ |
+
+: Distributions of sums of independent variables.
+  {#tbl-families-sums}
 
 **Random sums.** Let $S = Y_1 + \dots + Y_N$, where the $Y_i$ are independent with the same distribution, and the count $N$ is random and independent of them, with $S = 0$ if $N = 0$.
 The distribution of $S$ is called a **compound distribution**, and if $N$ is Poisson, a **compound Poisson distribution**.
@@ -219,7 +230,7 @@ If $X_n$ converges in distribution to $X$, then $g(X_n)$ converges to $g(X)$ for
 The moments of $X_n$ need not converge to those of $X$.
 For example, if $X_n$ is equal to $n$ with probability $1/n$ and otherwise zero, its limit is zero but its mean is always 1.
 
-In this table, **standardised** means after subtracting the mean and dividing by the standard deviation.
+In @tbl-families-limits, **standardised** means after subtracting the mean and dividing by the standard deviation.
 
 | Distribution                                                  | What changes                                                             | Limit                                                      |
 | :------------------------------                               | :------------------------------                                          | :----------------------------                              |
@@ -233,6 +244,9 @@ In this table, **standardised** means after subtracting the mean and dividing by
 | [Student's *t*](student-t.qmd)                                | Degrees of freedom $\to \infty$                                          | $\text{N}(0, 1)$                                           |
 | [Beta](beta.qmd) $(\alpha, \beta)$, multiplied by $\beta$     | $\beta \to \infty$ with $\alpha$ fixed                                   | $\text{Gamma}(\alpha, 1)$                                  |
 | [F](f.qmd) $(\nu_1, \nu_2)$, multiplied by $\nu_1$            | $\nu_2 \to \infty$ with $\nu_1$ fixed                                    | [Chi-squared](chi-squared.qmd), $\nu_1$ degrees of freedom |
+
+: Limits of distributions.
+  {#tbl-families-limits}
 
 The Normal limits, apart from that of Student's *t*, follow from the [central limit theorem](normal.qmd#where-it-comes-from), because the variables have the same distribution as sums with an increasing number of terms.
 
@@ -332,7 +346,7 @@ The support cannot depend on $\theta$, because $f(x; \theta) = 0$ only where $c(
 
 A distribution of this form is also called a member of the exponential family.
 Some distributions have this form only when one of their parameters is known.
-In this table, all probabilities are strictly between 0 and 1, because the support changes at those limits.
+In @tbl-families-exponential-families, all probabilities are strictly between 0 and 1, because the support changes at those limits.
 
 | Distribution                                                          | Known           | Natural parameters                                                             | Sufficient statistics                                 |
 | :-------------------------                                            | :-------------- | :-------------------------------                                               | :----------------------                               |
@@ -358,6 +372,9 @@ In this table, all probabilities are strictly between 0 and 1, because the suppo
 | [Multivariate Normal](multivariate-normal.qmd)                        |                 | $\boldsymbol{\Sigma}^{-1}\boldsymbol{\mu}$, $-\frac12\boldsymbol{\Sigma}^{-1}$ | $\boldsymbol{x}$, $\boldsymbol{x}\boldsymbol{x}^\top$ |
 | [Dirichlet](dirichlet.qmd)                                            |                 | $\alpha_i - 1$ for each $i$                                                    | $\log x_i$ for each $i$                               |
 
+: Members of the exponential family.
+  {#tbl-families-exponential-families}
+
 Other choices of natural parameters and sufficient statistics are possible.
 For example, $\alpha$ can replace $\alpha - 1$ if $c(x)$ is changed to match.
 
@@ -382,13 +399,13 @@ Conversely, under regularity conditions, which include a support that does not d
 **Maximum likelihood.** If the estimates exist, they make the expected value of each sufficient statistic [equal to its average in the data](estimation.qmd#maximum-likelihood), provided the natural parameters can vary freely.
 
 **Conjugate priors.** The prior with density proportional to $\exp\{\sum_j a_j\eta_j(\theta) - bA(\theta)\}$ gives a posterior of the same form, with $a_j$ increased by $\sum_i T_j(x_i)$ and $b$ increased by $n$.
-[Examples](estimation.qmd#bayesian) are the Beta prior for a Binomial probability and the Gamma prior for a Poisson mean.
+Examples in @tbl-estimation-conjugate-priors of [Estimation](estimation.qmd#bayesian) are the Beta prior for a Binomial probability and the Gamma prior for a Poisson mean.
 
 **Maximum entropy.** If $c(x)$ is constant on the support, each member has the largest [entropy](univariate.qmd#entropy) of all distributions on that support with the same values of $\text{E}[T_j(X)]$ [@Jaynes1957].
 The Normal distribution, for example, has the largest entropy for a given mean and variance.
 
 **Variance functions.** If $x$ is the only sufficient statistic, the variance is a function of the mean $\mu$.
-This function, with the range of possible means, identifies the family.
+This function, with the range of possible means, identifies the family, as shown in @tbl-families-variance-functions.
 
 | Family                                | Variance        |
 | :------------------------------------ | :-------------- |
@@ -397,6 +414,9 @@ This function, with the range of possible means, identifies the family.
 | Gamma with known shape $\alpha$       | $\mu^2/\alpha$  |
 | Binomial with known size $n$          | $\mu - \mu^2/n$ |
 | Negative Binomial with known size $n$ | $\mu + \mu^2/n$ |
+
+: Variance functions of exponential families.
+  {#tbl-families-variance-functions}
 
 Apart from changes of location and scale and sums of independent variables, only one other family, based on the hyperbolic secant distribution, has a variance that is at most quadratic in the mean [@Morris1982].
 The variance function is also used in **generalised linear models**, where the mean depends on explanatory variables, and the variance is proportional to a function of the mean.
@@ -415,6 +435,7 @@ $$
 where $\theta > 0$, $c(x) \ge 0$ and $C(\theta)$ is finite [@Noack1950].
 This is an exponential family with natural parameter $\log\theta$ and sufficient statistic $x$.
 The mean is $\mu = \theta C'(\theta)/C(\theta)$, the variance is $\theta\,d\mu/d\theta$, and the probability generating function is $G(s) = C(\theta s)/C(\theta)$.
+@tbl-families-power-series lists some members of the family.
 
 | Distribution                                             | $\theta$    | $c(x)$                 | $C(\theta)$         |
 | :--                                                      | :--         | :--                    | :--                 |
@@ -422,6 +443,9 @@ The mean is $\mu = \theta C'(\theta)/C(\theta)$, the variance is $\theta\,d\mu/d
 | [Poisson](poisson.qmd)                                   | $\lambda$   | $1/x!$                 | $e^\theta$          |
 | [Negative Binomial](negative-binomial.qmd) with size $n$ | $1 - p$     | $\binom{x + n - 1}{x}$ | $(1 - \theta)^{-n}$ |
 | [Logarithmic](logarithmic.qmd) with parameter $p$        | $p$         | $1/x$ for $x \ge 1$    | $-\log(1 - \theta)$ |
+
+: Power series distributions.
+  {#tbl-families-power-series}
 
 ### The Panjer class {#panjer}
 
@@ -431,12 +455,16 @@ $$
 $$
 for every positive integer $x$.
 Apart from a variable that is always zero, the only members are the Poisson, Binomial (with $p < 1$) and Negative Binomial distributions [@Katz1965; @SundtJewell1981].
+The values of $a$ and $b$ are in @tbl-families-panjer.
 
 | Distribution                     | $a$                 | $b$                       |
 | :--                              | :--                 | :--                       |
 | $\text{Binomial}(n, p)$          | $-\dfrac{p}{1 - p}$ | $\dfrac{(n + 1)p}{1 - p}$ |
 | $\text{Poisson}(\lambda)$        | $0$                 | $\lambda$                 |
 | $\text{Negative Binomial}(n, p)$ | $1 - p$             | $(n - 1)(1 - p)$          |
+
+: Members of the Panjer class.
+  {#tbl-families-panjer}
 
 The mean is $(a + b)/(1 - a)$, and the variance is the mean divided by $1 - a$.
 So $a$ is negative for the Binomial, where the variance is less than the mean, and positive for the Negative Binomial, where the variance is greater.
@@ -493,7 +521,7 @@ The [Poisson process](poisson.qmd#poisson-process) is an example, and so is Brow
 These processes are named after the French mathematician Paul Lévy (1886–1971).
 
 - The [Normal](normal.qmd), [Cauchy](cauchy.qmd), [Gamma](gamma.qmd), [Chi-squared](chi-squared.qmd), [Inverse Gaussian](inverse-gaussian.qmd), [Poisson](poisson.qmd) and [Negative Binomial](negative-binomial.qmd) distributions are infinitely divisible.
-  All follow from the [table of sums](#sums).
+  All follow from @tbl-families-sums.
 - The [Laplace distribution](laplace.qmd) is infinitely divisible, as the difference between two independent Exponential variables with the same rate.
 - So are the [Lognormal](lognormal.qmd) [@Thorin1977] and [Student's *t*](student-t.qmd) [@Grosswald1976] distributions, but the proofs are much harder.
 - All compound Poisson distributions are infinitely divisible.

@@ -87,8 +87,9 @@ Neither affects the shape of the density, which is always skewed to the right.
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-gumbel-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Gumbel distribution."
 
 key_facts("gumbel")
 ```
@@ -121,7 +122,7 @@ generate(dist, 5)
 ## Parameterisations
 
 The location and scale are nearly universal, although the symbols vary.
-These other forms are sometimes used.
+The other forms in @tbl-gumbel-parameters are sometimes used.
 
 | Parameters                       | Distribution function    | Conversion                                         |
 | :--                              | :--                      | :--                                                |
@@ -129,7 +130,10 @@ These other forms are sometimes used.
 | Multiplier $b$, rate $a$         | $\exp(-be^{-ax})$        | $\sigma = 1/a$, $\mu = \log(b)/a$                  |
 | Mean $m$, standard deviation $s$ |                          | $\sigma = s\sqrt{6}/\pi$, $\mu = m - \gamma\sigma$ |
 
-Some software has the distribution for maxima described here, and some has the reflected distribution [for minima](#minima).
+: Alternative parameters for the Gumbel distribution.
+  {#tbl-gumbel-parameters}
+
+Some software has the distribution for maxima described here, and some has the reflected distribution [for minima](#minima), as shown in @tbl-gumbel-software.
 
 | Software           | Function                       | Uses                                         |
 | :--                | :--                            | :--                                          |
@@ -140,6 +144,9 @@ Some software has the distribution for maxima described here, and some has the r
 | SciPy              | `gumbel_r(loc=, scale=)`       | Location and scale; `gumbel_l` is for minima |
 | NumPy              | `Generator.gumbel(loc, scale)` | Location and scale                           |
 | MATLAB             | `evpdf(x, mu, sigma)`          | Location and scale, for minima               |
+
+: Functions for the Gumbel distribution in common software.
+  {#tbl-gumbel-software}
 
 ## Where it comes from
 
@@ -242,11 +249,12 @@ The [Gompertz distribution](gompertz.qmd) is the Gumbel for minima conditional o
 
 ## Related distributions
 
-In this table, $X \sim \text{Gumbel}(\mu, \sigma)$.
+In @tbl-gumbel-related, $X \sim \text{Gumbel}(\mu, \sigma)$.
 
 ```{r}
-#| label: related
+#| label: tbl-gumbel-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Gumbel distribution."
 
 related_distributions("gumbel")
 ```

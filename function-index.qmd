@@ -16,8 +16,9 @@ In `dist_normal()`, `mean` and `sd` are other names for `mu` and `sigma`.
 If a function has both `rate` and `scale`, only one of them is needed.
 
 ```{r}
-#| label: continuous
+#| label: tbl-function-index-continuous
 #| echo: false
+#| tbl-cap: "Functions that create continuous distributions."
 
 constructor_table("continuous")
 ```
@@ -28,8 +29,9 @@ The values of a Categorical distribution can be labels.
 The other distributions are for counts.
 
 ```{r}
-#| label: discrete
+#| label: tbl-function-index-discrete
 #| echo: false
+#| tbl-cap: "Functions that create discrete distributions."
 
 constructor_table("discrete")
 ```
@@ -37,8 +39,9 @@ constructor_table("discrete")
 ## Multivariate distributions {#multivariate}
 
 ```{r}
-#| label: multivariate
+#| label: tbl-function-index-multivariate
 #| echo: false
+#| tbl-cap: "Functions that create multivariate distributions."
 
 constructor_table("multivariate")
 ```
@@ -48,8 +51,9 @@ constructor_table("multivariate")
 Most of these create distributions from other distributions, from data, or from functions in another package.
 
 ```{r}
-#| label: building
+#| label: tbl-function-index-building
 #| echo: false
+#| tbl-cap: "Functions that build new distributions."
 
 constructor_table("building")
 ```
@@ -81,6 +85,9 @@ All of these functions except `has_symmetry()` and `variates()` are introduced i
 | `variance(dist)`                       | [Variance and other moments](univariate.qmd#moments)                                                                                                                                                         |
 | `variates(dist)`                       | Names of the variables in a multivariate distribution, or `NULL` if they have none. The names are set with `variates(dist) <- value`                                                                         |
 
+: Functions that apply to a distribution.
+  {#tbl-function-index-functions}
+
 ## Operators and tests {#operators}
 
 | Function                                           | Explained in                                                                                                      |
@@ -93,5 +100,8 @@ All of these functions except `has_symmetry()` and `variates()` are introduced i
 | `is.na()`                                          | [Missing distributions](special-cases.qmd#missing)                                                                |
 | `is_distribution(x)`                               | `TRUE` if `x` is a vector of distributions                                                                        |
 | `is_hdr(x)`, `is_hilo(x)`                          | `TRUE` if `x` is a result of `hdr()` or `hilo()`                                                                  |
+
+: Operators and tests for distributions.
+  {#tbl-function-index-operators}
 
 The equivalent functions in base R, such as `dnorm()`, are in [Comparison with base R](distributional.qmd#base-r).

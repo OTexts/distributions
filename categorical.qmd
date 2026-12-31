@@ -64,8 +64,9 @@ The **entropy** measures how unpredictable the category is, whatever the numberi
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-categorical-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Categorical distribution."
 
 key_facts("categorical")
 ```
@@ -129,6 +130,7 @@ $$
 This conversion is called the softmax function.
 Adding the same constant to every $\eta_i$ has no effect, so one of the log weights is often set to 0.
 The others are then the [log odds](multinomial.qmd#parameterisations) relative to that category.
+@tbl-categorical-software lists the functions in common software.
 
 | Software           | Function                           | Parameters              | Categories                 |
 | :--                | :--                                | :--                     | :--                        |
@@ -140,7 +142,8 @@ The others are then the [log odds](multinomial.qmd#parameterisations) relative t
 | PyTorch            | `Categorical(probs)`               | Probabilities, rescaled | $0,\dots,k - 1$            |
 | PyTorch            | `Categorical(logits=)`             | Log weights             | $0,\dots,k - 1$            |
 
-: {tbl-colwidths="[18,36,24,22]"}
+: Functions for the Categorical distribution in common software.
+  {#tbl-categorical-software tbl-colwidths="[18,36,24,22]"}
 
 ## Where it comes from
 
@@ -242,11 +245,12 @@ It needs only the log weights, not their total, but uses $k$ random numbers inst
 
 ## Related distributions
 
-In this table, $X \sim \text{Categorical}(\boldsymbol{p})$.
+In @tbl-categorical-related, $X \sim \text{Categorical}(\boldsymbol{p})$.
 
 ```{r}
-#| label: related
+#| label: tbl-categorical-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Categorical distribution."
 
 related_distributions("categorical")
 ```

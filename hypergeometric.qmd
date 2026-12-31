@@ -81,8 +81,9 @@ explorer({Plot, Inputs}, spec)
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-hypergeometric-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Hypergeometric distribution."
 
 key_facts("hypergeometric")
 ```
@@ -114,7 +115,7 @@ generate(dist, 10)
 ## Parameterisations
 
 Many books use the size of the population $N$ in place of the number of failures, which is then $N - m$.
-Software differs in this choice, and in the order and names of the arguments: `n` is the number of failures in R, but the number of successes in SciPy.
+As shown in @tbl-hypergeometric-software, software differs in this choice, and in the order and names of the arguments: `n` is the number of failures in R, but the number of successes in SciPy.
 
 | Software           | Function                                                                      | Successes      | Failures or population  | Sample          |
 | :--                | :--                                                                           | :--            | :--                     | :--             |
@@ -123,6 +124,9 @@ Software differs in this choice, and in the order and names of the arguments: `n
 | Stan               | `hypergeometric(N, a, b)`                                                     | `a`            | Failures `b`            | `N`             |
 | SciPy              | `hypergeom(M, n, N)`                                                          | `n`            | Population `M`          | `N`             |
 | Excel              | `HYPGEOM.DIST(sample_s, number_sample, population_s, number_pop, cumulative)` | `population_s` | Population `number_pop` | `number_sample` |
+
+: Functions for the Hypergeometric distribution in common software.
+  {#tbl-hypergeometric-software}
 
 ## Where it comes from
 
@@ -238,11 +242,11 @@ Two different distributions are called **Noncentral Hypergeometric**, and both a
 - **Wallenius'** distribution applies when $k$ items are drawn one at a time, and the probability of drawing each remaining item is proportional to its weight, $\omega$ for a success and 1 for a failure.
   Kenneth Wallenius derived it in his doctoral thesis [@Wallenius1963].
 
-In @fig-noncentral, the same odds move Wallenius' distribution further from the Hypergeometric distribution than Fisher's.
+In @fig-hypergeometric-noncentral, the same odds move Wallenius' distribution further from the Hypergeometric distribution than Fisher's.
 In R, both are available in the **BiasedUrn** package.
 
 ```{r}
-#| label: fig-noncentral
+#| label: fig-hypergeometric-noncentral
 #| code-fold: true
 #| message: false
 #| fig-asp: 0.5
@@ -279,11 +283,12 @@ tibble(x, Hypergeometric = equal, Wallenius = wallenius, Fisher = fisher) |>
 
 ## Related distributions
 
-In this table, $X \sim \text{Hypergeometric}(m, n, k)$ with variance $\sigma^2$, and $N = m + n$.
+In @tbl-hypergeometric-related, $X \sim \text{Hypergeometric}(m, n, k)$ with variance $\sigma^2$, and $N = m + n$.
 
 ```{r}
-#| label: related
+#| label: tbl-hypergeometric-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Hypergeometric distribution."
 
 related_distributions("hypergeometric")
 ```
@@ -320,13 +325,16 @@ is always finite, and is unbiased if $m + k \ge N$.
 
 ### Fisher's exact test {#exact-test}
 
-Suppose each of $N$ items is classified in two ways, giving a $2 \times 2$ table.
+Suppose each of $N$ items is classified in two ways, giving a $2 \times 2$ table such as @tbl-hypergeometric-two-way.
 
 |             | Sampled | Not sampled | Total |
 | :---------- | :-----: | :---------: | :---: |
 | **Success** |   $x$   |   $m - x$   |  $m$  |
 | **Failure** | $k - x$ | $n - k + x$ |  $n$  |
 | **Total**   |   $k$   |   $N - k$   |  $N$  |
+
+: Counts of items classified in two ways.
+  {#tbl-hypergeometric-two-way}
 
 If the two classifications are unrelated, $x$ has a Hypergeometric distribution, given the totals.
 **Fisher's exact test** compares $x$ with this distribution, so no large-sample approximation is needed.

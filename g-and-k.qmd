@@ -148,8 +148,9 @@ For the g-and-k distribution:
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts-k
+#| label: tbl-g-and-k-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the g-and-k distribution."
 
 key_facts("g-and-k")
 ```
@@ -159,8 +160,9 @@ For the g-and-h distribution:
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts-h
+#| label: tbl-g-and-h-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the g-and-h distribution."
 
 key_facts("g-and-h")
 ```
@@ -197,6 +199,7 @@ generate(dist, 5)
 
 The parameters are nearly always those given here, sometimes with $\log B$ in place of $B$.
 With another value of $c$, the same $g$ gives a different skewness.
+@tbl-g-and-k-software lists the functions in common software.
 
 | Software           | Function                             | Distribution                    |
 | :--                | :--                                  | :--                             |
@@ -206,7 +209,8 @@ With another value of $c$, the same $g$ gives a different skewness.
 |                    | `dgh(x, A, B, g, h, c)`              | g-and-h                         |
 |                    | `dgh(x, A, B, g, h, type = "tukey")` | [Tukey g-and-h](#tukey-g-and-h) |
 
-: {tbl-colwidths="[24,46,30]"}
+: Functions for the g-and-k and g-and-h distributions in common software.
+  {#tbl-g-and-k-software tbl-colwidths="[24,46,30]"}
 
 ## Where it comes from
 
@@ -392,20 +396,22 @@ If $\log(X - a)$ or $\log\{(X - a)/(b - X)\}$ has a metalog distribution, the va
 
 ## Related distributions
 
-In this table, $X \sim \text{g-and-k}(A, B, g, k)$.
+In @tbl-g-and-k-related, $X \sim \text{g-and-k}(A, B, g, k)$.
 
 ```{r}
-#| label: related-k
+#| label: tbl-g-and-k-related
 #| echo: false
+#| tbl-cap: "Distributions related to the g-and-k distribution."
 
 related_distributions("g-and-k")
 ```
 
-In this table, $X \sim \text{g-and-h}(A, B, g, h)$.
+In @tbl-g-and-h-related, $X \sim \text{g-and-h}(A, B, g, h)$.
 
 ```{r}
-#| label: related-h
+#| label: tbl-g-and-h-related
 #| echo: false
+#| tbl-cap: "Distributions related to the g-and-h distribution."
 
 related_distributions("g-and-h")
 ```

@@ -72,8 +72,9 @@ The probability of any interval within $[a, b]$ is proportional to the length of
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-uniform-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Uniform distribution."
 
 key_facts("uniform")
 ```
@@ -106,11 +107,18 @@ generate(dist, 5)
 
 ## Parameterisations
 
+The limits can be replaced by the parameters in @tbl-uniform-parameters.
+
 | Parameters                              | Conversion to limits                                   | Mean      | Variance   |
 | :--                                     | :--                                                    | :--       | :--        |
 | Minimum $a$, width $w$                  | $b = a + w$                                            | $a + w/2$ | $w^2/12$   |
 | Centre $\mu$, half-width $h$            | $a = \mu - h$, $b = \mu + h$                           | $\mu$     | $h^2/3$    |
 | Mean $\mu$, standard deviation $\sigma$ | $a = \mu - \sigma\sqrt{3}$, $b = \mu + \sigma\sqrt{3}$ | $\mu$     | $\sigma^2$ |
+
+: Alternative parameters for the Uniform distribution.
+  {#tbl-uniform-parameters}
+
+@tbl-uniform-software lists the functions in common software.
 
 | Software           | Function                 | Uses                |
 | :----------------- | :----------------------- | :------------------ |
@@ -118,6 +126,9 @@ generate(dist, 5)
 | Base R             | `dunif(x, min, max)`     | Minimum and maximum |
 | Stan               | `uniform(alpha, beta)`   | Minimum and maximum |
 | SciPy              | `uniform(loc, scale)`    | Minimum and width   |
+
+: Functions for the Uniform distribution in common software.
+  {#tbl-uniform-software}
 
 ## Where it comes from
 
@@ -267,11 +278,12 @@ The astronomer Simon Newcomb (1835–1909) had already published the same probab
 
 ## Related distributions
 
-In this table, $X \sim \text{Uniform}(a, b)$.
+In @tbl-uniform-related, $X \sim \text{Uniform}(a, b)$.
 
 ```{r}
-#| label: related
+#| label: tbl-uniform-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Uniform distribution."
 
 related_distributions("uniform")
 ```

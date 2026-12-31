@@ -89,8 +89,9 @@ The **scale** $\sigma$ stretches the density, and is not usually equal to the st
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-generalised-extreme-value-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Generalised Extreme Value distribution."
 
 key_facts("generalised-extreme-value")
 ```
@@ -124,12 +125,18 @@ The sign of the shape is the main difference.
 Hydrologists often use $\kappa = -\xi$, following @Jenkinson1955, and so does SciPy.
 A positive value of $\kappa$ then means that there is an upper limit.
 The Fréchet and reversed Weibull distributions are usually written with a positive shape $\alpha$, and a limit $m$ instead of the location.
+The conversions are in @tbl-generalised-extreme-value-parameters.
 
 | Parameters                                                   | Distribution function                              | Conversion                                            |
 | :--                                                          | :--                                                | :--                                                   |
 | Location $\mu$, scale $\sigma$, shape $\kappa$               | $\exp[-\{1 - \kappa(x - \mu)/\sigma\}^{1/\kappa}]$ | $\xi = -\kappa$                                       |
 | Fréchet: lower limit $m$, scale $s$, shape $\alpha$          | $\exp[-\{(x - m)/s\}^{-\alpha}]$ for $x > m$       | $\xi = 1/\alpha$, $\sigma = s/\alpha$, $\mu = m + s$  |
 | Reversed Weibull: upper limit $m$, scale $s$, shape $\alpha$ | $\exp[-\{(m - x)/s\}^\alpha]$ for $x < m$          | $\xi = -1/\alpha$, $\sigma = s/\alpha$, $\mu = m - s$ |
+
+: Alternative parameters for the Generalised Extreme Value distribution.
+  {#tbl-generalised-extreme-value-parameters}
+
+@tbl-generalised-extreme-value-software lists the functions in common software.
 
 | Software           | Function                           | Uses                                                |
 | :--                | :--                                | :--                                                 |
@@ -140,6 +147,9 @@ The Fréchet and reversed Weibull distributions are usually written with a posit
 | MATLAB             | `gevpdf(x, k, sigma, mu)`          | Shape $k = \xi$                                     |
 | SciPy              | `genextreme(c, loc=, scale=)`      | Shape $c = -\xi$                                    |
 | SciPy              | `invweibull(c, loc=, scale=)`      | Fréchet, with shape $c = \alpha$                    |
+
+: Functions for the Generalised Extreme Value distribution in common software.
+  {#tbl-generalised-extreme-value-software}
 
 ## Where it comes from
 
@@ -202,6 +212,7 @@ A distribution $F$ is in the **domain of attraction** of the limit that it leads
 Let $h(x) = f(x)/\{1 - F(x)\}$ be the [hazard function](univariate.qmd#hazard).
 If the derivative of $1/h(x)$ tends to $\xi$ as $x$ approaches its upper limit, which may be infinite, the largest value has a limit with shape $\xi$.
 This is a version of a condition due to Richard von Mises, which is sufficient but not necessary.
+@tbl-generalised-extreme-value-domains gives the limits for some common distributions.
 
 | Distribution of each value                                                                                                                             | Limit            | Shape $\xi$ |
 | :--                                                                                                                                                    | :--              | :--         |
@@ -212,6 +223,9 @@ This is a version of a condition due to Richard von Mises, which is sufficient b
 | [Uniform](uniform.qmd)                                                                                                                                 | Reversed Weibull | $-1$        |
 | [Beta](beta.qmd) with shapes $\alpha$ and $\beta$                                                                                                      | Reversed Weibull | $-1/\beta$  |
 | [Poisson](poisson.qmd), [Geometric](geometric.qmd), [Negative Binomial](negative-binomial.qmd)                                                         | None             |             |
+
+: Limiting distribution of the largest of many values.
+  {#tbl-generalised-extreme-value-domains}
 
 For the discrete distributions in the last row, no choice of $a_n$ and $b_n$ gives a limit that is not a constant.
 
@@ -256,11 +270,12 @@ Some authors call this distribution the Weibull, a name that elsewhere means the
 
 ## Related distributions
 
-In this table, $X \sim \text{GEV}(\mu, \sigma, \xi)$.
+In @tbl-generalised-extreme-value-related, $X \sim \text{GEV}(\mu, \sigma, \xi)$.
 
 ```{r}
-#| label: related
+#| label: tbl-generalised-extreme-value-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Generalised Extreme Value distribution."
 
 related_distributions("generalised-extreme-value")
 ```

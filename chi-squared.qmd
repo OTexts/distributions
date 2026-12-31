@@ -75,7 +75,7 @@ The **degrees of freedom** $\nu$ are the only parameter, and need not be an inte
 - If $\nu > 2$, the density starts at zero and rises to a single peak at $\nu - 2$.
   As $\nu$ increases, the centre and spread both increase, and the density becomes more symmetric.
 
-The table gives quantiles that are often used in tests and confidence intervals.
+@tbl-chi-squared-quantiles gives quantiles that are often used in tests and confidence intervals.
 
 | $\nu$ | $Q(0.025)$ | $Q(0.05)$ | $Q(0.95)$ | $Q(0.975)$ | $Q(0.99)$ |
 | ----: | ---------: | --------: | --------: | ---------: | --------: |
@@ -87,12 +87,16 @@ The table gives quantiles that are often used in tests and confidence intervals.
 |    10 |      3.247 |     3.940 |    18.307 |     20.483 |    23.209 |
 |    30 |     16.791 |    18.493 |    43.773 |     46.979 |    50.892 |
 
+: Quantiles of the Chi-squared distribution.
+  {#tbl-chi-squared-quantiles}
+
 ## Key facts
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-chi-squared-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Chi-squared distribution."
 
 key_facts("chi-squared")
 ```
@@ -134,13 +138,18 @@ generate(dist, 5)
 
 The degrees of freedom are the parameter in all common software.
 In applications, the variable is often multiplied by an unknown variance $\sigma^2$.
+@tbl-chi-squared-multiples gives the distributions that result.
 
 | Variable, where $X \sim \chi^2_\nu$ | Distribution                                                   | Mean          | Variance        |
 | :--                                 | :--                                                            | :--           | :--             |
 | Sum of squares, $\sigma^2X$         | $\text{Gamma}\big(\tfrac{\nu}{2}, \tfrac{1}{2\sigma^2}\big)$   | $\nu\sigma^2$ | $2\nu\sigma^4$  |
 | Mean square, $\sigma^2X/\nu$        | $\text{Gamma}\big(\tfrac{\nu}{2}, \tfrac{\nu}{2\sigma^2}\big)$ | $\sigma^2$    | $2\sigma^4/\nu$ |
 
-The $\text{Gamma}(\alpha, \beta)$ distributions in the table have shape $\alpha$ and [rate $\beta$](gamma.qmd#parameterisations).
+: Distributions of multiples of a Chi-squared variable.
+  {#tbl-chi-squared-multiples}
+
+The $\text{Gamma}(\alpha, \beta)$ distributions in @tbl-chi-squared-multiples have shape $\alpha$ and [rate $\beta$](gamma.qmd#parameterisations).
+@tbl-chi-squared-software lists the functions in common software.
 
 | Software           | Function                                 | Noncentral version   |
 | :--                | :--                                      | :--                  |
@@ -150,6 +159,9 @@ The $\text{Gamma}(\alpha, \beta)$ distributions in the table have shape $\alpha$
 | JAGS               | `dchisqr(k)`                             | `dnchisqr(k, delta)` |
 | SciPy              | `chi2(df)`                               | `ncx2(df, nc)`       |
 | Excel              | `CHISQ.DIST(x, deg_freedom, cumulative)` | None                 |
+
+: Functions for the Chi-squared distribution in common software.
+  {#tbl-chi-squared-software}
 
 Excel truncates the degrees of freedom to an integer.
 
@@ -275,6 +287,7 @@ $$
   S(x) = e^{-x/2}\sum_{j=0}^{\nu/2-1} \frac{(x/2)^j}{j!}.
 $$
 When $\nu$ is odd, the cdf involves the standard Normal cdf $\Phi$.
+@tbl-chi-squared-small-df has the formulas for small $\nu$.
 
 | $\nu$ | $F(x)$                                          | $Q(p)$                              |
 | :--   | :--                                             | :--                                 |
@@ -283,17 +296,21 @@ When $\nu$ is odd, the cdf involves the standard Normal cdf $\Phi$.
 | 3     | $2\Phi(\sqrt{x}) - 1 - \sqrt{2x/\pi}\,e^{-x/2}$ | No closed form                      |
 | 4     | $1 - (1 + \tfrac{x}{2})e^{-x/2}$                | No closed form                      |
 
-: {tbl-colwidths="[10,50,40]"}
+: Cdf and quantile function of the Chi-squared distribution for 1 to 4 degrees of freedom.
+  {#tbl-chi-squared-small-df tbl-colwidths="[10,50,40]"}
 
 [**Normal approximations.**]{#approximations} The distribution approaches the Normal as $\nu$ increases, but slowly, because the skewness is $\sqrt{8/\nu}$.
 The square root of $X$ is closer to Normal than $X$ itself, and the cube root is closer still [@WilsonHilferty1931].
-The table uses three approximations to find the 0.95 quantile of $\chi^2_{10}$, which is 18.31.
+@tbl-chi-squared-approximations uses three approximations to find the 0.95 quantile of $\chi^2_{10}$, which is 18.31.
 
 | Approximately $\text{N}(0, 1)$                                               | $Q(0.95)$ if $\nu = 10$ |
 | :--                                                                          | --:                     |
 | $(X - \nu)/\sqrt{2\nu}$                                                      |                   17.36 |
 | $\sqrt{2X}-\sqrt{2\nu - 1}$                                                  |                   18.02 |
 | $\big\{(X/\nu)^{1/3} - 1 + \tfrac{2}{9\nu}\big\}\big/\sqrt{\tfrac{2}{9\nu}}$ |                   18.29 |
+
+: Normal approximations to the Chi-squared distribution.
+  {#tbl-chi-squared-approximations}
 
 ## Noncentral, chi and weighted versions {#variations}
 
@@ -314,10 +331,10 @@ $$
   \end{aligned}
 $$
 The sum of independent noncentral Chi-squared variables is noncentral Chi-squared, and both parameters are added.
-As @fig-noncentral shows, increasing $\lambda$ moves the distribution to the right and spreads it out.
+As @fig-chi-squared-noncentral shows, increasing $\lambda$ moves the distribution to the right and spreads it out.
 
 ```{r}
-#| label: fig-noncentral
+#| label: fig-chi-squared-noncentral
 #| code-fold: true
 #| message: false
 #| fig-cap: >-
@@ -390,11 +407,12 @@ The fractional degrees of freedom in a [*t* test](student-t.qmd) with unequal va
 
 ## Related distributions
 
-In this table, $X \sim \chi^2_\nu$.
+In @tbl-chi-squared-related, $X \sim \chi^2_\nu$.
 
 ```{r}
-#| label: related
+#| label: tbl-chi-squared-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Chi-squared distribution."
 
 related_distributions("chi-squared")
 ```

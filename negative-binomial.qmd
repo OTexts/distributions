@@ -81,8 +81,9 @@ explorer({Plot, Inputs}, spec)
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-negative-binomial-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Negative Binomial distribution."
 
 key_facts("negative-binomial")
 ```
@@ -125,7 +126,7 @@ generate(dist, 10)
 
 ## Parameterisations {#parameterisations}
 
-The Negative Binomial has several parameterisations in common use, so check which one is being used.
+The Negative Binomial has several parameterisations in common use, shown in @tbl-negative-binomial-parameters, so check which one is being used.
 
 | Parameters                                            | Conversion                              | Mean         | Variance            |
 | :--                                                   | :--                                     | :--          | :--                 |
@@ -134,13 +135,15 @@ The Negative Binomial has several parameterisations in common use, so check whic
 | Shape $a$ and rate $b$ of a [Gamma mixture](#mixture) | $n = a$, $p = b/(1 + b)$                | $a/b$        | $a(1 + b)/b^2$      |
 | Size $n$, probability $q$ of a failure                | $p = 1 - q$                             | $nq/(1 - q)$ | $nq/(1 - q)^2$      |
 
-: {tbl-colwidths="[30,33,17,20]"}
+: Alternative parameters for the Negative Binomial distribution.
+  {#tbl-negative-binomial-parameters tbl-colwidths="[30,33,17,20]"}
 
 The size is often written as $k$, $r$ or $\theta$, and is called the dispersion parameter in some fields, although larger values give *less* dispersion.
 The mean and size are used in regression models for counts, where the log of the mean is a linear function of the predictors.
 
 Some authors count the total number of trials, $Y = X + n$, instead of the failures.
 Then the smallest possible count is $n$, the mean is $n/p$, and the variance is unchanged.
+@tbl-negative-binomial-software lists the functions in common software.
 
 | Software           | Function                                                       | Uses                                   |
 | :--                | :--                                                            | :--                                    |
@@ -151,7 +154,8 @@ Then the smallest possible count is $n$, the mean is $n/p$, and the variance is 
 | SciPy              | `nbinom(n, p)`                                                 | Size and probability                   |
 | Excel              | `NEGBINOM.DIST(number_f, number_s, probability_s, cumulative)` | Size (an integer) and probability      |
 
-: {tbl-colwidths="[20,48,32]"}
+: Functions for the Negative Binomial distribution in common software.
+  {#tbl-negative-binomial-software tbl-colwidths="[20,48,32]"}
 
 ## Where it comes from
 
@@ -284,11 +288,12 @@ When $n$ is unknown, it is not.
 
 ## Related distributions
 
-In this table, $X \sim \text{Negative Binomial}(n, p)$.
+In @tbl-negative-binomial-related, $X \sim \text{Negative Binomial}(n, p)$.
 
 ```{r}
-#| label: related
+#| label: tbl-negative-binomial-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Negative Binomial distribution."
 
 related_distributions("negative-binomial")
 ```

@@ -174,7 +174,7 @@ $$
 For a continuous distribution with a cdf that is strictly increasing on its support, the quantile function is the inverse of the cdf, $Q(p) = F^{-1}(p)$.
 For a discrete distribution, the cdf skips most values of $p$, so $F(Q(p))$ is often greater than $p$.
 
-Some quantiles have their own names.
+Some quantiles have their own names, which are listed in @tbl-univariate-quantiles.
 
 | Name                      | Values of $p$             |
 | :------------------------ | :------------------------ |
@@ -182,6 +182,9 @@ Some quantiles have their own names.
 | Lower and upper quartiles | 0.25 and 0.75             |
 | Deciles                   | $0.1, 0.2, \dots, 0.9$    |
 | Percentiles               | $0.01, 0.02, \dots, 0.99$ |
+
+: Names of quantiles.
+  {#tbl-univariate-quantiles}
 
 **Probability integral transform.** The cdf transforms any continuous variable into a [Uniform](uniform.qmd) variable: if $X$ is continuous with cdf $F$, then $F(X) \sim \text{Uniform}(0, 1)$.
 Conversely, if $U$ is Uniform on $(0, 1)$, then $Q(U)$ has cdf $F$, whether that distribution is continuous, discrete or mixed.
@@ -648,7 +651,7 @@ ggplot() +
 locationScale({Plot, Inputs})
 ```
 
-This table shows how each property changes when a continuous variable $Z$ is shifted by $\mu$ and multiplied by $\sigma > 0$.
+@tbl-location-scale shows how each property changes when a continuous variable $Z$ is shifted by $\mu$ and multiplied by $\sigma > 0$.
 
 | Property                   | $Z$                    | $X = \mu + \sigma Z$                                         |
 | :--                        | :--                    | :--                                                          |
@@ -663,6 +666,9 @@ This table shows how each property changes when a continuous variable $Z$ is shi
 | Moment generating function | $M(t)$                 | $e^{\mu t}M(\sigma t)$                                       |
 | Characteristic function    | $\varphi(t)$           | $e^{i\mu t}\varphi(\sigma t)$                                |
 | Hazard function            | $h(z)$                 | $\dfrac{1}{\sigma}\,h\left( \dfrac{x - \mu}{\sigma} \right)$ |
+
+: Properties of a continuous variable after a change of location and scale.
+  {#tbl-location-scale}
 
 The median and mode change in the same way as the mean.
 Skewness and excess kurtosis do not depend on the location or scale.

@@ -76,8 +76,9 @@ Changing the rate only changes the scale, so every Exponential distribution has 
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-exponential-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Exponential distribution."
 
 key_facts("exponential")
 ```
@@ -110,11 +111,17 @@ generate(dist, 5)
 ## Parameterisations
 
 The distribution is described by either its rate, often written as $\lambda$, or its mean.
+The conversions are in @tbl-exponential-parameters.
 
 | Parameter                    | Conversion to rate $\beta$ | Mean         | Variance         |
 | :--                          | :--                        | :--          | :--              |
 | Mean or scale $\theta$       | $\beta = 1/\theta$         | $\theta$     | $\theta^2$       |
 | Half-life (the median) $q_2$ | $\beta = (\log 2)/q_2$     | $q_2/\log 2$ | $(q_2/\log 2)^2$ |
+
+: Alternative parameters for the Exponential distribution.
+  {#tbl-exponential-parameters}
+
+@tbl-exponential-software lists the functions in common software.
 
 | Software           | Function                            | Uses       |
 | :--                | :--                                 | :--        |
@@ -124,6 +131,9 @@ The distribution is described by either its rate, often written as $\lambda$, or
 | SciPy              | `expon(scale=)`                     | Scale      |
 | NumPy              | `random.exponential(scale)`         | Scale      |
 | Excel              | `EXPON.DIST(x, lambda, cumulative)` | Rate       |
+
+: Functions for the Exponential distribution in common software.
+  {#tbl-exponential-software}
 
 ## Where it comes from
 
@@ -237,11 +247,12 @@ Sums with unequal rates have a hypoexponential distribution, which is a type of 
 
 ## Related distributions
 
-In this table, $X \sim \text{Exponential}(\beta)$.
+In @tbl-exponential-related, $X \sim \text{Exponential}(\beta)$.
 
 ```{r}
-#| label: related
+#| label: tbl-exponential-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Exponential distribution."
 
 related_distributions("exponential")
 ```

@@ -144,7 +144,7 @@ This distribution is also called the conditional or positive Poisson.
 ## Distributions that keep their form {#same-family}
 
 Usually, a truncated distribution does not belong to the same family as the original.
-These are exceptions, or have a simpler description.
+Those in @tbl-truncated-same-family are exceptions, or have a simpler description.
 
 | Distribution of $X$                                                    | Condition                               | Distribution of $Y$                                                  |
 | :--                                                                    | :--                                     | :--                                                                  |
@@ -155,12 +155,15 @@ These are exceptions, or have a simpler description.
 | Pareto type II with shape $\alpha$ and scale $\sigma$                  | $X > a \ge 0$                           | $a$ plus a Pareto type II with shape $\alpha$ and scale $\sigma + a$ |
 | [Normal](normal.qmd#variations) with mean 0 and variance $\sigma^2$    | $X > 0$                                 | Half-Normal, the distribution of $\lvert X \rvert$                   |
 
+: Truncated distributions with a simple form.
+  {#tbl-truncated-same-family}
+
 The results for the Exponential and Geometric distributions express their lack of memory.
 The scale of the Pareto type II increases with $a$, so the distribution of $X - a$ is more spread out for larger values of $a$.
 
 ## Using distributional {#using-distributional}
 
-The function `dist_truncated()` finds the properties of the new distribution from those of the original, with different accuracy.
+The function `dist_truncated()` finds the properties of the new distribution from those of the original, with different accuracy, as shown in @tbl-truncated-methods.
 
 | Property                     | Method                                                                                                                                               |
 | :--                          | :--                                                                                                                                                  |
@@ -169,6 +172,9 @@ The function `dist_truncated()` finds the properties of the new distribution fro
 | Mean                         | Formula for a Normal, and average of the values kept for `dist_sample()`; otherwise numerical integration if continuous, and approximate if discrete |
 | Variance                     | Numerical integration if continuous, and approximate if discrete                                                                                     |
 | Skewness and excess kurtosis | Not available                                                                                                                                        |
+
+: How the properties of a truncated distribution are calculated.
+  {#tbl-truncated-methods}
 
 The approximate mean and variance for a discrete distribution are those of the quantiles at 1000 equally spaced probabilities.
 Summing over the possible values is more accurate.

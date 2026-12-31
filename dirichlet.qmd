@@ -125,8 +125,9 @@ Because the last proportion is determined by the others, the density is defined 
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-dirichlet-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Dirichlet distribution."
 
 key_facts("dirichlet")
 ```
@@ -162,13 +163,19 @@ generate(dist, 5)
 
 ## Parameterisations
 
+The parameters can be replaced by those in @tbl-dirichlet-parameters.
+
 | Parameters                                                     | Conversion to $\boldsymbol{\alpha}$ |
 | :--                                                            | :--                                 |
 | Mean $\boldsymbol{m}$, total $\alpha_0$                        | $\alpha_0\boldsymbol{m}$            |
 | One value $\alpha$, for a [symmetric distribution](#symmetric) | $(\alpha,\dots,\alpha)$             |
 
+: Alternative parameters for the Dirichlet distribution.
+  {#tbl-dirichlet-parameters}
+
 The total is also called the precision or the concentration, although "concentration" can also mean the single value $\alpha$ of a symmetric distribution, or each of the values $\alpha_1,\dots,\alpha_k$.
 Some books describe only $k - 1$ of the proportions, so the values add to less than 1, and there is one more parameter than there are variables.
+@tbl-dirichlet-software lists the functions in common software.
 
 | Software           | Function                | Uses                   |
 | :--                | :--                     | :--                    |
@@ -176,6 +183,9 @@ Some books describe only $k - 1$ of the proportions, so the values add to less t
 | **LaplacesDemon**  | `ddirichlet(x, alpha)`  | $\boldsymbol{\alpha}$  |
 | Stan               | `dirichlet(alpha)`      | $\boldsymbol{\alpha}$  |
 | SciPy              | `dirichlet(alpha)`      | $\boldsymbol{\alpha}$  |
+
+: Functions for the Dirichlet distribution in common software.
+  {#tbl-dirichlet-software}
 
 ## Where it comes from
 
@@ -316,11 +326,12 @@ No Dirichlet distribution is Logistic-Normal.
 
 ## Related distributions
 
-In this table, $\boldsymbol{X} \sim \text{Dirichlet}(\boldsymbol{\alpha})$.
+In @tbl-dirichlet-related, $\boldsymbol{X} \sim \text{Dirichlet}(\boldsymbol{\alpha})$.
 
 ```{r}
-#| label: related
+#| label: tbl-dirichlet-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Dirichlet distribution."
 
 related_distributions("dirichlet")
 ```

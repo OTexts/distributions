@@ -78,7 +78,7 @@ explorer({Plot, Inputs}, spec)
 - The **location** $\mu$ is the centre of symmetry.
 - The **scale** $\sigma$ stretches the distribution, but is not the standard deviation, which is $\sigma\sqrt{\nu/(\nu - 2)}$ if $\nu > 2$.
 
-The table shows how the tails of $t_\nu$ depend on the degrees of freedom.
+@tbl-student-t-tails shows how the tails of $t_\nu$ depend on the degrees of freedom.
 The last three rows give quantiles that are often used for confidence intervals.
 
 | $\nu$                          | 1      | 2     | 3     | 5     | 10    | 30    | $\infty$ (Normal) |
@@ -88,14 +88,16 @@ The last three rows give quantiles that are often used for confidence intervals.
 | $Q(0.975)$                     | 12.706 | 4.303 | 3.182 | 2.571 | 2.228 | 2.042 |             1.960 |
 | $Q(0.995)$                     | 63.657 | 9.925 | 5.841 | 4.032 | 3.169 | 2.750 |             2.576 |
 
-: {tbl-colwidths="[20,11,11,11,11,11,11,14]"}
+: Tail probabilities and quantiles of Student's *t* distribution.
+  {#tbl-student-t-tails tbl-colwidths="[20,11,11,11,11,11,11,14]"}
 
 ## Key facts
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-student-t-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for Student's *t* distribution."
 
 key_facts("student-t")
 ```
@@ -141,6 +143,7 @@ generate(dist, 5)
 ## Parameterisations
 
 The degrees of freedom are always one of the parameters, but the scale can be replaced by the standard deviation or a precision.
+The conversions are in @tbl-student-t-parameters.
 
 | Parameters                                              | Conversion to scale $\sigma$          | Mean  | Variance                |
 | :--                                                     | :--                                   | :--   | :--                     |
@@ -148,8 +151,12 @@ The degrees of freedom are always one of the parameters, but the scale can be re
 | Location $\mu$, precision $\tau$                        | $\sigma = 1/\sqrt{\tau}$              | $\mu$ | $\nu/\{\tau(\nu - 2)\}$ |
 | Mean $\mu$, standard deviation $\omega$ (for $\nu > 2$) | $\sigma = \omega\sqrt{(\nu - 2)/\nu}$ | $\mu$ | $\omega^2$              |
 
-The means in the table exist if $\nu > 1$, and the variances are finite if $\nu > 2$.
+: Alternative parameters for Student's *t* distribution.
+  {#tbl-student-t-parameters}
+
+The means in @tbl-student-t-parameters exist if $\nu > 1$, and the variances are finite if $\nu > 2$.
 The version with standard deviation $\omega = 1$ is common in models of financial volatility [e.g., @Bollerslev1987].
+@tbl-student-t-software lists the functions in common software.
 
 | Software           | Function                             | Other parameters                                 |
 | :--                | :--                                  | :--                                              |
@@ -159,6 +166,9 @@ The version with standard deviation $\omega = 1$ is common in models of financia
 | JAGS               | `dt(mu, tau, k)`                     | Location and precision                           |
 | SciPy              | `t(df, loc, scale)`                  | Location and scale                               |
 | Excel              | `T.DIST(x, deg_freedom, cumulative)` | None                                             |
+
+: Functions for Student's *t* distribution in common software.
+  {#tbl-student-t-software}
 
 In Excel, the degrees of freedom should be an integer.
 
@@ -288,7 +298,7 @@ $$
   = \frac{2\sigma\sqrt{\nu}}{(\nu - 1)\,\text{B}(\frac{\nu}{2}, \frac12)}.
 $$
 
-[**Small integer degrees of freedom.**]{#small-df} The cdf of $T \sim t_\nu$ has a closed form when $\nu$ is an integer, and is simple when $\nu$ is small.
+[**Small integer degrees of freedom.**]{#small-df} The cdf of $T \sim t_\nu$ has a closed form when $\nu$ is an integer, and is simple when $\nu$ is small, as shown in @tbl-student-t-small-df.
 
 | $\nu$ | $F(t)$                                                                                            | $Q(p)$                             |
 | :--   | :----------------                                                                                 | :-------                           |
@@ -296,11 +306,14 @@ $$
 | 2     | $\dfrac12 + \dfrac{t}{2\sqrt{2 + t^2}}$                                                           | $\dfrac{2p - 1}{\sqrt{2p(1 - p)}}$ |
 | 3     | $\dfrac12 + \dfrac{1}{\pi}\left\{ \arctan\dfrac{t}{\sqrt3} + \dfrac{\sqrt3\,t}{3 + t^2} \right\}$ | No closed form                     |
 
+: Cdf and quantile function of Student's *t* distribution for small degrees of freedom.
+  {#tbl-student-t-small-df}
+
 **Sums.** The sum of independent *t* variables does not have a *t* distribution in general.
 The [Cauchy distribution](cauchy.qmd), with $\nu = 1$, is an exception.
 The distribution is infinitely divisible for every $\nu$ [@Grosswald1976].
 
-**Scale mixture.** A *t* variable is [Normal](normal.qmd) with a random variance, which has an [Inverse Gamma distribution](inverse-gamma.qmd), as shown in the table of [related distributions](#related-distributions).
+**Scale mixture.** A *t* variable is [Normal](normal.qmd) with a random variance, which has an [Inverse Gamma distribution](inverse-gamma.qmd), as shown in @tbl-student-t-related.
 This form is used for simulation and for [estimating](#maximum-likelihood) $\mu$ and $\sigma$.
 
 **Maximum entropy.** Of all distributions on the real line with the same value of $\text{E}[\log\{1 + (X - \mu)^2/(\nu\sigma^2)\}]$, the $t_\nu(\mu, \sigma^2)$ distribution has the largest entropy.
@@ -340,11 +353,12 @@ Skewed versions of the *t* distribution are described with the [Skew-Normal dist
 
 ## Related distributions
 
-In this table, $X \sim t_\nu(\mu, \sigma^2)$.
+In @tbl-student-t-related, $X \sim t_\nu(\mu, \sigma^2)$.
 
 ```{r}
-#| label: related
+#| label: tbl-student-t-related
 #| echo: false
+#| tbl-cap: "Distributions related to Student's *t* distribution."
 
 related_distributions("student-t")
 ```

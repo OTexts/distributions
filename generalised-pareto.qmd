@@ -88,8 +88,9 @@ The mean is $\mu + \sigma$ only when $\xi = 0$.
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-generalised-pareto-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Generalised Pareto distribution."
 
 key_facts("generalised-pareto")
 ```
@@ -121,11 +122,17 @@ generate(dist, 5)
 
 As for the Generalised Extreme Value distribution, some authors use $\kappa = -\xi$, including @HoskingWallis1987.
 Many use only two parameters, for the excess $X - \mu$.
+The conversions are in @tbl-generalised-pareto-parameters.
 
 | Parameters                                | Survival function                  | Conversion                                       |
 | :--                                       | :--                                | :--                                              |
 | Scale $\sigma$, shape $\kappa$            | $(1 - \kappa x/\sigma)^{1/\kappa}$ | $\mu = 0$, $\xi = -\kappa$                       |
 | Pareto type II: scale $s$, shape $\alpha$ | $(1 + x/s)^{-\alpha}$              | $\mu = 0$, $\xi = 1/\alpha$, $\sigma = s/\alpha$ |
+
+: Alternative parameters for the Generalised Pareto distribution.
+  {#tbl-generalised-pareto-parameters}
+
+@tbl-generalised-pareto-software lists the functions in common software.
 
 | Software           | Function                                              | Uses                                                                 |
 | :--                | :--                                                   | :--                                                                  |
@@ -136,6 +143,9 @@ Many use only two parameters, for the excess $X - \mu$.
 | SciPy              | `genpareto(c, loc=, scale=)`                          | Shape $c = \xi$, the opposite sign to SciPy's `genextreme`           |
 | MATLAB             | `gppdf(x, k, sigma, theta)`                           | Shape $k = \xi$, and location $\theta$                               |
 | Stan               | `pareto_type_2(mu, lambda, alpha)`                    | Only for $\xi > 0$, with $\lambda = \sigma/\xi$ and $\alpha = 1/\xi$ |
+
+: Functions for the Generalised Pareto distribution in common software.
+  {#tbl-generalised-pareto-software}
 
 The `dgenpareto()` function in **actuar** is for a different distribution with the same name, a scaled [beta prime](beta-prime.qmd) distribution.
 
@@ -164,7 +174,7 @@ $$
 where $\sigma_u = \sigma + \xi(u - \mu)$.
 The scale depends on the threshold, but the shape does not.
 This is the **Pickands–Balkema–de Haan theorem**, which also has a converse: if the excess has such a limit as $u$ approaches the upper end of the support, for a continuous distribution, the largest value has a Generalised Extreme Value limit [@BalkemaDeHaan1974; @Pickands1975].
-The [table of shapes](generalised-extreme-value.qmd#domains) for the largest value therefore applies to excesses too.
+The shapes for the largest value, in @tbl-generalised-extreme-value-domains of the [Generalised Extreme Value](generalised-extreme-value.qmd#domains) chapter, therefore apply to excesses too.
 
 @fig-gpd-threshold compares the exact density of the excess with the limiting Generalised Pareto density that has the same value at zero.
 
@@ -211,7 +221,7 @@ The hazard of the Normal keeps increasing, while the hazard of its limit, the Ex
 ### Peaks over threshold {#peaks}
 
 If the times when a value exceeds $u$ are a Poisson process with rate $\lambda$ per year, and the excesses are independent with a Generalised Pareto distribution, the annual maxima above $u$ have a Generalised Extreme Value distribution with the same shape.
-The parameters are given in the [table below](#related-distributions).
+The parameters are given in @tbl-generalised-pareto-related.
 So the **peaks over threshold** method estimates $\lambda$, $\sigma$ and $\xi$ from all the values above $u$, in place of the largest from each year [@DavisonSmith1990].
 
 ## Properties
@@ -236,11 +246,12 @@ If $\xi \le 0$, all positive integer moments are finite.
 
 ## Related distributions
 
-In this table, $X \sim \text{GPD}(\mu, \sigma, \xi)$.
+In @tbl-generalised-pareto-related, $X \sim \text{GPD}(\mu, \sigma, \xi)$.
 
 ```{r}
-#| label: related
+#| label: tbl-generalised-pareto-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Generalised Pareto distribution."
 
 related_distributions("generalised-pareto")
 ```

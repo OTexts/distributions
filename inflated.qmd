@@ -31,7 +31,7 @@ If $Y$ is continuous, then $X$ has a [mixed distribution](univariate.qmd#support
 
 ## Properties {#properties}
 
-In this table, $Y$ has cdf $F_Y$, quantile function $Q_Y$, mean $\mu_Y$, variance $\sigma_Y^2$, moment generating function $M_Y$, and probability generating function $G_Y$ for counts, where these exist.
+In @tbl-inflated-properties, $Y$ has cdf $F_Y$, quantile function $Q_Y$, mean $\mu_Y$, variance $\sigma_Y^2$, moment generating function $M_Y$, and probability generating function $G_Y$ for counts, where these exist.
 The last column describes how **distributional** finds each property.
 
 | Property of $X$                 | Value                                                                       | In **distributional**                                |
@@ -45,6 +45,9 @@ The last column describes how **distributional** finds each property.
 | Quantiles                       | See below                                                                   | Exact                                                |
 | Highest density region          |                                                                             | Exact for counts, unreliable for mixed distributions |
 | Random values                   |                                                                             | Simulated                                            |
+
+: Properties of an inflated distribution.
+  {#tbl-inflated-properties}
 
 "Exact" means that no error is added to the calculations for the base distribution.
 The skewness and kurtosis follow from the [moments about zero](univariate.qmd#moments), but are not available either.
@@ -110,12 +113,16 @@ generate(dist, 10)
 
 The **zero-inflated Poisson** distribution, often called ZIP, has a $\text{Poisson}(\lambda)$ base distribution.
 The **zero-inflated Negative Binomial**, or ZINB, has a Negative Binomial base distribution, with size $n$ and mean $\mu$.
+@tbl-inflated-counts gives the properties of both.
 
 |                   | Zero-inflated Poisson                    | Zero-inflated Negative Binomial                           |
 | :--               | :---                                     | :---                                                      |
 | $\text{P}(X = 0)$ | $\omega + (1 - \omega)e^{-\lambda}$      | $\omega + (1 - \omega)\left( \frac{n}{n + \mu} \right)^n$ |
 | Mean              | $(1 - \omega)\lambda$                    | $(1 - \omega)\mu$                                         |
 | Variance          | $(1 - \omega)\lambda(1 + \omega\lambda)$ | $(1 - \omega)\mu(1 + \omega\mu + \mu/n)$                  |
+
+: Properties of the zero-inflated Poisson and Negative Binomial distributions.
+  {#tbl-inflated-counts}
 
 A zero-inflated Poisson variable is also a Poisson variable with a random mean, which is either 0 or $\lambda$.
 For the Negative Binomial, the random mean has a [Gamma distribution](gamma.qmd), so both are overdispersed.
@@ -522,7 +529,7 @@ There was no rain on `{r} round(100 * omega)`% of the `{r} length(rain)` days, a
 The column `days_over_30` has the expected numbers of days with more than 30 mm.
 
 ```{r}
-#| label: fig-rain
+#| label: fig-inflated-rain
 #| code-fold: true
 #| fig-asp: 0.55
 #| fig-cap: "Proportion of winter days in Melbourne with rainfall of at most each amount, 1981–2010, and two fitted cdfs."
@@ -556,7 +563,7 @@ ggplot(curves, aes(x, y, colour = model)) +
   labs(x = "Rainfall (mm)", y = "Cumulative probability", colour = NULL)
 ```
 
-@fig-rain shows that the rectified Normal distribution fits badly.
+@fig-inflated-rain shows that the rectified Normal distribution fits badly.
 Its probability of no rain is about right, but the positive part of a Normal distribution has the wrong shape.
 The other models have a separate parameter for the zeros, but none of them fits everywhere.
 The Lognormal has the highest likelihood, but gives too many days with more than 30 mm, while the Gamma and Weibull give too few.

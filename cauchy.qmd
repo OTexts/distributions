@@ -76,8 +76,9 @@ About 6.3% of values are more than $10\sigma$ from $\mu$, and 0.6% are more than
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-cauchy-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Cauchy distribution."
 
 key_facts("cauchy")
 ```
@@ -112,13 +113,19 @@ generate(dist, 5)
 
 ## Parameterisations
 
+The parameters can be replaced by those in @tbl-cauchy-parameters.
+
 | Parameters                                         | Conversion to $\mu$   | Conversion to $\sigma$   |
 | :--                                                | :--                   | :--                      |
 | Location $\mu$, precision $\tau$                   | $\mu$                 | $\sigma = 1/\sqrt{\tau}$ |
 | Location $\mu$, full width at half the maximum $h$ | $\mu$                 | $\sigma = h/2$           |
 | Lower quartile $q_1$, upper quartile $q_3$         | $\mu = (q_1 + q_3)/2$ | $\sigma = (q_3 - q_1)/2$ |
 
+: Alternative parameters for the Cauchy distribution.
+  {#tbl-cauchy-parameters}
+
 Physicists often use the full width.
+@tbl-cauchy-software lists the functions in common software.
 
 | Software           | Function                       | Parameters                                     |
 | :--                | :--                            | :--                                            |
@@ -128,6 +135,9 @@ Physicists often use the full width.
 | JAGS               | `dt(mu, tau, 1)`               | Location and precision                         |
 | SciPy              | `cauchy(loc, scale)`           | Location and scale                             |
 | Excel              | `T.DIST(x, 1, cumulative)`     | None: uses the *t* distribution with $\nu = 1$ |
+
+: Functions for the Cauchy distribution in common software.
+  {#tbl-cauchy-software}
 
 ## Where it comes from
 
@@ -286,11 +296,12 @@ The generalised Cauchy distribution is described with [Student's *t* distributio
 
 ## Related distributions
 
-In this table, $X \sim \text{Cauchy}(\mu, \sigma)$ unless stated otherwise.
+In @tbl-cauchy-related, $X \sim \text{Cauchy}(\mu, \sigma)$ unless stated otherwise.
 
 ```{r}
-#| label: related
+#| label: tbl-cauchy-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Cauchy distribution."
 
 related_distributions("cauchy")
 ```
@@ -490,10 +501,11 @@ ggplot(budget, aes(x = change)) +
   labs(x = "Change in surplus (% of GDP)", y = "Density", colour = NULL)
 ```
 
-The table gives the number of years, out of `{r} n`, in which the change was more than 2%, 10% and 20% of GDP in either direction, and the numbers expected from each distribution.
+@tbl-cauchy-surplus gives the number of years, out of `{r} n`, in which the change was more than 2%, 10% and 20% of GDP in either direction, and the numbers expected from each distribution.
 
 ```{r}
-#| label: surplus-table
+#| label: tbl-cauchy-surplus
+#| tbl-cap: "Years with large changes in the US budget surplus, and the numbers expected from the fitted distributions."
 #| code-fold: true
 #| code-summary: "R code for this table"
 

@@ -87,8 +87,9 @@ The parameter $p$ controls the location, spread and shape together.
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-logarithmic-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Logarithmic distribution."
 
 key_facts("logarithmic")
 ```
@@ -124,14 +125,19 @@ generate(dist, 10)
 
 Most books and software use $p$, although the symbol varies.
 In the related [Negative Binomial distribution](negative-binomial.qmd), $p$ is the probability of a success, and corresponds to $1 - p$ here.
+Alternatives are given in @tbl-logarithmic-parameters.
 
 | Parameters                                                      | Conversion            | Mean                            |
 | :--                                                             | :--                   | :--                             |
 | Odds $\psi = p/(1 - p)$                                         | $p = \psi/(1 + \psi)$ | $\psi/\log(1 + \psi)$           |
 | Index of diversity $\alpha$, with $N$ individuals in the sample | $p = N/(N + \alpha)$  | $(N/\alpha)/\log(1 + N/\alpha)$ |
 
+: Alternative parameters for the Logarithmic distribution.
+  {#tbl-logarithmic-parameters}
+
 When the mean is large, $p$ is close to 1 and hardly changes, so @Chatfield1969 recommended using $\psi$.
 The [index of diversity](#diversity) is used in ecology.
+@tbl-logarithmic-software lists the functions in common software.
 
 | Software           | Function                 | Uses                  |
 | :--                | :--                      | :--                   |
@@ -140,6 +146,9 @@ The [index of diversity](#diversity) is used in ecology.
 | **extraDistr**     | `dlgser(x, theta)`       | $p$                   |
 | **gamlss.dist**    | `dLG(x, mu)`             | $p$, not the mean     |
 | SciPy              | `logser(p)`              | $p$                   |
+
+: Functions for the Logarithmic distribution in common software.
+  {#tbl-logarithmic-software}
 
 ## Where it comes from
 
@@ -208,7 +217,7 @@ The limit is therefore $-p^x/\{x\log(1 - p)\}$, the Logarithmic probability.
 ### Counts in clusters {#clusters}
 
 Suppose that clusters occur as a [Poisson process](poisson.qmd#poisson-process), and that the numbers in each cluster are independent with the same Logarithmic distribution.
-The total count then has a [Negative Binomial distribution](negative-binomial.qmd), as shown in the table of [related distributions](#related-distributions).
+The total count then has a [Negative Binomial distribution](negative-binomial.qmd), as shown in @tbl-logarithmic-related.
 
 ## Properties
 
@@ -248,11 +257,12 @@ $$
 
 ## Related distributions
 
-In this table, $X \sim \text{Logarithmic}(p)$.
+In @tbl-logarithmic-related, $X \sim \text{Logarithmic}(p)$.
 
 ```{r}
-#| label: related
+#| label: tbl-logarithmic-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Logarithmic distribution."
 
 related_distributions("logarithmic")
 ```

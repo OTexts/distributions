@@ -79,8 +79,9 @@ The **mean** $\lambda$ is the only parameter, and controls the location, spread 
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-poisson-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Poisson distribution."
 
 key_facts("poisson")
 ```
@@ -113,15 +114,19 @@ generate(dist, 10)
 ## Parameterisations
 
 Almost all books and software use the mean $\lambda$, although the symbol and argument name vary.
-Two alternatives are sometimes used.
+The two alternatives in @tbl-poisson-parameters are sometimes used.
 
 | Parameters                             | Conversion to mean $\lambda$ | Mean       | Variance   |
 | :--                                    | :--                          | :--        | :--        |
 | Rate $\theta$ per unit, over $t$ units | $\lambda = \theta t$         | $\theta t$ | $\theta t$ |
 | Log mean $\eta$                        | $\lambda = e^\eta$           | $e^\eta$   | $e^\eta$   |
 
+: Alternative parameters for the Poisson distribution.
+  {#tbl-poisson-parameters}
+
 The rate is used when counts come from periods or regions of different sizes, and $t$ is called the **exposure**.
 Log means are used in Poisson regression, where $\eta$ is a linear function of the predictors, and $\log t$ is included as an offset if the exposures differ.
+@tbl-poisson-software lists the functions in common software.
 
 | Software           | Function                            | Uses       |
 | :--                | :--                                 | :--        |
@@ -131,6 +136,9 @@ Log means are used in Poisson regression, where $\eta$ is a linear function of t
 | Stan               | `poisson_log(alpha)`                | Log mean   |
 | SciPy              | `poisson(mu)`                       | Mean       |
 | Excel              | `POISSON.DIST(x, mean, cumulative)` | Mean       |
+
+: Functions for the Poisson distribution in common software.
+  {#tbl-poisson-software}
 
 ## Where it comes from
 
@@ -322,11 +330,12 @@ This variance is within 1% of 1 for all $\lambda \ge 4$.
 
 ## Related distributions
 
-In this table, $X \sim \text{Poisson}(\lambda)$.
+In @tbl-poisson-related, $X \sim \text{Poisson}(\lambda)$.
 
 ```{r}
-#| label: related
+#| label: tbl-poisson-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Poisson distribution."
 
 related_distributions("poisson")
 ```

@@ -249,7 +249,7 @@ Products and ratios of two distributions usually give an error, except for Logno
 
 ## Building new distributions {#building}
 
-Other functions create a new distribution from existing ones, and most of the functions in @tbl-functions work with the result.
+The functions in @tbl-building create a new distribution from existing ones, and most of the functions in @tbl-functions work with the result.
 
 | Function                                                                                | Result                                                                     | Chapter                                       |
 | :--                                                                                     | :--                                                                        | :--                                           |
@@ -301,7 +301,7 @@ In version 3.3.3, these work with **distributional** 0.9.0 from CRAN, but not wi
 
 ## Comparison with base R {#base-r}
 
-Base R has four functions for each distribution, with names that start with `d`, `p`, `q` and `r`.
+Base R has four functions for each distribution, with names that start with `d`, `p`, `q` and `r`, as shown in @tbl-base-r.
 
 | Base R                                | **distributional**, with `dist <- dist_normal(10, 2)` |
 | :--                                   | :--                                                   |

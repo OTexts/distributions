@@ -77,8 +77,9 @@ If $p = 1$, the count is always zero.
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-geometric-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Geometric distribution."
 
 key_facts("geometric")
 ```
@@ -116,6 +117,7 @@ generate(dist, 10)
 There are two versions of the Geometric distribution, and both are widely used.
 If $X$ is the number of failures before the first success, the number of trials is $Y = X + 1$, because the success is counted too.
 In this book, $\text{Geometric}(p)$ is always the distribution of the number of failures.
+The two are compared in @tbl-geometric-versions.
 
 |                              | Failures $X$      | Trials $Y = X + 1$ |
 | :--                          | :--               | :--                |
@@ -125,6 +127,9 @@ In this book, $\text{Geometric}(p)$ is always the distribution of the number of 
 | Variance                     | $(1 - p)/p^2$     | $(1 - p)/p^2$      |
 | Exceeds $k$ with probability | $(1 - p)^{k+1}$   | $(1 - p)^k$        |
 | Estimate of $p$              | $1/(1 + \bar{x})$ | $1/\bar{y}$        |
+
+: The two versions of the Geometric distribution.
+  {#tbl-geometric-versions}
 
 The skewness, kurtosis and entropy are also the same for both.
 To find which version is being used, check whether zero is allowed, or whether the mean is $1/p$.
@@ -140,6 +145,8 @@ mean(trials)
 cdf(trials, 4)
 ```
 
+@tbl-geometric-software shows what is counted in common software.
+
 | Software           | Function                             | Counts    |
 | :--                | :--                                  | :--       |
 | **distributional** | `dist_geometric(prob)`               | Failures  |
@@ -151,7 +158,8 @@ cdf(trials, 4)
 | SciPy              | `geom(p)`                            | Trials    |
 | NumPy              | `Generator.geometric(p)`             | Trials    |
 
-: {tbl-colwidths="[24,58,18]"}
+: Functions for the Geometric distribution in common software.
+  {#tbl-geometric-software tbl-colwidths="[24,58,18]"}
 
 Excel and Stan have no Geometric distribution, so the [Negative Binomial](negative-binomial.qmd) with size 1 is used instead.
 
@@ -254,11 +262,12 @@ The [Exponential](exponential.qmd) has the same property among continuous distri
 
 ## Related distributions
 
-In this table, $X \sim \text{Geometric}(p)$.
+In @tbl-geometric-related, $X \sim \text{Geometric}(p)$.
 
 ```{r}
-#| label: related
+#| label: tbl-geometric-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Geometric distribution."
 
 related_distributions("geometric")
 ```

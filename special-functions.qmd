@@ -8,7 +8,7 @@ source("before-each-chapter.R")
 ```
 
 Many densities, cdfs and moments are written with special functions: named functions that are defined by an integral or a series, because they have no simpler formula.
-This page has the definition of each one used in the book, the identities that are needed most often, and how to calculate it in R.
+This page has the definition of each one used in the book, the identities that are needed most often, and how to calculate it in R. The functions are listed in @tbl-special-functions.
 
 | Function                                        | Symbol                           | In R                              |
 | :--------------------------------------         | :------------------              | :-----------------------------    |
@@ -30,7 +30,7 @@ This page has the definition of each one used in the book, the identities that a
 | [Bernoulli numbers](#bernoulli)                 | $B_r$                            | [By recursion](#bernoulli)        |
 | [Stirling numbers, second kind](#stirling)      | $S(r, k)$                        | [From `choose()`](#stirling)      |
 
-: Special functions and constants used in the book, where **expint** is a package on CRAN and the other functions are in base R. {#tbl-functions}
+: Special functions and constants used in the book, where **expint** is a package on CRAN and the other functions are in base R. {#tbl-special-functions}
 
 Unless another range is given, $a$, $b$ and $z$ are positive.
 

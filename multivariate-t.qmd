@@ -98,8 +98,9 @@ tContours({Plot, Inputs})
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-multivariate-t-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Multivariate *t* distribution."
 
 key_facts("multivariate-t")
 ```
@@ -167,12 +168,19 @@ cdf(moved, cbind(2, 4), type = "shifted")
 
 ## Parameterisations
 
+The scale matrix can be replaced by the parameters in @tbl-multivariate-t-parameters.
+
 | Parameters                                                        | Conversion to scale matrix $\boldsymbol{\Sigma}$                                                        |
 | :--                                                               | :--                                                                                                     |
 | Covariance matrix $\boldsymbol{C}$ (for $\nu > 2$)                | $\boldsymbol{C}(\nu - 2)/\nu$                                                                           |
 | Scales $\boldsymbol{\sigma}$, correlation matrix $\boldsymbol{R}$ | $\boldsymbol{D}\boldsymbol{R}\boldsymbol{D}$, where $\boldsymbol{D} = \text{diag}(\boldsymbol{\sigma})$ |
 | Inverse scale matrix $\boldsymbol{\Omega}$                        | $\boldsymbol{\Omega}^{-1}$                                                                              |
 | Cholesky factor $\boldsymbol{L}$, which is lower triangular       | $\boldsymbol{L}\boldsymbol{L}^\top$                                                                     |
+
+: Alternative parameters for the Multivariate *t* distribution.
+  {#tbl-multivariate-t-parameters}
+
+@tbl-multivariate-t-software lists the functions in common software.
 
 | Software           | Function                              | Uses            |
 | :--                | :--                                   | :--             |
@@ -182,7 +190,8 @@ cdf(moved, cbind(2, 4), type = "shifted")
 | Stan               | `multi_student_t_cholesky(nu, mu, L)` | Cholesky factor |
 | SciPy              | `multivariate_t(loc, shape, df)`      | Scale matrix    |
 
-: {tbl-colwidths="[20,55,25]"}
+: Functions for the Multivariate *t* distribution in common software.
+  {#tbl-multivariate-t-software tbl-colwidths="[20,55,25]"}
 
 Although several of these call the matrix `sigma`, none of them takes the covariance matrix.
 By default, `dmvt()` returns the logarithm of the density.
@@ -339,7 +348,7 @@ ggplot(curves, aes(above, joint / above)) +
 The contour that encloses probability $1 - \alpha$ is therefore the ellipsoid where $d^2(\boldsymbol{x})$ is $k$ times the $1 - \alpha$ quantile of the [F distribution](f.qmd).
 For two variables, this value is $\nu(\alpha^{-2/\nu} - 1)$.
 
-**Sums.** Linear combinations of the elements of $\boldsymbol{X}$ have a Student's *t* distribution, as shown in the table of [related distributions](#related-distributions).
+**Sums.** Linear combinations of the elements of $\boldsymbol{X}$ have a Student's *t* distribution, as shown in @tbl-multivariate-t-related.
 The sum of two *independent* Multivariate *t* vectors does not have a Multivariate *t* distribution in general.
 
 ## Multivariate Cauchy distribution {#cauchy}
@@ -357,11 +366,12 @@ Although the mean does not exist, the conditional mean of some variables given t
 
 ## Related distributions
 
-In this table, $\boldsymbol{X} \sim t_{k,\nu}(\boldsymbol{\mu}, \boldsymbol{\Sigma})$.
+In @tbl-multivariate-t-related, $\boldsymbol{X} \sim t_{k,\nu}(\boldsymbol{\mu}, \boldsymbol{\Sigma})$.
 
 ```{r}
-#| label: related
+#| label: tbl-multivariate-t-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Multivariate *t* distribution."
 
 related_distributions("multivariate-t")
 ```

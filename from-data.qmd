@@ -12,6 +12,7 @@ source("before-each-chapter.R")
 A distribution can be defined directly by data, without assuming that it belongs to a named family.
 The data may be a sample of observations, a set of quantiles or cumulative probabilities, or a density calculated at a grid of points.
 Such distributions are used when no standard distribution [fits well](choosing.qmd), to represent the output of a simulation, and for forecasts or expert opinions that are given as percentiles.
+The functions are listed in @tbl-from-data.
 
 | What is known               | Function                                                       | Method                                       |
 | :------                     | :---------                                                     | :--------                                    |
@@ -323,7 +324,7 @@ Nothing is known about the tails, so quantiles and probabilities beyond the poin
 If the smallest and largest possible values are known, include them with probabilities of 0 and 1.
 Otherwise, a named distribution can be fitted by [quantile matching](estimation.qmd#moments), and used for the tails.
 
-The different types of distribution calculate their properties in different ways.
+The different types of distribution calculate their properties in different ways, as shown in @tbl-methods.
 
 | Property   | `dist_sample()` | `dist_quantile()`, `dist_cdf()`              | `dist_density()` |
 | :----      | :------         | :--------                                    | :------          |

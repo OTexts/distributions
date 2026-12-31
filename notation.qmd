@@ -21,6 +21,9 @@ Any other symbol, or a different meaning for one of these, is defined in the cha
 | $Y \mid X = x$                  | $Y$, [given that](multivariate.qmd#conditional) $X = x$                                                        |
 | $X_{(1)} \le \dots \le X_{(n)}$ | [Order statistics](families.qmd#order-statistics), which are $X_1,\dots,X_n$ in increasing order               |
 
+: Symbols for variables.
+  {#tbl-notation-variables}
+
 ## Functions of a distribution {#functions}
 
 | Symbol                       | Meaning                                                                                                                 |
@@ -36,6 +39,9 @@ Any other symbol, or a different meaning for one of these, is defined in the cha
 | $G(s)$                       | [Probability generating function](univariate.qmd#generating-functions)                                                  |
 | $f_X(x)$, $Q_X(p)$, $M_X(t)$ | Functions for the variable $X$, when there is more than one variable                                                    |
 | $f_{Y \mid X}(y \mid x)$     | [Conditional density](multivariate.qmd#conditional) of $Y$ given $X = x$                                                |
+
+: Symbols for the functions of a distribution.
+  {#tbl-notation-functions}
 
 ## Probability and moments {#moments}
 
@@ -53,6 +59,9 @@ Any other symbol, or a different meaning for one of these, is defined in the cha
 | $\gamma_2$                                  | [Excess kurtosis](univariate.qmd#skewness-kurtosis), which is zero for a Normal distribution          |
 | $\kappa_r$                                  | [$r$th cumulant](univariate.qmd#generating-functions)                                                 |
 | $H(X)$                                      | [Entropy](univariate.qmd#entropy), using natural logarithms                                           |
+
+: Symbols for probability and moments.
+  {#tbl-notation-moments}
 
 In a distribution with a location $\mu$ and a scale $\sigma$, such as the [Cauchy](cauchy.qmd) or [Logistic](logistic.qmd), these need not be the mean and standard deviation.
 For a [Lognormal](lognormal.qmd) variable $X$, they are the mean and standard deviation of $\log X$.
@@ -73,6 +82,9 @@ For a [Lognormal](lognormal.qmd) variable $X$, they are the mean and standard de
 | $\pi(\theta)$                    | [Prior density](estimation.qmd#bayesian)                                                                                               |
 | $\pi(\theta \mid x_1,\dots,x_n)$ | [Posterior density](estimation.qmd#bayesian)                                                                                           |
 
+: Symbols for samples and estimation.
+  {#tbl-notation-estimation}
+
 ## Vectors and matrices {#vectors}
 
 [Vectors and matrices](multivariate.qmd#joint) are in bold, and vectors are columns.
@@ -90,14 +102,18 @@ For a [Lognormal](lognormal.qmd) variable $X$, they are the mean and standard de
 | $\boldsymbol{0}$                             | Vector or matrix of zeros                                                                                                                          |
 | $\mathbb{R}^k$                               | All vectors of $k$ real numbers                                                                                                                    |
 
+: Symbols for vectors and matrices.
+  {#tbl-notation-vectors}
+
 ## Distributions {#distributions}
 
 The last column has the name of the argument for each parameter in **distributional**.
 The Normal, Lognormal and Student's *t* distributions are written with $\sigma^2$, but the argument `sigma` is $\sigma$, not $\sigma^2$.
 
 ```{r}
-#| label: distributions
+#| label: tbl-notation-distributions
 #| echo: false
+#| tbl-cap: "Notation for distributions."
 
 notation_table()
 ```
@@ -124,6 +140,9 @@ More details are in [Special functions](special-functions.qmd), including how to
 | $S(r, k)$                         | [Stirling number of the second kind](special-functions.qmd#stirling)                     |
 | $B_r$                             | [Bernoulli number](special-functions.qmd#bernoulli)                                      |
 
+: Symbols for special functions.
+  {#tbl-notation-special-functions}
+
 ## Operators and constants {#operators}
 
 | Symbol                                 | Meaning                                                                                                                |
@@ -138,6 +157,9 @@ More details are in [Special functions](special-functions.qmd), including how to
 | $\to$                                  | [Converges to](families.qmd#limits), or tends to                                                                       |
 | $i$                                    | $\sqrt{-1}$ in a characteristic function, and otherwise an index                                                       |
 | $\gamma$                               | [Euler's constant](special-functions.qmd#euler), about 0.5772                                                          |
+
+: Symbols for operators and constants.
+  {#tbl-notation-operators}
 
 ## Letters for parameters {#letters}
 
@@ -166,3 +188,6 @@ These are the usual roles of each letter.
 | $\sigma$                  | Standard deviation, or another [scale](univariate.qmd#parameters)                                                                                                  |
 | $\tau$                    | Precision, $1/\sigma^2$                                                                                                                                            |
 | $\omega$                  | [Odds](bernoulli.qmd#parameterisations), or the standard deviation when $\sigma$ is a different scale                                                              |
+
+: Letters used for parameters.
+  {#tbl-notation-letters}

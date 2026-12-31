@@ -37,8 +37,9 @@ For a multivariate distribution, they are those of the [marginal distributions](
 
 ::: {.wide-table .sortable}
 ```{r}
-#| label: summary
+#| label: tbl-property-tables-summary
 #| echo: false
+#| tbl-cap: "Main features of each distribution."
 
 summary_table(distributions)
 ```
@@ -46,12 +47,13 @@ summary_table(distributions)
 
 ## Density and mass functions {#density}
 
-The parameters of each distribution are named in the table of [notation for distributions](notation.qmd).
+The parameters of each distribution are named in @tbl-notation-distributions of [Notation](notation.qmd#distributions).
 
 ::: {.wide-table .sortable}
 ```{r}
-#| label: density
+#| label: tbl-property-tables-density
 #| echo: false
+#| tbl-cap: "Density and mass functions."
 
 density_table(distributions)
 ```
@@ -61,8 +63,9 @@ density_table(distributions)
 
 ::: {.wide-table .sortable}
 ```{r}
-#| label: cdf
+#| label: tbl-property-tables-cdf
 #| echo: false
+#| tbl-cap: "Cumulative distribution and quantile functions."
 
 fact_table(univariate, c("cdf", "quantile"))
 ```
@@ -72,8 +75,9 @@ fact_table(univariate, c("cdf", "quantile"))
 
 ::: {.wide-table .sortable}
 ```{r}
-#| label: averages
+#| label: tbl-property-tables-averages
 #| echo: false
+#| tbl-cap: "Means, medians and modes."
 
 fact_table(univariate, c("mean", "median", "mode"))
 ```
@@ -83,8 +87,9 @@ fact_table(univariate, c("mean", "median", "mode"))
 
 ::: {.wide-table .sortable}
 ```{r}
-#| label: moments
+#| label: tbl-property-tables-moments
 #| echo: false
+#| tbl-cap: "Variances, skewness and excess kurtosis."
 
 fact_table(univariate, c("variance", "skewness", "kurtosis"))
 ```
@@ -94,8 +99,9 @@ fact_table(univariate, c("variance", "skewness", "kurtosis"))
 
 ::: {.wide-table .sortable}
 ```{r}
-#| label: generating-functions
+#| label: tbl-property-tables-generating-functions
 #| echo: false
+#| tbl-cap: "Entropy and generating functions."
 
 fact_table(univariate, c("entropy", "mgf", "cf"))
 ```
@@ -105,8 +111,9 @@ fact_table(univariate, c("entropy", "mgf", "cf"))
 
 ::: {.wide-table .sortable}
 ```{r}
-#| label: multivariate
+#| label: tbl-property-tables-multivariate
 #| echo: false
+#| tbl-cap: "Properties of multivariate distributions."
 
 fact_table(
   multivariate,

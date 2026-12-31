@@ -21,13 +21,16 @@ Some of the results are exact, but the [mean and variance](#accuracy) are usuall
 
 Let $X$ have cdf $F_X$, quantile function $Q_X$ and, if continuous, density $f_X$.
 If $g$ is strictly increasing or strictly decreasing on the support of $X$, each value of $Y$ comes from exactly one value of $X$, which is $g^{-1}(y)$.
-If $X$ is continuous with a cdf that is strictly increasing on its support, and $g$ is continuous, probabilities and quantiles are found by converting between the two scales.
+If $X$ is continuous with a cdf that is strictly increasing on its support, and $g$ is continuous, probabilities and quantiles are found by converting between the two scales, as shown in @tbl-transformed-monotonic.
 
 | $Y = g(X)$        | $g$ increasing      | $g$ decreasing              |
 | :--               | :--                 | :--                         |
 | Cdf $F_Y(y)$      | $F_X\{g^{-1}(y)\}$  | $1 - F_X\{g^{-1}(y)\}$      |
 | Quantile $Q_Y(p)$ | $g\{Q_X(p)\}$       | $g\{Q_X(1 - p)\}$           |
 | Median            | $g$ (median of $X$) | $g$ (median of $X$)         |
+
+: Probabilities and quantiles of a monotonic function of a variable.
+  {#tbl-transformed-monotonic}
 
 The density needs an extra factor.
 If $g$ has a derivative that is not zero, then
@@ -259,6 +262,8 @@ density(logit, 0)
 
 ### How results are calculated {#calculations}
 
+@tbl-transformed-methods gives the method used by each function.
+
 | Function                           | Method, where $Y = g(X)$                       | Result                            |
 | :--                                | :--                                            | :--                               |
 | `generate()`                       | $g$ applied to simulated values of $X$         | Exact, for any $g$                |
@@ -268,6 +273,9 @@ density(logit, 0)
 | `mean()`, `variance()`             | Second-order Taylor series                     | [Approximate](#accuracy)          |
 | `hdr()`                            | Density at 512 quantiles, if $X$ is continuous | Approximate                       |
 | `skewness()`, `kurtosis()`         |                                                | Not available                     |
+
+: How the properties of a transformed distribution are calculated.
+  {#tbl-transformed-methods}
 
 "Exact" here means as accurate as the functions for $X$.
 
@@ -325,10 +333,10 @@ mean(sqrt(dist_chisq(3)))
 expectation(dist_chisq(3), sqrt)
 ```
 
-@tbl-accuracy compares the two methods.
+@tbl-transformed-accuracy compares the two methods.
 
 ```{r}
-#| label: tbl-accuracy
+#| label: tbl-transformed-accuracy
 #| code-fold: true
 #| code-summary: "R code for this table"
 #| tbl-cap: "Mean and variance of some transformed distributions, from distributional and by integration."

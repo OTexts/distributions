@@ -91,8 +91,9 @@ The **scale** $\beta$ stretches the density without changing its shape.
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-inverse-gamma-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Inverse Gamma distribution."
 
 key_facts("inverse-gamma")
 ```
@@ -135,6 +136,7 @@ The name of the second parameter is a frequent source of errors.
 If $Y$ has a Gamma distribution with *rate* $\beta$, then $1/Y$ has an Inverse Gamma distribution with *scale* $\beta$, because multiplying $Y$ by a constant divides $1/Y$ by the same constant.
 Some software calls $\beta$ the rate, after the Gamma distribution, and some, including **distributional**, uses "rate" for $1/\beta$.
 A quick check is the mean, which is $\beta/(\alpha - 1)$ when $\alpha > 1$.
+@tbl-inverse-gamma-software lists the functions in common software.
 
 | Software           | Function                                 | Second parameter                         |
 | :--                | :--                                      | :--                                      |
@@ -145,6 +147,9 @@ A quick check is the mean, which is $\beta/(\alpha - 1)$ when $\alpha > 1$.
 | **MCMCpack**       | `dinvgamma(x, shape, scale)`             | $\beta$                                  |
 | Stan               | `inv_gamma(alpha, beta)`                 | $\beta$                                  |
 | SciPy              | `invgamma(a, scale=)`                    | `scale = ` $\beta$ by name               |
+
+: Functions for the Inverse Gamma distribution in common software.
+  {#tbl-inverse-gamma-software}
 
 ## Where it comes from
 
@@ -271,11 +276,12 @@ It is the distribution of the [time that Brownian motion without drift takes to 
 
 ## Related distributions
 
-In this table, $X \sim \text{Inverse Gamma}(\alpha, \beta)$.
+In @tbl-inverse-gamma-related, $X \sim \text{Inverse Gamma}(\alpha, \beta)$.
 
 ```{r}
-#| label: related
+#| label: tbl-inverse-gamma-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Inverse Gamma distribution."
 
 related_distributions("inverse-gamma")
 ```

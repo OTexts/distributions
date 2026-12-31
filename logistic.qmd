@@ -75,21 +75,23 @@ explorer({Plot, Inputs}, spec)
 - The **scale** $\sigma$ stretches the distribution, but is not the standard deviation, which is $\pi\sigma/\sqrt3 \approx 1.814\,\sigma$.
   The height of the peak is $1/(4\sigma)$.
 
-The table compares the probability of a value more than $c$ standard deviations from the mean for the Logistic and [Normal](normal.qmd) distributions.
+@tbl-logistic-tails compares the probability of a value more than $c$ standard deviations from the mean for the Logistic and [Normal](normal.qmd) distributions.
 
 | $c$      | 1     | 2      | 3      | 4       | 5         |
 | :------- | ----: | -----: | -----: | ------: | --------: |
 | Logistic | 0.280 | 0.0518 | 0.0086 |  0.0014 |    0.0002 |
 | Normal   | 0.317 | 0.0455 | 0.0027 | 0.00006 | 0.0000006 |
 
-: {tbl-colwidths="[20,16,16,16,16,16]"}
+: Probability of a value more than $c$ standard deviations from the mean, for the Logistic and Normal distributions.
+  {#tbl-logistic-tails tbl-colwidths="[20,16,16,16,16,16]"}
 
 ## Key facts
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-logistic-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Logistic distribution."
 
 key_facts("logistic")
 ```
@@ -125,12 +127,18 @@ generate(dist, 5)
 
 The scale can be replaced by the standard deviation or by the reciprocal of the scale.
 In logistic regression with one predictor $x$, the probability $1/\{1 + e^{-(a+bx)}\}$ is the cdf of a Logistic distribution if $b > 0$, so the intercept and slope are also parameters.
+The conversions are in @tbl-logistic-parameters.
 
 | Parameters                              | Location $\mu$ | Scale $\sigma$     | Variance       |
 | :--                                     | :--            | :--                | :--            |
 | Mean $\mu$, standard deviation $\omega$ | $\mu$          | $\omega\sqrt3/\pi$ | $\omega^2$     |
 | Mean $\mu$, reciprocal scale $b$        | $\mu$          | $1/b$              | $\pi^2/(3b^2)$ |
 | Intercept $a$, slope $b > 0$            | $-a/b$         | $1/b$              | $\pi^2/(3b^2)$ |
+
+: Alternative parameters for the Logistic distribution.
+  {#tbl-logistic-parameters}
+
+@tbl-logistic-software lists the functions in common software.
 
 | Software           | Function                         | Second parameter |
 | :--                | :--                              | :--              |
@@ -139,6 +147,9 @@ In logistic regression with one predictor $x$, the probability $1/\{1 + e^{-(a+b
 | Stan               | `logistic(mu, sigma)`            | Scale            |
 | JAGS               | `dlogis(mu, tau)`                | Reciprocal scale |
 | SciPy              | `logistic(loc, scale)`           | Scale            |
+
+: Functions for the Logistic distribution in common software.
+  {#tbl-logistic-software}
 
 Excel has no function for the Logistic distribution.
 
@@ -333,11 +344,12 @@ mean(half_logistic)
 
 ## Related distributions
 
-In this table, $X \sim \text{Logistic}(\mu, \sigma)$.
+In @tbl-logistic-related, $X \sim \text{Logistic}(\mu, \sigma)$.
 
 ```{r}
-#| label: related
+#| label: tbl-logistic-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Logistic distribution."
 
 related_distributions("logistic")
 ```

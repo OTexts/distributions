@@ -99,7 +99,7 @@ mean(dist)
 
 If the components are vectors of distributions, the result is a vector of mixtures, all with the same weights.
 Multivariate components with the same dimension can also be mixed.
-This table shows how the properties of a mixture are found from the components, where $X_k$ has the distribution of component $k$, with mean $\mu_k$ and moment generating function $M_k$.
+@tbl-mixtures-properties shows how the properties of a mixture are found from the components, where $X_k$ has the distribution of component $k$, with mean $\mu_k$ and moment generating function $M_k$.
 
 | Property        | Mixture                     | **distributional** |
 | :-------------- | :-------------------------- | :----------------- |
@@ -110,6 +110,9 @@ This table shows how the properties of a mixture are found from the components, 
 | Variance        | See [below](#moments)       | Exact              |
 | $\text{E}[X^r]$ | $\sum_k w_k\text{E}[X_k^r]$ | Not available      |
 | Mgf             | $\sum_k w_k M_k(t)$         | Not available      |
+
+: Properties of a mixture.
+  {#tbl-mixtures-properties}
 
 "Exact" assumes that the same property is exact for each component, and that $X$ is univariate.
 
@@ -240,7 +243,7 @@ $$
 $$
 The result is also called a **compound distribution**, and $g$ is the **mixing density**.
 The mean and variance are found from the [laws of total expectation and total variance](multivariate.qmd#conditional).
-Several well-known distributions arise in this way.
+Several well-known distributions arise in this way, and are listed in @tbl-mixtures-continuous.
 
 | $X$ given $\Theta$             | $\Theta$    | Mixing distribution                | Mixture                                            |
 | :-----                         | :---        | :-----                             | :-----                                             |
@@ -249,6 +252,9 @@ Several well-known distributions arise in this way.
 | [Poisson](poisson.qmd)         | Mean        | [Gamma](gamma.qmd)                 | [Negative Binomial](negative-binomial.qmd#mixture) |
 | [Exponential](exponential.qmd) | Rate        | [Gamma](gamma.qmd)                 | [Pareto type II](pareto.qmd)                       |
 | [Binomial](binomial.qmd)       | Probability | [Beta](beta.qmd)                   | [Beta-Binomial](beta-binomial.qmd)                 |
+
+: Distributions that are continuous mixtures.
+  {#tbl-mixtures-continuous}
 
 The mixing distribution can also be discrete with infinitely many values, as in the [noncentral Chi-squared distribution](chi-squared.qmd#noncentral).
 

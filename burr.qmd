@@ -87,8 +87,9 @@ explorer({Plot, Inputs}, spec)
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-burr-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Burr distribution."
 
 key_facts("burr")
 ```
@@ -121,7 +122,7 @@ generate(dist, 5)
 
 ## Parameterisations
 
-Software uses the same parameters, but in different orders and under different names.
+Software uses the same parameters, but in different orders and under different names, as shown in @tbl-burr-software.
 "Burr" can mean either this distribution or the Dagum distribution, which is Burr's type III.
 
 | Software           | Burr                                    | Dagum                                  | Log-logistic                  |
@@ -131,7 +132,8 @@ Software uses the same parameters, but in different orders and under different n
 | **VGAM**           | `dsinmad(x, scale, shape1.a, shape3.q)` | `ddagum(x, scale, shape1.a, shape2.p)` | `dfisk(x, scale, shape1.a)`   |
 | SciPy              | `burr12(c, d, scale=)`                  | `burr(c, d, scale=)`                   | `fisk(c, scale=)`             |
 
-: {tbl-colwidths="[16,29,30,25]"}
+: Functions for the Burr, Dagum and Log-logistic distributions in common software.
+  {#tbl-burr-software tbl-colwidths="[16,29,30,25]"}
 
 In **VGAM**, `shape1.a` is $\gamma$, while `shape3.q` and `shape2.p` are $\alpha$.
 In SciPy, `c` is $\gamma$ and `d` is $\alpha$.
@@ -201,7 +203,7 @@ It decreases when either shape increases, and does not depend on the scale.
 
 If $\alpha = 1$, $X$ has a **Log-logistic** distribution, and $\log X$ has a [Logistic](logistic.qmd) distribution with mean $\log\sigma$ and scale $1/\gamma$.
 In economics, it is known as the **Fisk** distribution.
-The formulas are simpler than in the general case.
+The formulas in @tbl-burr-log-logistic are simpler than in the general case.
 
 | Log-logistic      | Formula                                                                       | Condition        |
 | :--               | :--                                                                           | :--              |
@@ -214,7 +216,8 @@ The formulas are simpler than in the general case.
 | $r$th moment      | $\sigma^r\,\dfrac{\pi r/\gamma}{\sin(\pi r/\gamma)}$                          | $0 < r < \gamma$ |
 | Gini coefficient  | $\dfrac{1}{\gamma}$                                                           | $\gamma > 1$     |
 
-: {tbl-colwidths="[28,47,25]"}
+: Properties of the Log-logistic distribution.
+  {#tbl-burr-log-logistic tbl-colwidths="[28,47,25]"}
 
 The odds of a lifetime longer than $x$, which are $S(x)/F(x) = (x/\sigma)^{-\gamma}$, are a power function of $x$.
 If two groups have the same $\gamma$ but different scales, the ratio of their odds is therefore the same at every $x$.
@@ -225,6 +228,7 @@ The reciprocal $1/X$ also has a Log-logistic distribution, with the same shape a
 
 If $X \sim \text{Burr}(\alpha, \gamma, 1/\sigma)$, then $Y = 1/X$ has a **Dagum** distribution with shapes $\alpha$ and $\gamma$ and scale $\sigma$.
 It is also called the **Burr type III** or **Inverse Burr** distribution.
+The properties are in @tbl-burr-dagum.
 
 | Dagum             | Formula                                                                                                       | Condition                    |
 | :--               | :--                                                                                                           | :--                          |
@@ -235,7 +239,8 @@ It is also called the **Burr type III** or **Inverse Burr** distribution.
 | $r$th moment      | $\sigma^r\,\dfrac{\Gamma(\alpha + r/\gamma)\,\Gamma(1 - r/\gamma)}{\Gamma(\alpha)}$                           | $-\alpha\gamma < r < \gamma$ |
 | Gini coefficient  | $\dfrac{\Gamma(\alpha)\,\Gamma(2\alpha + 1/\gamma)}{\Gamma(2\alpha)\,\Gamma(\alpha + 1/\gamma)} - 1$          | $\gamma > 1$                 |
 
-: {tbl-colwidths="[24,49,27]"}
+: Properties of the Dagum distribution.
+  {#tbl-burr-dagum tbl-colwidths="[24,49,27]"}
 
 The tails are exchanged by the reciprocal.
 The right tail of the Dagum distribution depends only on $\gamma$, and the left tail on $\alpha\gamma$.
@@ -256,11 +261,12 @@ It is $\text{Beta}'(1, \alpha)$ for a Burr distribution, and $\text{Beta}'(\alph
 
 ## Related distributions
 
-In this table, $X \sim \text{Burr}(\alpha, \gamma, \sigma)$.
+In @tbl-burr-related, $X \sim \text{Burr}(\alpha, \gamma, \sigma)$.
 
 ```{r}
-#| label: related
+#| label: tbl-burr-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Burr distribution."
 
 related_distributions("burr")
 ```

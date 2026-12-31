@@ -11,7 +11,7 @@ distributions <- book_distributions()
 ojs_define(spec = map_spec(distributions))
 ```
 
-This map links the distributions in the book that are related to each other, through special cases, limits, transformations, sums, mixtures and so on.
+@fig-relationship-map links the distributions in the book that are related to each other, through special cases, limits, transformations, sums, mixtures and so on.
 Clicking a line shows the relationship in words, and clicking a name opens the chapter.
 Where several lines are close together, buttons below the map give a choice between the relationships.
 
@@ -24,8 +24,9 @@ import {relationshipMap} from "./js/lookup.js"
 ```
 
 ```{ojs}
-//| label: map
+//| label: fig-relationship-map
 //| echo: false
+//| fig-cap: "Relationships between the distributions in the book."
 
 relationshipMap({Inputs}, spec)
 ```

@@ -90,8 +90,9 @@ The density starts at $\alpha/\sigma$, its highest value, and always decreases.
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-pareto-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Pareto distribution."
 
 key_facts("pareto")
 ```
@@ -135,15 +136,19 @@ generate(dist, 5)
 ## Parameterisations
 
 The shape and scale can be replaced by the parameters of the [Generalised Pareto distribution](generalised-pareto.qmd), or by the mean and the shape.
+The conversions are in @tbl-pareto-parameters.
 
 | Parameters                     | Conversion                            | Mean                    | Variance                                |
 | :--                            | :--                                   | :--                     | :--                                     |
 | Shape $\xi > 0$, scale $\psi$  | $\alpha = 1/\xi$, $\sigma = \psi/\xi$ | $\dfrac{\psi}{1 - \xi}$ | $\dfrac{\psi^2}{(1 - \xi)^2(1 - 2\xi)}$ |
 | Shape $\alpha > 1$, mean $\mu$ | $\sigma = \mu(\alpha - 1)$            | $\mu$                   | $\dfrac{\alpha\mu^2}{\alpha - 2}$       |
 
+: Alternative parameters for the Pareto distribution.
+  {#tbl-pareto-parameters}
+
 The first mean is finite if $\xi < 1$, and the variances are finite if $\xi < \frac12$ and $\alpha > 2$.
 
-Software differs in which type it calls "Pareto".
+Software differs in which type it calls "Pareto", as shown in @tbl-pareto-software.
 
 | Software           | Type I                    | Type II                             |
 | :--                | :--                       | :--                                 |
@@ -152,6 +157,9 @@ Software differs in which type it calls "Pareto".
 | Stan               | `pareto(y_min, alpha)`    | `pareto_type_2(mu, lambda, alpha)`  |
 | SciPy              | `pareto(b, scale=)`       | `lomax(c, scale=)`                  |
 | NumPy              | None                      | `Generator.pareto(a)`, with scale 1 |
+
+: Functions for the Pareto distributions in common software.
+  {#tbl-pareto-software}
 
 In Stan, `mu` is the start of the distribution, and `lambda` is the scale.
 
@@ -229,7 +237,7 @@ For a Pareto distribution with $\alpha > 1$, the coefficient is $\alpha/(2\alpha
 ## Type I: a positive minimum {#type-i}
 
 If $X \sim \text{Pareto}(\alpha, m)$, then $Y = m + X$ has a Pareto type I distribution with shape $\alpha$ and minimum $m > 0$.
-The scale of $X$ and the minimum of $Y$ are the same number, which makes the formulas simpler.
+The scale of $X$ and the minimum of $Y$ are the same number, which makes the formulas in @tbl-pareto-type-i simpler.
 
 | Type I            | Formula                                          | Condition    |
 | :--               | :--                                              | :--          |
@@ -244,7 +252,8 @@ The scale of $X$ and the minimum of $Y$ are the same number, which makes the for
 | Hazard            | $\dfrac{\alpha}{y}$                              | $y \ge m$    |
 | Gini coefficient  | $\dfrac{1}{2\alpha - 1}$                         | $\alpha > 1$ |
 
-: {tbl-colwidths="[30,45,25]"}
+: Properties of the Pareto type I distribution.
+  {#tbl-pareto-type-i tbl-colwidths="[30,45,25]"}
 
 The variance, skewness, kurtosis and entropy are the same as for type II, because adding a constant does not change them.
 More generally, a type II distribution can start at any value $\mu$, with $S(y) = \{1 + (y - \mu)/\sigma\}^{-\alpha}$ for $y \ge \mu$.
@@ -303,13 +312,14 @@ So 20% of people receive 80% of the income if $\alpha = \log 5/\log 4 \approx 1.
 
 ## Related distributions
 
-In this table, $X \sim \text{Pareto}(\alpha, \sigma)$.
+In @tbl-pareto-related, $X \sim \text{Pareto}(\alpha, \sigma)$.
 For a type I variable $Y$ with minimum $m$, replace $X$ by $Y - m$ and $\sigma$ by $m$.
 In particular, $\log(Y/m) \sim \text{Exponential}(\alpha)$.
 
 ```{r}
-#| label: related
+#| label: tbl-pareto-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Pareto distribution."
 
 related_distributions("pareto")
 ```

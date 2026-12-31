@@ -95,8 +95,9 @@ explorer({Plot, Inputs}, spec)
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-tweedie-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Tweedie distribution."
 
 key_facts("tweedie")
 ```
@@ -141,6 +142,7 @@ generate(dist, 10)
 ## Parameterisations
 
 The parameters can be replaced by those of the Poisson number, with mean $\lambda$, and of the Gamma variables, with shape $\alpha$ and rate $\beta$.
+The conversions are in @tbl-tweedie-parameters.
 
 | From $\mu$, $\phi$ and $p$                   | From $\lambda$, $\alpha$ and $\beta$         |
 | :--                                          | :--                                          |
@@ -148,7 +150,10 @@ The parameters can be replaced by those of the Poisson number, with mean $\lambd
 | $\alpha = \dfrac{2 - p}{p - 1}$              | $p = \dfrac{\alpha + 2}{\alpha + 1}$         |
 | $\beta = \dfrac{\mu^{1 - p}}{\phi(p - 1)}$   | $\phi = \dfrac{\mu^{2 - p}}{\lambda(2 - p)}$ |
 
-Most software uses $\mu$, $\phi$ and $p$, but in different orders.
+: Conversions between the parameters of the Tweedie distribution.
+  {#tbl-tweedie-parameters}
+
+Most software uses $\mu$, $\phi$ and $p$, but in different orders, as shown in @tbl-tweedie-software.
 
 | Software           | Distribution                            | Regression models                    |
 | :--                | :--                                     | :--                                  |
@@ -160,7 +165,8 @@ Most software uses $\mu$, $\phi$ and $p$, but in different orders.
 | scikit-learn       | None                                    | `TweedieRegressor(power=)`           |
 | statsmodels        | None                                    | `families.Tweedie(var_power=)`       |
 
-: {tbl-colwidths="[20,43,37]"}
+: Functions for the Tweedie distribution in common software.
+  {#tbl-tweedie-software tbl-colwidths="[20,43,37]"}
 
 In **mgcv**, `ldTweedie()` gives the logarithm of the density.
 
@@ -228,6 +234,7 @@ For a Gamma distribution, the skewness is exactly twice the coefficient of varia
 
 An **exponential dispersion model** with variance $\phi\mu^p$ is called a Tweedie model, whatever the value of $p$ [@Jorgensen1987].
 Several well-known distributions are Tweedie models, and there is a Tweedie model for every $p$ outside the interval $(0, 1)$ [@Jorgensen1987; @DunnSmyth2005].
+@tbl-tweedie-powers lists the distributions for each power.
 
 | Power $p$     | Distribution                                                  | Values                               |
 | :--           | :--                                                           | :--                                  |
@@ -239,18 +246,20 @@ Several well-known distributions are Tweedie models, and there is a Tweedie mode
 | 3             | [Inverse Gaussian](inverse-gaussian.qmd) with mean $\mu$      | Positive numbers                     |
 | Other $p > 2$ | Related to positive [Stable](stable.qmd) distributions        | Positive numbers                     |
 
-: {tbl-colwidths="[16,49,35]"}
+: Tweedie models for different powers.
+  {#tbl-tweedie-powers tbl-colwidths="[16,49,35]"}
 
 Apart from the powers 0, 1, 2 and 3, the density is usually calculated from an infinite series or an integral [@DunnSmyth2005].
 Some other powers have a density that can be written with special functions, such as a [Bessel function](special-functions.qmd#bessel) if $p = \frac32$.
 
 ## Related distributions
 
-In this table, $X \sim \text{Tweedie}(\mu, \phi, p)$, and $\lambda$, $\alpha$ and $\beta$ are defined in [Parameterisations](#parameterisations).
+In @tbl-tweedie-related, $X \sim \text{Tweedie}(\mu, \phi, p)$, and $\lambda$, $\alpha$ and $\beta$ are defined in [Parameterisations](#parameterisations).
 
 ```{r}
-#| label: related
+#| label: tbl-tweedie-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Tweedie distribution."
 
 related_distributions("tweedie")
 ```
@@ -377,11 +386,11 @@ These falls are only part of the model, and do not have to agree with the number
 The model gives a probability of `{r} sprintf("%.2f", fits$p_dry[1])` for a dry week in summer, close to the observed proportion of `{r} sprintf("%.2f", fits$dry[1])`.
 
 If the weeks are independent, the total for four weeks also has a [Tweedie distribution](#sums), with mean $4\mu$ and dispersion $4^{1-p}\phi$.
-@fig-rain compares the weekly and four-week totals with these distributions.
+@fig-tweedie-rain compares the weekly and four-week totals with these distributions.
 No parameters were estimated from the four-week totals, but their distributions are predicted well.
 
 ```{r}
-#| label: fig-rain
+#| label: fig-tweedie-rain
 #| code-fold: true
 #| fig-asp: 0.75
 #| fig-cap: >-

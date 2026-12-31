@@ -94,8 +94,9 @@ Multiplying both parameters by the same constant changes the scale without chang
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-inverse-gaussian-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Inverse Gaussian distribution."
 
 key_facts("inverse-gaussian")
 ```
@@ -127,14 +128,20 @@ generate(dist, 5)
 
 ## Parameterisations {#parameterisations}
 
+The parameters can be replaced by those in @tbl-inverse-gaussian-parameters.
+
 | Parameters                                                                        | Conversion to mean $\mu$ and shape $\lambda$ | Variance        |
 | :--                                                                               | :--                                          | :--             |
 | Mean $\mu$, dispersion $\phi$                                                     | $\lambda = 1/\phi$                           | $\phi\mu^3$     |
 | Mean $\mu$, coefficient of variation $c$                                          | $\lambda = \mu/c^2$                          | $c^2\mu^2$      |
 | Distance $d$, drift $v$, variability $\sigma$ (see [below](#where-it-comes-from)) | $\mu = d/v$, $\lambda = d^2/\sigma^2$        | $d\sigma^2/v^3$ |
 
+: Alternative parameters for the Inverse Gaussian distribution.
+  {#tbl-inverse-gaussian-parameters}
+
 The dispersion is used in generalised linear models.
 The coefficient of variation is called the **aperiodicity** in models of earthquakes.
+@tbl-inverse-gaussian-software lists the functions in common software.
 
 | Software           | Function                                | Uses                                            |
 | :--                | :--                                     | :--                                             |
@@ -144,6 +151,9 @@ The coefficient of variation is called the **aperiodicity** in models of earthqu
 | Base R             | `glm(family = inverse.gaussian())`      | Mean, and dispersion $1/\lambda$                |
 | SciPy              | `invgauss(mu, scale=)`                  | `mu` is $\mu/\lambda$, and `scale` is $\lambda$ |
 | NumPy              | `Generator.wald(mean, scale)`           | Mean, and shape although it is called `scale`   |
+
+: Functions for the Inverse Gaussian distribution in common software.
+  {#tbl-inverse-gaussian-software}
 
 ## Where it comes from {#where-it-comes-from}
 
@@ -322,12 +332,17 @@ $$
   = \left( \frac{\chi}{\psi} \right)^{r/2} \frac{K_{p+r}(\sqrt{\psi\chi})}{K_p(\sqrt{\psi\chi})}.
 $$
 
+@tbl-inverse-gaussian-generalised lists the special cases.
+
 | Case                  | Distribution                                                                             |
 | :------               | :-------------                                                                           |
 | $p = -\frac12$        | Inverse Gaussian with mean $\sqrt{\chi/\psi}$ and shape $\chi$                           |
 | $p = \frac12$         | Reciprocal of an Inverse Gaussian variable with mean $\sqrt{\psi/\chi}$ and shape $\psi$ |
 | $\chi \to 0$, $p > 0$ | [Gamma](gamma.qmd) with shape $p$ and rate $\psi/2$                                      |
 | $\psi \to 0$, $p < 0$ | [Inverse Gamma](inverse-gamma.qmd) with shape $-p$ and scale $\chi/2$                    |
+
+: Special cases of the Generalised Inverse Gaussian distribution.
+  {#tbl-inverse-gaussian-generalised}
 
 The reciprocal of a Generalised Inverse Gaussian variable is in the same family, with $p$ replaced by $-p$, and $\psi$ and $\chi$ exchanged.
 All these distributions are infinitely divisible [@BarndorffNielsenHalgreen1977].
@@ -336,11 +351,12 @@ There is no constructor in **distributional**, but the **GIGrvg** package has `d
 
 ## Related distributions
 
-In this table, $X \sim \text{Inverse Gaussian}(\mu, \lambda)$.
+In @tbl-inverse-gaussian-related, $X \sim \text{Inverse Gaussian}(\mu, \lambda)$.
 
 ```{r}
-#| label: related
+#| label: tbl-inverse-gaussian-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Inverse Gaussian distribution."
 
 related_distributions("inverse-gaussian")
 ```

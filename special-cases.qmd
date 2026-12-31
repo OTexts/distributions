@@ -22,6 +22,7 @@ The last section describes how to add a new type of distribution, when `dist_wra
 A **degenerate distribution** has only one possible value, $c$.
 It is also called a **point mass** or **Dirac distribution** at $c$.
 A constant can then be treated in the same way as a random variable.
+The properties are in @tbl-special-cases-degenerate.
 
 | Property                     | Value                                     |
 | :-----------------------     | :---------------------------------        |
@@ -34,6 +35,9 @@ A constant can then be treated in the same way as a random variable.
 | Skewness and excess kurtosis | Not defined, because the variance is zero |
 | Moment generating function   | $e^{ct}$                                  |
 | Characteristic function      | $e^{ict}$                                 |
+
+: Properties of a degenerate distribution.
+  {#tbl-special-cases-degenerate}
 
 A degenerate variable is independent of every other variable, and even of itself.
 It is the only type of variable with a variance of zero.
@@ -234,12 +238,17 @@ stopifnot(abs(log(0.1 / 2e-5) / 0.1 - 85) < 0.5)
 
 ### How results are calculated {#wrap-calculations}
 
+@tbl-special-cases-wrap gives the method used by each function.
+
 | Function                                         | Method                                                             |
 | :---------------------                           | :-------------------------------------                             |
 | `density()`, `cdf()`, `quantile()`, `generate()` | The original functions                                             |
 | `mean()`, `variance()`                           | Numerical integration if continuous, or 1000 quantiles if discrete |
 | `support()`                                      | Quantiles for probabilities 0 and 1                                |
 | `skewness()`, `kurtosis()`                       | Not available                                                      |
+
+: How the properties of a wrapped distribution are calculated.
+  {#tbl-special-cases-wrap}
 
 A few problems are caused by this approach.
 

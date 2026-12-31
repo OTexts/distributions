@@ -88,8 +88,9 @@ explorer({Plot, Inputs}, spec)
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-poisson-inverse-gaussian-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Poisson-Inverse Gaussian distribution."
 
 key_facts("poisson-inverse-gaussian")
 ```
@@ -132,7 +133,8 @@ generate(dist, 10)
 
 ## Parameterisations {#parameterisations}
 
-The software listed below uses the mean, with one of several parameters for the variation.
+The software listed in @tbl-poisson-inverse-gaussian-software uses the mean, with one of several parameters for the variation.
+The conversions are in @tbl-poisson-inverse-gaussian-parameters.
 
 | Parameters                                 | Conversion                                                                              | Variance                                 |
 | :--                                        | :--                                                                                     | :--                                      |
@@ -140,7 +142,8 @@ The software listed below uses the mean, with one of several parameters for the 
 | Mean $\mu$, reciprocal $\phi$ of the shape | $\lambda = 1/\phi$                                                                      | $\mu + \phi\mu^3$                        |
 | $\omega > 0$ and $0 < \theta < 1$          | $\mu = \dfrac{\omega\theta}{2\sqrt{1 - \theta}}$, $\lambda = \dfrac{\omega^2\theta}{2}$ | $\mu + \dfrac{\mu\theta}{2(1 - \theta)}$ |
 
-: {tbl-colwidths="[36,38,26]"}
+: Alternative parameters for the Poisson-Inverse Gaussian distribution.
+  {#tbl-poisson-inverse-gaussian-parameters tbl-colwidths="[36,38,26]"}
 
 The mean and dispersion are used in regression models [@DeanLawlessWillmot1989], where the dispersion is the same for all observations, and the shape is not.
 The [Negative Binomial distribution](negative-binomial.qmd#parameterisations) has the same variance function, $\mu + \tau\mu^2$, when its size is $1/\tau$.
@@ -152,7 +155,8 @@ The third pair is used by @JohnsonKempKotz2005 [p. 485], who write $\alpha$ for 
 | **actuar**         | `dpoisinvgauss(x, mean, shape, dispersion)`  | Mean and shape, or mean and $\phi$ |
 | **gamlss.dist**    | `dPIG(x, mu, sigma)`                         | Mean and $\tau$                    |
 
-: {tbl-colwidths="[20,50,30]"}
+: Functions for the Poisson-Inverse Gaussian distribution in common software.
+  {#tbl-poisson-inverse-gaussian-software tbl-colwidths="[20,50,30]"}
 
 ## Where it comes from
 
@@ -287,11 +291,12 @@ For the Poisson-Inverse Gaussian, the distribution of $\Lambda$ given $X = x$ is
 
 ## Related distributions
 
-In this table, $X \sim \text{Poisson-Inverse Gaussian}(\mu, \lambda)$.
+In @tbl-poisson-inverse-gaussian-related, $X \sim \text{Poisson-Inverse Gaussian}(\mu, \lambda)$.
 
 ```{r}
-#| label: related
+#| label: tbl-poisson-inverse-gaussian-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Poisson-Inverse Gaussian distribution."
 
 related_distributions("poisson-inverse-gaussian")
 ```
@@ -360,10 +365,11 @@ claims_fit <- claims |>
 claims_fit
 ```
 
-The next table compares the numbers of policies with those expected from this distribution, and from the Negative Binomial distribution also fitted by maximum likelihood.
+@tbl-poisson-inverse-gaussian-claims compares the numbers of policies with those expected from this distribution, and from the Negative Binomial distribution also fitted by maximum likelihood.
 
 ```{r}
-#| label: claims-expected
+#| label: tbl-poisson-inverse-gaussian-claims
+#| tbl-cap: "Observed numbers of policies, and the numbers expected from two fitted distributions."
 
 mu <- claims_fit$mean
 nb <- function(size) dist_negative_binomial(size, size / (size + mu))

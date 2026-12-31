@@ -75,7 +75,7 @@ explorer({Plot, Inputs}, spec)
 - The **scale** $\sigma$ is the average distance from $\mu$, not the standard deviation, which is $\sigma\sqrt2$.
   The height of the peak is $1/(2\sigma)$.
 
-The table gives the probability of a value more than $k$ standard deviations from the mean.
+@tbl-laplace-tails gives the probability of a value more than $k$ standard deviations from the mean.
 For the Laplace distribution, this is $e^{-k\sqrt2}$.
 
 | $k$     | 1     | 2     | 3      | 4       | 5         |
@@ -83,12 +83,16 @@ For the Laplace distribution, this is $e^{-k\sqrt2}$.
 | Laplace | 0.243 | 0.059 | 0.0144 |  0.0035 |   0.00085 |
 | Normal  | 0.317 | 0.046 | 0.0027 | 0.00006 | 0.0000006 |
 
+: Probability of a value more than $k$ standard deviations from the mean, for the Laplace and Normal distributions.
+  {#tbl-laplace-tails}
+
 ## Key facts
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-laplace-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Laplace distribution."
 
 key_facts("laplace")
 ```
@@ -121,11 +125,17 @@ generate(dist, 5)
 ## Parameterisations
 
 The location is always one of the parameters, but the scale can be replaced by a rate or the standard deviation.
+The conversions are in @tbl-laplace-parameters.
 
 | Parameters                              | Conversion to scale $\sigma$ | Mean  | Variance    |
 | :--                                     | :--                          | :--   | :--         |
 | Location $\mu$, rate $\beta$            | $\sigma = 1/\beta$           | $\mu$ | $2/\beta^2$ |
 | Mean $\mu$, standard deviation $\omega$ | $\sigma = \omega/\sqrt2$     | $\mu$ | $\omega^2$  |
+
+: Alternative parameters for the Laplace distribution.
+  {#tbl-laplace-parameters}
+
+@tbl-laplace-software lists the functions in common software.
 
 | Software           | Function                        | Second parameter |
 | :--                | :--                             | :--              |
@@ -133,6 +143,9 @@ The location is always one of the parameters, but the scale can be replaced by a
 | Stan               | `double_exponential(mu, sigma)` | Scale            |
 | JAGS               | `ddexp(mu, tau)`                | Rate             |
 | SciPy              | `laplace(loc, scale)`           | Scale            |
+
+: Functions for the Laplace distribution in common software.
+  {#tbl-laplace-software}
 
 Base R and Excel have no functions for the Laplace distribution.
 
@@ -145,7 +158,7 @@ $$
 $$
 The density is symmetric about zero, so $Y_1 - Y_2 \sim \text{Laplace}(0, 1/\beta)$.
 
-**Random variance.** A Normal variable whose variance has an Exponential distribution is a Laplace variable, as shown in the table of [related distributions](#related-distributions).
+**Random variance.** A Normal variable whose variance has an Exponential distribution is a Laplace variable, as shown in @tbl-laplace-related.
 For example, the position of a Brownian motion that starts at zero has a Laplace distribution after an independent Exponential time.
 Mixing small and large variances gives both the sharp peak and the heavy tails.
 
@@ -260,11 +273,12 @@ SciPy's `laplace_asymmetric(kappa, loc, scale)` has $\kappa = \sqrt{\tau/(1 - \t
 
 ## Related distributions
 
-In this table, $X \sim \text{Laplace}(\mu, \sigma)$.
+In @tbl-laplace-related, $X \sim \text{Laplace}(\mu, \sigma)$.
 
 ```{r}
-#| label: related
+#| label: tbl-laplace-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Laplace distribution."
 
 related_distributions("laplace")
 ```

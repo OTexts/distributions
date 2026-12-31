@@ -23,7 +23,7 @@ All the methods assume that the $n$ observations $x_1,\dots,x_n$ are independent
 
 The [support](univariate.qmd#support) of the distribution should match the values that are possible, not only those observed.
 Knowing how the data arose often reduces the choice to one or two distributions.
-The table lists common starting points, and the [Distribution finder](finder.qmd) has more.
+@tbl-choosing-support lists common starting points, and the [Distribution finder](finder.qmd) has more.
 
 | Values                                   | Process or type of data                     | Distributions                                                                                                                                    |
 | :-----                                   | :-------                                    | :--------                                                                                                                                        |
@@ -41,6 +41,9 @@ The table lists common starting points, and the [Distribution finder](finder.qmd
 | All real numbers                         | Measurements, errors, averages              | [Normal](normal.qmd), [Logistic](logistic.qmd)                                                                                                   |
 |                                          | The same, with extreme values               | [Student's *t*](student-t.qmd), [Laplace](laplace.qmd), [Cauchy](cauchy.qmd)                                                                     |
 | All real numbers, or bounded on one side | Largest of many values                      | [Gumbel](gumbel.qmd), [Generalised Extreme Value](generalised-extreme-value.qmd)                                                                 |
+
+: Common starting points for different types of data.
+  {#tbl-choosing-support}
 
 A distribution with the wrong support can still be a useful approximation.
 Heights are always positive, but the probability that a fitted Normal distribution gives to negative heights is negligible.

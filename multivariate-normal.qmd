@@ -91,8 +91,9 @@ where $z_i = (x_i - \mu_i)/\sigma_i$.
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-multivariate-normal-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Multivariate Normal distribution."
 
 key_facts("multivariate-normal")
 ```
@@ -143,16 +144,22 @@ generate(dist, 5)
 
 ## Parameterisations
 
+The covariance matrix can be replaced by the parameters in @tbl-multivariate-normal-parameters.
+
 | Parameters                                                                     | Conversion to covariance matrix $\boldsymbol{\Sigma}$                                                   |
 | :--                                                                            | :--                                                                                                     |
 | Standard deviations $\boldsymbol{\sigma}$, correlation matrix $\boldsymbol{R}$ | $\boldsymbol{D}\boldsymbol{R}\boldsymbol{D}$, where $\boldsymbol{D} = \text{diag}(\boldsymbol{\sigma})$ |
 | Precision matrix $\boldsymbol{\Omega}$                                         | $\boldsymbol{\Omega}^{-1}$                                                                              |
 | Cholesky factor $\boldsymbol{L}$, which is lower triangular                    | $\boldsymbol{L}\boldsymbol{L}^\top$                                                                     |
 
+: Alternative parameters for the Multivariate Normal distribution.
+  {#tbl-multivariate-normal-parameters}
+
 The Cholesky factor is named after André-Louis Cholesky (1875–1918), a French army officer who used the factorisation to solve least squares problems in surveying.
 The method was published in 1924, after he was killed in the First World War.
 
 With $k$ variables there are $k$ means, $k$ variances and $k(k - 1)/2$ correlations.
+@tbl-multivariate-normal-software lists the functions in common software.
 
 | Software           | Function                              | Uses              |
 | :--                | :--                                   | :--               |
@@ -163,7 +170,8 @@ With $k$ variables there are $k$ means, $k$ variances and $k(k - 1)/2$ correlati
 | Stan               | `multi_normal_cholesky(mu, L)`        | Cholesky factor   |
 | SciPy              | `multivariate_normal(mean, cov)`      | Covariance matrix |
 
-: {tbl-colwidths="[20,52,28]"}
+: Functions for the Multivariate Normal distribution in common software.
+  {#tbl-multivariate-normal-software tbl-colwidths="[20,52,28]"}
 
 Univariate functions usually take a standard deviation, while multivariate functions usually take variances and covariances.
 
@@ -293,11 +301,12 @@ When $k$ is large, nearly all observations are therefore at a distance of about 
 
 ## Related distributions
 
-In this table, $\boldsymbol{X} \sim \text{N}_k(\boldsymbol{\mu}, \boldsymbol{\Sigma})$.
+In @tbl-multivariate-normal-related, $\boldsymbol{X} \sim \text{N}_k(\boldsymbol{\mu}, \boldsymbol{\Sigma})$.
 
 ```{r}
-#| label: related
+#| label: tbl-multivariate-normal-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Multivariate Normal distribution."
 
 related_distributions("multivariate-normal")
 ```

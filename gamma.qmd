@@ -84,8 +84,9 @@ The [Lognormal](lognormal.qmd) and [Weibull](weibull.qmd) distributions have [si
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-gamma-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Gamma distribution."
 
 key_facts("gamma")
 ```
@@ -118,7 +119,7 @@ generate(dist, 5)
 ## Parameterisations
 
 This book uses the shape $\alpha$ and rate $\beta$ parameters to describe a Gamma distribution.
-Three other parameterisations are common.
+Three other parameterisations are common, and are shown in @tbl-gamma-parameters.
 It is easy to confuse a rate with a scale, so always check which parameterisation is being used.
 
 | Parameters                              | Conversion to shape $\alpha$ and rate $\beta$     | Mean           | Variance         |
@@ -127,9 +128,12 @@ It is easy to confuse a rate with a scale, so always check which parameterisatio
 | Mean $\mu$, shape $\alpha$              | $\beta = \alpha/\mu$                              | $\mu$          | $\mu^2/\alpha$   |
 | Mean $\mu$, standard deviation $\sigma$ | $\alpha = \mu^2/\sigma^2$, $\beta = \mu/\sigma^2$ | $\mu$          | $\sigma^2$       |
 
+: Alternative parameters for the Gamma distribution.
+  {#tbl-gamma-parameters}
+
 The mean and shape are used in generalised linear models, where $1/\alpha$ is the dispersion parameter.
 
-Software also varies in how the distribution is parameterised.
+Software also varies in how the distribution is parameterised, as shown in @tbl-gamma-software.
 
 | Software           | Function                          | Uses                                |
 | :--                | :--                               | :--                                 |
@@ -138,6 +142,9 @@ Software also varies in how the distribution is parameterised.
 | Stan               | `gamma(alpha, beta)`              | Rate                                |
 | SciPy              | `gamma(a, scale=)`                | Scale                               |
 | Excel              | `GAMMA.DIST(x, alpha, beta, ...)` | Scale, although it is called `beta` |
+
+: Functions for the Gamma distribution in common software.
+  {#tbl-gamma-software}
 
 ## Where it comes from
 
@@ -326,11 +333,12 @@ hazard({Plot, Inputs}, spec)
 
 ## Related distributions
 
-In this table, $X \sim \text{Gamma}(\alpha, \beta)$.
+In @tbl-gamma-related, $X \sim \text{Gamma}(\alpha, \beta)$.
 
 ```{r}
-#| label: related
+#| label: tbl-gamma-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Gamma distribution."
 
 related_distributions("gamma")
 ```
@@ -476,10 +484,10 @@ stopifnot(
 
 The average rainfall is much the same in late summer and late winter, `{r} round(summer$mean)` mm in February and `{r} round(winter$mean)` mm in August.
 The fitted shapes differ: `{r} round(summer$shape, 1)` in February and `{r} round(winter$shape, 1)` in August.
-As @fig-rain shows, winter months are reliably damp, while summer months are often dry and occasionally very wet.
+As @fig-gamma-rain shows, winter months are reliably damp, while summer months are often dry and occasionally very wet.
 
 ```{r}
-#| label: fig-rain
+#| label: fig-gamma-rain
 #| code-fold: true
 #| fig-asp: 0.75
 #| fig-cap: "Monthly rainfall in Melbourne, 1855–2010, with the fitted Gamma densities."

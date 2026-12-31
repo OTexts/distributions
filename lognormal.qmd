@@ -83,8 +83,9 @@ If $\sigma$ is large, the rise is so close to zero that the density can appear t
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-lognormal-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Lognormal distribution."
 
 key_facts("lognormal")
 ```
@@ -119,18 +120,21 @@ generate(dist, 5)
 ## Parameterisations
 
 This book uses the mean $\mu$ and variance $\sigma^2$ of $\log X$.
-The alternatives describe $X$ itself.
+The alternatives in @tbl-lognormal-parameters describe $X$ itself.
 
 | Parameters                                            | $\mu$                         | $\sigma^2$                     |
 | :--                                                   | :--                           | :--                            |
 | Median $q_2$, geometric standard deviation $\sigma_g$ | $\log q_2$                    | $(\log\sigma_g)^2$             |
 | Mean $\mu_X$, standard deviation $\sigma_X$           | $\log\mu_X - \frac12\sigma^2$ | $\log(1 + \sigma_X^2/\mu_X^2)$ |
 
+: Alternative parameters for the Lognormal distribution.
+  {#tbl-lognormal-parameters}
+
 The **geometric standard deviation** is $\sigma_g = e^\sigma$, and the median $e^\mu$ is also the geometric mean of the distribution, $\exp(\text{E}[\log X])$.
 The ratio $\sigma_X/\mu_X$ is the coefficient of variation of $X$.
 If the mean and variance are given for $\log_{10} X$, multiply the mean by $\log 10 \approx 2.303$ and the variance by $(\log 10)^2$ to obtain $\mu$ and $\sigma^2$.
 
-Most software takes $\mu$ and $\sigma$, under various names, but JAGS takes the precision $1/\sigma^2$.
+Most software takes $\mu$ and $\sigma$, under various names, but JAGS takes the precision $1/\sigma^2$, as shown in @tbl-lognormal-software.
 
 | Software           | Function                                          | Uses                              |
 | :--                | :--                                               | :--                               |
@@ -140,6 +144,9 @@ Most software takes $\mu$ and $\sigma$, under various names, but JAGS takes the 
 | JAGS               | `dlnorm(mu, tau)`                                 | $\mu$, $1/\sigma^2$               |
 | SciPy              | `lognorm(s, scale=)`                              | `s` $= \sigma$, `scale` $= e^\mu$ |
 | Excel              | `LOGNORM.DIST(x, mean, standard_dev, cumulative)` | $\mu$, $\sigma$                   |
+
+: Functions for the Lognormal distribution in common software.
+  {#tbl-lognormal-software}
 
 ## Where it comes from
 
@@ -329,11 +336,12 @@ The Lognormal distribution is infinitely divisible [@Thorin1977].
 
 ## Related distributions
 
-In this table, $X \sim \text{Lognormal}(\mu, \sigma^2)$.
+In @tbl-lognormal-related, $X \sim \text{Lognormal}(\mu, \sigma^2)$.
 
 ```{r}
-#| label: related
+#| label: tbl-lognormal-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Lognormal distribution."
 
 related_distributions("lognormal")
 ```

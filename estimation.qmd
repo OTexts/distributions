@@ -400,7 +400,7 @@ However large the sample, the width of a prediction interval does not shrink to 
 
 An observation is **censored** if only a range containing its value is known, such as a lifetime that had not ended when a study finished.
 Data are **truncated** if values outside a range are not recorded at all, so that even their number is unknown.
-In both cases, the likelihood is a product of terms that depend on what is known about each observation.
+In both cases, the likelihood is a product of terms that depend on what is known about each observation, as shown in @tbl-estimation-censoring.
 
 | What is known                                                               | Term in the likelihood              |
 | :--                                                                         | :--                                 |
@@ -410,6 +410,9 @@ In both cases, the likelihood is a product of terms that depend on what is known
 | More than $a$ and at most $b$ (interval-censored)                           | $F(b) - F(a)$                       |
 | Continuous value rounded to $x$, to the nearest $\delta$                    | $F(x + \delta/2) - F(x - \delta/2)$ |
 | Exact value $x$, recorded only if more than $a$ and at most $b$ (truncated) | $\dfrac{f(x)}{F(b) - F(a)}$         |
+
+: Contributions to the likelihood of censored, truncated and rounded observations.
+  {#tbl-estimation-censoring}
 
 The terms for censored data assume that the censoring gives no other information about the value.
 Rounding can usually be ignored if $\delta$ is much smaller than the standard deviation, but matters where the density changes quickly, such as near zero for a [Gamma distribution](gamma.qmd) with a small shape.
@@ -459,7 +462,7 @@ If the prior density is constant, the posterior mode is the maximum likelihood e
 
 A prior is **conjugate** if the posterior belongs to the same family of distributions as the prior.
 Conjugate priors exist for every regular exponential family [@DiaconisYlvisaker1979].
-In this table, $a$ and $b$ are the parameters of a [Beta](beta.qmd), [Gamma](gamma.qmd) or [Normal](normal.qmd) prior, the elements of $\boldsymbol{a}$ are those of a [Dirichlet](dirichlet.qmd) prior, and sums are over the $n$ observations.
+In @tbl-estimation-conjugate-priors, $a$ and $b$ are the parameters of a [Beta](beta.qmd), [Gamma](gamma.qmd) or [Normal](normal.qmd) prior, the elements of $\boldsymbol{a}$ are those of a [Dirichlet](dirichlet.qmd) prior, and sums are over the $n$ observations.
 
 | Data                                                                        | Prior                                                  | Posterior                                                            | Predictive distribution                            |
 | :--------------------------                                                 | :----------------------                                | :--------------------------------                                    | :--------------------                              |
@@ -473,6 +476,9 @@ In this table, $a$ and $b$ are the parameters of a [Beta](beta.qmd), [Gamma](gam
 | [Normal](normal.qmd) mean $\mu$ (known variance $\sigma^2$)                 | $\mu \sim \text{N}(a, b)$                              | $\text{N}(v(a/b + \sum x_i/\sigma^2),\, v)$                          | Normal                                             |
 | [Normal](normal.qmd) variance $\sigma^2$ (known mean $\mu$)                 | $1/\sigma^2 \sim \text{Gamma}(a, b)$                   | $\text{Gamma}(a + \frac{n}{2},\, b + \frac{1}{2}\sum (x_i - \mu)^2)$ | Scaled and shifted [Student's *t*](student-t.qmd)  |
 | [Multinomial](multinomial.qmd) probabilities $\boldsymbol{p}$               | $\boldsymbol{p} \sim \text{Dirichlet}(\boldsymbol{a})$ | $\text{Dirichlet}(\boldsymbol{a} + \sum \boldsymbol{x}_i)$           | [Dirichlet-Multinomial](dirichlet-multinomial.qmd) |
+
+: Conjugate priors, with the posterior and predictive distributions.
+  {#tbl-estimation-conjugate-priors}
 
 For the mean of a Normal distribution, $1/v = 1/b + n/\sigma^2$.
 

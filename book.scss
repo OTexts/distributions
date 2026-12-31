@@ -457,11 +457,21 @@ nav[role="doc-toc"] .nav-link,
   margin-bottom: 1.5rem;
 }
 
+// Quarto centres the captions of tables, but not of figures
+figure.quarto-float-tbl figcaption.quarto-float-caption {
+  text-align: left;
+}
+
 // Property tables and software names (R/lookup.R), which are wider than a phone
 .wide-table {
   max-height: 80vh;
   overflow: auto;
   margin-bottom: 1.5rem;
+
+  // The theme makes captioned tables scroll, and then the headings aren't sticky
+  figure.quarto-float-tbl > div {
+    overflow: visible;
+  }
 
   table {
     width: auto;

@@ -108,6 +108,7 @@ If $X$ and $Y$ are not independent, $f_X(x)\,f_Y(s - x)$ is replaced by their [j
 ## Properties of a sum {#properties}
 
 Let $S = X_1 + \dots + X_n$, where $X_i$ has mean $\mu_i$ and variance $\sigma_i^2$.
+@tbl-convolved-properties gives the properties of $S$.
 
 | Property                                                                       | $S$                      | Condition                       |
 | :-----------------                                                             | :----------------------  | :-----------                    |
@@ -115,6 +116,9 @@ Let $S = X_1 + \dots + X_n$, where $X_i$ has mean $\mu_i$ and variance $\sigma_i
 | Variance                                                                       | $\sum_i \sigma_i^2$      | Uncorrelated                    |
 | [Cumulants](univariate.qmd#generating-functions)                               | Sum of the cumulants     | Independent                     |
 | [Generating and characteristic functions](univariate.qmd#generating-functions) | Product of the functions | Independent                     |
+
+: Properties of a sum of random variables.
+  {#tbl-convolved-properties}
 
 If the variables are correlated, the variance is the sum of all the variances and [covariances](multivariate.qmd#covariance):
 $$
@@ -146,8 +150,8 @@ For independent variables, it is usually too wide.
 ## Sums with a known distribution {#known}
 
 For some distributions, including the Normal, Gamma and Poisson, the sum of independent variables has a distribution of the same type.
-These are listed in [Families and relationships](families.qmd#sums).
-In the sums below, the result has a different name.
+These are listed in @tbl-families-sums of [Families and relationships](families.qmd#sums).
+In @tbl-convolved-known, the result has a different name.
 All the variables are independent.
 
 | Variables                                                                 | Distribution of the sum or difference                                |
@@ -160,6 +164,9 @@ All the variables are independent.
 | Difference between two Exponential variables with the same rate           | [Laplace](laplace.qmd)                                               |
 | Difference between two [Gumbel](gumbel.qmd) variables with the same scale | [Logistic](logistic.qmd)                                             |
 | Difference between two [Poisson](poisson.qmd) variables                   | [Skellam](skellam.qmd)                                               |
+
+: Sums and differences whose distributions have a different name.
+  {#tbl-convolved-known}
 
 Two of these have simple densities.
 For Exponential variables with rates $\beta_1 \ne \beta_2$, the density of the sum, for $s > 0$, is
@@ -210,11 +217,15 @@ This section describes convolutions, not the sums that have a distribution with 
 The mean and variance are the sums of the means and variances, so they are exact if those of each variable are.
 Skewness and kurtosis are not available.
 All other results use a table of probabilities, on the integers or on a grid, which are combined with a fast Fourier transform.
+@tbl-convolved-methods gives the method for each type of variable.
 
 | Variables        | Method                                                                                  |
 | :--------------- | :-----------------------------------------                                              |
 | All integers     | Probabilities of the integers, which are exact apart from the tails                     |
 | Any others       | Probabilities of at least 4096 equal intervals, covering the range of all the variables |
+
+: How convolutions are calculated.
+  {#tbl-convolved-methods}
 
 For a variable that can take infinitely many values, the table leaves out a probability of $10^{-6}$ in each infinite tail.
 Tail probabilities of the sum smaller than about $10^{-6}$ are therefore unreliable.
@@ -229,12 +240,12 @@ cdf(counts, 25, tail = "upper", tail_p = 1e-12)
 ppois(25, 5, lower.tail = FALSE) # exact
 ```
 
-@tbl-accuracy compares probabilities from `dist_convolved()` with the exact values.
+@tbl-convolved-accuracy compares probabilities from `dist_convolved()` with the exact values.
 Heavy tails and very different scales are the main sources of error, because the intervals are then too wide for the narrow parts of the densities.
 There is a warning when the scales are very different, but not for heavy tails.
 
 ```{r}
-#| label: tbl-accuracy
+#| label: tbl-convolved-accuracy
 #| code-fold: true
 #| code-summary: "R code for this table"
 #| warning: false

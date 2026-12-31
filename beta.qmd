@@ -69,6 +69,7 @@ explorer({Plot, Inputs}, spec)
 ```
 
 The first shape $\alpha$ controls the density near 0, and the second shape $\beta$ controls the density near 1.
+@tbl-beta-shapes describes the possible forms.
 
 | Shapes                         | Density                                                    |
 | :--                            | :--                                                        |
@@ -80,6 +81,9 @@ The first shape $\alpha$ controls the density near 0, and the second shape $\bet
 | $\alpha > 1$ and $\beta = 1$   | Always increasing to $\alpha$ at 1                         |
 | $\alpha = \beta = 1$           | Constant, which is the [Uniform distribution](uniform.qmd) |
 
+: Shape of the Beta density for different parameters.
+  {#tbl-beta-shapes}
+
 If the shapes are equal, the density is symmetric about 0.5.
 If the ratio $\alpha/\beta$ is fixed, the mean stays the same, and the spread decreases as the shapes increase.
 
@@ -87,8 +91,9 @@ If the ratio $\alpha/\beta$ is fixed, the mean stays the same, and the spread de
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-beta-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Beta distribution."
 
 key_facts("beta")
 ```
@@ -131,7 +136,7 @@ mean(rescaled)
 
 ## Parameterisations
 
-Three alternatives use the mean or the mode.
+The three alternatives in @tbl-beta-parameters use the mean or the mode.
 
 | Parameters                              | Conversion to shapes                                            | Mean                           | Variance                               |
 | :--                                     | :--                                                             | :--                            | :--                                    |
@@ -139,9 +144,13 @@ Three alternatives use the mean or the mode.
 | Mean $\mu$, standard deviation $\sigma$ | As above, with $\kappa = \mu(1 - \mu)/\sigma^2 - 1$             | $\mu$                          | $\sigma^2$                             |
 | Mode $m$, precision $\kappa > 2$        | $\alpha = 1 + m(\kappa - 2)$, $\beta = 1 + (1 - m)(\kappa - 2)$ | $\{1 + m(\kappa - 2)\}/\kappa$ | $\alpha\beta/\{\kappa^2(\kappa + 1)\}$ |
 
+: Alternative parameters for the Beta distribution.
+  {#tbl-beta-parameters}
+
 The precision is $\kappa = \alpha + \beta$, and is also called the concentration or the prior sample size.
 The mean and precision are used in Beta regression, where the logit of the mean is a linear function of the predictors [@FerrariCribariNeto2004].
 The standard deviation must be less than $\sqrt{\mu(1 - \mu)}$.
+@tbl-beta-software lists the functions in common software.
 
 | Software           | Function                                     | Uses               |
 | :--                | :--                                          | :--                |
@@ -151,6 +160,9 @@ The standard deviation must be less than $\sqrt{\mu(1 - \mu)}$.
 | Stan               | `beta_proportion(mu, kappa)`                 | Mean and precision |
 | SciPy              | `beta(a, b)`                                 | Shapes             |
 | Excel              | `BETA.DIST(x, alpha, beta, cumulative, ...)` | Shapes             |
+
+: Functions for the Beta distribution in common software.
+  {#tbl-beta-software}
 
 ## Where it comes from
 
@@ -239,7 +251,7 @@ hilo(posterior, 95)
 **Mean and variance.** With $\mu = \alpha/(\alpha + \beta)$, the variance is $\mu(1 - \mu)/(\alpha + \beta + 1)$, which is always less than $\mu(1 - \mu)$.
 
 **Mean, median and mode.** If $1 < \alpha < \beta$, the order is mode, median, mean, and the order is reversed if $1 < \beta < \alpha$ [@Kerman2011].
-The approximation to the median in the table above is also due to @Kerman2011.
+The approximation to the median in @tbl-beta-key-facts is also due to @Kerman2011.
 The relative error is less than 4% when both shapes are at least 1, and less than 1% when both are at least 2.
 
 **Logarithms.** The means of the logarithms involve the [digamma function](special-functions.qmd#digamma) $\psi$:
@@ -279,11 +291,12 @@ The natural parameters are $\alpha - 1$ and $\beta - 1$, and the sufficient stat
 
 ## Related distributions
 
-In this table, $X \sim \text{Beta}(\alpha, \beta)$.
+In @tbl-beta-related, $X \sim \text{Beta}(\alpha, \beta)$.
 
 ```{r}
-#| label: related
+#| label: tbl-beta-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Beta distribution."
 
 related_distributions("beta")
 ```

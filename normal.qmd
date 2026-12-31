@@ -76,6 +76,7 @@ explorer({Plot, Inputs}, spec)
   The height of the peak is $1/(\sigma\sqrt{2\pi}) \approx 0.399/\sigma$, and the density changes from curving downwards to curving upwards at $\mu \pm \sigma$.
 
 All Normal distributions have the same shape, so probabilities depend only on the number of standard deviations from the mean, $z = (x - \mu)/\sigma$.
+@tbl-normal-intervals gives the probabilities of some common intervals.
 
 | Interval          | Probability |     | Interval                | Probability |
 | :--               | --:         | -   | :--                     | --:         |
@@ -83,14 +84,18 @@ All Normal distributions have the same shape, so probabilities depend only on th
 | $\mu \pm 2\sigma$ |      0.9545 |     | $\mu \pm 1.960\,\sigma$ |        0.95 |
 | $\mu \pm 3\sigma$ |      0.9973 |     | $\mu \pm 2.576\,\sigma$ |        0.99 |
 
+: Probabilities of intervals around the mean of a Normal distribution.
+  {#tbl-normal-intervals}
+
 The first three probabilities are often rounded to give the **68–95–99.7 rule**.
 
 ## Key facts
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-normal-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Normal distribution."
 
 key_facts("normal")
 ```
@@ -133,6 +138,7 @@ generate(dist, 5)
 ## Parameterisations
 
 The mean is always one of the parameters, but the second parameter can be the standard deviation, the variance or the precision.
+The conversions are in @tbl-normal-parameters.
 
 | Parameters                                   | Conversion to standard deviation $\sigma$ | Mean                | Variance       |
 | :--                                          | :--                                       | :--                 | :--            |
@@ -140,7 +146,11 @@ The mean is always one of the parameters, but the second parameter can be the st
 | Mean $\mu$, precision $\tau$                 | $\sigma = 1/\sqrt{\tau}$                  | $\mu$               | $1/\tau$       |
 | Natural parameters $\eta_1$ and $\eta_2 < 0$ | $\sigma = 1/\sqrt{-2\eta_2}$              | $-\eta_1/(2\eta_2)$ | $-1/(2\eta_2)$ |
 
+: Alternative parameters for the Normal distribution.
+  {#tbl-normal-parameters}
+
 Written formulas usually give the variance, while software usually takes the standard deviation.
+@tbl-normal-software lists the functions in common software.
 
 | Software           | Function                                       | Second parameter   |
 | :--                | :--                                            | :--                |
@@ -150,6 +160,9 @@ Written formulas usually give the variance, while software usually takes the sta
 | JAGS               | `dnorm(mu, tau)`                               | Precision          |
 | SciPy              | `norm(loc, scale)`                             | Standard deviation |
 | Excel              | `NORM.DIST(x, mean, standard_dev, cumulative)` | Standard deviation |
+
+: Functions for the Normal distribution in common software.
+  {#tbl-normal-software}
 
 ## Where it comes from
 
@@ -320,11 +333,12 @@ The [Skew-Normal distribution](skew-normal.qmd) and the [Generalised Normal dist
 
 ## Related distributions
 
-In this table, $X \sim \text{N}(\mu, \sigma^2)$.
+In @tbl-normal-related, $X \sim \text{N}(\mu, \sigma^2)$.
 
 ```{r}
-#| label: related
+#| label: tbl-normal-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Normal distribution."
 
 related_distributions("normal")
 ```

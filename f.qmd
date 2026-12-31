@@ -79,7 +79,7 @@ Neither parameter needs to be an integer.
 As both increase, the distribution becomes concentrated around 1.
 The order of the parameters matters, because $\text{F}(\nu_1, \nu_2)$ and $\text{F}(\nu_2, \nu_1)$ are different distributions unless $\nu_1 = \nu_2$.
 
-The table gives $Q(0.95)$, which is the critical value for a test at the 5% level.
+@tbl-f-quantiles gives $Q(0.95)$, which is the critical value for a test at the 5% level.
 
 | $\nu_2$  | $\nu_1 = 1$ | 2     | 3     | 5     | 10    | 20    |
 | -------: | ----------: | ----: | ----: | ----: | ----: | ----: |
@@ -91,12 +91,16 @@ The table gives $Q(0.95)$, which is the critical value for a test at the 5% leve
 |       50 |        4.03 |  3.18 |  2.79 |  2.40 |  2.03 |  1.78 |
 | $\infty$ |        3.84 |  3.00 |  2.60 |  2.21 |  1.83 |  1.57 |
 
+: The 0.95 quantile of the F distribution.
+  {#tbl-f-quantiles}
+
 ## Key facts
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-f-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the F distribution."
 
 key_facts("f")
 ```
@@ -139,6 +143,7 @@ generate(dist, 5)
 ## Parameterisations
 
 The two degrees of freedom are the parameters in all common software, with the numerator first.
+@tbl-f-software lists the functions in common software.
 
 | Software           | Function                                            | Noncentral version  |
 | :--                | :--                                                 | :--                 |
@@ -147,6 +152,9 @@ The two degrees of freedom are the parameters in all common software, with the n
 | JAGS               | `df(n, m)`                                          | None                |
 | SciPy              | `f(dfn, dfd)`                                       | `ncf(dfn, dfd, nc)` |
 | Excel              | `F.DIST(x, deg_freedom1, deg_freedom2, cumulative)` | None                |
+
+: Functions for the F distribution in common software.
+  {#tbl-f-software}
 
 Stan has no F distribution.
 Excel truncates the degrees of freedom to integers.
@@ -310,12 +318,15 @@ $$
 $$
 The moments are therefore finite only up to an order less than $\nu_2/2$.
 
-[**Two degrees of freedom.**]{#small-df} The cdf and quantile function have simple forms if either parameter is 2.
+[**Two degrees of freedom.**]{#small-df} The cdf and quantile function have simple forms if either parameter is 2, as shown in @tbl-f-small-df.
 
 | Distribution         | $F(x)$                                                | $Q(p)$                                                    |
 | :--                  | :--                                                   | :--                                                       |
 | $\text{F}(2, \nu_2)$ | $1 - \left( 1 + \dfrac{2x}{\nu_2} \right)^{-\nu_2/2}$ | $\dfrac{\nu_2}{2}\left\{ (1 - p)^{-2/\nu_2} - 1 \right\}$ |
 | $\text{F}(\nu_1, 2)$ | $\left( \dfrac{\nu_1x}{\nu_1x + 2} \right)^{\nu_1/2}$ | $\dfrac{2}{\nu_1}\left( p^{-2/\nu_1} - 1 \right)^{-1}$    |
+
+: Cdf and quantile function of the F distribution when either parameter is 2.
+  {#tbl-f-small-df}
 
 ## Noncentral F, Hotelling's $T^2$ and Fisher's $z$ {#variations}
 
@@ -388,11 +399,12 @@ quantile(z, 0.95)
 
 ## Related distributions
 
-In this table, $X \sim \text{F}(\nu_1, \nu_2)$.
+In @tbl-f-related, $X \sim \text{F}(\nu_1, \nu_2)$.
 
 ```{r}
-#| label: related
+#| label: tbl-f-related
 #| echo: false
+#| tbl-cap: "Distributions related to the F distribution."
 
 related_distributions("f")
 ```

@@ -76,8 +76,9 @@ The standard deviation is largest when $p = 0.5$, and decreases to zero as $p$ a
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-bernoulli-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Bernoulli distribution."
 
 key_facts("bernoulli")
 ```
@@ -113,13 +114,18 @@ generate(dist, 10)
 ## Parameterisations
 
 If $0 < p < 1$, the probability can be replaced by the odds, which can take any positive value, or the log odds, which can take any real value.
+The conversions are in @tbl-bernoulli-parameters.
 
 | Parameter                    | Conversion to probability $p$ | Mean                  | Variance                |
 | :--                          | :--                           | :--                   | :--                     |
 | Odds $\omega = p/(1 - p)$    | $p = \omega/(1 + \omega)$     | $\omega/(1 + \omega)$ | $\omega/(1 + \omega)^2$ |
 | Log odds $\eta = \log\omega$ | $p = 1/(1 + e^{-\eta})$       | $1/(1 + e^{-\eta})$   | $e^\eta/(1 + e^\eta)^2$ |
 
+: Alternative parameters for the Bernoulli distribution.
+  {#tbl-bernoulli-parameters}
+
 The log odds, or logit, is used in logistic regression, where $\eta$ is a linear function of the predictors.
+@tbl-bernoulli-software lists the functions in common software.
 
 | Software           | Function                          | Uses        |
 | :----------------- | :-------------------------------- | :---------- |
@@ -129,6 +135,9 @@ The log odds, or logit, is used in logistic regression, where $\eta$ is a linear
 | Stan               | `bernoulli_logit(alpha)`          | Log odds    |
 | SciPy              | `bernoulli(p)`                    | Probability |
 | Excel              | `BINOM.DIST(x, 1, p, cumulative)` | Probability |
+
+: Functions for the Bernoulli distribution in common software.
+  {#tbl-bernoulli-software}
 
 ## Where it comes from
 
@@ -141,7 +150,7 @@ A continuous variable $X$ with cdf $F$ becomes a Bernoulli variable when only th
 In logistic regression, $X$ can be regarded as an unobserved [Logistic](logistic.qmd) variable, and in probit regression as an unobserved [Normal](normal.qmd) variable.
 
 A sequence of independent trials with the same probability of success is called a **Bernoulli process**.
-Different features of the sequence lead to different distributions.
+Different features of the sequence lead to different distributions, as shown in @tbl-bernoulli-process.
 
 | Variable                                              | Distribution                               |
 | :--                                                   | :--                                        |
@@ -149,6 +158,9 @@ Different features of the sequence lead to different distributions.
 | Number of successes in $n$ trials                     | [Binomial](binomial.qmd)                   |
 | Number of failures before the first success           | [Geometric](geometric.qmd)                 |
 | Number of failures before a fixed number of successes | [Negative Binomial](negative-binomial.qmd) |
+
+: Distributions related to a Bernoulli process.
+  {#tbl-bernoulli-process}
 
 If time is divided into many short intervals, and an event occurs in each with a small probability proportional to its length, a Bernoulli process becomes a [Poisson process](poisson.qmd#poisson-process) as the intervals shrink.
 The number of events in a fixed time then has a [Poisson](poisson.qmd) distribution rather than a Binomial, the waiting time to the first event is [Exponential](exponential.qmd) rather than Geometric, and the waiting time to a later event is [Gamma](gamma.qmd) rather than Negative Binomial.
@@ -174,11 +186,12 @@ so the Bernoulli distribution is a member of the [exponential family](families.q
 
 ## Related distributions
 
-In this table, $X \sim \text{Bernoulli}(p)$.
+In @tbl-bernoulli-related, $X \sim \text{Bernoulli}(p)$.
 
 ```{r}
-#| label: related
+#| label: tbl-bernoulli-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Bernoulli distribution."
 
 related_distributions("bernoulli")
 ```

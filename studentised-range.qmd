@@ -72,7 +72,7 @@ explorer({Plot, Inputs}, spec)
   Smaller values give a heavier right tail.
 - The **number of ranges** $m$ also moves the distribution to the right, and is 1 except when several sets of $k$ means are compared.
 
-The table gives the 0.95 quantile when $m = 1$, which is the critical value for a test at the 5% level.
+@tbl-studentised-range-quantiles gives the 0.95 quantile when $m = 1$, which is the critical value for a test at the 5% level.
 
 | $\nu$    | $k = 2$ | $3$   | $4$   | $5$   | $6$   | $10$  | $20$  |
 | :------- | ------: | ----: | ----: | ----: | ----: | ----: | ----: |
@@ -82,12 +82,16 @@ The table gives the 0.95 quantile when $m = 1$, which is the critical value for 
 | 60       |   2.829 | 3.399 | 3.737 | 3.977 | 4.163 | 4.646 | 5.241 |
 | $\infty$ |   2.772 | 3.314 | 3.633 | 3.858 | 4.030 | 4.474 | 5.012 |
 
+: The 0.95 quantile of the Studentised Range distribution when $m = 1$.
+  {#tbl-studentised-range-quantiles}
+
 ## Key facts
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-studentised-range-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for Studentised Range distribution."
 
 key_facts("studentised-range")
 ```
@@ -124,6 +128,7 @@ generate(dist, 5)
 The parameters are the same everywhere, although many programs allow only $m = 1$.
 Some authors divide the range by $\sqrt2$, so that the values can be compared directly with those of a [$t$ statistic](#two-means).
 Tables usually give the version used here.
+@tbl-studentised-range-software lists the functions in common software.
 
 | Software           | Function                                      | Parameters           |
 | :--                | :--                                           | :--                  |
@@ -132,7 +137,8 @@ Tables usually give the version used here.
 | SciPy              | `studentized_range(k, df)`                    | $k$, $\nu$ ($m = 1$) |
 | Stata              | `tukeyprob(k, df, x)`                         | $k$, $\nu$ ($m = 1$) |
 
-: {tbl-colwidths="[24,48,28]"}
+: Functions for the Studentised Range distribution in common software.
+  {#tbl-studentised-range-software tbl-colwidths="[24,48,28]"}
 
 In base R, `nranges` is 1 unless another value is given.
 
@@ -269,11 +275,12 @@ With two pairs of equal means that are far apart, and $\alpha = 0.05$, the proba
 
 ## Related distributions
 
-In this table, $X \sim \text{SR}(k, \nu, m)$.
+In @tbl-studentised-range-related, $X \sim \text{SR}(k, \nu, m)$.
 
 ```{r}
-#| label: related
+#| label: tbl-studentised-range-related
 #| echo: false
+#| tbl-cap: "Distributions related to Studentised Range distribution."
 
 related_distributions("studentised-range")
 ```

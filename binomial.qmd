@@ -77,8 +77,9 @@ explorer({Plot, Inputs}, spec)
 
 ::: {.key-facts}
 ```{r}
-#| label: key-facts
+#| label: tbl-binomial-key-facts
 #| echo: false
+#| tbl-cap: "Key facts for the Binomial distribution."
 
 key_facts("binomial")
 ```
@@ -111,11 +112,17 @@ generate(dist, 10)
 
 The size is always one of the parameters.
 As for the [Bernoulli distribution](bernoulli.qmd), the probability can be replaced by the log odds, or by the mean.
+The conversions are in @tbl-binomial-parameters.
 
 | Parameters                | Conversion to probability $p$ | Mean                | Variance                 |
 | :--                       | :--                           | :--                 | :--                      |
 | Size $n$, log odds $\eta$ | $p = 1/(1 + e^{-\eta})$       | $n/(1 + e^{-\eta})$ | $ne^\eta/(1 + e^\eta)^2$ |
 | Size $n$, mean $\mu$      | $p = \mu/n$                   | $\mu$               | $\mu(1 - \mu/n)$         |
+
+: Alternative parameters for the Binomial distribution.
+  {#tbl-binomial-parameters}
+
+@tbl-binomial-software lists the functions in common software.
 
 | Software           | Function                                                  | Uses        |
 | :--                | :--                                                       | :--         |
@@ -125,6 +132,9 @@ As for the [Bernoulli distribution](bernoulli.qmd), the probability can be repla
 | Stan               | `binomial_logit(N, alpha)`                                | Log odds    |
 | SciPy              | `binom(n, p)`                                             | Probability |
 | Excel              | `BINOM.DIST(number_s, trials, probability_s, cumulative)` | Probability |
+
+: Functions for the Binomial distribution in common software.
+  {#tbl-binomial-software}
 
 ## Where it comes from
 
@@ -237,11 +247,12 @@ The variance is within 5% of this value when $np(1 - p) \ge 10$.
 
 ## Related distributions
 
-In this table, $X \sim \text{Binomial}(n, p)$.
+In @tbl-binomial-related, $X \sim \text{Binomial}(n, p)$.
 
 ```{r}
-#| label: related
+#| label: tbl-binomial-related
 #| echo: false
+#| tbl-cap: "Distributions related to the Binomial distribution."
 
 related_distributions("binomial")
 ```
