@@ -94,6 +94,12 @@ nav[role="doc-toc"] .nav-link,
   font-family: "Fira Sans", sans-serif;
 }
 
+// Message shown while R is downloaded for a live cell. Keep it above the list of sections,
+// which has a z-index of 1
+#exercise-loading-indicator {
+  z-index: 10;
+}
+
 // Interactive figures (js/widgets.js)
 .widget {
   margin: 1.5rem 0;
