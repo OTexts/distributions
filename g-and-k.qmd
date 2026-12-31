@@ -442,7 +442,7 @@ fit_gk <- function(x) {
 
 **Maximum likelihood.** The log-likelihood of independent observations $x_1,\dots,x_n$ is $\sum_i \{\log\phi(z_i) - \log T\,'(z_i)\}$, where $T(z_i) = x_i$.
 It can be [maximised numerically](estimation.qmd#numerical-fitting), but every evaluation needs the solution of $n$ equations.
-@RaynerMacGillivray2002 study the estimates for both distributions.
+@RaynerMacGillivray2002 studies the estimates for both distributions.
 
 **Bayesian inference.** Approximate Bayesian computation avoids the likelihood by simulating data for many values of the parameters, and keeping the values for which the simulated and observed data are similar [@Prangle2020].
 

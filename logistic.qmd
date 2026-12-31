@@ -461,4 +461,4 @@ The fitted probabilities differ by less than 0.025 in every group, and both dist
   By symmetry, the same probability is `cdf(dist, 2 * mu - x)`, which is accurate.
   In other software, calculate the cdf as $1/(1 + e^{-z})$, because $e^z/(1 + e^z)$ overflows for large $z$.
 - **Similar names.** A [Log-logistic](burr.qmd#log-logistic) variable is the exponential of a Logistic variable, but a [Logit-Normal](beta.qmd) variable, also called logistic-normal, is the logistic function of a Normal variable.
-- **Further reading.** @JohnsonKotzBalakrishnan1995 give a comprehensive account.
+- **Further reading.** @JohnsonKotzBalakrishnan1995 gives a comprehensive account.

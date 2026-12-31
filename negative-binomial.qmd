@@ -437,4 +437,4 @@ If all of the extra variation is due to changes in the rate of drowning, the rat
 - **Several counts.** The [Negative Multinomial distribution](multinomial.qmd#negative-multinomial) extends the Negative Binomial to trials with more than two possible results.
 - **Numerical care.** The probabilities involve $\Gamma(n + x)$, which can overflow if it is calculated directly.
   `density()` avoids this, but the probabilities may still be too small to represent, so work with log probabilities, using `density(dist, x, log = TRUE)`.
-- **Further reading.** @JohnsonKempKotz2005 give a comprehensive account.
+- **Further reading.** @JohnsonKempKotz2005 gives a comprehensive account.

@@ -317,4 +317,4 @@ If the theory is correct, `{r} round(100 * p_value)`% of experiments of this siz
   The [Dirichlet-Multinomial distribution](dirichlet-multinomial.qmd) allows for this variation.
 - **Numerical care.** For large $n$, the multinomial coefficient can overflow if it is calculated directly.
   `density()` avoids this, but the probabilities may still be too small to represent, so work with log probabilities, using `density(dist, x, log = TRUE)`.
-- **Further reading.** @JohnsonKotzBalakrishnan1997 give a comprehensive account.
+- **Further reading.** @JohnsonKotzBalakrishnan1997 gives a comprehensive account.

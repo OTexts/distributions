@@ -528,4 +528,4 @@ This penguin has the longest bill of its species, `{r} sprintf("%.0f", largest$b
 - **Small expected values.** Pearson's statistic is discrete, so the Chi-squared approximation is poor when the expected values are small.
 - **Upper tail.** Tests usually use only the upper tail, because a small sum of squares shows a good fit.
 - [**Numerical care.**]{#numerical-care} For large $x$, `1 - cdf(dist, x)` loses accuracy and is eventually zero, but `cdf(dist, x, tail = "upper")` is accurate.
-- **Further reading.** @JohnsonKotzBalakrishnan1994 give a comprehensive account, and @JohnsonKotzBalakrishnan1995 cover the noncentral version.
+- **Further reading.** @JohnsonKotzBalakrishnan1994 gives a comprehensive account, and @JohnsonKotzBalakrishnan1995 covers the noncentral version.

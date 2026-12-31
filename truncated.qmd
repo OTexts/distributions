@@ -436,4 +436,4 @@ ggplot() +
 - [**An early example.**]{#trotting-horses} [Francis Galton](people.qmd#galton) studied the speeds of American trotting horses, which were registered only if they covered a mile in no more than 2 minutes 30 seconds [@Galton1898].
   He drew Normal curves through the registered times, although slower horses were missing.
   Many times were just inside the limit, so he left out the group closest to it.
-- **Further reading.** @JohnsonKotzBalakrishnan1994 cover truncated Normal distributions, and @JohnsonKempKotz2005 cover truncated discrete distributions.
+- **Further reading.** @JohnsonKotzBalakrishnan1994 covers truncated Normal distributions, and @JohnsonKempKotz2005 covers truncated discrete distributions.

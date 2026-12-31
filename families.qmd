@@ -531,8 +531,8 @@ An infinitely divisible distribution with a finite fourth moment therefore never
 
 ## Further reading {#further-reading}
 
-@CasellaBerger2002 cover much of this chapter: transformations in Section 2.1, exponential families and location and scale families in Sections 3.4 and 3.5, mixtures in Section 4.4, and sums, order statistics and limits in Chapter 5.
-@LeemisMcQueston2008 have a chart of the relationships between 76 univariate distributions.
+@CasellaBerger2002 covers much of this chapter: transformations in Section 2.1, exponential families and location and scale families in Sections 3.4 and 3.5, mixtures in Section 4.4, and sums, order statistics and limits in Chapter 5.
+@LeemisMcQueston2008 has a chart of the relationships between 76 univariate distributions.
 
 Other books go further on particular topics:
 
@@ -540,6 +540,6 @@ Other books go further on particular topics:
 - **Sums and limits.** Chapter 5 of @GrimmettStirzaker2020 uses generating functions and characteristic functions to study sums and their limits, and Section 8.7 covers stable distributions.
 - **Maxima and minima.** Chapter 3 of @Coles2001 explains the limiting distributions of extremes.
 - **Mixtures.** Chapter 1 of @FruhwirthSchnatter2006 describes the properties of finite mixtures.
-- **Skewing.** @AzzaliniCapitanio2014 develop Azzalini's method, including multivariate versions.
+- **Skewing.** @AzzaliniCapitanio2014 develops Azzalini's method, including multivariate versions.
 - **Power series distributions and the Panjer class.** Chapter 2 of @JohnsonKempKotz2005 covers these and other families of discrete distributions, and Chapter 9 covers random sums of counts.
 - **Infinite divisibility.** @SteutelVanHarn2003 is devoted to this topic, and Section 8.6 of @GrimmettStirzaker2020 introduces Lévy processes.

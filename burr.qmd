@@ -413,4 +413,4 @@ The Gini coefficient of the fitted Burr distribution is `{r} sprintf("%.2f", gin
   The skewness and kurtosis are not available for any shapes.
 - **Range of shapes.** @Rodriguez1977 found the combinations of skewness and kurtosis that are possible for a Burr distribution.
   The combinations possible for a Dagum distribution include all of these and more [@Tadikamalla1980].
-- **Further reading.** @KleiberKotz2003 discuss the use of all these distributions for incomes and insurance losses, and @JohnsonKotzBalakrishnan1994 describe Burr's twelve types.
+- **Further reading.** @KleiberKotz2003 discusses the use of all these distributions for incomes and insurance losses, and @JohnsonKotzBalakrishnan1994 describes Burr's twelve types.

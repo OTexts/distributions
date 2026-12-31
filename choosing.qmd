@@ -228,7 +228,7 @@ The Lognormal distribution has too long a tail: the largest total is `{r} sprint
 
 **PP plots.** A plot of $F(x_{(i)})$ against $p_i$ is called a **probability-probability plot**, or PP plot.
 Departures in the tails are hard to see, because both probabilities are then close to 0 or 1.
-@WilkGnanadesikan1968 discuss both types of plot.
+@WilkGnanadesikan1968 discusses both types of plot.
 
 **Counts.** A QQ plot of counts has many tied points, and is hard to read.
 Compare the observed and expected number of observations at each value instead, as in the example for the [Binomial distribution](binomial.qmd#dice).
@@ -501,4 +501,4 @@ If no standard distribution fits, the data can be used directly, as described in
 
 ## Further reading {#further-reading}
 
-@DAgostinoStephens1986 cover graphical methods and tests of fit in detail, with tables for many distributions whose parameters are estimated.
+@DAgostinoStephens1986 covers graphical methods and tests of fit in detail, with tables for many distributions whose parameters are estimated.

@@ -531,4 +531,4 @@ The fit treats the returns as independent, but large changes tend to be followed
   By symmetry, the same probability is `cdf(dist, 2 * mu - x)`, which is accurate.
   In the current version of **distributional**, `mean()` and `variance()` return `NaN` when $\nu$ is more than about 340, because a gamma function overflows.
 - **Several variables.** The [Multivariate *t* distribution](multivariate-t.qmd) extends the distribution to vectors.
-- **Further reading.** @JohnsonKotzBalakrishnan1995 give a comprehensive account.
+- **Further reading.** @JohnsonKotzBalakrishnan1995 gives a comprehensive account.

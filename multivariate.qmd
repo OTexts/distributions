@@ -408,4 +408,4 @@ The [Dirichlet](dirichlet.qmd) and [Multinomial](multinomial.qmd) have only marg
 
 ## Further reading {#further-reading}
 
-@KotzBalakrishnanJohnson2000 cover continuous multivariate distributions, and @JohnsonKotzBalakrishnan1997 cover discrete ones.
+@KotzBalakrishnanJohnson2000 covers continuous multivariate distributions, and @JohnsonKotzBalakrishnan1997 covers discrete ones.

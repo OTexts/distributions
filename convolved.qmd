@@ -479,4 +479,4 @@ ggplot(totals, aes(rain)) +
   The operation is much older: [Pierre-Simon Laplace](people.qmd#laplace) used it in a memoir written in 1778 and published in 1781 [@Dominguez2015].
 - **Other names for a random sum.** Older books and papers use "generalised", as in "a Poisson distribution generalised by a Logarithmic distribution".
   @JohnsonKempKotz2005 [Section 9.1] prefer "stopped-sum", because "generalised" has too many other meanings and "compound" is also used for a [mixture](mixtures.qmd#continuous).
-- **Further reading.** @Ross2024 [Chapter 3] derives the properties of random sums, and @JohnsonKempKotz2005 [Chapter 9] describe the distributions of random sums of counts.
+- **Further reading.** @Ross2024 [Chapter 3] derives the properties of random sums, and @JohnsonKempKotz2005 [Chapter 9] describes the distributions of random sums of counts.

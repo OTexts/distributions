@@ -495,4 +495,4 @@ The estimated median is lower, at `{r} dollars(price_fit$median)` dollars.
   The likelihood is [unbounded](estimation.qmd#unbounded) when $\theta$ is estimated along with the other parameters [@Hill1963].
 - **Alternatives.** The [Gamma](gamma.qmd) and [Weibull](weibull.qmd) distributions have similar shapes, but lighter right tails, even when the Weibull shape is small.
   The [Log-logistic distribution](burr.qmd#log-logistic) is close to the Lognormal in the centre, and has a power-law tail.
-- **Further reading.** @Limpert2001 describe examples from many sciences, and @JohnsonKotzBalakrishnan1994 give a comprehensive account.
+- **Further reading.** @Limpert2001 describes examples from many sciences, and @JohnsonKotzBalakrishnan1994 gives a comprehensive account.

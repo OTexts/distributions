@@ -542,4 +542,4 @@ The observed proportions were `{r} sprintf("%.2f", observed[["Feb"]])` and `{r} 
   A density far into a tail, or the product of many densities, can still be rounded to 0, so compute likelihoods from log densities, using `density(dist, x, log = TRUE)`.
   When $\alpha$ is very small, simulated values can also be rounded to 0.
   This happens to almost half of them when $\alpha = 0.001$.
-- **Further reading.** @JohnsonKotzBalakrishnan1994 give a comprehensive account.
+- **Further reading.** @JohnsonKotzBalakrishnan1994 gives a comprehensive account.

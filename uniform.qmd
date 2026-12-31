@@ -376,4 +376,4 @@ For this many independent Uniform observations, the distance would be less than 
   If $p \sim \text{Uniform}(0, 1)$, for example, the density of $p^2$ is unbounded at zero.
 - **Limits.** `dist_uniform()` gives a density to every value between the limits.
   To choose at random between integers, use the [Discrete Uniform distribution](discrete-uniform.qmd) or `sample()`.
-- **Further reading.** @JohnsonKotzBalakrishnan1995 give a comprehensive account.
+- **Further reading.** @JohnsonKotzBalakrishnan1995 gives a comprehensive account.

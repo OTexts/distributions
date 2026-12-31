@@ -505,4 +505,4 @@ Here, the probability that $\lambda w + 1$ is negative is negligible.
 
 **Law of the unconscious statistician.** This is a name for the first integral under [Mean and variance](#mean-variance), because the result is a theorem, but is often used as though it were the definition of the mean of $Y$.
 
-**Further reading.** @HyndmanAthanasopoulos2021 discuss forecasts from transformed data.
+**Further reading.** @HyndmanAthanasopoulos2021 discusses forecasts from transformed data.

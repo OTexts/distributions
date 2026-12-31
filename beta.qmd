@@ -471,4 +471,4 @@ In January, more afternoons have humidity near 0.5 than the fitted distribution 
   If the data include these values, model them separately with an [inflated distribution](inflated.qmd).
 - **Proportions from counts.** For a proportion of successes in a known number of trials, use the [Binomial](binomial.qmd) or [Beta-Binomial](beta-binomial.qmd) distribution, not a Beta distribution for the ratio.
 - **Numerical care.** When a shape is much less than 1, a large part of the probability can be so close to 0 or 1 that values are rounded to the limits.
-- **Further reading.** @JohnsonKotzBalakrishnan1995 give a comprehensive account.
+- **Further reading.** @JohnsonKotzBalakrishnan1995 gives a comprehensive account.

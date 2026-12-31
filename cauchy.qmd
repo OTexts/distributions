@@ -543,4 +543,4 @@ All three models treat the changes as independent, but the large ones tend to oc
 - [**Numerical care.**]{#numerical-care} For large $x$, `1 - cdf(dist, x)` loses accuracy, and is eventually rounded to zero.
   By symmetry, `cdf(dist, 2 * mu - x)`, where `mu` is the location, is the same probability, computed accurately.
 - **Several variables.** The [Multivariate *t* distribution](multivariate-t.qmd) with 1 degree of freedom is a multivariate Cauchy distribution.
-- **Further reading.** @JohnsonKotzBalakrishnan1994 give a comprehensive account.
+- **Further reading.** @JohnsonKotzBalakrishnan1994 gives a comprehensive account.

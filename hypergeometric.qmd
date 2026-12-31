@@ -458,4 +458,4 @@ This difference between the combined and separate results is an example of **Sim
 - **Fisher's exact test.** [Ronald Fisher](people.qmd#fisher) published the test in 1934, in the fifth edition of *Statistical Methods for Research Workers*.
   In the same year, @Yates1934 published the test and credited Fisher with the idea.
   The name Fisher–Irwin test is also used, because [Joseph Irwin](people.qmd#irwin) published the test too, apparently independently.
-- **Further reading.** @JohnsonKempKotz2005 give a comprehensive account.
+- **Further reading.** @JohnsonKempKotz2005 gives a comprehensive account.

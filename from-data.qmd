@@ -142,7 +142,7 @@ As $n$ increases, the largest error of $\hat{F}$ tends to zero with probability 
 
 Applying the [definition of a quantile](univariate.qmd#quantiles) to the empirical cdf gives $x_{(k)}$, the $k$th smallest observation, where $k$ is the smallest integer with $k \ge np$.
 This choice is given by `type = 1`.
-Most software instead interpolates between observations, and @HyndmanFan1996 compare nine definitions, which are numbered in the same way in R. The default is `type = 7`, in which $x_{(k)}$ is the quantile for $p = (k - 1)/(n - 1)$.
+Most software instead interpolates between observations, and @HyndmanFan1996 compares nine definitions, which are numbered in the same way in R. The default is `type = 7`, in which $x_{(k)}$ is the quantile for $p = (k - 1)/(n - 1)$.
 Hyndman and Fan recommend `type = 8`, which is approximately median-unbiased for any continuous distribution.
 Differences between the definitions are only important in small samples, or for extreme quantiles.
 
@@ -465,4 +465,4 @@ For the same reason, `mean(remission)` has no useful meaning.
 ## Further reading {#further-reading}
 
 @Silverman1986 is a clear introduction to density estimation.
-@VenablesRipley2002 cover density estimation and survival analysis, with R code.
+@VenablesRipley2002 covers density estimation and survival analysis, with R code.

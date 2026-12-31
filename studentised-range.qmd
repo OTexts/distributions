@@ -396,4 +396,4 @@ The function `TukeyHSD()` in R gives the same intervals.
   Random values are calculated from quantiles, so about a quarter of the values from this distribution are `NaN`.
   The far upper tail is not accurate when $\nu$ is less than about 4.
   For $k = \nu = 2$, the 0.999 quantile is given as 34.7, but is 44.7.
-- **Further reading.** @CopenhaverHolland1988 describe the method of calculation used by R.
+- **Further reading.** @CopenhaverHolland1988 describes the method of calculation used by R.
