@@ -35,24 +35,24 @@ The symbols used are listed in [Notation](notation.qmd).
 In the first figure of most chapters, the box beside a slider accepts values beyond the ends of the slider.
 The axes change to suit the parameters unless **Fix axes** is ticked.
 
-## Running R code in the browser {#live}
-
-Code in a box labelled **R Code** can be edited and run on the page, by pressing **Run Code** or Ctrl+Enter (Cmd+Enter on a Mac).
-R itself runs in the browser, so nothing needs to be installed, and the code and any data in it stay on the reader's computer.
-
-The first run downloads R and the packages it needs, about 25 MB, or 40 MB if the code draws a plot, so it takes several seconds or more depending on the speed of the internet connection.
-Changes to the code are lost when the page is closed.
-The **distributional** package is already loaded, and many other packages can be used by calling `library()`, which downloads them first.
-
 ## Running R code on a computer {#code}
 
-All the other code shown can be run on your own computer, and assumes that **distributional** has been installed and loaded, as described in [The distributional package](distributional.qmd).
-Functions with names starting with `dist_`, such as `dist_normal()`, create distributions, and functions such as `density()`, `quantile()` and `mean()` are then applied to the result.
-A code chunk may depend on code in an earlier chunk, so the chunks should be run in order.
+All of the code in this book can be run on your own computer.
+The displayed code assumes that the **distributional** package has been installed and is already loaded with `library(distributional)`.
+Code chunks may depend on code in earlier chunks in the same chapter, so the chunks should be run in order.
 
 The code for most figures is folded under "R code for this figure".
-For an interactive figure, the R code draws a static version with the initial settings.
+For each interactive figure, the R code draws a static version with the initial settings.
 Functions from **distributional** link to their help pages.
+
+## Running R code in the browser {#live}
+
+A few examples involve R code running in the browser.
+These are labelled **R Code** and can be edited and run on the page, by pressing **Run Code** or Ctrl+Enter (Cmd+Enter on a Mac).
+For these examples, R itself runs in the browser, so nothing needs to be installed, and the code and any data in it stay on your computer.
+
+The first such run will download R and the packages it needs, about 25 MB (or 40 MB if the code draws a plot), so it will take several seconds or more depending on the speed of the internet connection.
+Changes to the code are lost when the page is closed.
 
 ## Source, artwork and licence {#source}
 
