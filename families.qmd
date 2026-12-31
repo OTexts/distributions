@@ -193,7 +193,7 @@ $$
 $$
 An example is the total of the claims made on an insurance company in a year.
 [Sums and convolutions](convolved.qmd#random-sums) derives these formulas, and shows how to calculate the distribution.
-The Negative Binomial distribution is compound Poisson with [Logarithmic](logarithmic.qmd) variables, and the [Tweedie distribution](tweedie.qmd) with a power between 1 and 2 is compound Poisson with Gamma variables.
+The [Negative Binomial distribution](negative-binomial.qmd) is compound Poisson with [Logarithmic](logarithmic.qmd) variables, and the [Tweedie distribution](tweedie.qmd) with a power between 1 and 2 is compound Poisson with [Gamma](gamma.qmd) variables.
 
 ## Mixtures {#mixtures}
 
@@ -214,10 +214,10 @@ A mixture is therefore at least as variable as its components are on average.
 
 Several distributions in this book are mixtures of others:
 
-- a Poisson distribution with a Gamma mean is [Negative Binomial](negative-binomial.qmd)
-- a Binomial distribution with a Beta probability is [Beta-Binomial](beta-binomial.qmd)
-- an Exponential distribution with a Gamma rate is [Pareto type II](pareto.qmd)
-- a Normal distribution with mean 0, and the reciprocal of its variance distributed as $\text{Gamma}(\nu/2, \nu/2)$, is [Student's *t*](student-t.qmd) with $\nu$ degrees of freedom.
+- a [Poisson](poisson.qmd) distribution with a [Gamma](gamma.qmd) mean is [Negative Binomial](negative-binomial.qmd)
+- a [Binomial](binomial.qmd) distribution with a [Beta](beta.qmd) probability is [Beta-Binomial](beta-binomial.qmd)
+- an [Exponential](exponential.qmd) distribution with a [Gamma](gamma.qmd) rate is [Pareto type II](pareto.qmd)
+- a [Normal](normal.qmd) distribution with mean 0, and the reciprocal of its variance distributed as $\text{Gamma}(\nu/2, \nu/2)$, is [Student's *t*](student-t.qmd) with $\nu$ degrees of freedom.
 
 Predictive distributions in [Bayesian inference](estimation.qmd#bayesian) are mixtures of the same kind.
 
@@ -233,7 +233,7 @@ In @tbl-families-limits, **standardised** means after subtracting the mean and d
 | Distribution                                                  | What changes                                                             | Limit                                                      |
 | :------------------------------                               | :------------------------------                                          | :----------------------------                              |
 | [Binomial](binomial.qmd) $(n, p)$                             | $n \to \infty$ with $np = \lambda$ fixed                                 | $\text{Poisson}(\lambda)$                                  |
-| Binomial $(n, p)$, standardised                               | $n \to \infty$ with $p$ fixed                                            | $\text{N}(0, 1)$                                           |
+| [Binomial](binomial.qmd) $(n, p)$, standardised               | $n \to \infty$ with $p$ fixed                                            | $\text{N}(0, 1)$                                           |
 | [Hypergeometric](hypergeometric.qmd), sample size $n$         | Population size $\to \infty$, with the proportion $p$ of successes fixed | $\text{Binomial}(n, p)$                                    |
 | [Negative Binomial](negative-binomial.qmd) $(n, p)$           | $n \to \infty$ with mean $\lambda$ fixed                                 | $\text{Poisson}(\lambda)$                                  |
 | [Geometric](geometric.qmd), multiplied by its probability $p$ | $p \to 0$                                                                | $\text{Exponential}(1)$                                    |
