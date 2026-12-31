@@ -70,7 +70,7 @@ This is the basis of [inverse transform sampling](uniform.qmd#inverse-transform)
 
 Let $X_1,\dots,X_n$ be independent variables with the same cdf $F$.
 Sorted into increasing order, they are called **order statistics**, and written $X_{(1)} \le \dots \le X_{(n)}$.
-The $k$th smallest is at most $x$ if and only if at least $k$ of the variables are, so its cdf is a [Binomial](binomial.qmd) probability:
+The $k$th smallest is at most $x$ if and only if at least $k$ of the variables are at most $x$, so its cdf is a [Binomial](binomial.qmd) probability:
 $$
   \text{P}(X_{(k)} \le x) = \sum_{j=k}^n \binom{n}{j} F(x)^j\{1 - F(x)\}^{n-j}.
 $$
@@ -81,7 +81,7 @@ $$
 Then $F(X_{(k)}) \sim \text{Beta}(k, n - k + 1)$, as explained in the [Beta chapter](beta.qmd#order-statistics).
 The mean of $F(X_{(k)})$ is $k/(n + 1)$, so $X_{(k)}$ is often plotted against $Q(k/(n + 1))$ to compare a sample with a distribution.
 
-@fig-order-statistics shows the densities for a sample of five.
+@fig-order-statistics shows the densities of the order statistics for a sample of five independent Exponential variables with rate 1.
 
 ```{r}
 #| label: fig-order-statistics
@@ -115,18 +115,23 @@ purrr::map(1:n, \(k) {
   labs(x = "x", y = "Density", colour = "Rank k")
 ```
 
-**Minimum and maximum.** The two extremes have simple cdfs:
+**Minimum.** The smallest value has cdf
 $$
-  \begin{aligned}
-    \text{P}(X_{(n)} \le x) & = F(x)^n,             \\
-    \text{P}(X_{(1)} \le x) & = 1 - \{1 - F(x)\}^n.
-  \end{aligned}
+  \text{P}(X_{(1)} \le x) = 1 - \{1 - F(x)\}^n.
 $$
-More generally, the cdf of the maximum of independent variables is the product of their cdfs, and the survival function of the minimum is the product of their survival functions.
+More generally, if the variables are independent but have different distributions, with cdfs $F_1,\dots,F_n$, the survival function of the minimum is $\prod_{i=1}^n \{1 - F_i(x)\}$.
 The [hazard function](univariate.qmd#hazard) of the minimum of continuous variables is therefore the sum of their hazard functions.
 The minimum stays in the same family for independent [Exponential](exponential.qmd) variables, where the rates are added, for [Weibull](weibull.qmd) variables with the same shape, and for [Geometric](geometric.qmd) variables.
-The maximum stays in the same family for [Gumbel](gumbel.qmd) variables with the same scale.
-For $n$ independent variables with the same distribution, any limiting distribution of the maximum as $n \to \infty$, after shifting and scaling, is a [Generalised Extreme Value distribution](generalised-extreme-value.qmd) or a constant.
+
+**Maximum.** The largest value has cdf
+$$
+  \text{P}(X_{(n)} \le x) = F(x)^n.
+$$
+More generally, if the variables are independent with cdfs $F_1,\dots,F_n$, the cdf of the maximum is $\prod_{i=1}^n F_i(x)$.
+The maximum stays in the same family for independent [Gumbel](gumbel.qmd) variables with the same scale.
+For $n$ independent variables with the same distribution, the maximum, after shifting and scaling, will often have a limiting distribution as $n \to \infty$.
+If it does, and the limit is not a constant, it is a [Generalised Extreme Value distribution](generalised-extreme-value.qmd#limit-theorem).
+Some distributions, such as the [Poisson](poisson.qmd), have no such limit.
 
 **Range.** For a continuous distribution, the range $R = X_{(n)} - X_{(1)}$ has cdf
 $$
