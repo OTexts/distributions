@@ -514,4 +514,21 @@ These are common exceptions.
 
 ## Further reading {#further-reading}
 
+@CasellaBerger2002 introduces statistical inference, with estimators in Chapter 7, confidence intervals in Chapter 9 and large samples in Chapter 10.
 @Davison2003 covers likelihood and Bayesian methods, including non-regular models, with many examples.
+@EfronHastie2016 covers most of the topics in this chapter from a modern, computational point of view: frequentist, Bayesian and likelihood inference in Chapters 2–4, exponential families in Chapter 5, censored data and the EM algorithm in Chapter 9, the bootstrap in Chapters 10 and 11, and prior distributions and Markov chain Monte Carlo in Chapter 13.
+@BoosStefanski2013 is more advanced, with likelihoods for censored data in Section 2.2 and parameters on a boundary in Section 3.6.
+
+Other references go further on particular topics:
+
+- **Likelihood.** @Pawitan2001 is devoted to likelihood methods, with likelihood intervals and invariance in Chapter 2, profile likelihood in Chapter 3, Fisher information in Chapter 8, censored data in Chapter 11 and the EM algorithm in Chapter 12.
+- **Large samples.** The rigorous account by @vanderVaart1998 has the delta method in Chapter 3, the method of moments in Chapter 4, maximum likelihood in Chapter 5 and sample quantiles in Chapter 21.
+- **Fisher information.** @LyEtAl2017 explains its uses in confidence intervals, prior distributions and model selection.
+- **Numerical optimisation.** @NocedalWright2006 describes the algorithms, including quasi-Newton methods in Chapter 6 and the Nelder–Mead method, the default in `optim()`, in Section 9.5.
+- **The EM algorithm.** This method finds maximum likelihood estimates when the data are incomplete, as with censored data and mixtures [@DempsterLairdRubin1977].
+  @McLachlanKrishnan2008 covers the theory, standard errors and extensions.
+- **Bootstrap.** @Hesterberg2011 is an introduction, covering standard errors, several types of confidence interval, and the number of samples needed.
+- **Prediction.** @TianEtAl2022 studies predictions of the number of future events from censored lifetimes, where ignoring the uncertainty in the estimates gives the wrong coverage even in large samples.
+- **Robust estimation.** @HuberRonchetti2009 covers estimators that are not greatly affected by outliers or small departures from the assumed distribution.
+- **Bayesian computation.** @MartinFrazierRobert2024 reviews its history from 1763 to the present.
+  @GelmanEtAl2026 gives practical advice on building, fitting and checking Bayesian models.
