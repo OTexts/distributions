@@ -369,7 +369,7 @@ $$
     \text{where}\quad d^2 = \frac{s^2}{n} + \frac{s^4}{2(n - 1)},
   \end{gathered}
 $$
-a method suggested by Cox, and modified by @Olsson2005 to use quantiles of the $t$ distribution.
+a method suggested by Cox, and modified by @Olsson2005 to use quantiles of the *t* distribution.
 
 The sample mean $\bar{x}$ is an unbiased estimator of the mean, even if the distribution is not Lognormal, but is inefficient when $\sigma$ is large.
 In large samples, the variance of $\bar{x}$ is

@@ -122,6 +122,7 @@ format:
     include-before-body:
       - file: js/no-javascript.html
     filters:
+      - names.lua # before links.lua, which removes links to unwritten chapters
       - links.lua
       - sidebar.lua
       - live
