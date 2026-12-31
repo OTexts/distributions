@@ -21,7 +21,7 @@ An **estimator** $\hat\theta$ is a function of the observations.
 - The **standard error** is the standard deviation of $\hat\theta$, or an estimate of that standard deviation.
 - The **mean squared error** is $\text{E}[(\hat\theta - \theta)^2]$, which is equal to the variance plus the squared bias.
 
-The examples use the total rainfall in Melbourne each February, in millimetres, from the data described in the [Gamma chapter](gamma.qmd).
+The examples in this chapter use the total rainfall in Melbourne each February, in millimetres, from the data described in the [Gamma chapter](gamma.qmd#example).
 
 ```{r}
 #| label: rain
@@ -31,9 +31,10 @@ library(dplyr)
 library(lubridate)
 library(readr)
 
-rain <- read_csv("data/melbourne_rain.csv") |>
-  filter(month(month) == 2) |>
-  pull(rain)
+rain_df <- read_csv("data/melbourne_rain.csv") |>
+  filter(month(month) == 2)
+rain_df
+rain <- rain_df$rain
 ```
 
 ## Method of moments {#moments}
