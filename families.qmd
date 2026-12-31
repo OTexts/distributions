@@ -152,8 +152,13 @@ $$
     f_{X+Y}(s) & = \sum_x f_X(x)f_Y(s - x).
   \end{aligned}
 $$
-[Generating and characteristic functions](univariate.qmd#generating-functions) are multiplied, which is often easier than finding the convolution.
-Means, variances and other cumulants are added, if they exist.
+It is often easier to use [moment generating functions](univariate.qmd#generating-functions), because the function of $X + Y$ is the product of those of $X$ and $Y$:
+$$
+  M_{X+Y}(t) = \text{E}[e^{t(X+Y)}] = \text{E}[e^{tX}]\,\text{E}[e^{tY}] = M_X(t)M_Y(t).
+$$
+If the product is the moment generating function of a known distribution, and is finite around zero, then $X + Y$ has that distribution.
+Probability generating functions and characteristic functions are multiplied in the same way.
+The mean, variance and other cumulants of $X + Y$, if they exist, are the sums of those of $X$ and $Y$.
 
 In @tbl-families-sums, $X$ and $Y$ are independent.
 The results extend to any number of variables.
