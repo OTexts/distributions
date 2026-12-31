@@ -9,9 +9,8 @@ source("before-each-chapter.R")
 
 {{< include _extensions/r-wasm/live/_knitr.qmd >}}
 
-The [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package for R stores probability distributions as vectors, which can be used in the same way as vectors of numbers or dates.
-This chapter describes the functions that apply to every distribution.
-The function that creates each distribution, and its arguments, are in the chapter on that distribution.
+The [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package for R stores probability distributions as vectors, which can be used in the same way as other vectors in R. This chapter describes the functions that apply to these distributional objects.
+Functions to create a specific distribution (e.g., a Poisson or Normal distribution) are described in the corresponding chapter on that distribution.
 
 ## Installing the package {#installing}
 
@@ -34,7 +33,8 @@ Some distributions also need another package, such as **actuar** for the [Pareto
 ## Vectors of distributions {#vectors}
 
 The functions that create distributions have names starting with `dist_`.
-Their arguments can be vectors, giving one distribution for each element, and `c()` combines distributions of any type.
+Their arguments can be vectors, giving one distribution for each element.
+Distributions of any type can be combined into the same vector using `c()`.
 
 ```{r}
 #| label: vectors
@@ -46,8 +46,7 @@ dist[2]
 ```
 
 An argument of length 1 is repeated to match the others, but any other difference in length is an error.
-Each distribution is printed in a short form.
-The Normal distribution shows its variance, although `dist_normal()` takes the standard deviation.
+Note that the printed output for the Normal distribution shows its variance, although `dist_normal()` takes the standard deviation.
 
 A vector of distributions can be a column of a tibble.
 **dplyr** and **tidyr** functions then work with the distributions in the same way as with any other column.
@@ -59,8 +58,8 @@ A vector of distributions can be a column of a tibble.
 library(dplyr)
 library(tidyr)
 
-items <- tibble(name = c("A", "B", "C"), dist = dist)
-items |>
+distributions <- tibble(name = c("Normal", "Gamma", "Poisson"), dist = dist)
+distributions |>
   mutate(
     mean = mean(dist),
     sd = sqrt(variance(dist)),
@@ -71,30 +70,30 @@ items |>
 ## Functions of a distribution {#functions}
 
 @tbl-functions lists the main functions, where `dist` is a vector of distributions.
-The terms are defined in [Univariate distributions](univariate.qmd).
+The [help pages](https://pkg.mitchelloharawild.com/distributional/dev/reference/) describe every argument, and the [Function index](function-index.qmd) links each function to the chapter where it is explained.
 
-| Function                           | Result                                                                                                               |
-| :--                                | :--                                                                                                                  |
-| `density(dist, at)`                | [Density or probability mass](univariate.qmd#density)                                                                |
-| `cdf(dist, q)`                     | [Cumulative probability](univariate.qmd#cdf) $\text{P}(X \le q)$                                                     |
-| `quantile(dist, p)`                | [Quantiles](univariate.qmd#quantiles)                                                                                |
-| `generate(dist, times)`            | Simulated values                                                                                                     |
-| `mean(dist)`, `median(dist)`       | [Mean and median](univariate.qmd#averages)                                                                           |
-| `variance(dist)`                   | [Variance](univariate.qmd#moments)                                                                                   |
-| `skewness(dist)`, `kurtosis(dist)` | [Skewness and excess kurtosis](univariate.qmd#skewness-kurtosis)                                                     |
-| `covariance(dist)`                 | [Covariance matrix](multivariate.qmd#covariance) of a multivariate distribution, or the variance of a univariate one |
-| `hilo(dist, size)`                 | Interval between quantiles                                                                                           |
-| `hdr(dist, size)`                  | [Highest density region](univariate.qmd#hdr)                                                                         |
-| `likelihood(dist, sample)`         | Likelihood of a sample                                                                                               |
-| `log_likelihood(dist, sample)`     | Log-likelihood of a sample                                                                                           |
-| `support(dist)`                    | [Support](univariate.qmd#support)                                                                                    |
-| `parameters(dist)`, `family(dist)` | Parameters and type of distribution                                                                                  |
+| Function                           | Result                                                                                                                        |
+| :--                                | :--                                                                                                                           |
+| `density(dist, at)`                | [Density or probability mass](univariate.qmd#density)                                                                         |
+| `cdf(dist, q)`                     | [Cumulative probability](univariate.qmd#cdf) $\text{P}(X \le q)$                                                              |
+| `quantile(dist, p)`                | [Quantiles](univariate.qmd#quantiles)                                                                                         |
+| `generate(dist, times)`            | Simulated values                                                                                                              |
+| `mean(dist)`, `median(dist)`       | [Mean and median](univariate.qmd#averages)                                                                                    |
+| `variance(dist)`                   | [Variance](univariate.qmd#moments)                                                                                            |
+| `skewness(dist)`, `kurtosis(dist)` | [Skewness and excess kurtosis](univariate.qmd#skewness-kurtosis)                                                              |
+| `covariance(dist)`                 | [Covariance matrix](multivariate.qmd#covariance) of a multivariate distribution, or the variance of a univariate distribution |
+| `hilo(dist, size)`                 | Interval between quantiles                                                                                                    |
+| `hdr(dist, size)`                  | [Highest density region](univariate.qmd#hdr)                                                                                  |
+| `likelihood(dist, sample)`         | [Likelihood](estimation.qmd#maximum-likelihood) of a sample                                                                   |
+| `log_likelihood(dist, sample)`     | [Log-likelihood](estimation.qmd#maximum-likelihood) of a sample                                                               |
+| `support(dist)`                    | [Support](univariate.qmd#support)                                                                                             |
+| `parameters(dist)`, `family(dist)` | [Parameters](univariate.qmd#parameters) and type of distribution                                                              |
 
 : The main functions for distributions.
   {#tbl-functions}
 
-There is no function for the mode, and `sd()` does not work, so take the square root of the variance.
-Skewness and kurtosis are not available for every distribution, and there is no density for the [Studentised Range](studentised-range.qmd).
+There is no function for the mode, and `sd()` does not work, so take the square root of the variance to get the standard deviation.
+Skewness and kurtosis are not available for every distribution.
 
 With `log = TRUE`, `density()` and `cdf()` return (natural) logarithms, and the probabilities given to `quantile()` are logarithms.
 `cdf()` and `quantile()` also take `tail = "upper"`, for probabilities $\text{P}(X > q)$.
@@ -120,40 +119,58 @@ The second argument of `density()`, `cdf()` and `quantile()` can take three form
 ```{r}
 #| label: values
 
-cdf(dist, 3)
-cdf(dist, c(3, 5))
-cdf(dist, list(paired = c(8, 2, 5), fixed = 3))
+distributions |>
+  mutate(
+    single = cdf(dist, 3),
+    vector = cdf(dist, c(3, 5)),
+    cdf(dist, list(paired = c(8, 3, 5), fixed = 3))
+  )
 ```
 
-Even for a single distribution, the result for a vector is a list, so `[[1]]` is often needed.
-In a tibble, the list becomes a list-column, which `unnest()` expands to one row for each value.
-A list with named elements gives one column for each name.
+In a tibble, the data frame becomes one column for each named element, here `paired` and `fixed`.
+The list becomes a list-column, which `unnest()` expands to one row for each value.
 
 ```{r}
 #| label: columns
 
-items |>
-  mutate(quantile(dist, list(lower = 0.1, upper = 0.9)))
+distributions |>
+  mutate(p = list(c(0.1, 0.9)), quantile = quantile(dist, p[[1]])) |>
+  unnest(c(p, quantile))
+```
+
+Outside a tibble, the result for a vector is a list even for a single distribution, so `[[1]]` is often needed.
+
+```{r}
+#| label: single-distribution
+
+quantile(dist_normal(10, 2), c(0.1, 0.9))[[1]]
 ```
 
 For [multivariate distributions](multivariate.qmd#using), the values are the rows of a matrix.
 
 ### Intervals and regions {#intervals}
 
-`hilo()` gives the interval with equal probabilities in the two tails, and `hdr()` gives the smallest region.
+`hilo()` gives the interval with equal probabilities in the two tails, and `hdr()` gives the smallest region of the specified size.
 The size is a percentage, 95 by default.
 Several sizes are given as a list, such as `list(80, 95)`.
 
 ```{r}
 #| label: intervals
 
-hilo(dist, 80)
-hdr(dist, 80)
-hilo(dist, 80)$lower
+intervals <- distributions |>
+  mutate(hilo80 = hilo(dist, 80), hdr80 = hdr(dist, 80))
+intervals
 ```
 
 For a discrete distribution, there is usually no region with exactly the probability requested, so `hilo()` and `hdr()` both give a region with at least that probability.
 An 80% interval from `hilo()` leaves out a probability of at most 10% in each tail, and an 80% region from `hdr()` satisfies the inequality in the [definition](univariate.qmd#hdr).
+
+```{r}
+#| label: coverage
+
+intervals |>
+  mutate(coverage = mean(dist <= hilo80$upper) - mean(dist < hilo80$lower))
+```
 
 ### Simulation {#simulation}
 
@@ -163,8 +180,10 @@ It uses R's random number generator, so `set.seed()` makes the results reproduci
 ```{r}
 #| label: simulation
 
-items |>
-  mutate(x = generate(dist, 1000)) |>
+simulations <- distributions |>
+  mutate(x = generate(dist, 1000))
+simulations
+simulations |>
   unnest(x) |>
   summarise(mean = mean(x), variance = var(x), .by = name)
 ```
@@ -177,7 +196,8 @@ Here, one sample is compared with all three distributions.
 ```{r}
 #| label: likelihood
 
-log_likelihood(dist, list(c(2, 3, 6)))
+distributions |>
+  mutate(log_lik = log_likelihood(dist, list(c(2, 3, 6))))
 ```
 
 The package has no function for fitting a distribution to data, but `log_likelihood()` can be used to find [maximum likelihood estimates](estimation.qmd#numerical-fitting).
@@ -212,11 +232,13 @@ cdf(total, 5)
 ```
 
 Comparing distributions with `<`, `<=`, `>` or `>=` gives a [Bernoulli distribution](bernoulli.qmd), with a mean equal to the probability that the comparison is true.
+(This is how the interval coverage was calculated [above](#intervals).)
 
 ```{r}
 #| label: comparisons
 
-mean(dist > 5)
+distributions |>
+  mutate(above_5 = dist > 5, probability = mean(above_5))
 mean(dist_gamma(3, 1) > dist_exponential(1))
 ```
 
@@ -318,5 +340,3 @@ hilo(dist, 80)
 dist + 1
 mean(dist > 5)
 ```
-
-The [help pages](https://pkg.mitchelloharawild.com/distributional/dev/reference/) describe every argument, and the [Function index](function-index.qmd) links each function to the chapter where it is explained.
