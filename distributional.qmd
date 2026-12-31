@@ -318,7 +318,12 @@ The base R functions return a vector.
 In the second column, `generate()` always returns a list, as do the others if `x`, `q` or `p` contains more than one value.
 In base R, the name of the distribution is part of the name of the function, and the parameters are repeated in every call.
 With **distributional**, the same code works for almost any univariate distribution.
-The distributions in this editable example can be replaced by others.
+
+## Try it out {#live}
+
+Some of the functions in this chapter are used here.
+The code can be edited and [run in the browser](using.qmd#live), and the distributions can be replaced by others.
+The first time the code is run, it will take a few seconds to download R and the required packages.
 
 ```{ojs}
 //| label: js-runtime

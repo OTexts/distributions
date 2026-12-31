@@ -47,8 +47,8 @@ Functions from **distributional** link to their help pages.
 
 ## Running R code in the browser {#live}
 
-A few examples involve R code running in the browser.
-These are labelled **R Code** and can be edited and run on the page, by pressing **Run Code** or Ctrl+Enter (Cmd+Enter on a Mac).
+Most chapters have an example with R code that runs in the browser.
+These examples are labelled **R Code** and can be edited and run on the page, by pressing **Run Code** or Ctrl+Enter (Cmd+Enter on a Mac).
 For these examples, R itself runs in the browser, so nothing needs to be installed, and the code and any data in it stay on your computer.
 
 The first such run will download R and the packages it needs, about 25 MB (or 40 MB if the code draws a plot), so it will take several seconds or more depending on the speed of the internet connection.
