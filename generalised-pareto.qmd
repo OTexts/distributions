@@ -166,9 +166,8 @@ $$
 and therefore
 $$
   \begin{aligned}
-     & \text{P}(X > u + y \mid X > u)                                    \\
-     & \quad = \frac{1 - F(u + y)}{1 - F(u)}                             \\
-     & \quad \approx \left( 1 + \frac{\xi y}{\sigma_u} \right)^{-1/\xi},
+    \text{P}(X > u + y \mid X > u) & = \frac{1 - F(u + y)}{1 - F(u)}                             \\
+                                   & \approx \left( 1 + \frac{\xi y}{\sigma_u} \right)^{-1/\xi},
   \end{aligned}
 $$
 where $\sigma_u = \sigma + \xi(u - \mu)$.

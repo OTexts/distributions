@@ -410,11 +410,10 @@ fit_student_t <- function(x) {
 The [Fisher information](estimation.qmd#fisher-information) matrix for $(\mu, \sigma, \nu)$ from one observation has elements
 $$
   \begin{aligned}
-    I_{\mu\mu}       & = \frac{\nu + 1}{(\nu + 3)\sigma^2},                                                                 \\
-    I_{\sigma\sigma} & = \frac{2\nu}{(\nu + 3)\sigma^2},                                                                    \\
-    I_{\sigma\nu}    & = -\frac{2}{\sigma(\nu + 1)(\nu + 3)},                                                               \\
-    I_{\nu\nu}       & = \tfrac14\left\{ \psi'\left( \tfrac{\nu}{2} \right) - \psi'\left( \tfrac{\nu+1}{2} \right) \right\} \\
-                     & \qquad - \frac{\nu + 5}{2\nu(\nu + 1)(\nu + 3)},
+    I_{\mu\mu}       & = \frac{\nu + 1}{(\nu + 3)\sigma^2},                                                                                                           \\
+    I_{\sigma\sigma} & = \frac{2\nu}{(\nu + 3)\sigma^2},                                                                                                              \\
+    I_{\sigma\nu}    & = -\frac{2}{\sigma(\nu + 1)(\nu + 3)},                                                                                                         \\
+    I_{\nu\nu}       & = \tfrac14\left\{ \psi'\left( \tfrac{\nu}{2} \right) - \psi'\left( \tfrac{\nu+1}{2} \right) \right\} - \frac{\nu + 5}{2\nu(\nu + 1)(\nu + 3)},
   \end{aligned}
 $$
 where $\psi'$ is the trigamma function, and $I_{\mu\sigma} = I_{\mu\nu} = 0$.

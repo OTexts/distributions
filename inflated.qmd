@@ -294,10 +294,7 @@ For a positive, continuous base distribution, the likelihood separates into two 
 The estimate $\hat\omega$ is the proportion of zeros, and the other parameters are estimated from the positive values alone.
 The log-likelihood is
 $$
-  \begin{aligned}
-     & m_0\log\omega + (m - m_0)\log(1 - \omega) \\
-     & \quad {} + \sum_{x_i>0} \log f_Y(x_i).
-  \end{aligned}
+  m_0\log\omega + (m - m_0)\log(1 - \omega) + \sum_{x_i>0} \log f_Y(x_i).
 $$
 
 ### Testing for inflation {#testing}

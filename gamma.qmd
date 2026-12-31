@@ -278,10 +278,7 @@ $$
 
 **Exponential family.** The log density is
 $$
-  \begin{aligned}
-    \log f(x) = {} & (\alpha - 1)\log x - \beta x            \\
-                   & + \alpha\log\beta - \log\Gamma(\alpha).
-  \end{aligned}
+  \log f(x) = (\alpha - 1)\log x - \beta x + \alpha\log\beta - \log\Gamma(\alpha).
 $$
 The parameters and $x$ only occur together in the first two terms, each of which is a function of the parameters multiplied by a function of $x$.
 This makes the Gamma distribution a member of the [exponential family](families.qmd#exponential-family).

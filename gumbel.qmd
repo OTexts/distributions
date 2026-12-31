@@ -155,9 +155,8 @@ Some software has the distribution for maxima described here, and some has the r
 If $Y_1,\dots,Y_n$ are independent $\text{Exponential}(\beta)$ variables, then
 $$
   \begin{aligned}
-     & \text{P}\left( \max_i Y_i - \frac{\log n}{\beta} \le x \right) \\
-     & \quad = \left( 1 - \frac{e^{-\beta x}}{n} \right)^n            \\
-     & \quad \to \exp(-e^{-\beta x})
+    \text{P}\left( \max_i Y_i - \frac{\log n}{\beta} \le x \right) & = \left( 1 - \frac{e^{-\beta x}}{n} \right)^n \\
+                                                                   & \to \exp(-e^{-\beta x})
   \end{aligned}
 $$
 as $n \to \infty$, which is the cdf of $\text{Gumbel}(0, 1/\beta)$.

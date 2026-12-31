@@ -59,10 +59,7 @@ $$
 
 **Large values.** Stirling's formula is
 $$
-  \begin{aligned}
-    \log\Gamma(a) & \approx (a - \tfrac12)\log a - a             \\
-                  & \qquad + \tfrac12\log(2\pi) + \frac{1}{12a}.
-  \end{aligned}
+  \log\Gamma(a) \approx (a - \tfrac12)\log a - a + \tfrac12\log(2\pi) + \frac{1}{12a}.
 $$
 The error is less than 0.003 when $a \ge 1$.
 A ratio is close to a power, with $\Gamma(a + r)/\Gamma(a) \approx a^r$ when $a$ is much larger than $r^2$.
@@ -255,10 +252,8 @@ $$
 It is also called the Bessel function of the third kind, and the order can be any real number.
 In this book it usually comes from the integral
 $$
-  \begin{aligned}
-     & \int_0^\infty x^{\nu-1}e^{-ax-b/x}\,dx                         \\
-     & \qquad = 2\left( \frac{b}{a} \right)^{\nu/2}K_\nu(2\sqrt{ab}),
-  \end{aligned}
+  \int_0^\infty x^{\nu-1}e^{-ax-b/x}\,dx
+  = 2\left( \frac{b}{a} \right)^{\nu/2}K_\nu(2\sqrt{ab}),
 $$
 as in the moments of the [Inverse Gaussian](inverse-gaussian.qmd), the moment generating function of the [Inverse Gamma](inverse-gamma.qmd), and the characteristic function of [Student's *t*](student-t.qmd).
 
@@ -324,26 +319,19 @@ It is needed for the entropy of the [Inverse Gaussian distribution](inverse-gaus
 
 The **confluent hypergeometric function** is defined for any $z$, including complex numbers, by the series
 $$
-  \begin{aligned}
-    {}_1F_1(a; b; z) & = 1 + \frac{a}{b}z                                         \\
-                     & \qquad + \frac{a(a + 1)}{b(b + 1)}\frac{z^2}{2!} + \cdots.
-  \end{aligned}
+  {}_1F_1(a; b; z) = 1 + \frac{a}{b}z
+                     + \frac{a(a + 1)}{b(b + 1)}\frac{z^2}{2!} + \cdots.
 $$
 When $0 < a < b$, it is also the integral
 $$
-  \begin{aligned}
-     & {}_1F_1(a; b; z)                                                                \\
-     & \quad = \int_0^1 e^{zt}\,\frac{t^{a-1}(1 - t)^{b-a-1}}{\text{B}(a, b - a)}\,dt,
-  \end{aligned}
+  {}_1F_1(a; b; z)
+  = \int_0^1 e^{zt}\,\frac{t^{a-1}(1 - t)^{b-a-1}}{\text{B}(a, b - a)}\,dt,
 $$
 so it is the moment generating function of a [Beta distribution](beta.qmd) with parameters $a$ and $b - a$.
 It is also written $M(a, b, z)$.
 The **confluent hypergeometric function of the second kind** is
 $$
-  \begin{aligned}
-     & U(a, b, z)                                                                    \\
-     & \quad = \frac{1}{\Gamma(a)}\int_0^\infty e^{-zt}\,t^{a-1}(1 + t)^{b-a-1}\,dt.
-  \end{aligned}
+  U(a, b, z) = \frac{1}{\Gamma(a)}\int_0^\infty e^{-zt}\,t^{a-1}(1 + t)^{b-a-1}\,dt.
 $$
 Here $b$ can be any real number.
 This function gives the characteristic function of an [F distribution](f.qmd).

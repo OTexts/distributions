@@ -355,10 +355,8 @@ The sum of two *independent* Multivariate *t* vectors does not have a Multivaria
 
 When $\nu = 1$, every marginal distribution is [Cauchy](cauchy.qmd), and the density is
 $$
-  \begin{aligned}
-    f(\boldsymbol{x}) & = \frac{\Gamma(\frac{k + 1}{2})}{\pi^{(k+1)/2}(\det\boldsymbol{\Sigma})^{1/2}} \\
-                      & \qquad \times \left\{ 1 + d^2(\boldsymbol{x}) \right\}^{-(k+1)/2}.
-  \end{aligned}
+  f(\boldsymbol{x})
+  = \frac{\Gamma(\frac{k + 1}{2})}{\pi^{(k+1)/2}(\det\boldsymbol{\Sigma})^{1/2}} \left\{ 1 + d^2(\boldsymbol{x}) \right\}^{-(k+1)/2}.
 $$
 The characteristic function is $\exp\{i\boldsymbol{\mu}^\top\boldsymbol{t} - (\boldsymbol{t}^\top\boldsymbol{\Sigma}\boldsymbol{t})^{1/2}\}$.
 The mean of $n$ independent vectors therefore has the same distribution as one of them, however large $n$ is.

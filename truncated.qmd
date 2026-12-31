@@ -258,10 +258,8 @@ At least 76% of the values are accepted, and nearly all of them when $a$ is larg
 Suppose that $y_1,\dots,y_n$ are independent observations from a truncated distribution with known limits, and that $\theta$ contains the parameters of the original distribution.
 The log-likelihood is
 $$
-  \begin{aligned}
-    \ell(\theta) = {} & \sum_{i=1}^n \log f(y_i; \theta)        \\
-                      & - n\log\{F(b; \theta) - F(a; \theta)\}.
-  \end{aligned}
+  \ell(\theta) = \sum_{i=1}^n \log f(y_i; \theta)
+                 - n\log\{F(b; \theta) - F(a; \theta)\}.
 $$
 The second term depends on the parameters, so leaving it out usually gives biased estimates.
 If the limits differ between observations, so do the second terms.

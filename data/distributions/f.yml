@@ -82,7 +82,7 @@ facts:
     r: 12 * (df1 * (5 * df2 - 22) * (df1 + df2 - 2) + (df2 - 4) * (df2 - 2)^2) / (df1 * (df2 - 6) * (df2 - 8) * (df1 + df2 - 2))
     r_when: df2 > 8
   entropy:
-    tex: '\begin{aligned} & \log\left\{ \tfrac{\nu_2}{\nu_1}\text{B}(\tfrac{\nu_1}{2}, \tfrac{\nu_2}{2}) \right\} + (1 - \tfrac{\nu_1}{2})\psi(\tfrac{\nu_1}{2}) \\ & \quad - (1 + \tfrac{\nu_2}{2})\psi(\tfrac{\nu_2}{2}) + \tfrac{\nu_1+\nu_2}{2}\psi(\tfrac{\nu_1+\nu_2}{2}) \end{aligned}'
+    tex: '\log\left\{ \tfrac{\nu_2}{\nu_1}\text{B}(\tfrac{\nu_1}{2}, \tfrac{\nu_2}{2}) \right\} + (1 - \tfrac{\nu_1}{2})\psi(\tfrac{\nu_1}{2}) - (1 + \tfrac{\nu_2}{2})\psi(\tfrac{\nu_2}{2}) + \tfrac{\nu_1+\nu_2}{2}\psi(\tfrac{\nu_1+\nu_2}{2})'
     note: 'where $\psi$ is the [digamma function](special-functions.qmd#digamma)'
     r: log(df2 / df1 * beta(df1 / 2, df2 / 2)) + (1 - df1 / 2) * digamma(df1 / 2) - (1 + df2 / 2) * digamma(df2 / 2) + (df1 + df2) / 2 * digamma((df1 + df2) / 2)
   moment:

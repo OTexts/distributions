@@ -218,9 +218,8 @@ If $\alpha < 2$, the variance is not finite, the usual [central limit theorem](n
 [**Remaining lifetime.**]{#residual-life} If $X$ is the lifetime of an item that has survived to age $s$, then
 $$
   \begin{aligned}
-    \text{P}(X - s & > x \mid X > s)                                              \\
-                   & = \left( \frac{\sigma + s + x}{\sigma + s} \right)^{-\alpha} \\
-                   & = \left( 1 + \frac{x}{\sigma + s} \right)^{-\alpha}.
+    \text{P}(X - s > x \mid X > s) & = \left( \frac{\sigma + s + x}{\sigma + s} \right)^{-\alpha} \\
+                                   & = \left( 1 + \frac{x}{\sigma + s} \right)^{-\alpha}.
   \end{aligned}
 $$
 The remaining lifetime is $\text{Pareto}(\alpha, \sigma + s)$, with mean $(\sigma + s)/(\alpha - 1)$ if $\alpha > 1$.

@@ -215,10 +215,7 @@ The numbers of each colour in the first $n$ draws have a [Dirichlet-Multinomial 
 If parts are merged, the new proportions have a Dirichlet distribution, with the parameters of the merged parts added together.
 For example, if $(X_1, X_2, X_3, X_4) \sim \text{Dirichlet}(\boldsymbol{\alpha})$, then
 $$
-  \begin{aligned}
-     & (X_1, X_2, X_3 + X_4)                                                 \\
-     & \quad \sim \text{Dirichlet}(\alpha_1, \alpha_2, \alpha_3 + \alpha_4).
-  \end{aligned}
+  (X_1, X_2, X_3 + X_4) \sim \text{Dirichlet}(\alpha_1, \alpha_2, \alpha_3 + \alpha_4).
 $$
 Merging all parts except one gives the marginal distribution, $X_i \sim \text{Beta}(\alpha_i, \alpha_0 - \alpha_i)$.
 
@@ -227,10 +224,8 @@ Merging all parts except one gives the marginal distribution, $X_i \sim \text{Be
 Given $X_1 = x_1$, the other proportions must add to $1 - x_1$.
 After rescaling them to add to 1, they have a Dirichlet distribution with the remaining parameters:
 $$
-  \begin{aligned}
-     & \left. \frac{(X_2,\dots,X_k)}{1 - x_1} \; \right|\; X_1 = x_1 \\
-     & \quad \sim \text{Dirichlet}(\alpha_2,\dots,\alpha_k),
-  \end{aligned}
+  \left. \frac{(X_2,\dots,X_k)}{1 - x_1} \; \right|\; X_1
+  = x_1 \quad \sim \quad \text{Dirichlet}(\alpha_2,\dots,\alpha_k),
 $$
 if $k > 2$.
 The right side doesn't depend on $x_1$, so the relative sizes of the other parts are independent of $X_1$.
@@ -292,10 +287,8 @@ In a symmetric distribution, every correlation is $-1/(k - 1)$.
 
 [**Moments.**]{#moments} For any $r_1,\dots,r_k \ge 0$ with total $r_0$,
 $$
-  \begin{aligned}
-     & \text{E}[X_1^{r_1}\cdots X_k^{r_k}]                                                                                    \\
-     & \quad = \frac{\Gamma(\alpha_0)}{\Gamma(\alpha_0 + r_0)} \prod_{i=1}^k \frac{\Gamma(\alpha_i + r_i)}{\Gamma(\alpha_i)}.
-  \end{aligned}
+  \text{E}[X_1^{r_1}\cdots X_k^{r_k}]
+  = \frac{\Gamma(\alpha_0)}{\Gamma(\alpha_0 + r_0)} \prod_{i=1}^k \frac{\Gamma(\alpha_i + r_i)}{\Gamma(\alpha_i)}.
 $$
 
 **Logarithms.** The mean of $\log X_i$ is $\psi(\alpha_i) - \psi(\alpha_0)$, where $\psi$ is the [digamma function](special-functions.qmd#digamma).
@@ -388,11 +381,8 @@ If the prior is $\text{Dirichlet}(\boldsymbol{a})$ and the observed counts are $
 So $a_i$ acts like a number of earlier observations in category $i$.
 With $a_0 = \sum_i a_i$, the posterior mean,
 $$
-  \begin{aligned}
-     & \frac{a_i + y_i}{a_0 + n}                         \\
-     & \quad = \frac{a_0}{a_0 + n} \cdot \frac{a_i}{a_0}
-    + \frac{n}{a_0 + n} \cdot \frac{y_i}{n},
-  \end{aligned}
+  \frac{a_i + y_i}{a_0 + n} = \frac{a_0}{a_0 + n} \cdot \frac{a_i}{a_0}
+                              + \frac{n}{a_0 + n} \cdot \frac{y_i}{n},
 $$
 is a weighted average of the prior mean and the observed proportion.
 

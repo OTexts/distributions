@@ -72,17 +72,11 @@ Let $X_1,\dots,X_n$ be independent variables with the same cdf $F$.
 Sorted into increasing order, they are called **order statistics**, and written $X_{(1)} \le \dots \le X_{(n)}$.
 The $k$th smallest is at most $x$ if and only if at least $k$ of the variables are, so its cdf is a [Binomial](binomial.qmd) probability:
 $$
-  \begin{aligned}
-     & \text{P}(X_{(k)} \le x)                                     \\
-     & \quad = \sum_{j=k}^n \binom{n}{j} F(x)^j\{1 - F(x)\}^{n-j}.
-  \end{aligned}
+  \text{P}(X_{(k)} \le x) = \sum_{j=k}^n \binom{n}{j} F(x)^j\{1 - F(x)\}^{n-j}.
 $$
 For a continuous distribution with density $f$, the density of $X_{(k)}$ is
 $$
-  \begin{aligned}
-     & \frac{n!}{(k - 1)!\,(n - k)!}                   \\
-     & \quad \times F(x)^{k-1}\{1 - F(x)\}^{n-k} f(x).
-  \end{aligned}
+  \frac{n!}{(k - 1)!\,(n - k)!} \times F(x)^{k-1}\{1 - F(x)\}^{n-k} f(x).
 $$
 Then $F(X_{(k)}) \sim \text{Beta}(k, n - k + 1)$, as explained in the [Beta chapter](beta.qmd#order-statistics).
 The mean of $F(X_{(k)})$ is $k/(n + 1)$, so $X_{(k)}$ is often plotted against $Q(k/(n + 1))$ to compare a sample with a distribution.
@@ -136,11 +130,7 @@ For $n$ independent variables with the same distribution, any limiting distribut
 
 **Range.** For a continuous distribution, the range $R = X_{(n)} - X_{(1)}$ has cdf
 $$
-  \begin{aligned}
-     & \text{P}(R \le r)                          \\
-     & = n\int f(x)                               \\
-     & \quad \times \{F(x + r) - F(x)\}^{n-1}\,dx
-  \end{aligned}
+  \text{P}(R \le r) = n\int f(x) \{F(x + r) - F(x)\}^{n-1}\,dx
 $$
 for $r \ge 0$, with the integral over the support of $X$.
 The [Studentised Range distribution](studentised-range.qmd) is based on the range of Normal variables.
@@ -187,9 +177,8 @@ The distribution of $S$ is called a **compound distribution**, and if $N$ is Poi
 Provided that the variances of $Y$ and $N$ are finite,
 $$
   \begin{aligned}
-    \text{E}[S]   & = \text{E}[N]\,\text{E}[Y],           \\
-    \text{Var}(S) & = \text{E}[N]\,\text{Var}(Y)          \\
-                  & \quad + \text{Var}(N)\,\text{E}[Y]^2.
+    \text{E}[S]   & = \text{E}[N]\,\text{E}[Y],                                  \\
+    \text{Var}(S) & = \text{E}[N]\,\text{Var}(Y) + \text{Var}(N)\,\text{E}[Y]^2.
   \end{aligned}
 $$
 An example is the total of the claims made on an insurance company in a year.
@@ -207,9 +196,8 @@ If $\Theta$ takes values $\theta_1,\dots,\theta_m$ with probabilities $w_1,\dots
 The mean and variance, if they exist, are
 $$
   \begin{aligned}
-    \text{E}[X]   & = \text{E}\big[\text{E}[X \mid \Theta]\big],         \\
-    \text{Var}(X) & = \text{E}\big[\text{Var}(X \mid \Theta)\big]        \\
-                  & \quad + \text{Var}\big(\text{E}[X \mid \Theta]\big).
+    \text{E}[X]   & = \text{E}\big[\text{E}[X \mid \Theta]\big],                                                 \\
+    \text{Var}(X) & = \text{E}\big[\text{Var}(X \mid \Theta)\big] + \text{Var}\big(\text{E}[X \mid \Theta]\big).
   \end{aligned}
 $$
 A mixture is therefore at least as variable as its components are on average.
@@ -335,10 +323,7 @@ skewedDensities({Plot, Inputs})
 
 A set of distributions is an **exponential family** if the density or mass function can be written as
 $$
-  \begin{aligned}
-     & f(x; \theta)                                                             \\
-     & = c(x)\exp\left\{ \sum_{j=1}^m \eta_j(\theta)T_j(x) - A(\theta) \right\}
-  \end{aligned}
+  f(x; \theta) = c(x)\exp\left\{ \sum_{j=1}^m \eta_j(\theta)T_j(x) - A(\theta) \right\}
 $$
 for all values of the parameters $\theta$, where $c(x) \ge 0$ does not depend on $\theta$.
 The functions $\eta_1,\dots,\eta_m$ are the **natural parameters**, $T_1,\dots,T_m$ are the **sufficient statistics**, and $A(\theta)$ makes the total probability equal to 1.
@@ -505,11 +490,8 @@ purrr::map2(names(dists), dists, \(name, dist) {
 The class is named after Harry Panjer, a Canadian actuary, who used it to calculate [compound distributions](#sums) without convolutions [@Panjer1981].
 If the count $N$ is in the class, and each $Y_i$ is a positive integer with mass function $g$, then $\text{P}(S = 0) = \text{P}(N = 0)$, and for $s = 1, 2, \dots$
 $$
-  \begin{aligned}
-     & \text{P}(S = s)                                           \\
-     & \quad = \sum_{y=1}^s \left( a + \frac{by}{s} \right) g(y) \\
-     & \qquad\quad \times \text{P}(S = s - y).
-  \end{aligned}
+  \text{P}(S = s)
+  = \sum_{y=1}^s \left( a + \frac{by}{s} \right) g(y)\, \text{P}(S = s - y).
 $$
 
 ## Infinite divisibility {#infinite-divisibility}

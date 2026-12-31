@@ -264,10 +264,7 @@ fStatistics({Plot, Inputs})
 **Regression.** Let $R_1$ be the residual sum of squares from a linear regression with $n$ observations and $q_1$ coefficients, and $R_0$ the residual sum of squares from a smaller model with $q_0$ of the coefficients, where the others are set to zero.
 If the errors are independent $\text{N}(0, \sigma^2)$ variables and the smaller model is correct, then
 $$
-  \begin{aligned}
-     & \frac{(R_0 - R_1)/(q_1 - q_0)}{R_1/(n - q_1)} \\
-     & \qquad \sim \text{F}(q_1 - q_0, n - q_1),
-  \end{aligned}
+  \frac{(R_0 - R_1)/(q_1 - q_0)}{R_1/(n - q_1)} \sim \text{F}(q_1 - q_0, n - q_1),
 $$
 provided that none of the explanatory variables is redundant.
 When $q_1 - q_0 = 1$, the statistic is the square of the [*t* statistic](student-t.qmd#where-it-comes-from) for the extra coefficient.

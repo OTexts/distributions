@@ -263,9 +263,8 @@ The [empirical cdf](from-data.qmd#ecdf) $\hat{F}(x)$ is the proportion of observ
 The Kolmogorov statistic is the largest vertical distance between the empirical cdf and the cdf of the distribution:
 $$
   \begin{aligned}
-    D_n & = \sup_x\, \lvert \hat{F}(x) - F(x) \rvert          \\
-        & = \max_i\, \max\Big\{ \frac{i}{n} - F(x_{(i)}),     \\
-        & \hspace{4.5em} F(x_{(i)}) - \frac{i - 1}{n} \Big\}.
+    D_n & = \sup_x\, \lvert \hat{F}(x) - F(x) \rvert                                                \\
+        & = \max_i\, \max\left\{ \frac{i}{n} - F(x_{(i)}),\; F(x_{(i)}) - \frac{i - 1}{n} \right\}.
   \end{aligned}
 $$
 The second expression holds if $F$ is continuous.

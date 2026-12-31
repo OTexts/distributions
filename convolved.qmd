@@ -31,10 +31,7 @@ $$
 $$
 For variables on the integers, the integral becomes a sum:
 $$
-  \begin{aligned}
-     & \text{P}(S = s)                                      \\
-     & \quad = \sum_x \text{P}(X = x)\,\text{P}(Y = s - x).
-  \end{aligned}
+  \text{P}(S = s) = \sum_x \text{P}(X = x)\,\text{P}(Y = s - x).
 $$
 If neither variable can be negative, the limits of the integral or sum are $0$ and $s$.
 
@@ -122,10 +119,7 @@ Let $S = X_1 + \dots + X_n$, where $X_i$ has mean $\mu_i$ and variance $\sigma_i
 
 If the variables are correlated, the variance is the sum of all the variances and [covariances](multivariate.qmd#covariance):
 $$
-  \begin{aligned}
-    \text{Var}(S) & = \sum_{i=1}^n \sigma_i^2                \\
-                  & \quad + 2\sum_{i<j}\text{Cov}(X_i, X_j).
-  \end{aligned}
+  \text{Var}(S) = \sum_{i=1}^n \sigma_i^2 + 2\sum_{i<j}\text{Cov}(X_i, X_j).
 $$
 
 **Skewness and kurtosis.** If $X_i$ has skewness $\gamma_{1i}$ and excess kurtosis $\gamma_{2i}$, and the variables are independent, then $S$ has
@@ -176,10 +170,8 @@ $$
 $$
 For the sum of $\text{N}(\mu, \sigma^2)$ and Exponential variables, with rate $\beta$,
 $$
-  \begin{aligned}
-    f_S(s) & = \beta\exp\left\{ \tfrac12\beta^2\sigma^2 - \beta(s - \mu) \right\}  \\
-           & \quad \times \Phi\left( \frac{s - \mu}{\sigma} - \beta\sigma \right),
-  \end{aligned}
+  f_S(s)
+  = \beta\exp\left\{ \tfrac12\beta^2\sigma^2 - \beta(s - \mu) \right\} \Phi\left( \frac{s - \mu}{\sigma} - \beta\sigma \right),
 $$
 where $\Phi$ is the standard Normal cdf.
 
@@ -334,9 +326,8 @@ The distribution of $S$ is called a **compound distribution**, or a **stopped-su
 Its mean and variance are
 $$
   \begin{aligned}
-    \text{E}[S]   & = \text{E}[N]\,\text{E}[Y],           \\
-    \text{Var}(S) & = \text{E}[N]\,\text{Var}(Y)          \\
-                  & \quad + \text{Var}(N)\,\text{E}[Y]^2,
+    \text{E}[S]   & = \text{E}[N]\,\text{E}[Y],                                  \\
+    \text{Var}(S) & = \text{E}[N]\,\text{Var}(Y) + \text{Var}(N)\,\text{E}[Y]^2,
   \end{aligned}
 $$
 if the means and variances of $N$ and $Y$ are finite.
@@ -353,10 +344,8 @@ The mean of $S$ is the mean of the conditional mean, $\text{E}[N\,\text{E}[Y]] =
 By the [law of total variance](multivariate.qmd#conditional), the variance of $S$ is the mean of the conditional variance plus the variance of the conditional mean:
 $$
   \begin{aligned}
-    \text{Var}(S) & = \text{E}\big[ N\,\text{Var}(Y) \big]       \\
-                  & \quad + \text{Var}\big( N\,\text{E}[Y] \big) \\
-                  & = \text{E}[N]\,\text{Var}(Y)                 \\
-                  & \quad + \text{Var}(N)\,\text{E}[Y]^2.
+    \text{Var}(S) & = \text{E}\big[ N\,\text{Var}(Y) \big] + \text{Var}\big( N\,\text{E}[Y] \big) \\
+                  & = \text{E}[N]\,\text{Var}(Y) + \text{Var}(N)\,\text{E}[Y]^2.
   \end{aligned}
 $$
 :::
