@@ -350,17 +350,18 @@ test_that("Fernandez and Steel's method gives the two-piece Normal distribution"
 
 # ---- Exponential family ----
 
-# log f(x; theta) - sum(eta * T) must be a function of x plus a function of theta,
-# so its double differences are zero. `f` gives densities at all the points
-expect_exponential_family <- function(f, x, theta, eta, statistics) {
+# log f(x; theta) - log c(x) - sum(eta * T) must be a function of theta only, so its
+# differences between points are zero. `f` gives densities at all the points
+expect_exponential_family <- function(f, x, theta, eta, statistics, base = \(x) 1) {
+  log_c <- log(base(x))
   statistics <- as.matrix(statistics(x))
   remainder <- purrr::map(theta, \(t) {
-    log(do.call(f, c(list(x), t))) - drop(statistics %*% do.call(eta, as.list(t)))
+    log(do.call(f, c(list(x), t))) - log_c - drop(statistics %*% do.call(eta, as.list(t)))
   })
   remainder <- do.call(cbind, remainder)
   differences <- remainder[-1, , drop = FALSE] -
     rep(remainder[1, ], each = nrow(remainder) - 1)
-  expect_equal(differences - differences[, 1], 0 * differences, tolerance = 1e-7)
+  expect_equal(differences, 0 * differences, tolerance = 1e-7)
 }
 
 two <- list(c(0.7, 1.3), c(2, 0.6), c(1.4, 2.5))
@@ -369,18 +370,19 @@ probabilities <- list(0.2, 0.5, 0.9)
 
 test_that("the continuous members of the exponential family are correct", {
   x <- c(0.2, 0.7, 1.5, 3, 6)
-  check <- \(dist, theta, eta, statistics, points = x) {
+  check <- \(dist, theta, eta, statistics, points = x, ...) {
     f <- \(x, ...) dens1(dist(...), x)
-    expect_exponential_family(f, points, theta, eta, statistics)
+    expect_exponential_family(f, points, theta, eta, statistics, ...)
   }
   normal <- \(mu, sigma) c(mu / sigma^2, -1 / (2 * sigma^2))
   check(dist_normal, two, normal, \(x) cbind(x, x^2), x - 2)
-  check(dist_lognormal, two, normal, \(x) cbind(log(x), log(x)^2))
+  check(dist_lognormal, two, normal, \(x) cbind(log(x), log(x)^2), base = \(x) 1 / x)
   check(\(s) dist_laplace(1, s), one, \(s) -1 / s, \(x) abs(x - 1))
   check(dist_exponential, one, \(b) -b, identity)
   check(dist_gamma, two, \(a, b) c(a - 1, -b), \(x) cbind(log(x), x))
-  check(dist_chisq, one, \(v) v / 2 - 1, log)
-  check(\(s) dist_weibull(1.7, s), one, \(s) -s^-1.7, \(x) x^1.7)
+  check(dist_gamma, two, \(a, b) c(a, -b), \(x) cbind(log(x), x), base = \(x) 1 / x)
+  check(dist_chisq, one, \(v) v / 2 - 1, log, base = \(x) exp(-x / 2))
+  check(\(s) dist_weibull(1.7, s), one, \(s) -s^-1.7, \(x) x^1.7, base = \(x) x^0.7)
   # Type I with minimum 1, from the type II
   pareto <- \(x, a) dens1(dist_pareto(a, 1), x - 1)
   expect_exponential_family(pareto, x + 1, one, \(a) -(a + 1), log)
@@ -394,7 +396,8 @@ test_that("the continuous members of the exponential family are correct", {
     dist_inverse_gaussian,
     two,
     \(m, l) c(-l / (2 * m^2), -l / 2),
-    \(x) cbind(x, 1 / x)
+    \(x) cbind(x, 1 / x),
+    base = \(x) x^-1.5
   )
   check(
     dist_beta,
@@ -406,16 +409,18 @@ test_that("the continuous members of the exponential family are correct", {
 })
 
 test_that("the discrete members of the exponential family are correct", {
-  check <- \(dist, theta, eta, x = 1:5) {
+  check <- \(dist, theta, eta, x = 1:5, ...) {
     f <- \(x, ...) dens1(dist(...), x)
-    expect_exponential_family(f, x, theta, eta, identity)
+    expect_exponential_family(f, x, theta, eta, identity, ...)
   }
   check(dist_bernoulli, probabilities, qlogis, 0:1)
-  check(\(p) dist_binomial(6, p), probabilities, qlogis)
+  check(\(p) dist_binomial(6, p), probabilities, qlogis, base = \(x) choose(6, x))
   check(dist_geometric, probabilities, \(p) log(1 - p))
-  check(\(p) dist_negative_binomial(2.5, p), probabilities, \(p) log(1 - p))
-  check(dist_poisson, one, log)
-  check(dist_logarithmic, probabilities, log)
+  check(\(p) dist_negative_binomial(2.5, p), probabilities, \(p) log(1 - p), base = \(x) {
+    choose(1.5 + x, x)
+  })
+  check(dist_poisson, one, log, base = \(x) 1 / factorial(x))
+  check(dist_logarithmic, probabilities, log, base = \(x) 1 / x)
 })
 
 test_that("the multivariate members of the exponential family are correct", {
@@ -427,7 +432,9 @@ test_that("the multivariate members of the exponential family are correct", {
   expect_exponential_family(categorical, 1:3, p, odds, \(x) cbind(x == 1, x == 2))
   counts <- rbind(c(4, 0, 0), c(1, 2, 1), c(0, 1, 3), c(2, 2, 0))
   multinomial <- \(x, p) dens1(dist_multinomial(4, list(p)), x)
-  expect_exponential_family(multinomial, counts, p, odds, \(x) x[, 1:2])
+  expect_exponential_family(multinomial, counts, p, odds, \(x) x[, 1:2], \(x) {
+    24 / apply(factorial(x), 1, prod)
+  })
   parts <- rbind(c(0.2, 0.3, 0.5), c(0.6, 0.3, 0.1), c(0.1, 0.8, 0.1))
   dirichlet <- \(x, a) dens1(dist_dirichlet(list(a)), x)
   shapes <- lapply(list(c(1, 2, 3), c(0.5, 1.5, 4), c(2, 2, 2)), list)
