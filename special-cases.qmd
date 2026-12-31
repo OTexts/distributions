@@ -248,7 +248,7 @@ A few problems are caused by this approach.
   Some sets of functions are incomplete: base R has `ptukey()` and `qtukey()`, but not `dtukey()` or `rtukey()`.
 - **Discrete distributions** are recognised only if `rname()` returns integers, as `rpois()` does.
   If the values are whole numbers stored as doubles, the distribution is treated as continuous, and its mean and variance are wrong.
-- **Means and variances** can be wrong if the density is concentrated in a small part of a wide support, as shown in [Accuracy](distributional.qmd#accuracy).
+- **Means and variances** can be wrong if the density is concentrated in a small part of a wide support.
   For a discrete distribution, they are only approximate: a Poisson distribution with mean 3 is given the mean `{r} mean(dist_wrap("pois", lambda = 3))`.
   A mean that does not exist can be given a value, such as 0 for `dist_wrap("cauchy")`.
 - **Small probabilities** are accurate only if the functions have the arguments `lower.tail` and `log`, as those in base R do.
