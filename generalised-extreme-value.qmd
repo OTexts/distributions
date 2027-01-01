@@ -364,82 +364,120 @@ rain_fit
 quantile(rain_fit, 1 - 1 / 100)
 ```
 
-```{r}
-#| label: rain-numbers
-#| include: false
+The 0.99 quantile of the fitted distribution, `{r} sprintf("%.0f", quantile(rain_fit, 0.99))` mm, is the estimated 100-year [return level](#return-level).
 
-x <- max_rain$rain
-par <- unlist(parameters(rain_fit))
-minus_log_lik <- function(par) {
-  -sum(density(dist_gev(par[1], exp(par[2]), par[3]), x, log = TRUE)[[1]])
+@fig-gev-return-levels is a **return level plot**, with the $i$th smallest of the $n$ observations at the return period $1/(1 - p)$, where $p = (i - 0.5)/n$.
+The line shows the estimated return levels, which are the $1 - 1/T$ quantiles of the fitted distribution for return period $T$.
+The shaded band shows 95% confidence intervals, calculated from the [profile likelihood](estimation.qmd#confidence-intervals).
+
+```{r}
+#| label: fig-gev-return-levels
+#| code-fold: true
+#| fig-asp: 0.6
+#| fig-cap: "Largest daily rainfall in Melbourne in each year, 1856–2010 (points), against its estimated return period, with the return levels of the fitted Generalised Extreme Value distribution (line) and 95% confidence intervals for each return level (shaded)."
+#| fig-alt: >-
+#|   Scatterplot with a logarithmic horizontal axis from 1 to 500 years.
+#|   The 155 points increase from about 18 mm to 113 mm, and follow the blue curve closely.
+#|   The curve is almost a straight line beyond a return period of 5 years, and reaches about 128 mm at 500 years.
+#|   The shaded band around the curve is narrow up to 10 years, then widens, more above the curve than below, to between 106 mm and 177 mm at 500 years.
+
+library(ggplot2)
+
+# Much faster than density(), with par = (location, log(scale), shape)
+minus_log_lik <- function(par, x) {
+  z <- (x - par[1]) / exp(par[2])
+  if (any(1 + par[3] * z <= 0)) {
+    return(Inf)
+  }
+  log_t <- if (abs(par[3]) < 1e-8) -z else -log1p(par[3] * z) / par[3]
+  sum(par[2] - (1 + par[3]) * log_t + exp(log_t))
 }
-best <- c(par[1], log(par[2]), par[3])
-shape_se <- sqrt(solve(optimHess(best, minus_log_lik))[3, 3])
-# Profile likelihood interval for a return level
-interval <- function(years) {
+
+return_level_interval <- function(x, fit, years) {
+  par <- unlist(parameters(fit))
+  best <- c(par[1], log(par[2]), par[3])
+  estimate <- quantile(fit, 1 - 1 / years)
   y <- -log1p(-1 / years)
-  estimate <- quantile(rain_fit, 1 - 1 / years)
+  # Zero at the ends of the interval
   excess <- function(level) {
     profile <- optim(
       best[2:3],
       \(p) {
         location <- level - exp(p[1]) * (y^-p[2] - 1) / p[2]
-        minus_log_lik(c(location, p))
+        minus_log_lik(c(location, p), x)
       },
       control = list(reltol = 1e-12)
     )
-    profile$value - minus_log_lik(best) - quantile(dist_chisq(1), 0.95) / 2
+    profile$value - minus_log_lik(best, x) - quantile(dist_chisq(1), 0.95) / 2
   }
   c(
     uniroot(excess, c(0.7, 1) * estimate)$root,
     uniroot(excess, c(1, 3) * estimate)$root
   )
 }
-interval100 <- interval(100)
-interval1000 <- interval(1000)
-level1000 <- quantile(rain_fit, 1 - 1 / 1000)
-largest <- tail(max_rain, 1)
-largest_period <- 1 / cdf(rain_fit, largest$rain, tail = "upper")
-stopifnot(
-  nrow(max_rain) == 155,
-  abs(par[3]) < shape_se,
-  largest$date == as.Date("2005-02-03"),
-  # Skewed upwards
-  sum(interval100) / 2 > quantile(rain_fit, 0.99)
-)
-```
-
-```{r}
-#| label: fig-gev-return-levels
-#| code-fold: true
-#| fig-asp: 0.6
-#| fig-cap: "Largest daily rainfall in Melbourne in each year, 1856–2010 (orange), against its estimated return period, with the return levels of the fitted Generalised Extreme Value distribution (blue)."
-#| fig-alt: >-
-#|   Scatterplot with a logarithmic horizontal axis from 1 to 500 years.
-#|   The 155 points increase from about 18 mm to 113 mm, and follow the blue curve closely.
-#|   The curve is almost a straight line beyond a return period of 5 years, and reaches about 128 mm at 500 years.
-
-library(ggplot2)
 
 curve <- tibble(
   period = 10^seq(0.003, log10(500), length.out = 401),
   rain = quantile(rain_fit, 1 - 1 / period)[[1]]
 )
+band <- tibble(period = 10^seq(0.003, log10(500), length.out = 40)) |>
+  rowwise() |>
+  mutate(
+    interval = list(return_level_interval(max_rain$rain, rain_fit, period)),
+    lower = interval[1],
+    upper = interval[2]
+  )
 ggplot(max_rain, aes(x = 1 / (1 - p), y = rain)) +
+  geom_ribbon(
+    aes(x = period, y = NULL, ymin = lower, ymax = upper),
+    data = band,
+    fill = "#0072B2",
+    alpha = 0.2
+  ) +
   geom_line(aes(x = period), data = curve, colour = "#0072B2", linewidth = 1) +
   geom_point(colour = "#E69F00") +
   scale_x_log10(breaks = c(1, 2, 5, 10, 20, 50, 100, 200, 500)) +
   labs(x = "Return period (years)", y = "Largest daily rainfall (mm)")
 ```
 
-@fig-gev-return-levels is a **return level plot**, with the $i$th smallest of the $n$ observations at the return period $1/(1 - p)$, where $p = (i - 0.5)/n$.
+```{r}
+#| label: rain-numbers
+#| include: false
+
+x <- max_rain$rain
+par <- unlist(parameters(rain_fit))
+best <- c(par[1], log(par[2]), par[3])
+shape_se <- sqrt(solve(optimHess(best, minus_log_lik, x = x))[3, 3])
+interval100 <- return_level_interval(x, rain_fit, 100)
+interval1000 <- return_level_interval(x, rain_fit, 1000)
+largest <- tail(max_rain, 1)
+largest_period <- 1 / cdf(rain_fit, largest$rain, tail = "upper")
+by_year <- arrange(max_rain, year)
+trend <- cor.test(~ year + rain, by_year, method = "kendall", exact = FALSE)
+stopifnot(
+  nrow(max_rain) == 155,
+  abs(par[3]) < shape_se,
+  largest$date == as.Date("2005-02-03"),
+  # No sign of autocorrelation or trend
+  Box.test(by_year$rain, lag = 10, type = "Ljung-Box")$p.value > 0.1,
+  trend$p.value > 0.1,
+  # Skewed upwards
+  sum(interval100) / 2 > quantile(rain_fit, 0.99)
+)
+```
+
 The distribution fits well.
 The estimated shape is $`{r} I(sprintf("%.2f", par[3]))`$ with a standard error of `{r} sprintf("%.2f", shape_se)`, so a [Gumbel distribution](gumbel.qmd) would also be reasonable.
 
-The estimated 100-year return level is `{r} sprintf("%.0f", quantile(rain_fit, 0.99))` mm, with a 95% confidence interval from `{r} sprintf("%.0f", interval100[1])` to `{r} sprintf("%.0f", interval100[2])` mm.
-The largest value was `{r} sprintf("%.0f", largest$rain)` mm on 3 February 2005, which has an estimated return period of `{r} sprintf("%.0f", largest_period)` years.
+The plot gives two estimates of the return period of each observation.
+The horizontal position of the point depends only on the rank of the observation, while the line at the same height gives the estimate from the fitted distribution, based on all the observations.
+For the largest value, `{r} sprintf("%.0f", largest$rain)` mm on 3 February 2005, the estimates are `{r} sprintf("%.0f", 1 / (1 - largest$p))` years from the rank and `{r} sprintf("%.0f", largest_period)` years from the fitted distribution.
+The first estimate is $2n$ years however large the value is, so the second is more informative if the distribution fits well.
+
+Each confidence interval is for a single return period, not for the whole curve.
+For 100 years, the interval is from `{r} sprintf("%.0f", interval100[1])` to `{r} sprintf("%.0f", interval100[2])` mm, and extends further above the estimate than below.
 For 1000 years, well beyond the data, the interval is much wider, from `{r} sprintf("%.0f", interval1000[1])` to `{r} sprintf("%.0f", interval1000[2])` mm.
-These calculations assume that the distribution has not changed over the `{r} nrow(max_rain)` years and will not change.
+These calculations assume that the years are independent, and that the distribution has not changed over the `{r} nrow(max_rain)` years and will not change.
 
 ## Notes
 
