@@ -159,3 +159,11 @@ test_that("log-likelihoods for transformed data are converted correctly", {
   expect_gt(log(8), 2)
   expect_lt(log(7), 2)
 })
+
+test_that("with two separate groups, a QQ plot is steeper than the sd of each group", {
+  # The slope at probability p, for a group with sd 1 and weight w below the other
+  slope <- \(p, w) dnorm(qnorm(p)) / (w * dnorm(qnorm(p / w)))
+  for (w in c(0.05, 0.3, 0.5, 0.9)) {
+    expect_true(all(slope(w * seq(0.001, 0.999, by = 0.001), w) > 1))
+  }
+})

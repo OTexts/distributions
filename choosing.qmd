@@ -161,7 +161,7 @@ qqPatterns({Plot, Inputs})
 - Long tails give points below the line on the left and above it on the right.
   Short tails do the opposite.
 - Two separate groups give a piecewise linear curve with two nearly straight sections joined by a steep connecting section.
-  The slope of each section is about the standard deviation of that group.
+  The slope of each section is greater than the standard deviation of that group, because the group covers only part of the range of Normal quantiles.
 - Even for a sample from a Normal distribution, the points at each end vary a lot.
   Repeated samples show how much variation to expect.
 
