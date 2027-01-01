@@ -486,8 +486,7 @@ The fit is close, but other body measurements can be noticeably skewed, especial
   @Stigler1986 gives a detailed history.
 - **Standard deviation or variance.** A common mistake is to give software a variance in place of a standard deviation.
   $\text{N}(10, 4)$ is `dist_normal(10, 2)`.
-- [**Numerical care.**]{#numerical-care} For $x$ more than about 8 standard deviations above the mean, `1 - cdf(dist, x)` is rounded to zero.
-  By symmetry, the probability of a value above $x$ is the same as `cdf(dist, 2 * mu - x)`, which is accurate much further into the tail.
+- [**Numerical care.**]{#numerical-care} For $x$ more than about 8 standard deviations above the mean, `1 - cdf(dist, x)` is rounded to zero, but `cdf(dist, x, tail = "upper")` is accurate much further into the tail.
 - **Error function.** Some books and software use the [error function](special-functions.qmd#error-function), $\text{erf}(z) = \frac{2}{\sqrt{\pi}}\int_0^z e^{-t^2}\,dt$, in place of $\Phi(z) = \frac12\{1 + \text{erf}(z/\sqrt{2})\}$.
 - **Outliers.** The sample mean and standard deviation are strongly affected by outliers.
   For data with occasional extreme values, a [Student's *t* distribution](student-t.qmd) often fits better.

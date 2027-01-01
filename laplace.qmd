@@ -466,6 +466,5 @@ The estimates are still reasonable, but standard errors calculated as if the cha
 - **Privacy.** Statistics are sometimes published with added Laplace noise, to protect the people in the data.
   If changing one person's data changes the statistic by at most $\Delta$, and the scale of the noise is $\Delta/\varepsilon$, where $\varepsilon > 0$, then the density of the published value changes by a factor of at most $e^\varepsilon$.
   This property is called **differential privacy** [@DworkMcSherryNissimSmith2017].
-- [**Numerical care.**]{#numerical-care} For $x$ more than about $37\sigma$ above $\mu$, `1 - cdf(dist, x)` is rounded to zero.
-  By symmetry, the same probability is `cdf(dist, 2 * mu - x)`, which is accurate.
+- [**Numerical care.**]{#numerical-care} For $x$ more than about $37\sigma$ above $\mu$, `1 - cdf(dist, x)` is rounded to zero, but `cdf(dist, x, tail = "upper")` is accurate.
 - **Further reading.** @KotzKozubowskiPodgorski2001 is a book on the Laplace distribution, including asymmetric and multivariate versions.

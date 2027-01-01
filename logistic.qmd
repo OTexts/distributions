@@ -457,8 +457,7 @@ The fitted probabilities differ by less than 0.025 in every group, and both dist
   [Joseph Berkson](people.qmd#berkson) proposed the logistic function in place of the [Normal](normal.qmd) cdf for the analysis of biological assays, and invented the word **logit** for the log odds [@Berkson1944].
 - **Scale and standard deviation.** A common mistake is to use the standard deviation of the data as $\sigma$, which gives a distribution that is 81% too wide.
 - **Coefficients.** Coefficients from logistic regression are usually about 1.6 to 1.8 times those from probit regression on the same data, because the logistic function is close to $\Phi(z/1.7)$.
-- [**Numerical care.**]{#numerical-care} For $x$ more than about $37\sigma$ above $\mu$, `1 - cdf(dist, x)` is rounded to zero.
-  By symmetry, the same probability is `cdf(dist, 2 * mu - x)`, which is accurate.
+- [**Numerical care.**]{#numerical-care} For $x$ more than about $37\sigma$ above $\mu$, `1 - cdf(dist, x)` is rounded to zero, but `cdf(dist, x, tail = "upper")` is accurate.
   In other software, calculate the cdf as $1/(1 + e^{-z})$, because $e^z/(1 + e^z)$ overflows for large $z$.
 - **Similar names.** A [Log-logistic](burr.qmd#log-logistic) variable is the exponential of a Logistic variable, but a [Logit-Normal](beta.qmd) variable, also called logistic-normal, is the logistic function of a Normal variable.
 - **Further reading.** @JohnsonKotzBalakrishnan1995 gives a comprehensive account.
