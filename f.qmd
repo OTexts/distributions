@@ -109,7 +109,7 @@ key_facts("f")
 ## Using distributional
 
 Create an F distribution with `dist_f()`.
-A third argument, `ncp`, gives the [noncentral F distribution](#noncentral), but is not shown when the distribution is printed.
+A third argument, `ncp`, gives the [noncentral F distribution](#noncentral).
 
 ```{r}
 #| label: create
@@ -125,8 +125,6 @@ The p-value of a test is usually an upper tail probability, which is found by se
 
 cdf(dist_f(df1 = 5, df2 = 10), 3.33, tail = "upper")
 ```
-
-In the current version of **distributional**, the mean and variance are `NA` where they are infinite, as well as where they do not exist.
 
 The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
 Some are used in this editable example.
@@ -520,7 +518,6 @@ The mean weight is `{r} sprintf("%.2f", group_means["ctrl"])` for the control gr
   A test that two variances are equal uses both tails.
 - [**Numerical care.**]{#numerical-care} For large $x$, `1 - cdf(dist, x)` loses accuracy and is eventually zero, but `cdf(dist, x, tail = "upper")` is accurate.
   For the noncentral distribution, neither is accurate when the probability is less than about $10^{-8}$.
-  The `mean()` of a transformed distribution, such as Fisher's $z$ above, is an approximation that can be poor when the degrees of freedom are small.
 - **Pairs of means.** The [Studentised Range distribution](studentised-range.qmd) is used to compare all pairs of group means after an analysis of variance.
 
 ## Further reading {#further-reading}

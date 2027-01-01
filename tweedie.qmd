@@ -125,7 +125,6 @@ cdf(dist, 0)
 ```
 
 These are the values needed for a likelihood, so `log_likelihood()` can be used with data that contain zeros.
-For a continuous distribution with [inflated zeros](inflated.qmd#using), this is correct only if the base distribution has a density of 0 at zero.
 
 The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
 Some are used in this editable example.

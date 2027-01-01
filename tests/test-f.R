@@ -14,12 +14,6 @@ test_that("the table of quantiles is correct", {
   expect_quantiles(Inf, c(3.84, 3.00, 2.60, 2.21, 1.83, 1.57))
 })
 
-test_that("distributional gives NA for infinite moments", {
-  # If these fail, delete the sentence in the chapter
-  expect_identical(mean(dist_f(3, c(1, 2))), c(NA_real_, NA_real_))
-  expect_identical(variance(dist_f(3, c(1, 3))), c(NA_real_, NA_real_))
-})
-
 test_that("the properties of the shape and tail are correct", {
   for (par in list(c(1, 3.5), c(5, 10), c(40, 7), c(8, 8))) {
     a <- par[1]

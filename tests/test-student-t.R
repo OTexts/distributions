@@ -22,9 +22,6 @@ test_that("moments which don't exist are described correctly", {
   expect_identical(is.na(mean(dist_student_t(1))), TRUE)
   expect_identical(variance(dist_student_t(c(1.5, 2))), c(Inf, Inf))
   expect_identical(is.na(variance(dist_student_t(1))), TRUE)
-  # The bug described in the notes. If this fails, delete the note
-  expect_false(is.nan(mean(dist_student_t(340))))
-  expect_true(is.nan(mean(dist_student_t(350))) && is.nan(variance(dist_student_t(350))))
 })
 
 test_that("the closed forms for small degrees of freedom are correct", {

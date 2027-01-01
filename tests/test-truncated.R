@@ -69,14 +69,6 @@ test_that("some distributions keep their form", {
 
 test_that("dist_truncated() behaves as described", {
   # If these fail, distributional has improved, and the chapter should be changed
-  positive <- dist_truncated(dist_poisson(3), 1)
-  mu <- 3 / (1 - exp(-3))
-  expect_gt(abs(mean(positive) - mu), 1e-4)
-  expect_equal(mean(positive), mean(quantiles(positive, ppoints(1000))))
-  expect_equal(variance(positive), var(quantiles(positive, ppoints(1000))))
-  expect_error(skewness(positive), "no applicable method")
-  # Numerical integration misses a narrow peak
-  expect_lt(variance(dist_truncated(dist_normal(100, 1), 0)), 0)
   # The integral leaves out a point mass, which matters unless it is at 0
   mixed_mean <- \(at) {
     kept <- 0.3 + 0.7 * pnorm(1)

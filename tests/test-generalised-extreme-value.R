@@ -154,12 +154,8 @@ test_that("the likelihood is unbounded for shapes less than -1", {
   expect_true(all(diff(sapply(10^-(3:12), log_lik)) > 0))
 })
 
-test_that("small shapes lose accuracy in distributional, as stated", {
-  expect_equal(variance(dist_gev(0, 1, 1e-8)), 2.22, tolerance = 0.01)
-  expect_equal(variance(dist_gev(0, 1, 0)), 1.645, tolerance = 0.001)
-  expect_equal(pgev(c(-3, 0, 3), 0, 1, 1e-17), rep(0.368, 3), tolerance = 0.001)
-  expect_equal(dgev(c(-1, 0, 3), 0, 1, 1e-17), rep(0.368, 3), tolerance = 0.001)
-  # but not for shapes rounded to 8 decimal places, as in the function to fit a GEV
+test_that("shapes rounded to 8 decimal places are accurate", {
+  # as in the functions to fit a GEV and a GPD
   x <- c(-2, 0.5, 5)
   expect_equal(dgev(x, 0, 1, 1e-8), dgev(x, 0, 1, 0), tolerance = 1e-6)
   y <- c(0.1, 1, 5)

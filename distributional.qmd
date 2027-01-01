@@ -93,7 +93,6 @@ The [help pages](https://pkg.mitchelloharawild.com/distributional/dev/reference/
   {#tbl-functions}
 
 There is no function for the mode, and `sd()` does not work, so take the square root of the variance to get the standard deviation.
-Skewness and kurtosis are not available for every distribution.
 
 With `log = TRUE`, `density()` and `cdf()` return (natural) logarithms, and the probabilities given to `quantile()` are logarithms.
 `cdf()` and `quantile()` also take `tail = "upper"`, for probabilities $\text{P}(X > q)$.

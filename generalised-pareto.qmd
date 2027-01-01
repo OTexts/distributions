@@ -275,7 +275,7 @@ Two graphs help with the choice.
 
 fit_gpd <- function(y) {
   minus_log_lik <- function(par) {
-    # Rounding avoids tiny shapes, for which the density is inaccurate
+    # Rounding avoids dividing by a tiny shape
     dist <- dist_gpd(0, exp(par[1]), round(par[2], 8))
     -sum(density(dist, y, log = TRUE)[[1]])
   }
@@ -492,7 +492,6 @@ Doing this for runs of consecutive days leaves `{r} nrow(peaks)` values, and giv
 - **Threshold methods.** Hydrologists were using floods above a threshold, with Exponential excesses, before the general theory was available [@TodorovicZelenhasic1970].
   @DavisonSmith1990 allowed the parameters to depend on other variables.
 - **Positive shapes.** If the tail is known to be a power law, the [Hill estimator](pareto.qmd#type-i-estimation) of $1/\xi$ is an alternative.
-- **Numerical care.** As for the Generalised Extreme Value distribution, [very small shapes](generalised-extreme-value.qmd#numerical) cause rounding error, but a shape of exactly 0 does not.
 
 ## Further reading {#further-reading}
 

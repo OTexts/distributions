@@ -105,7 +105,7 @@ key_facts("chi-squared")
 ## Using distributional
 
 Create a Chi-squared distribution with `dist_chisq()`.
-A second argument, `ncp`, gives the [noncentral Chi-squared distribution](#noncentral), but is not shown when the distribution is printed.
+A second argument, `ncp`, gives the [noncentral Chi-squared distribution](#noncentral).
 
 ```{r}
 #| label: create

@@ -128,6 +128,7 @@ If $\nu \le 2$, `covariance()` returns `NA`, with a warning.
 By default, `quantile()` finds the single value $q$ for which *all* the variables are less than $q$ with the given probability.
 The quantiles of each marginal distribution need `kind = "marginal"`.
 The defaults are the other way round for `dist_multivariate_normal()`.
+`cdf()` and the default quantiles need $\nu$ to be an integer.
 
 ```{r}
 #| label: quantiles
@@ -150,20 +151,6 @@ covariance(dist)
 density(dist, cbind(1, 2))
 cdf(dist, cbind(1, 2))
 generate(dist, 5)
-```
-
-[**Problems with `cdf()`.**]{#cdf-problems} In the current version of **distributional**, `cdf()` and the default version of `quantile()` work only if $\nu$ is an integer, and are wrong if $\boldsymbol{\mu} \ne \boldsymbol{0}$, because they use a noncentral distribution.
-Adding `type = "shifted"` gives the correct results for any $\boldsymbol{\mu}$, but $\nu$ must still be an integer.
-
-```{r}
-#| label: shifted
-
-moved <- dist_multivariate_t(
-  df = 5,
-  mu = list(c(1, 2)),
-  sigma = list(rbind(c(4, 2), c(2, 3)))
-)
-cdf(moved, cbind(2, 4), type = "shifted")
 ```
 
 ## Parameterisations

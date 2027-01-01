@@ -296,7 +296,7 @@ An alternative is to use [all the values above a threshold](generalised-pareto.q
 
 fit_gev <- function(x) {
   minus_log_lik <- function(par) {
-    # Rounding avoids tiny shapes, for which the density is inaccurate
+    # Rounding avoids dividing by a tiny shape
     dist <- dist_gev(par[1], exp(par[2]), round(par[3], 8))
     -sum(density(dist, x, log = TRUE)[[1]])
   }
@@ -448,10 +448,6 @@ These calculations assume that the distribution has not changed over the `{r} nr
   @Frechet1927 found the limit that has his name a year before @FisherTippett1928 found all three.
 - **The limit theorem.** [Ronald Fisher](people.qmd#fisher) and [Leonard Tippett](people.qmd#tippett) identified the three types [@FisherTippett1928].
   [Boris Gnedenko](people.qmd#gnedenko) gave the first complete proof, and found which distributions lead to each type [@Gnedenko1943].
-- [**Numerical care.**]{#numerical} The formulas divide by $\xi$, so rounding error is serious when $\xi$ is close to zero but not equal to it.
-  For example, `variance(dist_gev(0, 1, 1e-8))` gives 2.22 instead of 1.645, and `cdf(dist_gev(0, 1, 1e-17), x)` is 0.368 for any moderate `x`.
-  The density has the same problem, so a numerical search for the maximum likelihood estimates can stop at a tiny shape that is not the maximum, unless the shape is rounded.
-  A shape of exactly 0 is handled correctly, so use 0 instead of very small values.
 
 ## Further reading {#further-reading}
 

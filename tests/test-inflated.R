@@ -75,16 +75,7 @@ test_that("a hurdle model is a zero-inflated model with another parameter", {
 
 test_that("distributional treats the inflated value as described", {
   X <- dist_inflated(dist_exponential(2), 0.3)
-  expect_equal(dens1(X, 0), 0.3 + 0.7 * 2)
   expect_equal(cdf1(X, 0), 0.3)
-  expect_equal(log_likelihood(X, list(0)), log(0.3 + 0.7 * 2))
-  expect_equal(dens1(dist_inflated(dist_gamma(3, 1), 0.3), 0), 0.3)
-  expect_equal(dens1(dist_inflated(dist_gamma(0.8, 0.25), 0.5), 0), Inf)
-  # The highest density region should be the point zero and one interval
-  region <- unname(unlist(hdr(dist_inflated(dist_gamma(3, 1), 0.3), 90)))
-  expect_gt(region[3], 0.1) # the upper end of the first part
-  expect_error(skewness(X))
-  expect_error(kurtosis(X))
   expect_error(dist_inflated(dist_poisson(1), -0.1))
   # Two inflated values
   twice <- dist_inflated(dist_inflated(dist_poisson(3), 0.2), 0.1, x = 1)

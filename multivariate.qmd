@@ -393,7 +393,7 @@ generate(dist, 3)
 
 `quantile()` returns [marginal or equicoordinate quantiles](#quantiles), with one row for each probability.
 The [Multivariate Normal](multivariate-normal.qmd) and [Multivariate *t*](multivariate-t.qmd) have both types, chosen with the argument `kind`.
-The default is `"marginal"` for the Multivariate Normal, but `"equicoordinate"` for the Multivariate *t*, which has [errors in some cases](multivariate-t.qmd#cdf-problems).
+The default is `"marginal"` for the Multivariate Normal, but `"equicoordinate"` for the Multivariate *t*.
 The equicoordinate quantile is repeated in every column.
 
 ```{r}

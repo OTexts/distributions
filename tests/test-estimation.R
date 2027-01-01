@@ -305,9 +305,8 @@ test_that("the claims about sample moments are correct", {
   expect_equal(apply(estimates, 1, sd), sqrt(c(6, 24) / 1000), tolerance = 0.05)
 })
 
-test_that("distributional uses s in the skewness of a sample, and has no kurtosis", {
+test_that("distributional uses s in the skewness of a sample", {
   x <- c(1, 2, 2, 3, 9, 14)
   dist <- dist_sample(list(x))
   expect_equal(skewness(dist), mean((x - mean(x))^3) / sd(x)^3)
-  expect_error(kurtosis(dist), "no applicable method")
 })

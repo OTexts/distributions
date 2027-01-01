@@ -67,7 +67,7 @@ For a Normal distribution, all three estimators of the skewness are unbiased, bu
 Base R has no functions for skewness or kurtosis, and packages differ in the version used.
 In **e1071**, the argument `type` can be 1, 2 or 3, for the versions in the order above, and the default is 3.
 In **moments**, the functions use $m_2$ without adjustment, and 3 is not subtracted from the kurtosis.
-In **distributional**, `skewness()` of a [sample](from-data.qmd#sample) uses the third version, and `kurtosis()` is not available.
+In **distributional**, `skewness()` of a [sample](from-data.qmd#sample) uses the third version.
 
 For skewed distributions, all these estimators are usually too close to zero, because the third and fourth moments depend on extreme values that are missing from most samples.
 For example, the [Lognormal distribution](lognormal.qmd) with $\mu = 0$ and $\sigma = 1$ has skewness 6.2, but the average of $\hat\gamma_1$ in samples of size 50 is only 2.6.

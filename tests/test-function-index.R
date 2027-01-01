@@ -132,9 +132,6 @@ test_that("a function whose chapter isn't planned is shown without failing", {
 
 test_that("descriptions of functions explained only here are correct", {
   expect_equal(has_symmetry(c(dist_normal(0, 1), dist_gamma(3, 1))), c(TRUE, FALSE))
-  # These are wrong. Change the page if they are fixed
-  expect_false(has_symmetry(2 * dist_uniform(0, 1)))
-  expect_true(has_symmetry(dist_student_t(5, ncp = 1)))
   events <- dist_bernoulli(c(0.5, 0.4))
   expect_equal(mean(!events), c(0.5, 0.6))
   expect_equal(mean(events[1] & events[2]), 0.2)

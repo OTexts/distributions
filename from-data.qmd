@@ -328,7 +328,7 @@ The different types of distribution calculate their properties in different ways
 | :----      | :------         | :--------                                    | :------          |
 | Cdf        | Exact           | Interpolated, missing beyond the points      | Exact            |
 | Quantiles  | Interpolated    | Interpolated, missing beyond the points      | Exact            |
-| Density    | Kernel estimate | Kernel estimate from 1000 simulated values   | Interpolated     |
+| Density    | Kernel estimate | Kernel estimate                              | Interpolated     |
 | Mean       | Exact           | Approximate                                  | Exact            |
 | Variance   | Divisor $n - 1$ | Not available                                | Exact            |
 | Simulation | Exact           | Only between the smallest and largest points | Exact            |
@@ -337,12 +337,8 @@ The different types of distribution calculate their properties in different ways
   For `dist_density()`, "exact" means exact for the interpolated density.
   {#tbl-methods}
 
-Three of the results for `dist_quantile()` and `dist_cdf()` need care.
-
-- **Mean.** This is found from a smooth curve through the points, not the straight lines, and the curve is extended to probabilities of 0 and 1.
-  The mean can be very inaccurate if the points do not cover nearly all of the distribution.
-- **Density.** The values change each time, because the simulated values are different.
-- **Simulated values.** With probabilities from 0.1 to 0.9, the lowest 10% and highest 10% of the distribution are never simulated.
+For `dist_quantile()` and `dist_cdf()`, the mean is unreliable unless the points cover nearly all of the distribution.
+With probabilities from 0.1 to 0.9, the lowest 10% and highest 10% of the distribution are never simulated.
 
 ## Censored data {#kaplan-meier}
 

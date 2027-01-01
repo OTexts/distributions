@@ -65,8 +65,6 @@ test_that("moments of a sum are as stated", {
   sd <- sqrt(shapes)
   expect_equal(sum(sd^3 * 2 / sqrt(shapes)) / sum(sd^2)^1.5, 2 / sqrt(5))
   expect_equal(sum(sd^4 * 6 / shapes) / sum(sd^2)^2, 6 / 5)
-  expect_error(skewness(dist_convolved(G, G)), "no applicable method")
-  expect_error(kurtosis(dist_convolved(G, G)), "no applicable method")
   # Intervals which are too wide
   added <- 2 * qgamma(c(0.05, 0.95), 3)
   expect_gt(diff(pgamma(added, 6)), 0.9)
@@ -120,15 +118,6 @@ test_that("operators return the distributions described", {
   known(G + dist_exponential(1), dist_gamma(4, 1))
   known(sum(rep(dist_exponential(1), 3)), dist_gamma(3, 1))
   expect_equal(family(dist_convolved(G, G)), "convolved")
-  # The smallest value of a sample is lost, unless a zero is added. An atom is centred
-  # on an interval, so half of it is included at the value itself
-  two <- dist_sample(list(c(1, 2)))
-  expect_equal(cdf(dist_convolved(two, two), 3.1), 0, tolerance = 1e-6)
-  expect_equal(cdf(dist_convolved(two, two, dist_degenerate(0)), 3.1), 0.75)
-  expect_equal(cdf(dist_convolved(two, two, dist_degenerate(0)), 2), 0.125)
-  # Integers
-  two <- dist_sample(list(1:2))
-  expect_gt(cdf(dist_convolved(two, two), 2), 0.4)
   expect_equal(length(dist_convolved(c(G, G, G), dist_exponential(1:3))), 3)
   mvn <- dist_multivariate_normal(list(c(0, 1)), list(diag(2)))
   expect_error(mvn + mvn, "not yet supported")
@@ -144,35 +133,6 @@ test_that("the accuracy of sums is as described", {
   }
   wide <- dist_exponential(1) + dist_exponential(1000)
   expect_warning(cdf(wide, 0.01), "too coarse")
-  expect_no_warning(
-    cauchy <- cdf(dist_convolved(dist_cauchy(0, 1), dist_cauchy(0, 1)), 2)
-  )
-  expect_lt(cauchy, 0.6)
-})
-
-# If this fails, the fault has been fixed, so remove the warning
-test_that("an atom at the smallest value is lost from a sum", {
-  claim <- dist_inflated(G, prob = 0.3)
-  exact <- 0.09 + 0.42 * pgamma(1, 3) + 0.49 * pgamma(1, 6)
-  expect_lt(cdf(claim + claim, 1), 0.001)
-  zero <- dist_degenerate(0)
-  expect_equal(cdf(dist_convolved(claim, claim, zero), 1), exact, tolerance = 1e-4)
-  expect_equal(cdf(dist_convolved(claim, zero), 0), 0.15, tolerance = 1e-4)
-  expect_lt(cdf(claim + claim + zero, 1), 0.001)
-  rain <- dist_tweedie(1, 1, 1.5)
-  expect_equal(cdf(rain, 0), exp(-2))
-  expect_lt(cdf(rain + rain, 0.001), 0.001) # should be more than exp(-4)
-  # Kept if another variable is an integer, or can be negative
-  expect_equal(
-    cdf(claim + dist_poisson(1), 0.5),
-    dpois(0, 1) * (0.3 + 0.7 * pgamma(0.5, 3)),
-    tolerance = 1e-4
-  )
-  expect_equal(
-    cdf(claim + dist_normal(0, 1), 1),
-    0.3 * pnorm(1) + 0.7 * quad(\(x) dgamma(x, 3) * pnorm(1 - x), 0, Inf),
-    tolerance = 1e-3
-  )
 })
 
 test_that("mean, variance and generating function of a random sum are correct", {

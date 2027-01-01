@@ -82,12 +82,10 @@ test_that("operators return the distributions described", {
   expect_equal(cdf1(2^X, 3), plnorm(3, log(2), 0.5 * log(2)))
   expect_equal(cdf1(2 * dist_gamma(3, 1), 3), pgamma(3, 3, 0.5))
 
-  # Products of functions of the same variable
+  # Products are not available
   G <- dist_gamma(3, 1)
   expect_error(G * G, "not supported")
   expect_error(X * X, "not supported")
-  expect_equal(mean(sqrt(G) * sqrt(G)), 3, tolerance = 1e-6)
-  expect_equal(mean((2 * G) * (3 * G)), 6 * 12, tolerance = 1e-6)
   expect_equal(family(sqrt(G) + sqrt(G)), "convolved")
 })
 
@@ -111,24 +109,11 @@ test_that("methods for transformed distributions are as described", {
   Z <- dist_normal(0, 1)
   expect_warning(quantile(Z^2, 0.5), "non-monotonic")
   expect_warning(cdf(Z^2, 1), "non-monotonic")
-  expect_no_warning(half <- dens1(Z^2, 1))
-  expect_equal(half, dchisq(1, 1) / 2)
-  expect_error(skewness(sqrt(dist_gamma(3, 1))))
-  expect_error(kurtosis(sqrt(dist_gamma(3, 1))))
   expect_equal(formals(utils::getS3method("hdr", "distribution"))$n, 512)
 
-  # Whether g is monotonic is only checked at 21 quantiles, up to 21/22
-  expect_warning(cdf(dist_normal(1.4, 1)^2, 1), "non-monotonic")
-  expect_no_warning(wrong <- cdf(dist_normal(2, 1)^2, 1))
-  expect_equal(wrong, pnorm(1, 2))
-  expect_gt(wrong, pnorm(1, 2) - pnorm(-1, 2))
-  expect_equal(round(100 * pnorm(0, 2), 1), 2.3)
-
-  # The same for a discrete variable: X = 0 is missed, as P(X = 0) < 1/22
+  # Discrete variables
   P <- dist_poisson(4)
-  expect_equal(dens1((P - 1)^2, 1), dpois(2, 4))
   expect_equal(dens1((P - 3)^2, 1), dpois(2, 4) + dpois(4, 4))
-  expect_warning(quantile((P - 3)^2, 0.5), "non-monotonic")
 
   # Truncation
   half <- dist_truncated(Z, lower = 0)
@@ -157,9 +142,6 @@ test_that("mean and variance of a transformed distribution are Taylor series", {
   expect_equal(mean_of(dist_gamma(3, 1), \(x) 1 / x), 1 / 2, tolerance = 1e-5)
   expect_equal(mean_of(dist_gamma(3, 1), \(x) 1 / x^2), 1 / 2, tolerance = 1e-5)
   expect_equal(mean_of(dist_normal(0, 1), abs), sqrt(2 / pi), tolerance = 1e-5)
-  # Issue 180, and an infinite mean
-  expect_gt(mean(abs(dist_normal(0, 1))), 1000)
-  expect_true(is.finite(mean(exp(dist_exponential(1)))))
 })
 
 test_that("the formula for Box-Cox forecasts is the same approximation", {

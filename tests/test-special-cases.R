@@ -49,7 +49,6 @@ test_that("missing distributions are handled as described", {
   }
   expect_true(all(is.na(missing + 1)))
   expect_true(is.na(dist_missing() + dist_normal(0, 1)))
-  expect_error(hdr(missing, 95))
   expect_false(is.na(dist_normal(NA, 1)))
   expect_equal(mean(dist_normal(NA, 1)), NA_real_)
 })
@@ -60,8 +59,6 @@ test_that("dist_wrap() uses functions from a package", {
   expect_equal(cdf(dist, 2), 0.5)
   # The package must be attached if it is given by name
   expect_error(dist_wrap("nnet", package = "nnet"), "not attached")
-  expect_error(skewness(dist), "no applicable method")
-  expect_error(kurtosis(dist), "no applicable method")
 })
 
 test_that("limits of dist_wrap() are as described", {
@@ -71,16 +68,6 @@ test_that("limits of dist_wrap() are as described", {
   pnew <- ppois
   qnew <- qpois
   expect_error(density(dist_wrap("new", 3), 1), "rnew")
-  # Whole numbers stored as doubles
-  rnew <- \(n, lambda) as.numeric(rpois(n, lambda))
-  new <- dist_wrap("new", 3)
-  expect_equal(density(new, 1), dpois(1, 3))
-  expect_lt(suppressWarnings(mean(new)), 0.01)
-  # Approximate for a discrete distribution
-  poisson <- dist_wrap("pois", lambda = 3)
-  expect_equal(mean(poisson), 3, tolerance = 1e-3)
-  expect_false(isTRUE(all.equal(mean(poisson), 3)))
-  expect_equal(mean(dist_wrap("cauchy")), 0)
   expect_equal(
     cdf(dist_wrap("norm", 0, 1), 20, tail = "upper"),
     pnorm(20, lower.tail = FALSE)

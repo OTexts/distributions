@@ -91,7 +91,7 @@ cdf(known, c(4.9, 5))[[1]]
 ```
 
 The value can be a number, a date, a character string or a factor, but `cdf()` needs values that can be ordered.
-`skewness()` and `kurtosis()` return `NA`, and `hdr()` gives an error.
+`skewness()` and `kurtosis()` return `NA`.
 As for any discrete distribution, `density()` gives a probability, not a density.
 
 Degenerate distributions have three main uses.
@@ -123,7 +123,7 @@ is.na(with_missing)
 dist_missing(length = 2) + 1
 ```
 
-Most functions return `NA` for a missing distribution, but `hdr()` gives an error.
+Most functions return `NA` for a missing distribution.
 Arithmetic on a missing distribution gives another missing distribution, so `sum()` is missing if any of the distributions are.
 `mean(dist, na.rm = TRUE)` does not remove them, because the mean is found for each distribution separately.
 Use `dist[!is.na(dist)]` instead.
@@ -240,12 +240,11 @@ stopifnot(abs(log(0.1 / 2e-5) / 0.1 - 85) < 0.5)
 
 @tbl-special-cases-wrap gives the method used by each function.
 
-| Function                                         | Method                                                             |
-| :---------------------                           | :-------------------------------------                             |
-| `density()`, `cdf()`, `quantile()`, `generate()` | The original functions                                             |
-| `mean()`, `variance()`                           | Numerical integration if continuous, or 1000 quantiles if discrete |
-| `support()`                                      | Quantiles for probabilities 0 and 1                                |
-| `skewness()`, `kurtosis()`                       | Not available                                                      |
+| Function                                         | Method                                 |
+| :---------------------                           | :------------------------------------- |
+| `density()`, `cdf()`, `quantile()`, `generate()` | The original functions                 |
+| `mean()`, `variance()`                           | Calculated numerically                 |
+| `support()`                                      | Quantiles for probabilities 0 and 1    |
 
 : How the properties of a wrapped distribution are calculated.
   {#tbl-special-cases-wrap}
@@ -256,10 +255,6 @@ A few problems are caused by this approach.
   Without the function `rname()`, most results give an error.
   Some sets of functions are incomplete: base R has `ptukey()` and `qtukey()`, but not `dtukey()` or `rtukey()`.
 - **Discrete distributions** are recognised only if `rname()` returns integers, as `rpois()` does.
-  If the values are whole numbers stored as doubles, the distribution is treated as continuous, and its mean and variance are wrong.
-- **Means and variances** can be wrong if the density is concentrated in a small part of a wide support.
-  For a discrete distribution, they are only approximate: a Poisson distribution with mean 3 is given the mean `{r} mean(dist_wrap("pois", lambda = 3))`.
-  A mean that does not exist can be given a value, such as 0 for `dist_wrap("cauchy")`.
 - **Small probabilities** are accurate only if the functions have the arguments `lower.tail` and `log`, as those in base R do.
   Otherwise, `tail = "upper"` is found by subtraction from 1.
 - **Errors in a name** are not reported until a result is calculated.

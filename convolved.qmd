@@ -197,8 +197,7 @@ The operators do not always return a convolution.
   `dist_convolved()` always returns a convolution, even for these.
 - Adding a number or a [degenerate distribution](special-cases.qmd#degenerate) to a distribution gives a [transformed distribution](transformed.qmd), or a Normal one, with exact quantiles and probabilities.
 - Samples created by `dist_sample()` are not treated as independent by `+`, which adds the values in order if the two samples have the same length.
-  Use `dist_convolved()` for the sum of independent values, with the correction [below](#atoms).
-  The probabilities are still only approximate if the samples are stored as integers.
+  Use `dist_convolved()` for the sum of independent values.
 
 Sums of multivariate distributions are not supported.
 
@@ -207,7 +206,6 @@ Sums of multivariate distributions are not supported.
 This section describes convolutions, not the sums that have a distribution with a name.
 
 The mean and variance are the sums of the means and variances, so they are exact if those of each variable are.
-Skewness and kurtosis are not available.
 All other results use a table of probabilities, on the integers or on a grid, which are combined with a fast Fourier transform.
 @tbl-convolved-methods gives the method for each type of variable.
 
@@ -233,8 +231,7 @@ cdf(dist_poisson(5), 25, tail = "upper") # exact
 ```
 
 @tbl-convolved-accuracy compares probabilities from `dist_convolved()` with the exact values.
-Heavy tails and very different scales are the main sources of error, because the intervals are then too wide for the narrow parts of the densities.
-There is a warning when the scales are very different, but not for heavy tails.
+Very different scales are the main source of error, because the intervals are then too wide for the narrow parts of the densities, and there is a warning.
 
 ```{r}
 #| label: tbl-convolved-accuracy
@@ -262,12 +259,6 @@ sums <- list(
     dist_exponential(1) + dist_exponential(1000),
     0.01,
     hypoexponential(0.01, 1, 1000)
-  ),
-  list(
-    "2 Cauchy, scale 1",
-    dist_convolved(dist_cauchy(0, 1), dist_cauchy(0, 1)),
-    2,
-    cdf(dist_cauchy(0, 2), 2)
   )
 )
 purrr::map(sums, \(row) {
@@ -283,28 +274,6 @@ purrr::map(sums, \(row) {
   purrr::list_rbind() |>
   knitr::kable(digits = 5, align = "lrrrr")
 ```
-
-::: {#atoms .callout-warning}
-## Variables with extra probability at the smallest value
-
-An [inflated](inflated.qmd) distribution or a [Tweedie](tweedie.qmd) distribution can have a positive probability at zero, and a density above zero.
-In a sum of these, the probability at zero is lost, without a warning, unless one of the other variables is an integer or can be negative.
-The same happens to the smallest value in a sample.
-Including a variable that is always zero in `dist_convolved()` corrects the probabilities, except at a value with positive probability, where `cdf()` includes only half of it.
-Adding this variable with `+` has no effect.
-
-```{r}
-#| label: atoms
-
-claim <- dist_inflated(dist_gamma(3, 1), prob = 0.3)
-cdf(claim + claim, 1) # wrong
-cdf(dist_convolved(claim, claim, dist_degenerate(0)), 1)
-# Exact
-0.3^2 +
-  2 * 0.3 * 0.7 * cdf(dist_gamma(3, 1), 1) +
-  0.7^2 * cdf(dist_gamma(6, 1), 1)
-```
-:::
 
 These functions can be tried in this editable example.
 

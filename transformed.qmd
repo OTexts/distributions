@@ -15,7 +15,6 @@ This chapter covers functions of one variable, with a short section on products 
 Functions of a vector are covered in [Multivariate distributions](multivariate.qmd#transformations), and sums in [Sums and convolutions](convolved.qmd).
 
 In **distributional**, a transformation is written as ordinary arithmetic, such as `sqrt(dist)` or `2 * dist + 1`, or with `dist_transformed()`.
-Some of the results are exact, but the [mean and variance](#accuracy) are usually approximations.
 
 ## Monotonic functions {#monotonic}
 
@@ -235,9 +234,6 @@ cdf(log_ratio, log(1)) # the probability that X / Z is at most 1
 cdf(dist_beta(3, 2), 1 / 2) # exact, from the Beta distribution of X / (X + Z)
 ```
 
-If both sides are transformations of identical distributions, however, `*` and `/` treat them as functions of the *same* variable.
-With `dist <- dist_gamma(3, 1)`, the product `sqrt(dist) * sqrt(dist)` is a function that returns $X$, but `sqrt(dist) + sqrt(dist)` is the sum of two independent variables.
-
 ### The inverse {#inverse}
 
 `dist_transformed(dist, transform, inverse)` allows any function, given as an R function together with its inverse.
@@ -270,34 +266,18 @@ density(logit, 0)
 | `quantile()`, `median()`, `hilo()` | Formula above                                  | Exact if $g$ is monotonic         |
 | `cdf()`                            | Formula above                                  | Exact if $g$ is monotonic         |
 | `density()`                        | Formula above, with a numerical derivative     | Very accurate if $g$ is monotonic |
-| `mean()`, `variance()`             | Second-order Taylor series                     | [Approximate](#accuracy)          |
+| `mean()`, `variance()`             | Second-order Taylor series                     | Approximate                       |
 | `hdr()`                            | Density at 512 quantiles, if $X$ is continuous | Approximate                       |
-| `skewness()`, `kurtosis()`         |                                                | Not available                     |
 
 : How the properties of a transformed distribution are calculated.
   {#tbl-transformed-methods}
 
 "Exact" here means as accurate as the functions for $X$.
 
-If $g$ is not monotonic, `quantile()` returns `NA` with a warning.
-For a continuous $X$, `cdf()` does the same, but `density()` includes only one term of the sum, without a warning.
-For a discrete $X$ with integer values, the cdf and probabilities are found by adding the probabilities of the values of $X$.
+`quantile()`, `cdf()` and `density()` need $g$ to be monotonic.
+An exception is a discrete $X$ with integer values, when the cdf and probabilities are found by adding the probabilities of the values of $X$.
 
-```{r}
-#| label: square
-#| warning: false
-
-square <- dist_normal(0, 1)^2
-cdf(square, 1)
-density(square, 1)
-density(dist_chisq(1), 1) # the correct density
-```
-
-The check for a monotonic function uses only 21 quantiles of $X$, from probability 1/22 to 21/22.
-The square of a $\text{N}(2, 1)$ variable passes, because only 2.3% of the values are negative, so its cdf and quantiles are slightly wrong.
-Similarly, if $X$ is [Poisson](poisson.qmd) with mean 4, the probability that $(X - 1)^2 = 1$ is given as `{r} sprintf("%.3f", density((dist_poisson(4) - 1)^2, 1))`, which leaves out $X = 0$, instead of `{r} sprintf("%.3f", sum(density(dist_poisson(4), c(0, 2))[[1]]))`.
-
-Truncation avoids these problems for the absolute value and square of some continuous variables.
+Truncation can be used instead for the absolute value and square of some continuous variables.
 For a distribution that is symmetric around zero, $|X|$ has the same distribution as $X$ [truncated](truncated.qmd) to positive values, and $X^2$ is the square of that variable.
 
 ```{r}
@@ -308,9 +288,9 @@ cdf(half^2, 1)
 cdf(dist_chisq(1), 1)
 ```
 
-### Accuracy of the mean and variance {#accuracy}
+### Approximating the mean and variance {#approximation}
 
-For a transformed distribution, **distributional** uses the approximations
+If $g$ is smooth, a second-order Taylor series around the mean gives the approximations
 $$
   \begin{aligned}
     \text{E}[g(X)]     & \approx g(\mu) + \tfrac12 g''(\mu)\,\sigma^2,            \\
@@ -321,7 +301,7 @@ where $\mu$ and $\sigma^2$ are the mean and variance of $X$.
 Both are exact if $g$ is linear.
 The mean is also exact if $g$ is quadratic, as is the variance if $X$ is Normal too.
 Otherwise, the error can be large if $g$ is strongly curved over the range of likely values.
-The function below integrates over the quantiles of $X$ instead, using the second formula for the [mean](#mean-variance).
+The function below finds the mean accurately by integrating over the quantiles of $X$ instead, using the second formula for the [mean](#mean-variance).
 
 ```{r}
 #| label: expectation
@@ -329,45 +309,8 @@ The function below integrates over the quantiles of $X$ instead, using the secon
 expectation <- function(dist, g) {
   integrate(\(p) g(quantile(dist, p)[[1]]), 0, 1)$value
 }
-mean(sqrt(dist_chisq(3)))
 expectation(dist_chisq(3), sqrt)
 ```
-
-@tbl-transformed-accuracy compares the two methods.
-
-```{r}
-#| label: tbl-transformed-accuracy
-#| code-fold: true
-#| code-summary: "R code for this table"
-#| tbl-cap: "Mean and variance of some transformed distributions, from distributional and by integration."
-
-transformations <- list(
-  list("$\\sqrt{X}$", "Chi-squared, 3 df", dist_chisq(3), sqrt),
-  list("$\\log X$", "Exponential, rate 1", dist_exponential(1), log),
-  list("$1/X$", "Gamma, shape 3, rate 1", dist_gamma(3, 1), \(x) 1 / x),
-  list("$X^2$", "$\\text{N}(1, 1)$", dist_normal(1, 1), \(x) x^2),
-  list("$\\lvert X\\rvert$", "$\\text{N}(0, 1)$", dist_normal(0, 1), abs)
-)
-show <- \(x) if (x > 1e6) sprintf("%.1e", x) else sprintf("%.3f", x)
-purrr::map(transformations, \(row) {
-  names(row) <- c("Y", "X", "dist", "g")
-  y <- row$g(row$dist)
-  exact <- expectation(row$dist, row$g)
-  tibble::tibble(
-    Y = row$Y,
-    X = row$X,
-    Mean = show(mean(y)),
-    `Exact mean` = show(exact),
-    Variance = show(variance(y)),
-    `Exact variance` = show(expectation(row$dist, \(x) row$g(x)^2) - exact^2)
-  )
-}) |>
-  purrr::list_rbind() |>
-  knitr::kable(align = "llrrrr")
-```
-
-The approximations for $|X|$ are meaningless, because $g$ has no derivative at $\mu = 0$ ([issue 180](https://github.com/mitchelloharawild/distributional/issues/180)).
-A finite value can also be returned when the mean is infinite: for $e^X$, where $X$ is Exponential with rate 1, `mean()` gives `{r} sprintf("%.2f", mean(exp(dist_exponential(1))))`.
 
 These functions can be tried in this editable example.
 
@@ -376,7 +319,6 @@ These functions can be tried in this editable example.
 dist <- log(dist_exponential(rate = 1))
 quantile(dist, p = c(0.05, 0.5, 0.95))
 cdf(dist, 0)
-mean(dist)
 mean(generate(dist, 10000)[[1]])
 ```
 
@@ -475,7 +417,6 @@ forecasts <- dist_transformed(on_new_scale, back_transform, box_cox)
 
 last <- forecasts[10]
 median(last)
-mean(last)
 expectation(on_new_scale[10], back_transform)
 ```
 
@@ -483,14 +424,18 @@ expectation(on_new_scale[10], back_transform)
 #| label: check-box-cox
 #| include: false
 
-error <- 1 - mean(last) / expectation(on_new_scale[10], back_transform)
+# The Taylor series approximation
+w <- mean(on_new_scale[10])
+u <- lambda * w + 1
+adjusted <- u^(1 / lambda) *
+  (1 + variance(on_new_scale[10]) * (1 - lambda) / (2 * u^2))
+error <- 1 - adjusted / expectation(on_new_scale[10], back_transform)
 stopifnot(error > 0, error < 0.05)
 # lambda * w + 1 is almost certain to be positive
 stopifnot(all(cdf(on_new_scale, -1 / lambda) < 1e-4))
 ```
 
-The median is exact, and the mean from `mean()` is `{r} sprintf("%.1f%%", 100 * error)` too small.
-The **fable** package represents forecasts in the same way, so its forecast means use the same approximation, known as a **bias adjustment** [@HyndmanAthanasopoulos2021].
+The [Taylor series approximation](#approximation) to the mean, known as a **bias adjustment** when it is used for forecasts [@HyndmanAthanasopoulos2021], is `{r} sprintf("%.1f%%", 100 * error)` too small here.
 For $\lambda \ne 0$, the Normal distribution can only be an approximation, because $\lambda w + 1$ must be positive.
 Here, the probability that $\lambda w + 1$ is negative is negligible.
 

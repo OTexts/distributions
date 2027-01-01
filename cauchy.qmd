@@ -283,7 +283,7 @@ where $\text{Re}$ is the real part, $w(z) = e^{-z^2}\text{erfc}(-iz)$ is the Fad
 The characteristic function is $\exp(i\mu t - \sigma\lvert t\rvert - \delta^2t^2/2)$.
 Like the Cauchy distribution, the Voigt has no mean.
 In **distributional**, add the two distributions.
-The default settings are very inaccurate for heavy tails (@tbl-convolved-accuracy), so increase `n`, the number of intervals, and `tail_p`, the probability left out of each tail.
+The [accuracy](convolved.qmd#calculations) is controlled by `n`, the number of intervals, and `tail_p`, the probability left out of each tail.
 
 ```{r}
 #| label: voigt

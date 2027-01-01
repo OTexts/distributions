@@ -125,12 +125,6 @@ test_that("a power of 1.5 gives a noncentral Chi-squared distribution", {
   )
 })
 
-test_that("zeros in a likelihood need care for inflated distributions", {
-  # The probability of zero is correct only if the base density is 0 there
-  expect_equal(dens1(dist_inflated(dist_gamma(2, 1), 0.3), 0), 0.3)
-  expect_gt(dens1(dist_inflated(dist_gamma(1, 1), 0.3), 0), 0.3)
-})
-
 test_that("only powers between 1 and 2 are allowed", {
   # If this fails, change the introduction
   for (power in c(0, 1, 2, 3)) {

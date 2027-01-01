@@ -130,8 +130,6 @@ test_that("the Dagum formulas are correct", {
   }
   # (Y / s)^g is Beta prime (a, 1)
   expect_equal(cdf1(Y, s * y^(1 / g)), pbeta(y / (1 + y), a, 1))
-  # The mean in distributional is only approximate
-  expect_gt(abs(mean(Y) / (s * gamma(a + 1 / g) * gamma(1 - 1 / g) / gamma(a)) - 1), 1e-3)
 })
 
 test_that("the estimator and posterior for the first shape are correct", {

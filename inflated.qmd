@@ -34,23 +34,23 @@ If $Y$ is continuous, then $X$ has a [mixed distribution](univariate.qmd#support
 In @tbl-inflated-properties, $Y$ has cdf $F_Y$, quantile function $Q_Y$, mean $\mu_Y$, variance $\sigma_Y^2$, moment generating function $M_Y$, and probability generating function $G_Y$ for counts, where these exist.
 The last column describes how **distributional** finds each property.
 
-| Property of $X$                 | Value                                                                       | In **distributional**                                |
-| :--                             | :----                                                                       | :---                                                 |
-| Cdf                             | $(1 - \omega)F_Y(x)$ if $x < c$, $\omega + (1 - \omega)F_Y(x)$ if $x \ge c$ | Exact                                                |
-| Mean                            | $\omega c + (1 - \omega)\mu_Y$                                              | Exact                                                |
-| Variance                        | $(1 - \omega)\sigma_Y^2 + \omega(1 - \omega)(\mu_Y - c)^2$                  | Exact if $c = 0$, otherwise `NA`                     |
-| $r$th moment about zero         | $\omega c^r + (1 - \omega)\text{E}[Y^r]$                                    | Not available                                        |
-| Moment generating function      | $\omega e^{ct} + (1 - \omega)M_Y(t)$                                        | Not available                                        |
-| Probability generating function | $\omega s^c + (1 - \omega)G_Y(s)$                                           | Not available                                        |
-| Quantiles                       | See below                                                                   | Exact                                                |
-| Highest density region          |                                                                             | Exact for counts, unreliable for mixed distributions |
-| Random values                   |                                                                             | Simulated                                            |
+| Property of $X$                 | Value                                                                       | In **distributional**            |
+| :--                             | :----                                                                       | :---                             |
+| Cdf                             | $(1 - \omega)F_Y(x)$ if $x < c$, $\omega + (1 - \omega)F_Y(x)$ if $x \ge c$ | Exact                            |
+| Mean                            | $\omega c + (1 - \omega)\mu_Y$                                              | Exact                            |
+| Variance                        | $(1 - \omega)\sigma_Y^2 + \omega(1 - \omega)(\mu_Y - c)^2$                  | Exact if $c = 0$, otherwise `NA` |
+| $r$th moment about zero         | $\omega c^r + (1 - \omega)\text{E}[Y^r]$                                    | Not available                    |
+| Moment generating function      | $\omega e^{ct} + (1 - \omega)M_Y(t)$                                        | Not available                    |
+| Probability generating function | $\omega s^c + (1 - \omega)G_Y(s)$                                           | Not available                    |
+| Quantiles                       | See below                                                                   | Exact                            |
+| Highest density region          |                                                                             | Exact for counts                 |
+| Random values                   |                                                                             | Simulated                        |
 
 : Properties of an inflated distribution.
   {#tbl-inflated-properties}
 
 "Exact" means that no error is added to the calculations for the base distribution.
-The skewness and kurtosis follow from the [moments about zero](univariate.qmd#moments), but are not available either.
+The skewness and kurtosis follow from the [moments about zero](univariate.qmd#moments).
 
 **Quantiles.** The cdf jumps by at least $\omega$ at $c$, so many quantiles can be equal to $c$.
 If $Y$ is never negative and $c = 0$, then for $0 < p < 1$,
@@ -80,24 +80,15 @@ c(counts, rainfall)
 
 The inflation probability is not printed, but is given by `parameters()`.
 
-::: {.callout-warning}
-## Density at the inflated value
-
-For a continuous base distribution, `density()` adds $\omega$ to the density $(1 - \omega)f_Y(c)$.
-The result is neither a probability nor a density, and here is infinite:
+When the base distribution is positive and continuous, use `cdf()` at zero to find $\text{P}(X = 0)$.
 
 ```{r}
-#| label: density-at-zero
+#| label: probability-of-zero
 
-density(rainfall, 0)
 cdf(rainfall, 0)
 ```
 
-When the base distribution is positive, use `cdf()` at zero to find $\text{P}(X = 0)$.
-The sum is harmless only if $f_Y(c) = 0$, as for a Gamma distribution with shape greater than 1.
-:::
-
-The same problem affects `log_likelihood()`, so zeros need [separate treatment](#continuous-estimation), and `hdr()`, but not `hilo()`, which uses quantiles.
+The zeros then need [separate treatment](#continuous-estimation) in the likelihood.
 
 ```{webr, live-example}
 #| echo: true

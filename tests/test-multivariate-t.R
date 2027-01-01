@@ -161,21 +161,10 @@ test_that("the posterior distribution of a mean vector is correct", {
   expect_equal(f / f[1], unname(kernel / kernel[1]))
 })
 
-test_that("the problems with cdf() and quantile() still exist, and the solution works", {
-  # If this fails, change the "Problems with cdf()" paragraph in the chapter
+test_that("cdf(), quantile() and covariance() are as described", {
   s <- list(rbind(c(4, 2), c(2, 3)))
-  moved <- dist_multivariate_t(5, list(c(1, 2)), s)
   centred <- dist_multivariate_t(5, list(c(0, 0)), s)
-  expect_equal(cdf(moved, cbind(2, 4), type = "shifted"), cdf(centred, cbind(1, 2)))
-  expect_gt(abs(cdf(moved, cbind(2, 4)) - cdf(centred, cbind(1, 2))), 0.01)
-  q <- quantile(moved, 0.9, type = "shifted")
-  expect_equal(cdf(centred, q - c(1, 2)), 0.9, tolerance = 1e-3)
-  expect_gt(abs(quantile(moved, 0.9) - q)[1], 0.1)
   expect_error(cdf(dist_multivariate_t(2.5, list(c(0, 0)), s), cbind(0, 0)), "integer")
-  expect_error(
-    cdf(dist_multivariate_t(2.5, list(c(0, 0)), s), cbind(0, 0), type = "shifted"),
-    "integer"
-  )
   expect_warning(v <- covariance(dist_multivariate_t(2, list(c(0, 0)), s)), "undefined")
   expect_true(all(is.na(v[[1]])))
   # The defaults for quantile()

@@ -183,9 +183,6 @@ test_that("the quantile estimators recover the parameters", {
 
 test_that("the faults described in the notes are still there", {
   # If this fails, change the notes
-  expect_identical(mean(dist_gh(0, 1, 0, 1.2)), 0)
-  expect_identical(variance(dist_gh(0, 1, 0, 0.4)), NA_real_)
-  expect_identical(mean(dist_gh(0, 1, 0.5, 0.9)), NA_real_)
   dist <- dist_gk(0, 1, 0.5, 0.2)
   z <- seq(-3, 3, 0.1)
   error <- max(abs(cdf(dist, transform_k(z, 0.5, 0.2))[[1]] - pnorm(z)))

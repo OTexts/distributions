@@ -545,8 +545,6 @@ The fitted distribution is still a good estimate of the distribution over the wh
   According to @Prangle2020, the g-and-k and generalised g-and-h distributions were first used by @HaynesMacGillivrayMengersen1997.
   "Metalog" is short for "metalogistic".
 - **Numerical care.** The **gk** package solves $T(z) = x$ with an error of up to about $10^{-5}$, so `cdf()` and `density()` have similar errors, and are slow for long vectors.
-  In the current version of **distributional**, `mean()` and `variance()` of a g-and-h distribution can be `NA` even if they are finite, such as the variance when $h = 0.4$.
-  In contrast, `mean(dist_gh(0, 1, 0, 1.2))` is 0, although the mean does not exist.
 
 ## Further reading {#further-reading}
 

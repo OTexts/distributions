@@ -163,36 +163,19 @@ The scale of the Pareto type II increases with $a$, so the distribution of $X - 
 
 ## Using distributional {#using-distributional}
 
-The function `dist_truncated()` finds the properties of the new distribution from those of the original, with different accuracy, as shown in @tbl-truncated-methods.
+The function `dist_truncated()` finds the properties of the new distribution from those of the original, as shown in @tbl-truncated-methods.
 
-| Property                     | Method                                                                                                                                               |
-| :--                          | :--                                                                                                                                                  |
-| Density, cdf, quantiles      | Formulas above, exact apart from [rounding errors](#tails)                                                                                           |
-| Random values                | Quantiles of random Uniform values                                                                                                                   |
-| Mean                         | Formula for a Normal, and average of the values kept for `dist_sample()`; otherwise numerical integration if continuous, and approximate if discrete |
-| Variance                     | Numerical integration if continuous, and approximate if discrete                                                                                     |
-| Skewness and excess kurtosis | Not available                                                                                                                                        |
+| Property                | Method                                                                                                     |
+| :--                     | :--                                                                                                        |
+| Density, cdf, quantiles | Formulas above, exact apart from [rounding errors](#tails)                                                 |
+| Random values           | Quantiles of random Uniform values                                                                         |
+| Mean                    | Formula for a Normal, and average of the values kept for `dist_sample()`; otherwise calculated numerically |
+| Variance                | Calculated numerically                                                                                     |
 
 : How the properties of a truncated distribution are calculated.
   {#tbl-truncated-methods}
 
-The approximate mean and variance for a discrete distribution are those of the quantiles at 1000 equally spaced probabilities.
-Summing over the possible values is more accurate.
-
-```{r}
-#| label: discrete-moments
-
-positive <- dist_truncated(dist_poisson(3), lower = 1)
-c(mean = mean(positive), variance = variance(positive))
-
-x <- 1:100
-prob <- density(positive, x)[[1]]
-mu <- sum(x * prob)
-c(mean = mu, variance = sum((x - mu)^2 * prob))
-```
-
-Numerical integration can also fail, usually when the density is concentrated in a small part of a wide interval, so check that the results are plausible.
-For a [mixed](univariate.qmd#support) distribution, the integral leaves out any value with positive probability, so the mean and variance are wrong unless that value is 0.
+For a [mixed](univariate.qmd#support) distribution, the calculation leaves out any value with positive probability, so the mean and variance are wrong unless that value is 0.
 
 The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
 Some are used in this editable example.

@@ -250,7 +250,7 @@ The right tail of the Dagum distribution depends only on $\gamma$, and the left 
 If $\alpha = 1$, both distributions are Log-logistic.
 
 **distributional** has no constructor for this distribution, but the reciprocal of a Burr distribution can be used, with the scale of the Dagum distribution as the `rate`.
-The cdf, density and quantiles are exact, while the mean and variance are [approximations](transformed.qmd#accuracy).
+The cdf, density and quantiles are exact.
 
 ```{r}
 #| label: dagum

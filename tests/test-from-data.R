@@ -89,14 +89,9 @@ test_that("distributions from quantiles have the properties described", {
     simulated <- withr::with_seed(1, generate(X, 1e4)[[1]])
     expect_true(all(simulated >= 12 & simulated <= 28))
     expect_equal(mean(simulated < 18), 0.5, tolerance = 0.03)
-    # Change the table in the chapter if these are fixed
+    # Change the table in the chapter if this is fixed
     expect_true(is.na(variance(X)))
-    values_differ <- withr::with_seed(1, density(X, 18) != density(X, 18))
-    expect_true(values_differ)
   }
-  # The mean of the straight lines is 3, but a spline is used
-  X <- dist_quantile(list(c(0, 1, 10)), list(c(0, 0.5, 1)))
-  expect_equal(mean(X), 7 / 3)
 })
 
 test_that("the Kaplan-Meier estimate and its variance are correct", {
