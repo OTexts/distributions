@@ -498,7 +498,7 @@ purrr::map2(names(dists), dists, \(name, dist) {
   labs(x = "x", y = "x f(x) / f(x - 1)", colour = NULL)
 ```
 
-The class is named after Harry Panjer, who used it to calculate [compound distributions](#sums) without convolutions [@Panjer1981].
+The class is named after [Harry Panjer](people.qmd#panjer), who used it to calculate [compound distributions](#sums) without convolutions [@Panjer1981].
 If the count $N$ is in the class, and each $Y_i$ is a positive integer with mass function $g$, then $\text{P}(S = 0) = \text{P}(N = 0)$, and for $s = 1, 2, \dots$
 $$
   \text{P}(S = s)

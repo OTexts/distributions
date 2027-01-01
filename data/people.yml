@@ -725,6 +725,13 @@ paley:
   text: >-
     Gave the result behind the Box–Muller transform in 1934, with Norbert Wiener, in a book published after his death.
   wikipedia: Raymond_Paley
+panjer:
+  name: Harry Panjer
+  lived: born 1946
+  who: Canadian actuary
+  text: >-
+    Published the recursion for compound distributions that is now named after him, along with the class of distributions it applies to.
+    He is a coauthor of *Loss Models*, a textbook on distributions for insurance claims, and has been president of both the Canadian Institute of Actuaries and the Society of Actuaries.
 pareto:
   name: Vilfredo Pareto
   lived: 1848–1923
