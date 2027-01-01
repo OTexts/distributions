@@ -37,13 +37,82 @@ rain_df
 rain <- rain_df$rain
 ```
 
+## Sample moments {#sample-moments}
+
+The moments of a distribution can be estimated without choosing a family of distributions.
+The mean $\mu$ and variance $\sigma^2$ are estimated by the sample mean and variance,
+$$
+  \bar{x} = \frac{1}{n}\sum_{i=1}^n x_i \qquad\text{and}\qquad s^2 = \frac{1}{n - 1}\sum_{i=1}^n (x_i - \bar{x})^2.
+$$
+Both are unbiased for any distribution with a finite variance.
+With divisor $n$, the variance would be too small on average, because the sum of squared distances from $\bar{x}$ is never more than the sum from $\mu$.
+The sample standard deviation $s$ is also too small on average, although the bias is small: for 10 observations from a [Normal distribution](normal.qmd), the mean of $s$ is $0.973\sigma$.
+
+The variance of $\bar{x}$ is $\sigma^2/n$, so the standard error of the mean is estimated by $s/\sqrt{n}$.
+The variance of $s^2$ is $\sigma^4\{2/(n - 1) + \gamma_2/n\}$ if the [excess kurtosis](univariate.qmd#skewness-kurtosis) $\gamma_2$ is finite, so the variance is harder to estimate when the distribution has heavy tails.
+
+**Skewness and kurtosis.** Let $m_r = \sum_{i=1}^n (x_i - \bar{x})^r/n$ be the $r$th central moment of the sample.
+The simplest estimators of the skewness and excess kurtosis are
+$$
+  \hat\gamma_1 = \frac{m_3}{m_2^{3/2}} \qquad\text{and}\qquad \hat\gamma_2 = \frac{m_4}{m_2^2} - 3.
+$$
+Some software adjusts these estimators for the sample size, giving
+$$
+  \frac{\sqrt{n(n - 1)}}{n - 2}\,\hat\gamma_1 \qquad\text{and}\qquad \frac{n - 1}{(n - 2)(n - 3)}\left\{ (n + 1)\hat\gamma_2 + 6 \right\}.
+$$
+A third version replaces $m_2$ with $s^2$ in $\hat\gamma_1$ and $\hat\gamma_2$.
+For a Normal distribution, all three estimators of the skewness are unbiased, but only the adjusted estimator of the kurtosis is unbiased.
+@JoanesGill1998 compares the three versions, and none has the smallest mean squared error for every distribution.
+
+Base R has no functions for skewness or kurtosis, and packages differ in the version used.
+In **e1071**, the argument `type` can be 1, 2 or 3, for the versions in the order above, and the default is 3.
+In **moments**, the functions use $m_2$ without adjustment, and 3 is not subtracted from the kurtosis.
+In **distributional**, `skewness()` of a [sample](from-data.qmd#sample) uses the third version, and `kurtosis()` is not available.
+
+For skewed distributions, all these estimators are usually too close to zero, because the third and fourth moments depend on extreme values that are missing from most samples.
+For example, the [Lognormal distribution](lognormal.qmd) with $\mu = 0$ and $\sigma = 1$ has skewness 6.2, but the average of $\hat\gamma_1$ in samples of size 50 is only 2.6.
+
+For large samples from any Normal distribution, whatever the mean and variance, the standard errors of the sample skewness and kurtosis are approximately $\sqrt{6/n}$ and $\sqrt{24/n}$.
+These values can be far too small for other distributions, where a bootstrap standard error is more reliable: take samples of size $n$ from the data with replacement, and find the standard deviation of the estimates.
+
+```{r}
+#| label: sample-moments
+
+sample_moments <- function(x) {
+  z <- (x - mean(x)) / sqrt(mean((x - mean(x))^2))
+  c(
+    mean = mean(x),
+    variance = var(x),
+    skewness = mean(z^3),
+    kurtosis = mean(z^4) - 3
+  )
+}
+boot <- replicate(1000, sample_moments(sample(rain, replace = TRUE)))
+tibble(
+  moment = rownames(boot),
+  estimate = sample_moments(rain),
+  se = apply(boot, 1, sd)
+)
+```
+
+```{r}
+#| label: sample-moments-numbers
+#| include: false
+
+boot_se <- apply(boot, 1, sd)
+stopifnot(
+  boot_se[["kurtosis"]] > 2 * sqrt(24 / length(rain)),
+  abs(boot_se[["mean"]] / (sd(rain) / sqrt(length(rain))) - 1) < 0.1
+)
+```
+
+For the rainfall data, the standard error of the kurtosis is more than twice the value of `{r} sprintf("%.2f", sqrt(24 / length(rain)))` given by $\sqrt{24/n}$.
+
 ## Method of moments {#moments}
 
 The method of moments chooses the parameters so that the moments of the distribution are equal to those of the data.
-For one parameter, the mean is usually matched to the sample mean $\bar{x}$.
+For one parameter, the mean is usually matched to the [sample mean](#sample-moments) $\bar{x}$.
 For two parameters, the variance is also matched to the sample variance $s^2$.
-The sample mean and variance are unbiased for any distribution with a finite variance $\sigma^2$.
-The variance of $\bar{x}$ is $\sigma^2/n$, and the variance of $s^2$ is $\sigma^4\{2/(n - 1) + \gamma_2/n\}$ if the [excess kurtosis](univariate.qmd#skewness-kurtosis) $\gamma_2$ is finite.
 [Karl Pearson](people.qmd#pearson-karl) introduced the method to fit a mixture of two [Normal distributions](normal.qmd) [@Pearson1894].
 
 The estimators are often simple formulas, and make good starting values for other methods, but have some disadvantages.

@@ -249,3 +249,33 @@ test_that("the coverage of the Normal prediction intervals is correct", {
   expect_equal(round(coverage(qnorm(0.975)), 2), 0.91)
   expect_equal(coverage(qt(0.975, n - 1) * sqrt(1 + 1 / n)), 0.95, tolerance = 1e-6)
 })
+
+test_that("the claims about sample moments are correct", {
+  withr::local_seed(1)
+  skewness <- \(x) mean((x - mean(x))^3) / mean((x - mean(x))^2)^1.5
+  kurtosis <- \(x) mean((x - mean(x))^4) / mean((x - mean(x))^2)^2 - 3
+  # The mean of s for 10 Normal observations
+  expect_equal(sqrt(2 / 9) * gamma(5) / gamma(4.5), 0.973, tolerance = 5e-4)
+  # The adjusted kurtosis is unbiased for a Normal distribution
+  n <- 10
+  adjusted <- replicate(40000, {
+    (n - 1) / ((n - 2) * (n - 3)) * ((n + 1) * kurtosis(rnorm(n)) + 6)
+  })
+  expect_lt(abs(mean(adjusted)), 4 * sd(adjusted) / sqrt(40000))
+  # Skewness of Lognormal(0, 1)
+  expect_equal((exp(1) + 2) * sqrt(exp(1) - 1), 6.2, tolerance = 0.005)
+  expect_equal(mean(replicate(40000, skewness(rlnorm(50)))), 2.6, tolerance = 0.01)
+  # Standard errors for large samples from a Normal distribution
+  estimates <- replicate(5000, {
+    x <- rnorm(1000)
+    c(skewness(x), kurtosis(x))
+  })
+  expect_equal(apply(estimates, 1, sd), sqrt(c(6, 24) / 1000), tolerance = 0.05)
+})
+
+test_that("distributional uses s in the skewness of a sample, and has no kurtosis", {
+  x <- c(1, 2, 2, 3, 9, 14)
+  dist <- dist_sample(list(x))
+  expect_equal(skewness(dist), mean((x - mean(x))^3) / sd(x)^3)
+  expect_error(kurtosis(dist), "no applicable method")
+})

@@ -63,7 +63,7 @@ Some summary statistics separate the common distributions.
   For an Exponential distribution, $\log S(x)$ is approximately a straight line when plotted against $x$.
   For a [Pareto distribution](pareto.qmd), or another distribution with a [power-law tail](univariate.qmd#tails), $\log S(x)$ is approximately straight for large $x$ when plotted against $\log x$.
 
-Sample skewness and kurtosis are poor guides in small samples, because both are strongly affected by one or two extreme values.
+[Sample skewness and kurtosis](estimation.qmd#sample-moments) are poor guides in small samples, because both are strongly affected by one or two extreme values.
 
 ### Example {#example}
 
