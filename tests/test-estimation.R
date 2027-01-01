@@ -197,6 +197,38 @@ test_that("the variance of a sample quantile is correct in large samples", {
   expect_equal(n * (moment(2) - moment(1)^2), 0.8 * 0.2 / 0.2^2, tolerance = 0.005)
 })
 
+test_that("the definitions of sample quantiles are correct", {
+  sample_quantile <- function(x, h) {
+    x <- sort(x)
+    h <- pmin(pmax(h, 1), length(x))
+    k <- pmin(floor(h), length(x) - 1)
+    x[k] + (h - k) * (x[k + 1] - x[k])
+  }
+  p <- c(0, 0.01, 0.25, 0.4, 0.5, 0.9, 0.99, 1)
+  for (x in list(c(2, 4, 4, 9, 1), c(3, 8, 1, 20))) {
+    n <- length(x)
+    type <- \(i) quantile(x, p, type = i, names = FALSE)
+    expect_equal(type(7), sample_quantile(x, (n - 1) * p + 1))
+    expect_equal(type(8), sample_quantile(x, (n + 1 / 3) * p + 1 / 3))
+    for (i in 5:9) {
+      expect_equal(type(i)[5], median(x))
+    }
+    expect_equal(IQR(x), diff(quantile(x, c(0.25, 0.75), type = 7, names = FALSE)))
+  }
+})
+
+test_that("the large-sample variance of the sample IQR is correct", {
+  # Half the IQR of a Cauchy distribution has standard error pi * sigma / (2 sqrt(n))
+  f <- dcauchy(1)
+  v <- (2 * 0.25 * 0.75 - 2 * 0.25^2) / f^2
+  expect_equal(sqrt(v) / 2, pi / 2)
+  withr::local_seed(1)
+  for (type in c(1, 7, 8)) {
+    iqr <- replicate(5000, IQR(rcauchy(1000), type = type))
+    expect_equal(sd(iqr) / 2, pi / (2 * sqrt(1000)), tolerance = 0.05)
+  }
+})
+
 test_that("the score has mean zero and variance equal to the information", {
   score <- \(x) log(x) - digamma(2) # for the shape of Gamma(2, 1)
   expect_equal(quad(\(x) score(x) * dgamma(x, 2), 0, Inf), 0)

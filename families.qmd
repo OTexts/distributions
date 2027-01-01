@@ -140,7 +140,7 @@ $$
 for $r \ge 0$, with the integral over the support of $X$.
 The [Studentised Range distribution](studentised-range.qmd) is based on the range of Normal variables.
 
-**Sample quantiles.** In a large sample from a continuous distribution, the order statistics that are not close to either end are approximately Normal, under the conditions given in [Estimation](estimation.qmd#moments).
+**Sample quantiles.** In a large sample from a continuous distribution, the order statistics that are not close to either end are approximately Normal, under the conditions given in [Estimation](estimation.qmd#sample-quantiles).
 
 ## Sums {#sums}
 

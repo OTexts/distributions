@@ -73,6 +73,7 @@ For a [Lognormal](lognormal.qmd) variable $X$, they are the mean and standard de
 | $x_1,\dots,x_n$                  | [Observations](estimation.qmd), usually independent                                                                                    |
 | $\bar{x}$, $\bar{X}$             | Sample mean, as a value and as a random variable                                                                                       |
 | $s^2$, $S^2$                     | Sample variance, with divisor $n - 1$                                                                                                  |
+| $\hat{Q}(p)$                     | [Sample quantile](estimation.qmd#sample-quantiles)                                                                                     |
 | $\hat\theta$                     | [Estimator](estimation.qmd) of $\theta$, or an estimate                                                                                |
 | $\ell(\theta)$                   | [Log-likelihood](estimation.qmd#maximum-likelihood)                                                                                    |
 | $I(\theta)$                      | [Fisher information](estimation.qmd#fisher-information) from one observation                                                           |

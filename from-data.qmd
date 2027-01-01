@@ -142,11 +142,9 @@ As $n$ increases, the largest error of $\hat{F}$ tends to zero with probability 
 
 Applying the [definition of a quantile](univariate.qmd#quantiles) to the empirical cdf gives $x_{(k)}$, the $k$th smallest observation, where $k$ is the smallest integer with $k \ge np$.
 This choice is given by `type = 1`.
-Most software instead interpolates between observations, and @HyndmanFan1996 compares nine definitions, which are numbered in the same way in R. The default is `type = 7`, in which $x_{(k)}$ is the quantile for $p = (k - 1)/(n - 1)$.
-Hyndman and Fan recommend `type = 8`, which is approximately median-unbiased for any continuous distribution.
-Differences between the definitions are only important in small samples, or for extreme quantiles.
+Most software instead interpolates between observations.
+The default in R is `type = 7`, which is compared with other definitions in [Estimation](estimation.qmd#sample-quantiles), along with results for large samples.
 
-Large-sample results for quantiles are given in [Estimation](estimation.qmd#moments).
 For a confidence interval that is valid for any continuous distribution and any sample size, let $B$ be the number of observations that are at most the true quantile $Q(p)$, so that $B \sim \text{Binomial}(n, p)$.
 Then $x_{(r)} \le Q(p) < x_{(s+1)}$ whenever $r \le B \le s$, and the coverage of the interval from $x_{(r)}$ to $x_{(s+1)}$ is $\text{P}(r \le B \le s)$.
 This code finds a 95% interval for the median.
@@ -280,7 +278,7 @@ kde_bandwidth(eruptions)
 kde_bandwidth(eruptions, method = "plugin")
 ```
 
-The `density()` function in R, which is also used for the result of `dist_sample()`, has a different default, $0.9\min(\text{SD}, \text{IQR}/1.34)\,n^{-1/5}$, where SD is the standard deviation and IQR is the interquartile range [@Silverman1986].
+The `density()` function in R, which is also used for the result of `dist_sample()`, has a different default, $0.9\min(\text{SD}, \text{IQR}/1.34)\,n^{-1/5}$, where SD is the standard deviation and IQR is the [sample interquartile range](estimation.qmd#sample-quantiles) [@Silverman1986].
 Use `bw = "SJ"` for the plug-in bandwidth.
 
 **Limits.** If the data have a lower limit, such as zero, the estimate gives some probability to values below the limit.

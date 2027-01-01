@@ -108,6 +108,61 @@ stopifnot(
 
 For the rainfall data, the standard error of the kurtosis is more than twice the value of `{r} sprintf("%.2f", sqrt(24 / length(rain)))` given by $\sqrt{24/n}$.
 
+## Sample quantiles {#sample-quantiles}
+
+[Quantiles](univariate.qmd#quantiles) can also be estimated without choosing a family of distributions.
+Let $x_{(1)} \le \dots \le x_{(n)}$ be the observations in increasing order.
+The sample $p$ quantile $\hat{Q}(p)$ is usually found by interpolating between two consecutive values:
+$$
+  \hat{Q}(p) = x_{(k)} + (h - k)(x_{(k+1)} - x_{(k)}),
+$$
+where $h$ depends on $n$ and $p$, and $k$ is the integer part of $h$.
+If $h$ is less than 1, the estimate is $x_{(1)}$, and if $h$ is $n$ or more, the estimate is $x_{(n)}$.
+
+There is no single standard definition of $h$.
+@HyndmanFan1996 compares nine definitions of a sample quantile, which are numbered in the same way by the `type` argument of `quantile()` in R.
+Types 1 to 3 do not interpolate in this way, and include the [quantiles of the empirical distribution](from-data.qmd#sample-quantiles).
+Two of the others are particularly important.
+
+- **Type 7** has $h = (n - 1)p + 1$, and is the default in R.
+- **Type 8** has $h = (n + \frac{1}{3})p + \frac{1}{3}$, and is recommended by Hyndman and Fan because $\hat{Q}(p)$ is approximately median-unbiased for any continuous distribution.
+  That is, the estimate is equally likely to be too large or too small.
+
+The differences between the definitions are only important in small samples, or when $p$ is close to 0 or 1.
+For the rainfall data, the two types are almost the same except for the 0.99 quantile.
+
+```{r}
+#| label: sample-quantiles
+
+p <- c(0.25, 0.5, 0.75, 0.99)
+rain_dist <- dist_sample(list(rain))
+quantile(rain_dist, p, type = 7)
+quantile(rain_dist, p, type = 8)
+```
+
+```{r}
+#| label: sample-quantiles-numbers
+#| include: false
+
+difference <- abs(quantile(rain, p, type = 7) - quantile(rain, p, type = 8))
+stopifnot(max(difference[1:3]) < 0.1, difference[4] > 5)
+```
+
+The **sample median** is $\hat{Q}(0.5)$.
+For types 5 to 9, this is the middle observation if $n$ is odd, and the average of the middle two if $n$ is even.
+
+The **sample interquartile range** (IQR) is $\hat{Q}(0.75) - \hat{Q}(0.25)$, and estimates the [interquartile range](univariate.qmd#moments) of the distribution.
+In R, `IQR()` uses type 7 unless another `type` is given.
+The sample median and IQR are much less affected by outliers than the sample mean and standard deviation.
+
+**Large samples.** If the density $f$ is continuous and positive at $Q(p)$, then $\hat{Q}(p)$ is approximately [Normal](normal.qmd) in large samples, with mean $Q(p)$ and variance
+$$
+  \text{Var}\{\hat{Q}(p)\} \approx \frac{p(1 - p)}{n f(Q(p))^2}.
+$$
+For $p_1 < p_2$, the covariance of $\hat{Q}(p_1)$ and $\hat{Q}(p_2)$ is approximately $p_1(1 - p_2)/\{n f(Q(p_1)) f(Q(p_2))\}$, which gives the standard error of the sample IQR.
+These results are the same for all nine types.
+For any sample size, a [confidence interval for a quantile](from-data.qmd#sample-quantiles) can be found from the Binomial distribution.
+
 ## Method of moments {#moments}
 
 The method of moments chooses the parameters so that the moments of the distribution are equal to those of the data.
@@ -126,10 +181,9 @@ The estimators are often simple formulas, and make good starting values for othe
 They are less affected by outliers than ordinary moments, and exist whenever the mean is finite.
 L-moments are often used with [extreme value distributions](generalised-extreme-value.qmd).
 
-**Quantile matching** chooses the parameters so that some quantiles of the distribution, one for each parameter, are equal to those of the data.
+**Quantile matching** chooses the parameters so that some quantiles of the distribution, one for each parameter, are equal to the [sample quantiles](#sample-quantiles).
 The moments need not exist.
 For example, the location of a Cauchy distribution can be estimated by the sample median, and the scale by half the sample interquartile range.
-In large samples, the sample $p$ quantile is approximately [Normal](normal.qmd) with mean $Q(p)$ and variance $p(1 - p)/\{n f(Q(p))^2\}$, if the density $f$ is continuous and positive at $Q(p)$.
 
 ## Maximum likelihood {#maximum-likelihood}
 

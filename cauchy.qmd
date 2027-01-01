@@ -340,7 +340,7 @@ The sample mean and variance are useless as estimators, however large the sample
 
 ### Quantile estimators
 
-The sample median estimates $\mu$, and half the interquartile range of the sample estimates $\sigma$.
+The [sample median](estimation.qmd#sample-quantiles) estimates $\mu$, and half the [sample interquartile range](estimation.qmd#sample-quantiles) estimates $\sigma$.
 In large samples, both estimators are approximately Normal with standard error $\pi\sigma/(2\sqrt{n})$.
 
 ### Maximum likelihood estimators {#maximum-likelihood}
