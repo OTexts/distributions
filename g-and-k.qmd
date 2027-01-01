@@ -23,11 +23,11 @@ One parameter controls the skewness and another the tails.
 Both distributions are defined by their [quantile functions](univariate.qmd#quantiles), which are simple formulas, although their densities are not.
 They have been used for environmental measurements, financial returns and insurance losses [@Prangle2020].
 
+Other families defined by their quantile functions are described in [Distributions from quantile functions](quantile-functions.qmd).
+
 We refer to a g-and-k distribution with location $A$, scale $B > 0$, skewness parameter $g$ and tail parameter $k$ as $\text{g-and-k}(A, B, g, k)$.
 We refer to a g-and-h distribution with location $A$, scale $B > 0$, skewness parameter $g$ and tail parameter $h \ge 0$ as $\text{g-and-h}(A, B, g, h)$.
 The second is also called the **generalised g-and-h distribution**, because it differs from the [original version](#tukey-g-and-h).
-
-Other families defined in this way, such as the Tukey lambda, generalised lambda, metalog and Wakeby, are described in [Distributions from quantile functions](quantile-functions.qmd).
 
 ## Density
 
@@ -298,14 +298,14 @@ $$
   = c\tanh\left( \tfrac12 gz_p \right).
 $$
 The left side is a measure of skewness, and does not depend on $A$, $B$ or the tail parameter.
-Its size is less than $c = 0.8$, which limits the skewness.
+Its size is less than $c$, so the choice of $c$ limits the skewness.
 
 **Shape.** The density has more than one peak for some parameters.
 If $g = 0$ and $-\frac12 < k < -\frac16$, the g-and-k density has two equal peaks, one on each side of $A$.
 If $\lvert g\rvert$ is large and the tail parameter is close to 0, the density has a tall, narrow peak near $A$, because the smallest value of $T\,'(z)$ is close to 0 when $c = 0.8$.
 
 **Simulation.** Because $X = T(Z)$, simulating values is much faster than calculating the density.
-For this reason, the distributions are often used to test methods of inference based on simulation.
+For this reason, the distributions are useful for testing methods of inference based on simulation.
 
 ## Tukey g-and-h distribution {#tukey-g-and-h}
 
