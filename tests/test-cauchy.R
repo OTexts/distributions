@@ -79,6 +79,21 @@ test_that("the density of the Voigt distribution is correct", {
   }
 })
 
+test_that("the code for the Voigt distribution is accurate", {
+  voigt <- dist_cauchy(0, 1) + dist_normal(0, 1)
+  x <- c(0, 1, 3)
+  exact <- sapply(x, \(x) quad(\(y) dcauchy(x - y) * dnorm(y), -Inf, Inf))
+  approx <- density(voigt, x, n = 2^16, tail_p = 1e-4)[[1]]
+  expect_lt(max(abs(approx / exact - 1)), 0.002)
+  # Fails when the default settings become accurate
+  default <- suppressWarnings(density(voigt, x))[[1]]
+  expect_gt(
+    max(abs(default / exact - 1)),
+    0.01,
+    label = "The default Voigt density is now accurate, so simplify {#voigt} in cauchy.qmd. Error"
+  )
+})
+
 test_that("the density of the slash distribution is correct", {
   f <- \(x) (1 - exp(-x^2 / 2)) / (x^2 * sqrt(2 * pi))
   for (x in c(0.4, 1, 5)) {

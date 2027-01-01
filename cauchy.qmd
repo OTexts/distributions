@@ -282,7 +282,15 @@ $$
 where $\text{Re}$ is the real part, $w(z) = e^{-z^2}\text{erfc}(-iz)$ is the Faddeeva function, and $\text{erfc}$ is the [complementary error function](special-functions.qmd#error-function).
 The characteristic function is $\exp(i\mu t - \sigma\lvert t\rvert - \delta^2t^2/2)$.
 Like the Cauchy distribution, the Voigt has no mean.
-SciPy provides the density with $\mu = 0$ as `scipy.special.voigt_profile(x, sigma, gamma)`, where `sigma` is $\delta$ and `gamma` is $\sigma$.
+In **distributional**, add the two distributions.
+The default settings are very inaccurate for heavy tails (@tbl-convolved-accuracy), so increase `n`, the number of intervals, and `tail_p`, the probability left out of each tail.
+
+```{r}
+#| label: voigt
+
+voigt <- dist_cauchy(0, 1) + dist_normal(0, 1)
+density(voigt, c(0, 1, 3), n = 2^16, tail_p = 1e-4)
+```
 
 [**Slash.**]{#slash} If $Z \sim \text{N}(0, 1)$ and $U \sim \text{Uniform}(0, 1)$ are independent, then $Z/U$ has a slash distribution [@RogersTukey1972], with density
 $$
