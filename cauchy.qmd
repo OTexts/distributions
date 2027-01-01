@@ -565,8 +565,8 @@ All three models treat the changes as independent, but the large ones tend to oc
 - [**Name.**]{#name} The distribution is named after [Augustin-Louis Cauchy](people.qmd#cauchy), who used it in 1853.
   [Siméon Denis Poisson](people.qmd#poisson) had already done so in 1824, as an example where the average of many observations is no better than one [@Stigler1974].
   The other names come from physics: [Hendrik Lorentz](people.qmd#lorentz) studied spectral lines, while [Gregory Breit](people.qmd#breit) and [Eugene Wigner](people.qmd#wigner) used the same curve for the capture of neutrons by atomic nuclei [@BreitWigner1936].
-- **Witch of Agnesi.** The curve is much older than its use in probability.
-  [Maria Agnesi](people.qmd#agnesi) included it in her calculus textbook of 1748, as *la versiera*.
+- **Witch of Agnesi.** The shape of the Cauchy density is a curve that was studied long before its use in probability.
+  [Maria Agnesi](people.qmd#agnesi) included the curve in her calculus textbook of 1748, as *la versiera*.
   Her English translator, [John Colson](people.qmd#colson), confused this word with the Italian for "witch", and the curve is still called the witch of Agnesi.
 - **Averages are not always better.** Taking the mean of repeated measurements is not safe if each one is a ratio whose denominator can be close to zero.
   The ratio of the means, or the median of the ratios, is better.
