@@ -300,6 +300,24 @@ and $1/(2\sqrt{2\pi})$ at zero.
 The tails decrease at the same rate as those of the Cauchy distribution, so there is no mean, but the peak is less sharp.
 The slash distribution is mainly used in simulations, to test statistical methods on data with extreme outliers.
 
+The cdf is $\Phi(x) - xf(x)$, where $\Phi$ is the standard Normal cdf and $f$ is the slash density, but the quantiles must be found numerically.
+We can add base-R style functions for the density, distribution function and quantile function, and then use `dist_wrap()` to create a [distribution object](special-cases.qmd#own).
+
+```{r}
+#| label: slash
+
+dslash <- \(x) ifelse(x == 0, dnorm(0) / 2, -dnorm(0) * expm1(-x^2 / 2) / x^2)
+pslash <- \(q) pnorm(q) - q * dslash(q)
+qslash <- Vectorize(\(p) {
+  uniroot(\(x) pslash(x) - p, c(-1, 1), extendInt = "upX", tol = 1e-9)$root
+})
+rslash <- \(n) rnorm(n) / runif(n)
+
+slash <- dist_wrap("slash")
+density(slash, c(0, 1, 3))
+quantile(slash, c(0.9, 0.95, 0.99))
+```
+
 The generalised Cauchy distribution is described with [Student's *t* distribution](student-t.qmd#variations).
 
 ## Related distributions

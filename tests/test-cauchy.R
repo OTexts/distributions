@@ -113,6 +113,20 @@ test_that("the density of the slash distribution is correct", {
   expect_lt(curvature(f, 1 / (2 * sqrt(2 * pi))), curvature(dcauchy, 1 / pi))
 })
 
+test_that("the code for the slash distribution is correct", {
+  chapter <- readLines(here::here("cauchy.qmd"))
+  start <- which(chapter == "#| label: slash")
+  end <- start + which(tail(chapter, -start) == "```")[1]
+  eval(parse(text = chapter[start:(end - 1)]))
+  x <- c(-3, 0, 1e-9, 0.5, 4, 50)
+  expect_equal(dens1(slash, x), sapply(x, \(x) quad(\(u) u * dnorm(x * u), 0, 1)))
+  expect_equal(cdf1(slash, x), sapply(x, \(x) quad(\(u) pnorm(x * u), 0, 1)))
+  p <- c(0.001, 0.3, 0.5, 0.99)
+  expect_equal(cdf1(slash, quantiles(slash, p)), p)
+  withr::with_seed(1, z <- generate(slash, 1e4)[[1]])
+  expect_gt(ks.test(z, pslash)$p.value, 0.01)
+})
+
 test_that("the standard errors and Fisher information are correct", {
   sigma <- 1.7
   X <- dist_cauchy(0, sigma)
