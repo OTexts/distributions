@@ -441,4 +441,9 @@ The mean is `{r} sprintf("%.2f", c(mean(long)) - mu[["mass"]])` kg more than the
 - **Heavier tails.** The [Multivariate *t* distribution](multivariate-t.qmd) also has elliptical contours, but allows more extreme values.
 - **Numerical care.** Avoid inverting $\boldsymbol{\Sigma}$ directly.
   Using a Cholesky factor to solve linear equations is faster and more accurate.
-- **Further reading.** @KotzBalakrishnanJohnson2000 gives a comprehensive account.
+
+## Further reading {#further-reading}
+
+Chapter 45 of @KotzBalakrishnanJohnson2000 gives a comprehensive account.
+@Anderson2003 covers the theory of inference for Multivariate Normal data.
+@GenzBretz2009 describes how to compute probabilities for the Multivariate Normal and Multivariate *t* distributions.

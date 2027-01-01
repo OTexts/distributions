@@ -219,4 +219,8 @@ The [Fisher information](estimation.qmd#fisher-information) about $p$ from one t
   For three or more, even independence of every pair does not imply that they are all independent.
   The joint distribution of $k$ Bernoulli variables is called a **multivariate Bernoulli** distribution, with a probability for each of the $2^k$ possible sets of results [@JohnsonKotzBalakrishnan1997, p. 105].
 - **More than two outcomes.** The [Categorical distribution](categorical.qmd) describes a trial with several possible outcomes.
-- **Further reading.** @JohnsonKempKotz2005 covers the Bernoulli distribution with the Binomial.
+
+## Further reading {#further-reading}
+
+Chapter 3 of @JohnsonKempKotz2005 covers the Bernoulli distribution with the Binomial.
+@Agresti2013 covers models for binary data, including logistic regression.

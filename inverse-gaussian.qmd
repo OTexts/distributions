@@ -507,4 +507,8 @@ Six intervals are far too few to show which distribution fits best, so the case 
 - **Birnbaum–Saunders.** The [Birnbaum–Saunders distribution](birnbaum-saunders.qmd) is an equal mixture of an Inverse Gaussian distribution and the distribution of the reciprocal of another.
 - **Numerical care.** The factor $e^{2\lambda/\mu}$ in the cdf overflows when $\lambda/\mu$ is more than about 355, although the product with $\Phi(-b)$ is never more than 1.
   The function `cdf()` avoids this problem, and @GinerSmyth2016 describes accurate methods.
-- **Further reading.** @FolksChhikara1978 reviews the distribution and its uses, and @JohnsonKotzBalakrishnan1994 has a chapter on it.
+
+## Further reading {#further-reading}
+
+@Seshadri1999 is a book on the distribution and its applications, and Chapter 15 of @JohnsonKotzBalakrishnan1994 is a shorter account.
+Chapter 11 of @DunnSmyth2018 covers Inverse Gaussian regression models, with examples in R.

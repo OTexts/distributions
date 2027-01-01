@@ -473,4 +473,9 @@ The circle for four claims is unreliable, because it depends on only `{r} expect
 - [**Numerical care.**]{#numerical-care} For large $x$, the Bessel function and $x!$ can overflow even when their ratio is not extreme, so the recurrence is a safer way to calculate the probabilities.
   If $f(0)$ is too small to represent, which happens when $\mu$ and $\lambda$ are both very large, work with the ratios of successive probabilities.
   The current version of **distributional** does not do this, so in that case `density()` and `cdf()` give zeros, and `quantile()` does not finish.
-- **Further reading.** @JohnsonKempKotz2005 covers this and the more general Sichel distribution.
+
+## Further reading {#further-reading}
+
+Section 11.1.5 of @JohnsonKempKotz2005 covers this and the more general Sichel distribution.
+Chapter 6 of @Hilbe2014 covers Poisson-Inverse Gaussian regression.
+@RigbyEtAl2019 describes both distributions, and their use in regression models.

@@ -493,4 +493,8 @@ Doing this for runs of consecutive days leaves `{r} nrow(peaks)` values, and giv
   @DavisonSmith1990 allowed the parameters to depend on other variables.
 - **Positive shapes.** If the tail is known to be a power law, the [Hill estimator](pareto.qmd#type-i-estimation) of $1/\xi$ is an alternative.
 - **Numerical care.** As for the Generalised Extreme Value distribution, [very small shapes](generalised-extreme-value.qmd#numerical) cause rounding error, but a shape of exactly 0 does not.
-- **Further reading.** @Coles2001 is an introduction to the statistical methods, and @EmbrechtsKluppelbergMikosch1997 covers the theory with applications in insurance and finance.
+
+## Further reading {#further-reading}
+
+Chapter 4 of @Coles2001 is an introduction to the statistical methods.
+@deHaanFerreira2006 covers the theory, and @EmbrechtsKluppelbergMikosch1997 covers the theory with applications in insurance and finance.

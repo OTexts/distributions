@@ -522,4 +522,8 @@ The mean weight is `{r} sprintf("%.2f", group_means["ctrl"])` for the control gr
   For the noncentral distribution, neither is accurate when the probability is less than about $10^{-8}$.
   The `mean()` of a transformed distribution, such as Fisher's $z$ above, is an approximation that can be poor when the degrees of freedom are small.
 - **Pairs of means.** The [Studentised Range distribution](studentised-range.qmd) is used to compare all pairs of group means after an analysis of variance.
-- **Further reading.** @JohnsonKotzBalakrishnan1995 gives a comprehensive account, including the noncentral version.
+
+## Further reading {#further-reading}
+
+Chapter 27 of @JohnsonKotzBalakrishnan1995 gives a comprehensive account, and Chapter 30 covers the noncentral version.
+Chapter 4 of @SeberLee2003 explains the use of *F* tests in linear regression.

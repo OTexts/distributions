@@ -563,4 +563,8 @@ The other five pairs of indices show the same pattern, with more joint falls tha
 - **One value of $\nu$.** All the marginal distributions have the same degrees of freedom, which is restrictive if some variables have heavier tails than others.
   A *t* [copula](copulas.qmd) keeps the dependence of the Multivariate *t*, but allows any marginal distributions.
 - **Other versions.** Several other joint distributions with *t* marginals have been proposed, but the name usually means the version described here.
-- **Further reading.** @KotzNadarajah2004 gives a comprehensive account, but the claim there that the conditional distributions are not generally Multivariate *t* is wrong [@Ding2016].
+
+## Further reading {#further-reading}
+
+@KotzNadarajah2004 gives a comprehensive account, but the claim there that the conditional distributions are not generally Multivariate *t* is wrong [@Ding2016].
+@GenzBretz2009 describes how to compute probabilities for the Multivariate Normal and Multivariate *t* distributions.

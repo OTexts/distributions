@@ -443,5 +443,8 @@ A [zero-inflated Gamma distribution](inflated.qmd#rain) also has three parameter
   @DunnSmyth2005 show which terms are needed, and @DunnSmyth2008 use a different method for the cases where the sum is slow.
 - **Highest density regions.** In version `{r} packageVersion("distributional")` of **distributional**, `hdr()` treats the distribution as if it were continuous, and can leave out zero, although no other value has positive probability.
 - **Power of $\frac32$.** If $p = \frac32$, the amounts are [Exponential](exponential.qmd), and $4X/(\phi\sqrt\mu)$ has a [noncentral Chi-squared distribution](chi-squared.qmd#noncentral) with zero degrees of freedom and noncentrality parameter $4\sqrt\mu/\phi$, which was studied by @Siegel1979.
-- **Further reading.** @DunnSmyth2018 explains how to use the Tweedie distributions in generalised linear models.
-  @SmythJorgensen2002 use them for insurance claims.
+
+## Further reading {#further-reading}
+
+Chapter 12 of @DunnSmyth2018 explains how to use the Tweedie distributions in generalised linear models.
+@SmythJorgensen2002 use them for insurance claims.

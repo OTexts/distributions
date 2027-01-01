@@ -467,4 +467,9 @@ The corresponding ratio for the data is `{r} sprintf("%.2f", observed_ratio)`.
   As age increases, the hazard of a Gamma lifetime tends to a positive constant, and the hazard of a Lognormal lifetime tends to zero.
   The [Generalised Gamma distribution](generalised-gamma.qmd) includes both the Gamma and the Weibull.
 - **Numerical care.** For very large shapes, the variance, skewness and kurtosis are differences between nearly equal numbers, and lose accuracy.
-- **Further reading.** @JohnsonKotzBalakrishnan1994 gives a comprehensive account.
+
+## Further reading {#further-reading}
+
+@Rinne2008 is a handbook on the distribution, with many chapters on estimation.
+Chapter 21 of @JohnsonKotzBalakrishnan1994 is a shorter account.
+@MeekerEscobarPascual2022 covers the analysis of lifetimes, including censored data.

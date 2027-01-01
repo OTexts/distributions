@@ -562,4 +562,9 @@ Mixing counts with different means gives a variance larger than the mean.
   He was describing a different result: short series of counts with unequal Poisson means tend to look like a sample from a single Poisson distribution [@UnwinVenables2025].
 - [**Stirling numbers.**]{#stirling} The Stirling numbers in the formula for the moments are named after [James Stirling](people.qmd#stirling), who introduced them in 1730.
   The [number of the second kind](special-functions.qmd#stirling), $S(r, k)$, is the number of ways to divide $r$ objects into $k$ groups that are not empty.
-- **Further reading.** @JohnsonKempKotz2005 gives a comprehensive account.
+
+## Further reading {#further-reading}
+
+Chapter 4 of @JohnsonKempKotz2005 gives a comprehensive account.
+@CameronTrivedi2013 covers regression models for counts, starting with Poisson regression.
+@LastPenrose2017 is a mathematical account of Poisson processes.

@@ -460,4 +460,8 @@ The fitted probabilities differ by less than 0.025 in every group, and both dist
 - [**Numerical care.**]{#numerical-care} For $x$ more than about $37\sigma$ above $\mu$, `1 - cdf(dist, x)` is rounded to zero, but `cdf(dist, x, tail = "upper")` is accurate.
   In other software, calculate the cdf as $1/(1 + e^{-z})$, because $e^z/(1 + e^z)$ overflows for large $z$.
 - **Similar names.** A [Log-logistic](burr.qmd#log-logistic) variable is the exponential of a Logistic variable, but a [Logit-Normal](beta.qmd) variable, also called logistic-normal, is the logistic function of a Normal variable.
-- **Further reading.** @JohnsonKotzBalakrishnan1995 gives a comprehensive account.
+
+## Further reading {#further-reading}
+
+Chapter 23 of @JohnsonKotzBalakrishnan1995 gives a comprehensive account, and @Balakrishnan1992 is a book on the distribution.
+@HosmerLemeshowSturdivant2013 covers logistic regression.

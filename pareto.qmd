@@ -479,4 +479,9 @@ A straight line on such a graph does not show that the distribution is Pareto.
   The formulas in [Key facts](#key-facts) are accurate.
 - **Types III and IV.** The other types raise $(x - \mu)/\sigma$ to a power.
   When $\mu = 0$, type IV is a [Burr distribution](burr.qmd).
-- **Further reading.** @Arnold2015 gives a comprehensive account of all these types.
+
+## Further reading {#further-reading}
+
+@Arnold2015 gives a comprehensive account of all these types.
+Chapter 3 of @KleiberKotz2003 covers the use of Pareto distributions for incomes and insurance losses.
+@NairWiermanZwart2022 explains how heavy tails arise, and how to estimate them.

@@ -492,4 +492,9 @@ The fit is close, but other body measurements can be noticeably skewed, especial
 - **Outliers.** The sample mean and standard deviation are strongly affected by outliers.
   For data with occasional extreme values, a [Student's *t* distribution](student-t.qmd) often fits better.
 - **Checking.** Methods for assessing whether data are Normal are described in [Choosing and checking](choosing.qmd).
-- **Further reading.** @JohnsonKotzBalakrishnan1994 gives a comprehensive account.
+
+## Further reading {#further-reading}
+
+Chapter 13 of @JohnsonKotzBalakrishnan1994 gives a comprehensive account.
+@AhsanullahKibriaShakil2014 covers the Normal and Student's *t* distributions, including sums, products, ratios and characterisations.
+@AzzaliniCapitanio2014 is a book on the skew-normal distribution and its extensions.

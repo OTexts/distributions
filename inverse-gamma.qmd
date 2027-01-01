@@ -447,4 +447,8 @@ The simple method used here ignores any changes in the variance within a block, 
   He recommended priors for the standard deviation instead, such as a Uniform or [half-Cauchy](cauchy.qmd#half-cauchy) distribution.
 - **Other conjugate priors.** The Inverse Gamma distribution is also the conjugate prior for the mean of an [Exponential distribution](exponential.qmd), and for the scale of a [Laplace distribution](laplace.qmd#estimation) with known location.
   The prior for a Normal mean and variance together is the [Normal-Inverse-Gamma distribution](normal-inverse-gamma.qmd), and the prior for a covariance matrix is the [inverse Wishart distribution](wishart.qmd).
-- **Further reading.** @Gelman2006 compares this and other prior distributions for variances in hierarchical models.
+
+## Further reading {#further-reading}
+
+@GelmanEtAl2013 uses the distribution as a prior for a Normal variance in Chapter 2, and discusses its faults in hierarchical models in Chapter 5.
+@Gelman2006 compares this and other prior distributions for variances in hierarchical models.

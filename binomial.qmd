@@ -490,4 +490,8 @@ Ones and sixes were the most common, which does not fit Pearson's explanation, a
   The [Beta-Binomial distribution](beta-binomial.qmd) allows the probability to vary between groups.
 - **Numerical care.** For large $n$, the binomial coefficients can overflow if they are calculated directly.
   `density()` avoids this, but the probabilities may still be too small to represent, so work with log probabilities, using `density(dist, x, log = TRUE)`.
-- **Further reading.** @JohnsonKempKotz2005 gives a comprehensive account.
+
+## Further reading {#further-reading}
+
+Chapter 3 of @JohnsonKempKotz2005 gives a comprehensive account.
+@Agresti2013 covers inference for a Binomial probability in Chapter 1, and then models for binary data.

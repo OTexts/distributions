@@ -541,5 +541,8 @@ The widths of successive rings are correlated, so the distribution describes the
 - **Numerical care.** The **gk** package solves $T(z) = x$ with an error of up to about $10^{-5}$, so `cdf()` and `density()` have similar errors, and are slow for long vectors.
   In the current version of **distributional**, `mean()` and `variance()` of a g-and-h distribution can be `NA` even if they are finite, such as the variance when $h = 0.4$.
   In contrast, `mean(dist_gh(0, 1, 0, 1.2))` is 0, although the mean does not exist.
-- **Further reading.** @Prangle2020 describes the **gk** package and the properties of the two distributions.
-  @Keelin2016 gives a detailed account of the metalog distribution.
+
+## Further reading {#further-reading}
+
+@Prangle2020 describes the **gk** package and the properties of the two distributions.
+@Keelin2016 gives a detailed account of the metalog distribution.

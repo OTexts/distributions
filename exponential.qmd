@@ -382,4 +382,8 @@ For these `{r} length(later)` values, the ratio of the standard deviation to the
 - **Mixtures.** When the rate varies between items, the lifetime of a randomly chosen item has a [mixture distribution](mixtures.qmd).
   The hazard of this mixture decreases with age, even though the hazard of each item is constant [@Proschan1963].
   The items with high rates tend to fail first.
-- **Further reading.** @JohnsonKotzBalakrishnan1994 gives a comprehensive account.
+
+## Further reading {#further-reading}
+
+Chapter 19 of @JohnsonKotzBalakrishnan1994 gives a comprehensive account, and @BalakrishnanBasu1995 is a book on the distribution.
+@MeekerEscobarPascual2022 covers the analysis of lifetimes, including censored data.

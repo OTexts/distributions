@@ -362,4 +362,7 @@ The probabilities depend on how many birds of each species were measured, so the
 - **Categorical or Multinomial.** In machine learning, "multinomial" often means Categorical.
   The probability of a sequence of categories and the probability of their counts differ by the multinomial coefficient, so use the same one throughout when comparing models.
 - **Meaningless averages.** Software that stores categories as integers will calculate their mean, but the answer depends on the arbitrary numbering unless the integers are measurements.
-- **Further reading.** @Agresti2013 covers models for categorical data, including multinomial logistic regression.
+
+## Further reading {#further-reading}
+
+@Agresti2013 covers models for categorical data, including multinomial logistic regression in Chapter 8.

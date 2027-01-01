@@ -532,4 +532,8 @@ The Logistic-Normal distribution also fits the three periods better, but the log
 - **Many categories.** The **Dirichlet process** extends the distribution to an unlimited number of categories, and is used as a prior for an unknown distribution [@Ferguson1973].
 - **Numerical care.** The largest Gamma variable in the [construction above](#proportions) can be too small to represent if all the shapes are close to 0.
   `generate()` then returns missing values.
-- **Further reading.** @KotzBalakrishnanJohnson2000 gives a comprehensive account.
+
+## Further reading {#further-reading}
+
+@NgTianTang2011 is a book on the Dirichlet distribution and its extensions, including the Dirichlet-Multinomial.
+Chapter 49 of @KotzBalakrishnanJohnson2000 is a shorter account.

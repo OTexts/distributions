@@ -530,4 +530,9 @@ The fit treats the returns as independent, but large changes tend to be followed
 - [**Numerical care.**]{#numerical-care} For large $x$, `1 - cdf(dist, x)` loses accuracy and is eventually zero, but `cdf(dist, x, tail = "upper")` is accurate.
   In the current version of **distributional**, `mean()` and `variance()` return `NaN` when $\nu$ is more than about 340, because a gamma function overflows.
 - **Several variables.** The [Multivariate *t* distribution](multivariate-t.qmd) extends the distribution to vectors.
-- **Further reading.** @JohnsonKotzBalakrishnan1995 gives a comprehensive account.
+
+## Further reading {#further-reading}
+
+Chapter 28 of @JohnsonKotzBalakrishnan1995 gives a comprehensive account, and Chapter 31 covers the noncentral version.
+@LiNadarajah2020 reviews the many generalisations of the distribution.
+@AhsanullahKibriaShakil2014 covers the Normal and Student's *t* distributions, including sums, products, ratios and characterisations.

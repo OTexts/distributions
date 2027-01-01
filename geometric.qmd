@@ -434,4 +434,8 @@ Of the `{r} n` spells, `{r} length(later)` had at least three further dry days, 
 - **Varying probabilities.** If $p < 1$ varies from one sequence to another, the counts have a mixture of Geometric distributions, with a hazard that decreases because the sequences with a high probability of success tend to end first.
   @WeinbergGladen1986 used the [Beta-Geometric distribution](beta-binomial.qmd) in studies of fertility, where the probability of conceiving in a menstrual cycle varies between couples.
 - **Simulation.** If $U \sim \text{Uniform}(0, 1)$ and $p < 1$, then $\lfloor \log U/\log(1 - p) \rfloor \sim \text{Geometric}(p)$, which avoids simulating the trials one at a time.
-- **Further reading.** @JohnsonKempKotz2005 gives a comprehensive account.
+
+## Further reading {#further-reading}
+
+Chapter 5 of @JohnsonKempKotz2005 covers the Geometric distribution with the Negative Binomial.
+@RigbyEtAl2019 describes this and many other distributions for counts, and their use in regression models.

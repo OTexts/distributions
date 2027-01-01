@@ -433,4 +433,8 @@ Doubling a large sample adds about $\alpha\log 2$ species, or `{r} round(alpha *
 - **Including zeros.** If zeros can be observed, the Logarithmic distribution can be used for the positive counts in a [hurdle model](inflated.qmd#hurdle).
 - [**Numerical care.**]{#numerical-care} The largest counts can be extremely large when $p$ is close to 1, so a sum over the possible values, such as for the entropy, may need a very large number of terms.
   In the current version of **distributional**, `cdf()` is wrong between integers: `cdf(dist, 1.5)` gives $F(2)$ instead of $F(1)$.
-- **Further reading.** @JohnsonKempKotz2005 gives a comprehensive account.
+
+## Further reading {#further-reading}
+
+Chapter 7 of @JohnsonKempKotz2005 gives a comprehensive account.
+@RigbyEtAl2019 describes this and many other distributions for counts, and their use in regression models.

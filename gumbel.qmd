@@ -402,4 +402,8 @@ Extrapolating from the many smaller events would therefore overstate the risk, a
 - **Type I.** The numbering of the three types of extreme value distribution is unrelated to the type I and type II [Pareto distributions](pareto.qmd).
 - **Numerical care.** Probabilities far into the right tail are inaccurate for `dist_gumbel()`, even with `tail = "upper"`: $\text{P}(X > \mu + 40\sigma)$ is given as zero, but is about $4 \times 10^{-18}$.
   Use `dist_gev(mu, sigma, 0)` instead, which is the same distribution and is accurate with `tail = "upper"`.
-- **Further reading.** @JohnsonKotzBalakrishnan1995 and @KotzNadarajah2000 give comprehensive accounts.
+
+## Further reading {#further-reading}
+
+Chapter 1 of @KotzNadarajah2000 and Chapter 22 of @JohnsonKotzBalakrishnan1995 give comprehensive accounts.
+Chapter 3 of @Coles2001 covers the modelling of maxima and minima.

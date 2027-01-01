@@ -452,5 +452,8 @@ These calculations assume that the distribution has not changed over the `{r} nr
   For example, `variance(dist_gev(0, 1, 1e-8))` gives 2.22 instead of 1.645, and `cdf(dist_gev(0, 1, 1e-17), x)` is 0.368 for any moderate `x`.
   The density has the same problem, so a numerical search for the maximum likelihood estimates can stop at a tiny shape that is not the maximum, unless the shape is rounded.
   A shape of exactly 0 is handled correctly, so use 0 instead of very small values.
-- **Further reading.** @Coles2001 is an introduction to the statistical methods, and @deHaanFerreira2006 covers the theory.
-  @KotzNadarajah2000 gives a comprehensive account of the distributions.
+
+## Further reading {#further-reading}
+
+Chapter 3 of @Coles2001 is an introduction to the statistical methods, and @deHaanFerreira2006 covers the theory.
+@KotzNadarajah2000 gives a comprehensive account of the distributions.
