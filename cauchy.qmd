@@ -301,7 +301,7 @@ The tails decrease at the same rate as those of the Cauchy distribution, so ther
 The slash distribution is mainly used in simulations, to test statistical methods on data with extreme outliers.
 
 The cdf is $\Phi(x) - xf(x)$, where $\Phi$ is the standard Normal cdf and $f$ is the slash density, but the quantiles must be found numerically.
-We can add base-R style functions for the density, distribution function and quantile function, and then use `dist_wrap()` to create a [distribution object](special-cases.qmd#own).
+We can add base-R-style functions for the density, cdf, quantiles and random generation, and then use `dist_wrap()` to create a [distribution object](special-cases.qmd#own).
 
 ```{r}
 #| label: slash
