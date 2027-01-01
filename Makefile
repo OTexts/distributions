@@ -59,6 +59,7 @@ $(addprefix .tests/,chapters facts finder function-index js links lookup multiva
 # Tests that use other files
 $(call mention,distributions\.js|evaluate_js|evaluate\.mjs): js/distributions.js tests/evaluate.mjs
 $(call mention,widgets\.js): js/widgets.js
+$(call mention,simulate\.js): js/simulate.js js/distributions.js
 $(call mention,colours\.js): js/colours.js
 $(call mention,R/finder\.R): R/finder.R data/finder.yml _quarto.yml
 $(call mention,R/front-page\.R): R/front-page.R

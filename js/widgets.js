@@ -6,6 +6,7 @@
 
 import { colours } from "./colours.js";
 import { binomialPmf, convolutions, dirichletLevels, dirichletLogPdf, distributions, dnorm, lgamma, multinomialPmf, noncentralFPdf, noncentralFUpper, normalMixtureSummary, pgamma, variableSums } from "./distributions.js";
+import { sumHistogram } from "./simulate.js";
 import { themedPlot } from "./theme.js";
 
 const POINTS = 400;
@@ -123,6 +124,28 @@ export function mass(f, [lower, upper]) {
     x: first + i * step,
     y: f(first + i * step),
   }));
+}
+
+// The part of the horizontal axis needed for a distribution
+export function limits(dist, par, discrete) {
+  let [lower, upper] = dist.axis?.(par) ?? [dist.quantile(0.005, par), dist.quantile(0.995, par)];
+  if (lower > 0 && lower < 0.3 * upper) lower = 0;
+  if (discrete && upper === lower) upper = lower + 1; // all the probability is at one value
+  return [lower, upper];
+}
+
+// The height needed to draw a density or mass function, given its values over the limits. A
+// density which is infinite somewhere has to be cut off
+export function highest(dist, par, discrete, [lower, upper], values) {
+  const f = (x) => dist.pdf(x, par);
+  const heights = [dist.mode(par)].flat().map(f);
+  const zero = dist.zero?.(par); // P(X = 0), for a mixed distribution
+  const smooth = heights.length > 0 && heights.every(Number.isFinite) && zero === undefined;
+  if (discrete || smooth) {
+    return Math.max(...heights.filter(Number.isFinite), ...values.map((d) => d.y));
+  }
+  const inside = curve(f, [lower + 0.02 * (upper - lower), upper - 0.02 * (upper - lower)]);
+  return Math.max(zero ?? 0, ...inside.map((d) => d.y));
 }
 
 const spikes = (Plot, values, stroke) => [
@@ -807,6 +830,133 @@ export function centralLimit({ Plot, Inputs }) {
       item(lineKey(colours.reference), "Normal")
     );
   });
+}
+
+// ---- Simulated sums of independent variables from any distribution ----
+
+export function simulatedSums({ Plot, Inputs }, specs, initial = "lognormal") {
+  const available = specs
+    .filter((spec) => distributions[spec.name])
+    .sort((a, b) => a.label.localeCompare(b.label));
+  const type = Inputs.select(new Map(available.map((spec) => [spec.label, spec])), {
+    value: available.find((spec) => spec.name === initial),
+    label: "Distribution",
+  });
+  // Larger sizes can be typed in the box
+  const size = parameterInputs(Inputs, {
+    parameters: [
+      { name: "n", title: "Sample size", label: "n", type: "count", range: [1, 50], step: 1, default: 5 },
+    ],
+  });
+  const repeats = Inputs.range([100, 20000], { value: 10000, step: 100, label: "Simulations" });
+  const button = Inputs.button("Simulate again");
+  const sliders = element("div", "widget-parameters");
+  const call = element("code", "widget-code");
+  const plots = element("div", "");
+  const summary = element("p", "widget-summary");
+  summary.setAttribute("aria-live", "polite");
+  let values;
+  const choose = () => {
+    const parameters = parameterInputs(Inputs, type.value);
+    values = parameters.values;
+    sliders.replaceChildren(...parameters.inputs);
+  };
+  type.addEventListener("input", choose); // before the figure is redrawn
+  choose();
+  const xlim = [-4, 4];
+  let histogram;
+  let timer;
+
+  // There is an event if an input has changed, but not if only the width has
+  function draw(event) {
+    clearTimeout(timer);
+    summary.setAttribute("aria-busy", false);
+    const spec = type.value;
+    const { discrete = false, label } = spec;
+    const dist = distributions[spec.name];
+    const par = values();
+    call.textContent = code(spec, par);
+    if (dist.valid && !dist.valid(par)) {
+      plots.replaceChildren();
+      summary.textContent = "There is no distribution with these parameters.";
+      return;
+    }
+    const n = Math.min(size.values().n, 1e6); // or even one sum would be slow
+    const simulations = repeats.value;
+    const sd = dist.sd(par);
+    const defined = Number.isFinite(sd) && sd > 0;
+    if (defined && (event || !histogram)) histogram = sumHistogram(spec.name, par, { n, discrete });
+
+    const { width, height } = plotSize(plots);
+    const range = limits(dist, par, discrete);
+    const shape = (discrete ? mass : curve)((x) => dist.pdf(x, par), range);
+    const zero = dist.zero?.(par); // P(X = 0), for a mixed distribution
+    const name = discrete ? "Probability" : zero === undefined ? "Density" : "Density or probability";
+    const original = themedPlot(Plot, {
+      width,
+      height: 0.7 * height,
+      ariaLabel: `Probability ${discrete ? "mass" : "density"} function of each variable`,
+      ariaDescription: code(spec, par),
+      x: { domain: range, label: "x" },
+      y: {
+        domain: [0, 1.08 * highest(dist, par, discrete, range, shape)],
+        label: zero === undefined ? `${name} f(x)` : name,
+      },
+      marks: [
+        ...(discrete ? spikes(Plot, shape, colours.curve) : [line(Plot, shape, colours.curve)]),
+        ...(zero === undefined ? [] : spikes(Plot, [{ x: 0, y: zero }], colours.curve)),
+      ],
+    });
+    if (!defined) {
+      plots.replaceChildren(original);
+      summary.textContent =
+        sd === 0
+          ? "The variance is zero, so the sum can’t be standardised."
+          : "The variance is not finite, so the sum can’t be standardised.";
+      return;
+    }
+    // Show the histogram as it grows, so that large samples don't stop the page responding
+    const simulate = () => {
+      const done = histogram.add(simulations, 100);
+      const bars = histogram.bars();
+      // In steps, so that the axis rarely changes when simulating again
+      const top = Math.max(0.5, Math.ceil(4.2 * Math.max(...bars.map((d) => d.y))) / 4);
+      const lower = themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Histogram of the simulated standardised sums",
+        ariaDescription: `${done} simulated sums of ${n} variables, with the standard Normal density`,
+        x: { domain: xlim, label: "Standardised sum z" },
+        y: { domain: [0, top], label: "Density" },
+        marks: [
+          Plot.rect(bars, {
+            x1: "x1",
+            x2: "x2",
+            y1: 0,
+            y2: "y",
+            fill: colours.area,
+            fillOpacity: 0.6,
+            shapeRendering: "crispEdges",
+            clip: true,
+          }),
+          line(Plot, curve(dnorm, xlim), colours.reference, 1.5),
+        ],
+      });
+      plots.replaceChildren(original, lower);
+      summary.replaceChildren(
+        item(lineKey(colours.curve), `${label} variable`),
+        item(dotKey(colours.area), n === 1 ? "Standardised variable" : `Standardised sum of ${n} variables`),
+        item(lineKey(colours.reference), "N(0, 1)"),
+        ...(done < simulations ? [item(`${done} of ${simulations} simulations`)] : [])
+      );
+      summary.setAttribute("aria-busy", done < simulations);
+      if (done < simulations && plots.isConnected) timer = setTimeout(simulate);
+    };
+    simulate();
+  }
+
+  const controls = element("div", "widget-controls", type, sliders, ...size.inputs, repeats, button);
+  return connect(element("div", "widget", controls, call, plots, summary), [controls], draw);
 }
 
 // ---- The t statistics of samples from a Normal distribution ----

@@ -585,6 +585,7 @@ function transformedNormal({ tail, finite, spread, ...others }) {
       if (p >= 1) return Infinity;
       return quantileAt(distributions.normal.quantile(p, standard), par);
     },
+    fromNormal: quantileAt,
     mean: (par) =>
       !finite(1, par) ? NaN : par.g === 0 ? par.A : par.A + par.B * moment(1, par),
     sd(par) {
@@ -618,7 +619,7 @@ function transformedNormal({ tail, finite, spread, ...others }) {
 // very accurate for a smooth function that is negligible at both ends, and interpolated
 // between them. Only the latest table is kept
 let latestRange = {};
-function normalRange(k, m) {
+export function normalRange(k, m) {
   if (latestRange.k === k && latestRange.m === m) return latestRange;
   // The cdf is steeper if m is large. The sums need a step of only 0.05
   const stride = m > 20 ? 8 : 2;

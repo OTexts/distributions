@@ -5,7 +5,9 @@
 #| include: false
 
 source("before-each-chapter.R")
-ojs_define(spec = widget_data("normal"))
+source("R/finder.R")
+source("R/lookup.R")
+ojs_define(spec = widget_data("normal"), specs = comparison_spec())
 ```
 
 {{< include _extensions/r-wasm/live/_knitr.qmd >}}
@@ -58,7 +60,7 @@ ggplot() +
 //| label: js-import
 //| echo: false
 
-import {explorer, centralLimit} from "./js/widgets.js"
+import {explorer, centralLimit, simulatedSums} from "./js/widgets.js"
 ```
 
 ```{ojs}
@@ -167,7 +169,7 @@ Written formulas usually give the variance, while software usually takes the sta
 ## Where it comes from
 
 Let $Y_1,\dots,Y_n$ be independent variables from any distribution with mean $\mu$ and finite variance $\sigma^2 > 0$.
-The **central limit theorem** states that as $n \to \infty$,
+The **central limit theorem** (CLT) states that as $n \to \infty$,
 $$
   Z_n = \frac{\sum_{i=1}^n Y_i - n\mu}{\sigma\sqrt{n}}
 $$
@@ -176,6 +178,60 @@ So the sum is approximately $\text{N}(n\mu, n\sigma^2)$, and the average is appr
 Versions of the theorem also hold for variables that are weakly dependent, or that have different distributions, provided that no single variable dominates the sum.
 A quantity that is the total of many small independent effects, such as an error of measurement, is therefore often close to Normal.
 
+@fig-normal-simulated shows simulated values of $Z_n$ for variables from any numerical univariate distribution in the book with a finite variance.
+
+```{r}
+#| label: simulated-code
+#| code-fold: true
+#| output: false
+
+library(ggplot2)
+library(patchwork)
+
+dist <- dist_lognormal(mu = 0, sigma = 0.6)
+n <- 5
+simulations <- 10000
+original <- ggplot() +
+  geom_function(
+    fun = \(x) density(dist, x)[[1]],
+    xlim = c(0, 4.8),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  labs(x = "x", y = "Density f(x)")
+
+# Each row is a sample of size n
+y <- matrix(generate(dist, n * simulations)[[1]], ncol = n)
+z <- (rowSums(y) - n * mean(dist)) / sqrt(n * variance(dist))
+histogram <- ggplot() +
+  geom_histogram(
+    aes(x = z, y = after_stat(density)),
+    binwidth = 0.2,
+    boundary = 0,
+    fill = "#56B4E9",
+    alpha = 0.6
+  ) +
+  geom_function(
+    fun = \(z) density(dist_normal(), z)[[1]],
+    xlim = c(-4, 4),
+    n = 401
+  ) +
+  coord_cartesian(xlim = c(-4, 4)) +
+  labs(x = "Standardised sum z", y = "Density")
+
+original / histogram
+```
+
+```{ojs}
+//| label: fig-normal-simulated
+//| echo: false
+//| fig-cap: "Density or probability mass function of each variable (top), and a histogram of simulated standardised sums of $n$ independent variables, with the standard Normal density in black (bottom)."
+
+simulatedSums({Plot, Inputs}, specs)
+```
+
+For some distributions, we know the exact distribution of the sum, so we don't need to use simulation to see the central limit theorem in action.
 @fig-normal-limit shows the exact distribution of $Z_n$ for variables whose sum has a [known distribution](families.qmd#sums).
 Sums of [Uniform](uniform.qmd) variables are already close to Normal when $n = 3$.
 [Exponential](exponential.qmd) variables are skewed, and need larger values of $n$.
@@ -206,7 +262,9 @@ ggplot() +
 ```{ojs}
 //| label: fig-normal-limit
 //| echo: false
-//| fig-cap: "Density, or scaled probabilities, of the standardised sum of $n$ independent variables (blue), and the standard Normal density (black). For Cauchy variables, the density of the average is shown."
+//| fig-cap: >-
+//|   Density, or scaled probabilities, of the standardised sum of $n$ independent variables (blue), and the standard Normal density (black).
+//|   For Cauchy variables, the density of the average is shown.
 
 centralLimit({Plot, Inputs})
 ```

@@ -140,6 +140,10 @@ nav[role="doc-toc"] .nav-link,
   margin-bottom: 0.8rem;
 }
 
+.widget-parameters {
+  display: contents; // in the same grid as the other controls
+}
+
 .widget-code {
   display: block;
   margin-bottom: 0.8rem;

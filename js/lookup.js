@@ -5,7 +5,8 @@ import { colours } from "./colours.js";
 import { distributions } from "./distributions.js";
 import { themedPlot } from "./theme.js";
 import {
-  allowed, code, connect, curve, dotKey, element, format, lineKey, mass, parameterInputs, plotSize,
+  allowed, code, connect, curve, dotKey, element, format, highest, limits, lineKey, mass,
+  parameterInputs, plotSize,
 } from "./widgets.js";
 
 // ---- Comparing two distributions ----
@@ -224,14 +225,6 @@ export function matchMoments(spec, par, target) {
   return null;
 }
 
-// The part of the horizontal axis needed for a distribution
-function limits(dist, par, discrete) {
-  let [lower, upper] = dist.axis?.(par) ?? [dist.quantile(0.005, par), dist.quantile(0.995, par)];
-  if (lower > 0 && lower < 0.3 * upper) lower = 0;
-  if (discrete && upper === lower) upper = lower + 1; // all the probability is at one value
-  return [lower, upper];
-}
-
 export function comparison({ Plot, Inputs }, specs, defaults = ["gamma", "lognormal"]) {
   // The usual colours of two groups
   const pair = [colours.mean, colours.curve];
@@ -326,18 +319,9 @@ export function comparison({ Plot, Inputs }, specs, defaults = ["gamma", "lognor
     );
     // P(X = 0) for a continuous distribution which is mixed with zeros
     const zeros = sides.map(({ dist, par }) => dist.zero?.(par));
-    // A density which is infinite somewhere has to be cut off
-    const tops = sides.map(({ dist, par, spec }, i) => {
-      const [lower, upper] = ranges[i];
-      const f = (x) => dist.pdf(x, par);
-      const heights = [dist.mode(par)].flat().map(f);
-      const smooth = heights.length > 0 && heights.every(Number.isFinite) && zeros[i] === undefined;
-      if (spec.discrete || smooth) {
-        return Math.max(...heights.filter(Number.isFinite), ...lines[i].map((d) => d.y));
-      }
-      const inside = curve(f, [lower + 0.02 * (upper - lower), upper - 0.02 * (upper - lower)]);
-      return Math.max(zeros[i] ?? 0, ...inside.map((d) => d.y));
-    });
+    const tops = sides.map(({ dist, par, spec }, i) =>
+      highest(dist, par, spec.discrete, ranges[i], lines[i])
+    );
     const kinds = ["Density", "Probability"].filter((kind) =>
       sides.some(({ spec }, i) =>
         kind === "Density" ? !spec.discrete : spec.discrete || zeros[i] !== undefined
