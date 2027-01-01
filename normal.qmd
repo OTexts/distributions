@@ -444,7 +444,7 @@ chest_fit
 stopifnot(chest_fit$n == 5732)
 # The fit is close
 expected <- chest_fit$n *
-  diff(pnorm(32:48 + 0.5, chest_fit$mean, chest_fit$sd))
+  diff(cdf(dist_normal(chest_fit$mean, chest_fit$sd), 32:48 + 0.5)[[1]])
 stopifnot(abs(chests$men - expected) < 60)
 ```
 

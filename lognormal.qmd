@@ -174,9 +174,10 @@ library(patchwork)
 library(tidyr)
 
 n_periods <- 20
+dist_factor <- dist_uniform(0.7, 1.4)
 growth <- expand_grid(run = 1:500, period = 0:n_periods) |>
   mutate(
-    factor = if_else(period == 0, 1, runif(n(), 0.7, 1.4)),
+    factor = if_else(period == 0, 1, generate(dist_factor, n())[[1]]),
     size = cumprod(factor),
     .by = run
   )
@@ -417,7 +418,7 @@ z <- (log(prices$price) - price_fit$mu) / price_fit$sigma
 log_spread <- sprintf("%.2f", price_fit$sigma)
 spread <- exp(price_fit$sigma)
 within <- c(mean(abs(z) < 1), mean(abs(z) < 2))
-margin <- qt(0.975, price_fit$n - 1) *
+margin <- quantile(dist_student_t(price_fit$n - 1), 0.975) *
   sqrt(
     price_fit$sigma^2 /
       price_fit$n +
@@ -427,7 +428,7 @@ interval <- price_fit$mean * exp(c(-1, 1) * margin)
 stopifnot(
   price_fit$n == 546, # in the caption
   # The fit is close
-  max(abs(ecdf(z)(z) - pnorm(z))) < 0.04,
+  max(abs(ecdf(z)(z) - cdf(dist_normal(0, 1), z)[[1]])) < 0.04,
   abs(within - c(0.68, 0.95)) < 0.02,
   abs(price_fit$median / median(prices$price) - 1) < 0.03,
   abs(price_fit$mean / mean(prices$price) - 1) < 0.002

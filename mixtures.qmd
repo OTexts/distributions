@@ -294,7 +294,12 @@ library(ggplot2)
 # Average the Normal density over u, where tan(pi * u / 2) is a half-Cauchy variable
 horseshoe <- function(x) {
   purrr::map_dbl(x, \(x) {
-    integrate(\(u) dnorm(x, 0, tan(pi * u / 2)), 0, 1, rel.tol = 1e-8)$value
+    integrate(
+      \(u) density(dist_normal(0, tan(pi * u / 2)), x),
+      0,
+      1,
+      rel.tol = 1e-8
+    )$value
   })
 }
 x <- seq(-5.01, 5.01, by = 0.02) # leaves out zero

@@ -32,7 +32,7 @@ dist <- dist_studentized_range(nmeans = 3, df = 12, nranges = 1)
 x <- seq(0, 10, by = 0.05)
 # There is no density() method, so use the slope of the cdf
 fx <- (cdf(dist, x + 0.01)[[1]] - cdf(dist, x - 0.01)[[1]]) / 0.02
-mean_x <- integrate(\(x) 1 - cdf(dist, x)[[1]], 0, 50)$value
+mean_x <- integrate(\(x) cdf(dist, x, tail = "upper")[[1]], 0, 50)$value
 averages <- data.frame(
   name = c("Mean", "Median", "Mode"),
   x = c(mean_x, median(dist), x[which.max(fx)]),
@@ -118,7 +118,7 @@ Some are used in this editable example.
 #| echo: true
 dist <- dist_studentized_range(nmeans = 3, df = 12, nranges = 1)
 median(dist)
-1 - cdf(dist, 4)
+cdf(dist, 4, tail = "upper")
 quantile(dist, p = c(0.5, 0.95, 0.99))
 generate(dist, 5)
 ```
@@ -242,8 +242,9 @@ library(tidyr)
 
 expand_grid(k = 2:20, df = c(10, 30, 120)) |>
   mutate(
-    critical = sqrt(2) * qt(0.975, df),
-    rate = ptukey(critical, k, df, lower.tail = FALSE)
+    critical = sqrt(2) * quantile(dist_student_t(df), 0.975),
+    rate = cdf(dist_studentized_range(k, df, 1), critical[1], tail = "upper"),
+    .by = df
   ) |>
   ggplot(aes(x = k, y = rate, colour = factor(df))) +
   geom_hline(yintercept = 0.05) +

@@ -369,7 +369,7 @@ library(ggplot2)
 library(tidyr)
 
 x <- c(-6, -5, 0, 1, 6)
-log_lik <- \(mu, sigma) sum(dcauchy(x, mu, sigma, log = TRUE))
+log_lik <- \(mu, sigma) log_likelihood(dist_cauchy(mu, sigma), list(x))
 tibble(mu = seq(-10, 10, by = 0.05)) |>
   rowwise() |>
   mutate(
@@ -426,13 +426,16 @@ n <- length(changes)
 fitted <- parameters(fits[2])
 estimates <- c(fitted$location, fitted$scale)
 error <- fitted$scale * sqrt(2 / n)
-outside <- \(k) unname(n * (cdf(fits, -k) + 1 - cdf(fits, k)))
+outside <- \(k) unname(n * (cdf(fits, -k) + cdf(fits, k, tail = "upper")))
 extreme <- budget$year[abs(changes) > 10]
 # The degrees of freedom of a t distribution
 fit_t <- optim(
   c(estimates[1], log(estimates[2]), 0),
   \(par) {
-    -sum(dt((changes - par[1]) / exp(par[2]), exp(par[3]), log = TRUE) - par[2])
+    -log_likelihood(
+      dist_student_t(exp(par[3]), par[1], exp(par[2])),
+      list(changes)
+    )
   },
   control = list(maxit = 5000, reltol = 1e-12)
 )
@@ -513,7 +516,8 @@ library(tibble)
 
 limits <- c(2, 10, 20)
 expected <- \(dist) {
-  nrow(budget) * sapply(limits, \(k) cdf(dist, -k) + 1 - cdf(dist, k))
+  nrow(budget) *
+    sapply(limits, \(k) cdf(dist, -k) + cdf(dist, k, tail = "upper"))
 }
 tibble(
   `Change of more than` = paste0(limits, "%"),

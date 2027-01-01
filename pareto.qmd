@@ -199,7 +199,10 @@ x <- seq(0, 15, length.out = 301)
 rates <- quantile(dist_gamma(3, 2), (1:9 - 0.5) / 9)[[1]]
 items <- tidyr::expand_grid(rate = rates, x = x) |>
   dplyr::mutate(survival = exp(-rate * x))
-pareto <- data.frame(x, survival = 1 - cdf(dist_pareto(3, 2), x)[[1]])
+pareto <- data.frame(
+  x,
+  survival = cdf(dist_pareto(3, 2), x, tail = "upper")[[1]]
+)
 ggplot(items, aes(x, survival)) +
   geom_line(aes(group = rate), colour = "#E69F00") +
   geom_line(data = pareto, colour = "#0072B2", linewidth = 1) +
@@ -400,14 +403,17 @@ fitted <- dist_pareto(shape = fit$shape, scale = 10) + 10
 #| include: false
 
 x <- areas$area - 10
-limits <- fit$shape * qchisq(c(0.025, 0.975), 2 * fit$n) / (2 * fit$n)
+limits <- fit$shape *
+  quantile(dist_chisq(2 * fit$n), c(0.025, 0.975))[[1]] /
+  (2 * fit$n)
 # Both parameters of the type II distribution, given the minimum
 profile <- function(sigma) {
   alpha <- length(x) / sum(log1p(x / sigma))
   log_likelihood(dist_pareto(alpha, sigma), list(x))
 }
 scale <- optimise(profile, c(1, 100), maximum = TRUE)$maximum
-too_big <- fit$n * (1 - cdf(fitted, sum(areas$area)))
+too_big <- fit$n * cdf(fitted, sum(areas$area), tail = "upper")
+largest <- tail(sort(areas$area), 7)
 stopifnot(
   min(areas$area) > 10,
   limits[2] < 1,
@@ -415,7 +421,7 @@ stopifnot(
   max(abs(ecdf(areas$area)(areas$area) - cdf(fitted, areas$area)[[1]])) < 0.11,
   too_big > 0.5 && too_big < 1,
   # The continents have the seven largest areas
-  sum(7:1 / fit$n > 1 - cdf(fitted, tail(sort(areas$area), 7))[[1]]) == 6
+  sum(7:1 / fit$n > cdf(fitted, largest, tail = "upper")[[1]]) == 6
 )
 ```
 
@@ -443,7 +449,7 @@ areas |>
   mutate(proportion = rank(-area, ties.method = "max") / n()) |>
   ggplot(aes(area, proportion)) +
   geom_function(
-    fun = \(x) 1 - cdf(fitted, x)[[1]],
+    fun = \(x) cdf(fitted, x, tail = "upper")[[1]],
     colour = "#0072B2",
     linewidth = 1
   ) +

@@ -401,7 +401,8 @@ excess <- mean((change - mean(change))^4) /
 limit <- 3 * sd(change)
 outside <- sum(abs(change - mean(change)) > limit)
 expected <- n *
-  (cdf(fits, mean(change) - limit) + 1 - cdf(fits, mean(change) + limit))
+  (cdf(fits, mean(change) - limit) +
+    cdf(fits, mean(change) + limit, tail = "upper"))
 stopifnot(
   n == 364,
   # The Laplace distribution fits much better

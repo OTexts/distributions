@@ -374,7 +374,7 @@ drownings
 log_lik <- \(dist) sum(density(dist, hkdeaths$drown, log = TRUE)[[1]])
 gain <- log_lik(drownings$fit) - log_lik(dist_poisson(drownings$mean))
 # Zero is on the boundary, so half of the usual p-value
-p_value <- pchisq(2 * gain, 1, lower.tail = FALSE) / 2
+p_value <- cdf(dist_chisq(1), 2 * gain, tail = "upper") / 2
 stopifnot(p_value < 1e-6)
 zeros <- c(
   sum(hkdeaths$drown == 0),

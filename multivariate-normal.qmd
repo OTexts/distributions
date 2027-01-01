@@ -377,7 +377,7 @@ sigma
 n <- nrow(gentoo)
 rho <- cor(gentoo)[1, 2]
 distances <- mahalanobis(gentoo, mu, sigma)
-inside <- sapply(c(0.5, 0.9), \(p) sum(distances < qchisq(p, 2)))
+inside <- sapply(c(0.5, 0.9), \(p) sum(distances < quantile(dist_chisq(2), p)))
 long <- condition_normal(mu, sigma, keep = 2, values = 220)
 ```
 

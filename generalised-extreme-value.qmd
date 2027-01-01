@@ -387,7 +387,7 @@ interval <- function(years) {
       },
       control = list(reltol = 1e-12)
     )
-    profile$value - minus_log_lik(best) - qchisq(0.95, 1) / 2
+    profile$value - minus_log_lik(best) - quantile(dist_chisq(1), 0.95) / 2
   }
   c(
     uniroot(excess, c(0.7, 1) * estimate)$root,
@@ -398,7 +398,7 @@ interval100 <- interval(100)
 interval1000 <- interval(1000)
 level1000 <- quantile(rain_fit, 1 - 1 / 1000)
 largest <- tail(max_rain, 1)
-largest_period <- 1 / (1 - cdf(rain_fit, largest$rain))
+largest_period <- 1 / cdf(rain_fit, largest$rain, tail = "upper")
 stopifnot(
   nrow(max_rain) == 155,
   abs(par[3]) < shape_se,

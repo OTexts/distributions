@@ -232,7 +232,7 @@ Products and ratios of positive variables can be found using logarithms, which t
 
 log_ratio <- log(dist_gamma(3, 1)) - log(dist_gamma(2, 1))
 cdf(log_ratio, log(1)) # the probability that X / Z is at most 1
-pbeta(1 / 2, 3, 2) # exact, from the Beta distribution of X / (X + Z)
+cdf(dist_beta(3, 2), 1 / 2) # exact, from the Beta distribution of X / (X + Z)
 ```
 
 If both sides are transformations of identical distributions, however, `*` and `/` treat them as functions of the *same* variable.
@@ -295,7 +295,7 @@ density(dist_chisq(1), 1) # the correct density
 
 The check for a monotonic function uses only 21 quantiles of $X$, from probability 1/22 to 21/22.
 The square of a $\text{N}(2, 1)$ variable passes, because only 2.3% of the values are negative, so its cdf and quantiles are slightly wrong.
-Similarly, if $X$ is [Poisson](poisson.qmd) with mean 4, the probability that $(X - 1)^2 = 1$ is given as `{r} sprintf("%.3f", density((dist_poisson(4) - 1)^2, 1))`, which leaves out $X = 0$, instead of `{r} sprintf("%.3f", dpois(0, 4) + dpois(2, 4))`.
+Similarly, if $X$ is [Poisson](poisson.qmd) with mean 4, the probability that $(X - 1)^2 = 1$ is given as `{r} sprintf("%.3f", density((dist_poisson(4) - 1)^2, 1))`, which leaves out $X = 0$, instead of `{r} sprintf("%.3f", sum(density(dist_poisson(4), c(0, 2))[[1]]))`.
 
 Truncation avoids these problems for the absolute value and square of some continuous variables.
 For a distribution that is symmetric around zero, $|X|$ has the same distribution as $X$ [truncated](truncated.qmd) to positive values, and $X^2$ is the square of that variable.

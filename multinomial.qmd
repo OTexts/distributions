@@ -286,7 +286,7 @@ The Chi-squared statistic combines the differences.
 peas |>
   summarise(
     statistic = sum((seeds - expected)^2 / expected),
-    p_value = 1 - cdf(dist_chisq(n() - 1), statistic)
+    p_value = cdf(dist_chisq(n() - 1), statistic, tail = "upper")
   )
 ```
 
@@ -296,10 +296,10 @@ peas |>
 
 with(peas, {
   stopifnot(sum(seeds) == 556, abs(seeds - expected) < sd)
-  p_value <<- pchisq(
+  p_value <<- cdf(
+    dist_chisq(3),
     sum((seeds - expected)^2 / expected),
-    3,
-    lower.tail = FALSE
+    tail = "upper"
   )
 })
 ```

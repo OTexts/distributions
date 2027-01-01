@@ -197,10 +197,10 @@ A larger mean is then due to both more events and larger amounts.
 library(ggplot2)
 
 set.seed(4)
-number <- rpois(20, lambda = 2)
+number <- generate(dist_poisson(2), 20)[[1]]
 amounts <- data.frame(
   total = rep(1:20, number),
-  amount = rgamma(sum(number), shape = 1, rate = 0.5)
+  amount = generate(dist_gamma(1, 0.5), sum(number))[[1]]
 )
 ggplot(amounts, aes(total, amount, group = seq_along(amount))) +
   geom_col(fill = "#56B4E9", colour = "white") +
@@ -346,7 +346,7 @@ log_lik <- purrr::map2(
   \(x, tweedie) {
     wet <- x[x > 0]
     gamma <- optim(c(0, -1), \(par) {
-      -sum(dgamma(wet, exp(par[1]), exp(par[2]), log = TRUE))
+      -log_likelihood(dist_gamma(exp(par[1]), exp(par[2])), list(wet))
     })
     dry <- mean(x == 0)
     zeros <- sum(x == 0) * log(dry) + length(wet) * log(1 - dry)

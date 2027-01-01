@@ -264,7 +264,7 @@ n <- 25
 k <- 20
 odds <- 3
 x <- 0:m
-equal <- dhyper(x, m, n, k)
+equal <- density(dist_hypergeometric(m, n, k), x)[[1]]
 fisher <- equal * odds^x / sum(equal * odds^x)
 # Add one draw at a time, starting with no successes
 wallenius <- as.numeric(x == 0)

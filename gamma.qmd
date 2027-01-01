@@ -301,22 +301,17 @@ The hazard approaches $\beta$ for any $\alpha$, so very old items fail at a near
 
 library(ggplot2)
 
-shape <- 3
-rate <- 1
-# The upper tail from pgamma() is more accurate than 1 - cdf(dist, x)
-hazard <- function(x) {
-  dgamma(x, shape, rate) / pgamma(x, shape, rate, lower.tail = FALSE)
-}
+dist <- dist_gamma(3, 1)
 ggplot() +
-  geom_hline(yintercept = rate, colour = "#000000") +
+  geom_hline(yintercept = 1, colour = "#000000") +
   geom_function(
-    fun = hazard,
-    xlim = c(0, qgamma(0.999, shape, rate)),
+    fun = \(x) density(dist, x)[[1]] / cdf(dist, x, tail = "upper")[[1]],
+    xlim = c(0, quantile(dist, 0.999)),
     n = 401,
     colour = "#0072B2",
     linewidth = 1
   ) +
-  coord_cartesian(ylim = c(0, 2 * rate)) +
+  coord_cartesian(ylim = c(0, 2)) +
   labs(x = "x", y = "Hazard h(x)")
 ```
 
@@ -456,7 +451,7 @@ rain_fits <- rain |>
   mutate(
     shape = parameters(dist)$shape,
     mean = mean(dist),
-    p100 = 1 - cdf(dist, 100) # probability of more than 100 mm
+    p100 = cdf(dist, 100, tail = "upper") # probability of more than 100 mm
   )
 print(rain_fits, n = 12, width = Inf)
 ```

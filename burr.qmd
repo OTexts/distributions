@@ -173,7 +173,10 @@ b <- quantile(dist_gamma(2, 1), (1:9 - 0.5) / 9)[[1]]
 items <- tidyr::expand_grid(b = b, x = x) |>
   dplyr::mutate(hazard = b * 2.5 * x^1.5)
 dist <- dist_burr(shape1 = 2, shape2 = 2.5, scale = 1)
-burr <- data.frame(x, hazard = density(dist, x)[[1]] / (1 - cdf(dist, x)[[1]]))
+burr <- data.frame(
+  x,
+  hazard = density(dist, x)[[1]] / cdf(dist, x, tail = "upper")[[1]]
+)
 ggplot(items, aes(x, hazard)) +
   geom_line(aes(group = b), colour = "#E69F00") +
   geom_line(data = burr, colour = "#0072B2", linewidth = 1) +

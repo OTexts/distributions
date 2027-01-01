@@ -480,8 +480,7 @@ army_fits <- army |>
     n = n(),
     mean = mean(deaths),
     ratio = var(deaths) / mean,
-    # More accurate than 1 - cdf() for very small probabilities
-    p_value = pchisq((n - 1) * ratio, n - 1, lower.tail = FALSE),
+    p_value = cdf(dist_chisq(n - 1), (n - 1) * ratio, tail = "upper"),
     .by = cause
   )
 army_fits

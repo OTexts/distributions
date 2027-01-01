@@ -376,10 +376,11 @@ interval <- c(
 )
 # Chi-squared tests of fit, with spells of 8 or more further days combined
 test_fit <- function(x) {
-  p <- 1 / (1 + mean(x))
-  expected <- length(x) * c(dgeom(0:7, p), pgeom(7, p, lower.tail = FALSE))
+  dist <- dist_geometric(1 / (1 + mean(x)))
+  expected <- length(x) *
+    c(density(dist, 0:7)[[1]], cdf(dist, 7, tail = "upper"))
   observed <- table(factor(pmin(x, 8), 0:8))
-  pchisq(sum((observed - expected)^2 / expected), 7, lower.tail = FALSE)
+  cdf(dist_chisq(7), sum((observed - expected)^2 / expected), tail = "upper")
 }
 all_seasons <- daily |>
   mutate(spell = consecutive_id(rainy)) |>

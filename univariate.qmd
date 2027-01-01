@@ -235,7 +235,9 @@ Human mortality has a bathtub-shaped hazard, which combines the two.
 
 library(ggplot2)
 
-hazard <- function(dist, x) density(dist, x)[[1]] / (1 - cdf(dist, x)[[1]])
+hazard <- function(dist, x) {
+  density(dist, x)[[1]] / cdf(dist, x, tail = "upper")[[1]]
+}
 x <- seq(0.01, 2.5, length.out = 401)
 hazards <- list(
   Decreasing = hazard(dist_weibull(shape = 0.5, scale = 1), x),
@@ -567,7 +569,7 @@ dists <- c(
 )
 x <- seq(0, 30, length.out = 601)
 purrr::map2(names(dists), dists, \(name, dist) {
-  data.frame(name, x, y = 1 - cdf(dist, x)[[1]])
+  data.frame(name, x, y = cdf(dist, x, tail = "upper")[[1]])
 }) |>
   purrr::list_rbind() |>
   subset(y > 1e-6) |>

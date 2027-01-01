@@ -412,8 +412,8 @@ stopifnot(
   nrow(menarche) == 25,
   abs(fitted(fit) - menarche$Menarche / menarche$Total) < 0.07,
   # The Logistic distribution fits well, and so does the Normal
-  pchisq(deviance(fit), df.residual(fit), lower.tail = FALSE) > 0.2,
-  pchisq(deviance(probit), df.residual(probit), lower.tail = FALSE) > 0.2,
+  cdf(dist_chisq(df.residual(fit)), deviance(fit), tail = "upper") > 0.2,
+  cdf(dist_chisq(df.residual(probit)), deviance(probit), tail = "upper") > 0.2,
   abs(fitted(fit) - fitted(probit)) < 0.025,
   coef(fit)[2] / coef(probit)[2] > 1.6,
   coef(fit)[2] / coef(probit)[2] < 1.8

@@ -315,11 +315,16 @@ curves <- expand.grid(
     joint = cdf(dist_multivariate_t(df, list(c(0, 0)), sigma), cbind(q, q))
   ) |>
   ungroup()
-limits <- tibble(
-  df = df,
-  limit = 2 * pt(-sqrt((df + 1) * (1 - rho) / (1 + rho)), df + 1)
-)
-normal <- tibble(above = unique(curves$above), q = qnorm(above)) |>
+limits <- tibble(df = df) |>
+  rowwise() |>
+  mutate(
+    q = -sqrt((df + 1) * (1 - rho) / (1 + rho)),
+    limit = 2 * cdf(dist_student_t(df + 1), q)
+  )
+normal <- tibble(
+  above = unique(curves$above),
+  q = quantile(dist_normal(0, 1), above)[[1]]
+) |>
   rowwise() |>
   mutate(
     joint = cdf(dist_multivariate_normal(list(c(0, 0)), sigma), cbind(q, q))
@@ -452,7 +457,8 @@ both_below <- function(dist, limit) {
   rho <- cov2cor(p$sigma[[1]])[1, 2]
   conditional <- \(x) {
     spread <- sqrt((1 - rho^2) * (p$df + x^2) / (p$df + 1))
-    dt(x, p$df) * pt((z[2] - rho * x) / spread, p$df + 1)
+    density(dist_student_t(p$df), x)[[1]] *
+      cdf(dist_student_t(p$df + 1), (z[2] - rho * x) / spread)[[1]]
   }
   integrate(conditional, -Inf, z[1], rel.tol = 1e-8)$value
 }
@@ -474,11 +480,12 @@ all_pairs <- sapply(combn(4, 2, simplify = FALSE), \(i) {
 pair <- summarise_pair(returns)
 beyond <- c(
   normal = sum(
-    mahalanobis(returns, colMeans(returns), cov(returns)) > qchisq(0.99, 2)
+    mahalanobis(returns, colMeans(returns), cov(returns)) >
+      quantile(dist_chisq(2), 0.99)
   ),
   t = sum(
     mahalanobis(returns, fitted$mu[[1]], fitted$sigma[[1]]) >
-      2 * qf(0.99, 2, fitted$df)
+      2 * quantile(dist_f(2, fitted$df), 0.99)
   )
 )
 stopifnot(

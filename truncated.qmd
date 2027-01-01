@@ -309,7 +309,8 @@ round(fits, 2)
 
 female <- cats$Bwt[cats$Sex == "F"]
 male <- cats$Bwt[cats$Sex == "M"]
-below <- pnorm(2, fits["mean", ], fits["sd", ])
+below <- cdf(dist_normal(fits["mean", ], fits["sd", ]), 2)
+names(below) <- colnames(fits)
 std_error <- \(x) sd(x) / sqrt(length(x))
 kg <- \(x) sprintf("%.2f", x)
 exact_limit <- fit_normal(female, lower = 1.95)
@@ -352,8 +353,10 @@ curves <- tidyr::expand_grid(
   weight = seq(0.8, 4.5, by = 0.01)
 ) |>
   mutate(
-    normal = dnorm(weight, fits["mean", Sex], fits["sd", Sex]),
-    kept = 1 - pnorm(2, fits["mean", Sex], fits["sd", Sex])
+    dist = dist_normal(fits["mean", Sex], fits["sd", Sex]),
+    normal = density(dist[1], weight)[[1]],
+    kept = cdf(dist, 2, tail = "upper"),
+    .by = Sex
   )
 ggplot() +
   geom_rect(

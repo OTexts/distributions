@@ -378,7 +378,7 @@ zip <- \(fits) parameters(fits$dist[2])
 omega <- c(zip(offspring)$p, zip(drownings)$p)
 # Likelihood ratio test of the Poisson against the zero-inflated Poisson
 lr <- 2 * (drownings$log_lik[2] - drownings$log_lik[1])
-p_value <- pchisq(lr, 1, lower.tail = FALSE) / 2
+p_value <- cdf(dist_chisq(1), lr, tail = "upper") / 2
 # The best zero-inflated Negative Binomial, from two starting values
 fit_zinb <- function(x) {
   minus_log_lik <- function(par) {
@@ -499,7 +499,7 @@ rain_fits <- tibble(
   log_lik = sum(rain == 0) *
     log(unlist(cdf(dist, 0))) +
     purrr::map_dbl(density(dist, wet, log = TRUE), sum),
-  days_over_30 = length(rain) * (1 - unlist(cdf(dist, 30)))
+  days_over_30 = length(rain) * unlist(cdf(dist, 30, tail = "upper"))
 )
 rain_fits |> select(-dist)
 ```

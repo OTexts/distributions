@@ -198,7 +198,7 @@ max_log_lik <- log_likelihood(
 ggplot(surface, aes(x = shape, y = rate)) +
   geom_contour(
     aes(z = log_lik),
-    breaks = max_log_lik - qchisq(c(0.5, 0.9, 0.99), df = 2) / 2,
+    breaks = max_log_lik - quantile(dist_chisq(2), c(0.5, 0.9, 0.99))[[1]] / 2,
     colour = "#0072B2",
     linewidth = 0.8
   ) +
@@ -216,7 +216,8 @@ ggplot(surface, aes(x = shape, y = rate)) +
 moments <- dist_gamma(estimates$shape[2], estimates$rate[2])
 stopifnot(
   estimates$shape[2] > estimates$shape[1],
-  max_log_lik - log_likelihood(moments, list(rain)) < qchisq(0.1, df = 2) / 2
+  max_log_lik - log_likelihood(moments, list(rain)) <
+    quantile(dist_chisq(2), 0.1) / 2
 )
 ```
 
@@ -405,9 +406,9 @@ profile <- function(shape) {
 }
 shape <- gamma_fit$estimate[["shape"]]
 log_se <- gamma_fit$log_se[["shape"]]
-limit <- -qchisq(0.95, df = 1) / 2
+limit <- -quantile(dist_chisq(1), 0.95) / 2
 crossing <- function(range) uniroot(\(a) profile(a) - limit, range)$root
-z <- c(-1, 1) * qnorm(0.975)
+z <- c(-1, 1) * quantile(dist_normal(0, 1), 0.975)
 intervals <- rbind(
   "Profile likelihood" = c(crossing(c(0.5, shape)), crossing(c(shape, 2))),
   "Wald, log scale" = shape * exp(z * log_se),
@@ -496,7 +497,7 @@ is_censored <- rain > 60
 minus_log_lik <- function(log_par) {
   dist <- dist_gamma(exp(log_par[1]), exp(log_par[2]))
   -log_likelihood(dist, list(rain[!is_censored])) -
-    sum(is_censored) * log(1 - cdf(dist, 60))
+    sum(is_censored) * cdf(dist, 60, tail = "upper", log = TRUE)
 }
 exp(optim(log(c(shape = 1, rate = 0.02)), minus_log_lik)$par)
 ```

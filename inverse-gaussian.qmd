@@ -188,10 +188,11 @@ sigma <- 0.7
 dist <- dist_inverse_gaussian(1 / v, 1 / sigma^2)
 end <- quantile(dist, 0.98)
 dt <- end / 400
+increment <- dist_normal(v * dt, sigma * sqrt(dt))
 paths <- expand_grid(path = 1:500, step = 1:400) |>
   mutate(
     time = step * dt,
-    position = cumsum(rnorm(n(), v * dt, sigma * sqrt(dt))),
+    position = cumsum(generate(increment, n())[[1]]),
     previous = lag(position, default = 0),
     # The probability of reaching 1 between two steps which are both below 1
     between = exp(-2 * (1 - previous) * (1 - position) / (sigma^2 * dt)),
@@ -282,14 +283,11 @@ A Lognormal hazard also rises and then falls, but towards zero.
 
 library(ggplot2)
 
-mean <- 1
-shape <- 2
-dist <- dist_inverse_gaussian(mean, shape)
-hazard <- \(x) density(dist, x)[[1]] / (1 - cdf(dist, x)[[1]])
+dist <- dist_inverse_gaussian(1, 2)
 ggplot() +
-  geom_hline(yintercept = shape / (2 * mean^2), colour = "#000000") +
+  geom_hline(yintercept = 1, colour = "#000000") +
   geom_function(
-    fun = hazard,
+    fun = \(x) density(dist, x)[[1]] / cdf(dist, x, tail = "upper")[[1]],
     xlim = c(0, quantile(dist, 0.999)),
     n = 401,
     colour = "#0072B2",
@@ -407,14 +405,14 @@ intervals <- diff(years)
 intervals
 early_fit <- fit_inverse_gaussian(intervals[1:5])
 early_fit
-1 - cdf(early_fit, 38)
+cdf(early_fit, 38, tail = "upper")
 ```
 
 ```{r}
 #| label: parkfield-numbers
 #| include: false
 
-survival <- \(x, dist) 1 - cdf(dist, x)[[1]]
+survival <- \(x, dist) cdf(dist, x, tail = "upper")[[1]]
 by_1993 <- 1 - survival(27, early_fit) / survival(19, early_fit)
 quakes_fit <- fit_inverse_gaussian(intervals)
 par <- parameters(quakes_fit)

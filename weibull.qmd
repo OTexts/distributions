@@ -192,7 +192,7 @@ shape <- 2
 link <- dist_gamma(shape, 1)
 limit <- dist_weibull(shape, (gamma(shape + 1) / m)^(1 / shape))
 exact <- function(x) {
-  m * density(link, x)[[1]] * (1 - cdf(link, x)[[1]])^(m - 1)
+  m * density(link, x)[[1]] * cdf(link, x, tail = "upper")[[1]]^(m - 1)
 }
 ggplot() +
   geom_function(aes(colour = "Exact"), fun = exact, n = 401) +
@@ -234,19 +234,16 @@ If $\alpha > 1$, the hazard increases, which suits items that wear out, and is a
 
 library(ggplot2)
 
-shape <- 1.5
-scale <- 1
+dist <- dist_weibull(1.5, 1)
 ggplot() +
   geom_function(
-    fun = \(x) shape / scale * (x / scale)^(shape - 1),
-    xlim = c(0, qweibull(0.999, shape, scale)),
+    fun = \(x) density(dist, x)[[1]] / cdf(dist, x, tail = "upper")[[1]],
+    xlim = c(0, quantile(dist, 0.999)),
     n = 401,
     colour = "#0072B2",
     linewidth = 1
   ) +
-  coord_cartesian(
-    ylim = c(0, shape / scale * max(2, log(1000)^(1 - 1 / shape)))
-  ) +
+  coord_cartesian(ylim = c(0, 3)) +
   labs(x = "x", y = "Hazard h(x)")
 ```
 
@@ -415,7 +412,7 @@ library(ggplot2)
 
 ggplot(wind, aes(x = Wind, y = log(-log(1 - p)))) +
   geom_function(
-    fun = \(x) log(-log(1 - cdf(wind_fit, x)[[1]])),
+    fun = \(x) log(-cdf(wind_fit, x, tail = "upper", log = TRUE)[[1]]),
     colour = "#0072B2",
     linewidth = 1
   ) +

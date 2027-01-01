@@ -339,7 +339,7 @@ This code finds the power of a two-sided test at the 5% level when $n = 20$ and 
 n <- 20
 critical <- quantile(dist_student_t(n - 1), 0.975)
 statistic <- dist_student_t(n - 1, ncp = sqrt(n) * 0.5)
-1 - cdf(statistic, critical) + cdf(statistic, -critical)
+cdf(statistic, critical, tail = "upper") + cdf(statistic, -critical)
 ```
 
 **Generalised [Cauchy](cauchy.qmd).** Replacing the square in the density by another power gives a density proportional to
@@ -458,7 +458,7 @@ centre <- mean(returns)
 beyond <- 3 * sd(returns)
 outside <- sum(abs(returns - centre) > beyond)
 expected <- length(returns) *
-  (cdf(fits, centre - beyond) + 1 - cdf(fits, centre + beyond))
+  (cdf(fits, centre - beyond) + cdf(fits, centre + beyond, tail = "upper"))
 stopifnot(
   length(returns) == 1859,
   # The t distribution predicts the number of extreme returns, and the Normal doesn't

@@ -329,7 +329,7 @@ library(ggplot2)
 library(tidyr)
 
 n <- 50
-z <- qnorm(0.975)
+z <- quantile(dist_normal(0, 1), 0.975)
 intervals <- tibble(
   x = 0:n,
   p_hat = x / n,
@@ -343,12 +343,12 @@ intervals <- tibble(
       p_hat - z * se,
       wilson_centre - wilson_width,
       0,
-      qbeta(0.025, x[-1], n - x[-1] + 1)
+      quantile(dist_beta(x[-1], n - x[-1] + 1), 0.025)
     ),
     upper = c(
       p_hat + z * se,
       wilson_centre + wilson_width,
-      qbeta(0.975, x[-(n + 1)] + 1, n - x[-(n + 1)]),
+      quantile(dist_beta(x[-(n + 1)] + 1, n - x[-(n + 1)]), 0.975),
       1
     ),
     x = rep(x, 3)
@@ -356,7 +356,9 @@ intervals <- tibble(
 coverage <- intervals |>
   expand_grid(p = seq(0.01, 0.99, by = 0.002)) |>
   summarise(
-    coverage = sum(dbinom(x, n, p) * (lower <= p & p <= upper)),
+    coverage = sum(
+      density(dist_binomial(n, p[1]), x)[[1]] * (lower <= p & p <= upper)
+    ),
     .by = c(interval, p)
   ) |>
   mutate(interval = factor(interval, c("Wald", "Wilson", "Clopper–Pearson")))
@@ -426,7 +428,7 @@ chi_squared <- \(p) {
   expected <- observed - tapply(differences(p), group, sum)
   sum((observed - expected)^2 / expected)
 }
-p_value <- pchisq(chi_squared(dice_fit$p_hat), 9, lower.tail = FALSE)
+p_value <- cdf(dist_chisq(9), chi_squared(dice_fit$p_hat), tail = "upper")
 stopifnot(sum(dice$throws) == 26306, z_fair > 5, p_value > 0.05)
 ```
 

@@ -405,11 +405,11 @@ chi_squared <- function(e) {
   pool <- \(x) c(x[1:5], sum(claims$policies) - sum(x[1:5]))
   sum((pool(claims$policies) - pool(e))^2 / pool(e))
 }
-p_values <- pchisq(
+p_values <- cdf(
+  dist_chisq(3),
   c(chi_squared(expected$poisson_ig), chi_squared(expected$neg_binomial)),
-  df = 3,
-  lower.tail = FALSE
-)
+  tail = "upper"
+)[[1]]
 stopifnot(
   sum(claims$policies) == 119853,
   p_values[1] > 0.5,
