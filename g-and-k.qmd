@@ -316,6 +316,7 @@ $$
 for $g \ne 0$, with $X = A + BZe^{hZ^2/2}$ if $g = 0$.
 If $h = 0$ and $g > 0$, then $X$ has a [Lognormal distribution](lognormal.qmd) moved to start at $A - B/g$.
 Papers and software do not always say which version is meant, and the same value of $g$ gives different distributions in the two versions.
+The function `dist_gh()` gives the generalised version, and `dgh()` in the **gk** package gives either (see @tbl-g-and-k-software).
 
 ## Related distributions
 
