@@ -558,7 +558,7 @@ The changes of more than 10% were in 1943 and 1946, during and after the Second 
 The Normal tails are much too light, with only `{r} sprintf("%.1f", outside(10)[1])` changes of this size expected.
 The Cauchy tails are too heavy, with `{r} sprintf("%.0f", outside(20)[2])` changes of more than 20% expected, when there were none.
 A [Student's *t* distribution](student-t.qmd#maximum-likelihood) fitted to the same data has `{r} sprintf("%.1f", df)` degrees of freedom, which is a compromise.
-All three models treat the changes as independent, but the large ones tend to occur close together.
+All three models treat the changes as independent, but the large changes tend to occur close together.
 
 ## Notes
 
