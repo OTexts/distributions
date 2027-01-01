@@ -312,7 +312,7 @@ If $n$ is even, every value between the two middle observations is a maximum lik
 #| message: false
 #| fig-asp: 0.45
 #| fig-cap: >-
-#|   Log-likelihood of $\mu$ when $\sigma = 1$, for samples of 4 and 5 observations (orange points).
+#|   Log-likelihood of $\mu$ when $\sigma = 1$, for samples of 4 and 5 observations (points at the bottom).
 #|   The maximum likelihood estimates are green.
 #| fig-alt: >-
 #|   Two panels, each with a line made of straight segments that change slope at the observations.

@@ -187,10 +187,10 @@ These items make the tail heavy.
 #| code-fold: true
 #| fig-asp: 0.6
 #| fig-cap: >-
-#|   Survival functions of Exponential distributions (orange) whose rates are nine equally spaced quantiles of a Gamma(3, 2) distribution, and of the Pareto(3, 2) distribution (blue), which is the average over the whole Gamma distribution.
+#|   Survival functions of Exponential distributions (gold) whose rates are nine equally spaced quantiles of a Gamma(3, 2) distribution, and of the Pareto(3, 2) distribution (blue), which is the average over the whole Gamma distribution.
 #| fig-alt: >-
 #|   Survival functions with a logarithmic vertical axis.
-#|   Nine orange straight lines fall from 1 at different slopes.
+#|   Nine gold straight lines fall from 1 at different slopes.
 #|   A blue curve starts among the steeper lines, then flattens, crossing the others until only the least steep line is near it at x = 15.
 
 library(ggplot2)

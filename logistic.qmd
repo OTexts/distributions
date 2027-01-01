@@ -427,7 +427,7 @@ The estimated mean age is `{r} sprintf("%.1f", mean(age))` years, with a standar
 #| label: fig-menarche
 #| code-fold: true
 #| fig-asp: 0.55
-#| fig-cap: "Proportion of girls who had started to menstruate in each of 25 age groups (orange points, with areas proportional to the number of girls), and the cdf of the fitted Logistic distribution (blue line)."
+#| fig-cap: "Proportion of girls who had started to menstruate in each of 25 age groups (points, with areas proportional to the number of girls), and the cdf of the fitted Logistic distribution (line)."
 #| fig-alt: >-
 #|   Scatterplot of the proportion against age, with an S-shaped curve.
 #|   The proportions are zero up to age 10.6, rise steeply through one half at age 13, and are close to one from age 15.

@@ -342,7 +342,7 @@ As @fig-chi-squared-noncentral shows, increasing $\lambda$ moves the distributio
 #|   The central distribution has $\lambda = 0$.
 #| fig-alt: >-
 #|   Four density curves, each starting at zero and rising to a single peak.
-#|   As the noncentrality parameter increases from 0 (black) to 2 (light blue), 6 (dark blue) and 12 (orange), the peak moves to the right and becomes lower, and the curve becomes wider.
+#|   As the noncentrality parameter increases from 0 (black) to 2 (light blue), 6 (dark blue) and 12 (gold), the peak moves to the right and becomes lower, and the curve becomes wider.
 
 library(dplyr)
 library(ggplot2)

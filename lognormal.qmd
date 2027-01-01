@@ -279,7 +279,7 @@ is also a density, and has the same value of $\text{E}[X^r]$ for every integer $
 #| label: fig-lognormal-moments
 #| code-fold: true
 #| fig-asp: 0.55
-#| fig-cap: "The Lognormal(0, 1) density (blue), and the density with $\\varepsilon = 0.5$, which has the same moments (orange)."
+#| fig-cap: "The Lognormal(0, 1) density (blue), and the density with $\\varepsilon = 0.5$, which has the same moments (gold)."
 #| fig-alt: >-
 #|   Two density curves for x from 0 to 6.
 #|   The Lognormal density rises quickly to a peak near x = 0.4 and then falls smoothly.

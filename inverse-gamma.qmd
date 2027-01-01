@@ -221,7 +221,7 @@ ggplot() +
 //| echo: false
 //| fig-cap: >-
 //|   Prior (black) and posterior (blue) densities of a Normal variance.
-//|   The prior has $\nu_0$ degrees of freedom and a scale of 1, and the average squared deviation of the $n$ observations is 2 (orange).
+//|   The prior has $\nu_0$ degrees of freedom and a scale of 1, and the average squared deviation of the $n$ observations is 2 (vertical line).
 
 variancePosterior({Plot, Inputs})
 ```

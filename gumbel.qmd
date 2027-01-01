@@ -360,7 +360,7 @@ The black line uses the magnitudes of all `{r} length(magnitude)` earthquakes ra
 #| code-fold: true
 #| fig-asp: 0.65
 #| fig-cap: >-
-#|   Gumbel plot of the largest earthquake magnitude in each year, 1976–2025 (orange).
+#|   Gumbel plot of the largest earthquake magnitude in each year, 1976–2025 (points).
 #|   The blue line is the Gumbel distribution fitted to these values by maximum likelihood, and the black line is the Gumbel distribution implied by Exponential magnitudes for all the earthquakes.
 #| fig-alt: >-
 #|   Scatterplot of 50 magnitudes from 7.3 to 9.1 against minus log of minus log p, from about minus 1.5 to 4.6.

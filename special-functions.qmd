@@ -124,7 +124,7 @@ They also appear in the [entropy](univariate.qmd#entropy) and in [maximum likeli
 #| code-fold: true
 #| fig-asp: 0.6
 #| message: false
-#| fig-cap: "The gamma function (blue) with the factorials (points), and the digamma function (orange), which is zero where the gamma function has its minimum."
+#| fig-cap: "The gamma function (blue) with the factorials (points), and the digamma function (gold), which is zero where the gamma function has its minimum."
 #| fig-alt: >-
 #|   The gamma function falls from infinity near zero to a minimum of 0.886 at 1.46, then rises through 1 at a = 2, 2 at a = 3 and 6 at a = 4.
 #|   The digamma function rises from minus infinity near zero, crosses zero at 1.46, and is 1.26 at a = 4.

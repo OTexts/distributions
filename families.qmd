@@ -325,7 +325,7 @@ import {skewedDensities} from "./js/widgets.js"
 ```{ojs}
 //| label: fig-skewing
 //| echo: false
-//| fig-cap: "A symmetric density (black), skewed by Azzalini's method using its own cdf (blue), and by Fernández and Steel's method (orange)."
+//| fig-cap: "A symmetric density (black), skewed by Azzalini's method using its own cdf (blue), and by Fernández and Steel's method (gold)."
 
 skewedDensities({Plot, Inputs})
 ```

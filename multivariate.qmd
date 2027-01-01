@@ -114,7 +114,7 @@ import {conditionalSlice} from "./js/widgets.js"
 //| echo: false
 //| fig-cap: >-
 //|   Joint density of two Normal variables, with contours enclosing 50%, 90% and 99% of the probability (top).
-//|   The conditional density of $Y$ along the orange line is compared with the marginal density of $Y$ (bottom).
+//|   The conditional density of $Y$ along the vertical line is compared with the marginal density of $Y$ (bottom).
 
 conditionalSlice({Plot, Inputs})
 ```

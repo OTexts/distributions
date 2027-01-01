@@ -216,8 +216,8 @@ top / bottom + plot_layout(heights = c(2, 3))
 //| label: fig-pig-mixtures
 //| echo: false
 //| fig-cap: >-
-//|   Top: the Inverse Gaussian (blue) and Gamma (orange) densities of the Poisson mean.
-//|   Bottom: the resulting Poisson-Inverse Gaussian (blue) and Negative Binomial (orange) probabilities, on a log scale.
+//|   Top: the Inverse Gaussian (blue) and Gamma (gold) densities of the Poisson mean.
+//|   Bottom: the resulting Poisson-Inverse Gaussian (blue) and Negative Binomial (gold) probabilities, on a log scale.
 //|   Both counts have the same mean and variance.
 
 poissonMixtures({Plot, Inputs})

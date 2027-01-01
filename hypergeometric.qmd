@@ -411,7 +411,7 @@ If admission was unrelated to sex within a department, the number of women admit
 #| code-fold: true
 #| message: false
 #| fig-asp: 0.6
-#| fig-cap: "Number of women admitted to each department (orange lines), and the Hypergeometric distributions if admission was unrelated to sex (blue)."
+#| fig-cap: "Number of women admitted to each department (gold lines), and the Hypergeometric distributions if admission was unrelated to sex (blue)."
 #| fig-alt: >-
 #|   Six panels, one for each department, each with a bell-shaped Hypergeometric distribution and a vertical line at the observed number.
 #|   In departments B to F the line is near the centre of the distribution.

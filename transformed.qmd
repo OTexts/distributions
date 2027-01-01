@@ -117,7 +117,7 @@ If $X$ is $\text{N}(0, 1)$, the terms are equal, and $X^2$ has a [Chi-squared di
 #| fig-asp: 0.5
 #| fig-cap: >-
 #|   Density of $|X|$ (blue), where $X$ is Normal with mean 1 and variance 1.
-#|   The density is the sum of a term from the positive values of $X$ (orange) and a term from the negative values (green).
+#|   The density is the sum of a term from the positive values of $X$ (gold) and a term from the negative values (green).
 #| fig-alt: >-
 #|   Three curves for y from 0 to 4.
 #|   The term from positive values is highest at y = 1.

@@ -161,7 +161,7 @@ Those in directions almost parallel to the shore arrive very far away, which exp
 #| message: false
 #| fig-asp: 0.4
 #| fig-cap: >-
-#|   Flashes (black lines) from a lighthouse at height 1, with equal angles between them, and the points (orange) where they reach the shore.
+#|   Flashes (black lines) from a lighthouse at height 1, with equal angles between them, and the points where they reach the shore.
 #|   Four of the 24 flashes arrive beyond the ends of the figure.
 #| fig-alt: >-
 #|   Straight lines spread out from one point above a horizontal axis.
@@ -383,7 +383,7 @@ This is less of a problem when both parameters are estimated: if $n \ge 3$ and t
 #| message: false
 #| fig-asp: 0.5
 #| fig-cap: >-
-#|   Log-likelihood for the location of a Cauchy distribution, given the five observations marked at the bottom (orange).
+#|   Log-likelihood for the location of a Cauchy distribution, given the five observations marked at the bottom.
 #|   It has two local maxima if the scale is known to be 1 (blue), and one if the scale is estimated separately for each location (black).
 #| fig-alt: >-
 #|   Two curves, with observations marked at -6, -5, 0, 1 and 6.

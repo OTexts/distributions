@@ -91,7 +91,7 @@ import {convolution} from "./js/widgets.js"
 //| label: fig-convolution
 //| echo: false
 //| fig-cap: >-
-//|   Density of $X$ (blue, top), and of $Y$, reversed and shifted (orange).
+//|   Density of $X$ (blue, top), and of $Y$, reversed and shifted (gold).
 //|   The shaded area under the product of the two is the height of the point on the density of $X + Y$ (bottom).
 //|   The distributions are Gamma with shape 3 and rate 1, Exponential with rate 0.5, Uniform on (0, 4) or on (0, 8), and standard Normal.
 

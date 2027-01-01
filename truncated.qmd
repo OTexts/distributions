@@ -385,7 +385,7 @@ A similar combination, a zero-truncated distribution for the positive counts wit
 #| code-fold: true
 #| fig-asp: 0.6
 #| fig-cap: >-
-#|   The cdf of a Normal distribution with mean 1 and variance 1 (black), of the same distribution truncated from below at 0 (blue), and rectified at 0 (orange).
+#|   The cdf of a Normal distribution with mean 1 and variance 1 (black), of the same distribution truncated from below at 0 (blue), and rectified at 0 (gold).
 #|   The rectified distribution has the same cdf as the Normal above 0.
 #| fig-alt: >-
 #|   Three cdfs.

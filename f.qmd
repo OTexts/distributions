@@ -477,7 +477,7 @@ stopifnot(
 #| fig-asp: 0.6
 #| fig-cap: >-
 #|   Histogram of F statistics from 10,000 random allocations of the plant weights to three groups, with the F(2, 27) density (blue).
-#|   The orange line marks the statistic from the experiment.
+#|   The vertical line marks the statistic from the experiment.
 #| fig-alt: >-
 #|   A histogram that is highest at zero and decreases steadily, with a long tail to the right.
 #|   The density curve follows the tops of the bars closely.

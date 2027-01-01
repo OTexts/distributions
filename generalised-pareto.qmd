@@ -416,7 +416,7 @@ So 20 mm is a reasonable threshold, leaving `{r} n_heavy` days, or `{r} sprintf(
 #| code-fold: true
 #| fig-asp: 0.55
 #| fig-cap: >-
-#|   Average excess of daily rainfall in Melbourne over each threshold, 1981–2010 (orange).
+#|   Average excess of daily rainfall in Melbourne over each threshold, 1981–2010 (points).
 #|   The blue line is the mean excess of the Generalised Pareto distribution fitted to the values above 20 mm.
 #| fig-alt: >-
 #|   Scatterplot of the average excess against thresholds from 0 to 50 mm.
@@ -451,7 +451,7 @@ The tail is therefore close to Exponential, although a moderately heavy tail is 
 #| code-fold: true
 #| fig-asp: 0.55
 #| fig-cap: >-
-#|   Proportion of days with more than 20 mm of rain in Melbourne, 1981–2010, that had more than each amount (orange), on a logarithmic scale.
+#|   Proportion of days with more than 20 mm of rain in Melbourne, 1981–2010, that had more than each amount (points), on a logarithmic scale.
 #|   The blue curve is the fitted Generalised Pareto survival function, and the black line is an Exponential survival function with the same mean excess as the data.
 #| fig-alt: >-
 #|   Scatterplot with a logarithmic vertical axis.

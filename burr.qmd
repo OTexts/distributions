@@ -161,10 +161,10 @@ In @fig-burr-hazard, the hazard of every item increases with age, but the hazard
 #| code-fold: true
 #| fig-asp: 0.6
 #| fig-cap: >-
-#|   Hazards of Weibull distributions with shape 2.5 (orange), where $B$ takes nine equally spaced quantiles of a Gamma(2, 1) distribution, and the hazard of the Burr(2, 2.5, 1) distribution (blue), which is the mixture over the whole Gamma distribution.
+#|   Hazards of Weibull distributions with shape 2.5 (gold), where $B$ takes nine equally spaced quantiles of a Gamma(2, 1) distribution, and the hazard of the Burr(2, 2.5, 1) distribution (blue), which is the mixture over the whole Gamma distribution.
 #| fig-alt: >-
-#|   Nine orange curves start at zero and increase at different rates.
-#|   A blue curve starts among them, reaches a peak of about 2.6 just after x = 1, then falls slowly, crossing the lower orange curves.
+#|   Nine gold curves start at zero and increase at different rates.
+#|   A blue curve starts among them, reaches a peak of about 2.6 just after x = 1, then falls slowly, crossing the lower gold curves.
 
 library(ggplot2)
 

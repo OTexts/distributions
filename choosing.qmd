@@ -176,7 +176,7 @@ The limits apply to each point separately, and it is common for a few of the poi
 #| code-fold: true
 #| fig-asp: 0.42
 #| fig-cap: >-
-#|   QQ plots of February rainfall in Melbourne (orange) against three fitted distributions.
+#|   QQ plots of February rainfall in Melbourne (points) against three fitted distributions.
 #|   If the distribution is correct, each point is in the shaded band with a probability of at least about 0.95.
 #| fig-alt: >-
 #|   Three scatterplots of the ordered rainfall totals against the quantiles of a fitted distribution, each with a diagonal line and a shaded band that widens to the right.
@@ -336,7 +336,7 @@ The Kolmogorov distribution would give a p-value of `{r} sprintf("%.2f", kolmogo
 #| fig-asp: 0.5
 #| fig-cap: >-
 #|   Histogram of $\sqrt{n}\,D_n$ for 1000 samples from the fitted Lognormal distribution, with the parameters estimated from each sample.
-#|   The curve is the density of the Kolmogorov distribution, which is the limit when the parameters are known, and the orange line is the value for the rainfall data.
+#|   The curve is the density of the Kolmogorov distribution, which is the limit when the parameters are known, and the vertical line is the value for the rainfall data.
 #| fig-alt: >-
 #|   A histogram with a peak near 0.6, and nearly all of its area below 1.
 #|   The density curve is lower and wider, with a peak near 0.75 and a tail that extends to about 1.8.

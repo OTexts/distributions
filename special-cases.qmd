@@ -203,10 +203,10 @@ Both densities are shown in @fig-gompertz.
 #| label: fig-gompertz
 #| code-fold: true
 #| fig-asp: 0.5
-#| fig-cap: "Density of a Gompertz distribution of lifetimes (blue), and of the lifetimes of those who live to at least 65 (orange)."
+#| fig-cap: "Density of a Gompertz distribution of lifetimes (blue), and of the lifetimes of those who live to at least 65 (gold)."
 #| fig-alt: >-
 #|   The blue curve rises slowly from near zero at birth to a peak at 85 years, then falls quickly.
-#|   The orange curve starts at age 65, is higher than the blue curve from there on, and also peaks at 85 years.
+#|   The gold curve starts at age 65, is higher than the blue curve from there on, and also peaks at 85 years.
 
 library(ggplot2)
 

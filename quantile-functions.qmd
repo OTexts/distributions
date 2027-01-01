@@ -75,11 +75,11 @@ is a **skew logistic distribution**, where $a$ controls the lower tail and $b$ t
 #| message: false
 #| fig-asp: 0.5
 #| fig-cap: >-
-#|   Quantile functions (left) and densities (right) of a reflected Exponential distribution (orange), an Exponential distribution with mean 3 (green), and the skew logistic distribution whose quantile function is the sum of the other two (blue).
+#|   Quantile functions (left) and densities (right) of a reflected Exponential distribution (gold), an Exponential distribution with mean 3 (green), and the skew logistic distribution whose quantile function is the sum of the other two (blue).
 #| fig-alt: >-
-#|   On the left, the orange curve rises from below -4 to 0, and the green curve from 0 to above 12.
-#|   The blue curve follows the orange curve near p = 0 and the green curve near p = 1.
-#|   On the right, the orange density increases to 1 at zero, and the green density decreases from one third at zero.
+#|   On the left, the gold curve rises from below -4 to 0, and the green curve from 0 to above 12.
+#|   The blue curve follows the gold curve near p = 0 and the green curve near p = 1.
+#|   On the right, the gold density increases to 1 at zero, and the green density decreases from one third at zero.
 #|   The blue density is smooth, with a single peak just above 0 and a longer tail on the right.
 
 library(dplyr)
@@ -501,12 +501,12 @@ stopifnot(
 #| code-fold: true
 #| message: false
 #| fig-asp: 0.6
-#| fig-cap: "Rainfall on wet days in Melbourne, 1981–2010 (black points), against the proportion of wet days with more rain, with the quantiles of the fitted metalog (blue) and Lognormal (orange) distributions."
+#| fig-cap: "Rainfall on wet days in Melbourne, 1981–2010 (black points), against the proportion of wet days with more rain, with the quantiles of the fitted metalog (blue) and Lognormal (gold) distributions."
 #| fig-alt: >-
 #|   Both axes are logarithmic, with the proportion decreasing from 1 on the left to less than 0.001 on the right.
 #|   The points rise from 1 mm to 113 mm, in steps at the lower end.
 #|   The blue curve follows the points closely.
-#|   The orange curve is below the points at the left, above them in the middle, and below them again on the right.
+#|   The gold curve is below the points at the left, above them in the middle, and below them again on the right.
 
 library(ggplot2)
 
