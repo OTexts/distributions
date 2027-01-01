@@ -251,7 +251,7 @@ The counts in future trials then have a [Dirichlet-Multinomial distribution](dir
 
 ## Example: Mendel's peas
 
-@Mendel1866 crossed pea plants that differed in the shape and colour of their seeds.
+[Gregor Mendel](people.qmd#mendel) crossed pea plants that differed in the shape and colour of their seeds [@Mendel1866].
 According to his theory, the two characters are inherited independently, and the four types of seed in the second generation have probabilities in the ratio 9 : 3 : 3 : 1.
 
 ```{r}

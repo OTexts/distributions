@@ -327,7 +327,7 @@ $$
   = \frac{1}{n}\sum_{i=1}^n (\boldsymbol{x}_i - \bar{\boldsymbol{x}})(\boldsymbol{x}_i - \bar{\boldsymbol{x}})^\top.
 $$
 The sample covariance matrix $\boldsymbol{S}$ has divisor $n - 1$ in place of $n$, and is unbiased.
-The two estimators are independent, with $\bar{\boldsymbol{X}} \sim \text{N}_k(\boldsymbol{\mu}, \boldsymbol{\Sigma}/n)$, and $(n - 1)\boldsymbol{S}$ has a [Wishart distribution](wishart.qmd) [@Wishart1928].
+The two estimators are independent, with $\bar{\boldsymbol{X}} \sim \text{N}_k(\boldsymbol{\mu}, \boldsymbol{\Sigma}/n)$, and $(n - 1)\boldsymbol{S}$ has a [Wishart distribution](wishart.qmd), named after [John Wishart](people.qmd#wishart) [@Wishart1928].
 
 **Confidence region for the mean.** The statistic $T^2 = n(\bar{\boldsymbol{x}} - \boldsymbol{\mu})^\top\boldsymbol{S}^{-1}(\bar{\boldsymbol{x}} - \boldsymbol{\mu})$ was introduced by @Hotelling1931, and
 $$

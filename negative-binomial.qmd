@@ -241,7 +241,7 @@ $$
   \text{Var}(X) = \mu + \frac{\mu^2}{n},
 $$
 where $\mu$ is the Poisson variation, and $\mu^2/n$ is the variance of the Gamma distribution.
-@GreenwoodYule1920 used this result to describe the numbers of accidents to different workers.
+[Major Greenwood](people.qmd#greenwood) and [Udny Yule](people.qmd#yule) used this result to describe the numbers of accidents to different workers [@GreenwoodYule1920].
 In studies of infectious diseases, the Poisson mean is the expected number of people infected by a particular case, and a small value of $n$ indicates that a few cases cause most of the infections [@LloydSmith2005].
 
 ::: {.callout-note collapse="true"}

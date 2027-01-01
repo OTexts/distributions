@@ -443,10 +443,10 @@ These calculations assume that the distribution has not changed over the `{r} nr
 ## Notes
 
 - [**Name.**]{#name} The "extreme value" is the largest or smallest of a set, and "generalised" refers to the combination of the three types in one formula.
-  @Jenkinson1955 introduced this formula to meteorologists, and is often given the credit, but Richard von Mises had proposed it in 1936 [@vonMises1936].
+  @Jenkinson1955 introduced this formula to meteorologists, and is often given the credit, but [Richard von Mises](people.qmd#von-mises) had proposed it in 1936 [@vonMises1936].
 - **Fréchet.** The Fréchet distribution is named after [Maurice Fréchet](people.qmd#frechet), who is best known for his work on abstract spaces.
   @Frechet1927 found the limit that has his name a year before @FisherTippett1928 found all three.
-- **The limit theorem.** @FisherTippett1928 identified the three types.
+- **The limit theorem.** [Ronald Fisher](people.qmd#fisher) and [Leonard Tippett](people.qmd#tippett) identified the three types [@FisherTippett1928].
   [Boris Gnedenko](people.qmd#gnedenko) gave the first complete proof, and found which distributions lead to each type [@Gnedenko1943].
 - [**Numerical care.**]{#numerical} The formulas divide by $\xi$, so rounding error is serious when $\xi$ is close to zero but not equal to it.
   For example, `variance(dist_gev(0, 1, 1e-8))` gives 2.22 instead of 1.645, and `cdf(dist_gev(0, 1, 1e-17), x)` is 0.368 for any moderate `x`.

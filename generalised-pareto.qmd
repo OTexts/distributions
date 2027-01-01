@@ -173,6 +173,7 @@ $$
 where $\sigma_u = \sigma + \xi(u - \mu)$.
 The scale depends on the threshold, but the shape does not.
 This is the **Pickands–Balkema–de Haan theorem**, which also has a converse: if the excess has such a limit as $u$ approaches the upper end of the support, for a continuous distribution, the largest value has a Generalised Extreme Value limit [@BalkemaDeHaan1974; @Pickands1975].
+The theorem is named after [James Pickands](people.qmd#pickands), A. A. Balkema and [Laurens de Haan](people.qmd#de-haan).
 The shapes for the largest value, in @tbl-generalised-extreme-value-domains of the [Generalised Extreme Value](generalised-extreme-value.qmd#domains) chapter, therefore apply to excesses too.
 
 @fig-gpd-threshold compares the exact density of the excess with the limiting Generalised Pareto density that has the same value at zero.

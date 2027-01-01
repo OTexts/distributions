@@ -298,6 +298,7 @@ With two or more causes, the distribution is called **poly-Weibull**.
 A Weibull distribution with shape 2 is a [Rayleigh distribution](rayleigh.qmd).
 It is the distribution of the distance from the origin of a point whose two coordinates are independent $\text{N}(0, \omega^2)$ variables.
 The parameter $\omega$ is called the scale of the Rayleigh distribution, but the Weibull scale is $\sigma = \sqrt{2}\,\omega$, so use `dist_weibull(2, sqrt(2) * omega)`.
+The distribution is named after [Lord Rayleigh](people.qmd#rayleigh), who derived it in 1880 for the amplitude of a sum of many vibrations with random phases [@Rayleigh1880].
 
 ## Related distributions
 

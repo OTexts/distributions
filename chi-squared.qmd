@@ -388,6 +388,7 @@ $$
 $$
 mean $2\sigma\sqrt{2/\pi}$, mode $\sigma\sqrt{2}$ and variance $\sigma^2(3 - 8/\pi)$.
 [James Clerk Maxwell](people.qmd#maxwell) derived the distribution for the speeds of molecules in a gas [@Maxwell1860].
+[Ludwig Boltzmann](people.qmd#boltzmann) extended the theory in 1868, including to gases acted on by an external force [@Uffink2024].
 For nitrogen at 20°C, $\sigma$ is about 295 metres per second, and half the molecules have speeds between these [quantiles](transformed.qmd).
 
 ```{r}

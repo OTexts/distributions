@@ -124,6 +124,21 @@ binet:
   text: >-
     Chose the symbol $\text{B}$ for the beta function.
   wikipedia: Jacques_Philippe_Marie_Binet
+boltzmann:
+  name: Ludwig Boltzmann
+  lived: 1844–1906
+  who: Austrian physicist
+  text: >-
+    Extended Maxwell's distribution of the speeds of molecules to other models, including gases acted on by an external force.
+  wikipedia: Ludwig_Boltzmann
+bortkiewicz:
+  name: Ladislaus von Bortkiewicz
+  surname: Bortkiewicz
+  lived: 1868–1931
+  who: Russian economist and statistician
+  text: >-
+    Showed in 1898 that deaths from horse kicks in the Prussian army are close to a Poisson distribution.
+  wikipedia: Ladislaus_Bortkiewicz
 box:
   name: George Box
   lived: 1919–2013
@@ -253,6 +268,14 @@ de-finetti:
     De Finetti was an enthusiastic Fascist as a young man, and described himself as a "faithful Blackshirt" at the end of an essay on probability published in 1931 [@deFinetti1989].
     After the fall of Fascism he sympathised with left-wing movements [@LijoiPrunster2011].
   wikipedia: Bruno_de_Finetti
+de-haan:
+  name: Laurens de Haan
+  surname: De Haan
+  lived: born 1937
+  who: Dutch statistician
+  text: >-
+    Found the possible limits for excesses over a high threshold, with A. A. Balkema.
+  wikipedia: Laurens_de_Haan
 de-moivre:
   name: Abraham De Moivre
   surname: De Moivre
@@ -320,6 +343,13 @@ euler:
   text: >-
     Introduced the gamma and beta functions.
   wikipedia: Leonhard_Euler
+faddeeva:
+  name: Vera Faddeeva
+  lived: 1906–1983
+  who: Russian mathematician
+  text: >-
+    Published tables of the Faddeeva function with N. M. Terent'ev. The function appears in the density of the Voigt distribution.
+  wikipedia: Vera_Faddeeva
 fechner:
   name: Gustav Fechner
   lived: 1801–1887
@@ -449,6 +479,13 @@ gumbel:
     He was dismissed from Heidelberg University in 1932, before the Nazis came to power, and in 1933 was one of the first people they stripped of German citizenship [@Brenner2001, pp. 2, 138].
     He later worked in France and the United States.
   wikipedia: Emil_Julius_Gumbel
+gutenberg:
+  name: Beno Gutenberg
+  lived: 1889–1960
+  who: German-American seismologist
+  text: >-
+    Showed that the number of earthquakes decreases approximately exponentially with magnitude, with Charles Richter.
+  wikipedia: Beno_Gutenberg
 haldane:
   name: J. B. S. Haldane
   lived: 1892–1964
@@ -696,6 +733,16 @@ meier:
   text: >-
     Published the Kaplan–Meier estimator with Edward Kaplan.
   wikipedia: Paul_Meier_(statistician)
+mendel:
+  name: Gregor Mendel
+  lived: 1822–1884
+  who: Austrian biologist and friar
+  text: >-
+    Crossed pea plants to study heredity, and explained the proportions of each type with a theory that gives Multinomial counts.
+  history: >-
+    Ronald Fisher found that the published counts agree too closely with the theory, and concluded that the data of most experiments had been "falsified so as to agree closely with Mendel's expectations" [@Fisher1936].
+    Later authors have disputed this conclusion, and @PiresBranco2010 attribute the close agreement to unconscious bias.
+  wikipedia: Gregor_Mendel
 montmort:
   name: Pierre Rémond de Montmort
   surname: Montmort
@@ -782,6 +829,13 @@ petersen:
   text: >-
     The Lincoln–Petersen estimate is partly named after him, but whether he used the estimate has been questioned.
   wikipedia: C.G._Johannes_Petersen
+pickands:
+  name: James Pickands
+  lived: 1931–2022
+  who: American statistician
+  text: >-
+    Introduced the Generalised Pareto distribution for estimating the tail of a distribution.
+  wikipedia: James_Pickands
 pitman:
   name: Edwin Pitman
   lived: 1897–1993
@@ -827,6 +881,21 @@ rao:
   text: >-
     Found the Cramér–Rao bound.
   wikipedia: C._R._Rao
+rayleigh:
+  name: John William Strutt, Lord Rayleigh
+  surname: Rayleigh
+  lived: 1842–1919
+  who: English physicist
+  text: >-
+    Derived the Rayleigh distribution in 1880, for the amplitude of a sum of many vibrations with random phases.
+  wikipedia: John_William_Strutt,_3rd_Baron_Rayleigh
+richter:
+  name: Charles Richter
+  lived: 1900–1985
+  who: American seismologist
+  text: >-
+    Developed the Richter scale for the magnitude of earthquakes, and the Gutenberg–Richter law with Beno Gutenberg.
+  wikipedia: Charles_Francis_Richter
 riemann:
   name: Bernhard Riemann
   lived: 1826–1866
@@ -834,6 +903,13 @@ riemann:
   text: >-
     The Riemann zeta function is named after him.
   wikipedia: Bernhard_Riemann
+robbins:
+  name: Herbert Robbins
+  lived: 1915–2001
+  who: American mathematician and statistician
+  text: >-
+    Introduced empirical Bayes methods, including Robbins' formula for updating a Poisson mean.
+  wikipedia: Herbert_Robbins
 schrodinger:
   name: Erwin Schrödinger
   lived: 1887–1961
@@ -841,6 +917,13 @@ schrodinger:
   text: >-
     Found the Inverse Gaussian distribution in 1915, as did Marian Smoluchowski.
   wikipedia: Erwin_Schrödinger
+shannon:
+  name: Claude Shannon
+  lived: 1916–2001
+  who: American mathematician and engineer
+  text: >-
+    Founded information theory, and introduced entropy as a measure of uncertainty.
+  wikipedia: Claude_Shannon
 shapiro:
   name: Samuel Shapiro
   lived: 1930–2023
@@ -907,6 +990,13 @@ stirling:
   text: >-
     Introduced the Stirling numbers in 1730.
   wikipedia: James_Stirling_(mathematician)
+tippett:
+  name: Leonard Tippett
+  lived: 1902–1985
+  who: English statistician
+  text: >-
+    Found the three types of limit for the largest of many values, with Ronald Fisher.
+  wikipedia: L._H._C._Tippett
 tobin:
   name: James Tobin
   lived: 1918–2002
@@ -997,6 +1087,13 @@ wilk:
   text: >-
     Proposed the Shapiro–Wilk test with Samuel Shapiro.
   wikipedia: Martin_Wilk
+wilks:
+  name: Samuel Wilks
+  lived: 1906–1964
+  who: American statistician
+  text: >-
+    Showed that the likelihood ratio statistic has approximately a Chi-squared distribution in large samples.
+  wikipedia: Samuel_S._Wilks
 williams:
   name: C. B. Williams
   lived: 1889–1981
@@ -1018,6 +1115,13 @@ wintner:
   text: >-
     Used "convolution" as the English word for the operation in 1934.
   wikipedia: Aurel_Wintner
+wishart:
+  name: John Wishart
+  lived: 1898–1956
+  who: Scottish statistician
+  text: >-
+    Derived the distribution of the sample covariance matrix of Multivariate Normal observations.
+  wikipedia: John_Wishart_(statistician)
 wolfowitz:
   name: Jacob Wolfowitz
   lived: 1910–1981
@@ -1025,6 +1129,20 @@ wolfowitz:
   text: >-
     Is one of the authors of the Dvoretzky–Kiefer–Wolfowitz inequality.
   wikipedia: Jacob_Wolfowitz
+yates:
+  name: Frank Yates
+  lived: 1902–1994
+  who: English statistician
+  text: >-
+    Published Fisher's exact test and a continuity correction for contingency tables in 1934.
+  wikipedia: Frank_Yates
+yule:
+  name: Udny Yule
+  lived: 1871–1951
+  who: Scottish statistician
+  text: >-
+    Used the Negative Binomial distribution for the numbers of accidents to different workers, with Major Greenwood.
+  wikipedia: Udny_Yule
 zehfuss:
   name: Johann Georg Zehfuss
   lived: 1832–1901

@@ -581,7 +581,7 @@ The right tail also determines which [extreme value distribution](generalised-ex
 
 ## Entropy {#entropy}
 
-**Entropy** measures how unpredictable a variable is [@Shannon1948]:
+**Entropy**, introduced by [Claude Shannon](people.qmd#shannon), measures how unpredictable a variable is [@Shannon1948]:
 $$
   H(X) = -\text{E}[\log f(X)].
 $$

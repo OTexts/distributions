@@ -458,7 +458,7 @@ For a Poisson distribution and this many intervals, 95% of ratios are between `{
 
 ## Example: deaths in the Prussian army {#prussian-army}
 
-@Bortkiewicz1898 found that the numbers of soldiers killed by horse kicks in the Prussian army were close to a Poisson distribution.
+[Ladislaus von Bortkiewicz](people.qmd#bortkiewicz) found that the numbers of soldiers killed by horse kicks in the Prussian army were close to a Poisson distribution [@Bortkiewicz1898].
 His data covered 14 army corps for the 20 years from 1875 to 1894.
 @UnwinVenables2025 returned to the original records, corrected an error in the counts for 1880, extended the data to 1907, and added deaths from falling off a horse and from drowning.
 Their data are in the **Horsekicks** package, with one row for each corps in each year.

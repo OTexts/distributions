@@ -456,6 +456,6 @@ This difference between the combined and separate results is an example of **Sim
   [Christiaan Huygens](people.qmd#huygens) posed two problems about sampling without replacement in 1657, one of them from [Pierre de Fermat](people.qmd#fermat), and [Jacob Bernoulli](people.qmd#bernoulli) and [Abraham De Moivre](people.qmd#de-moivre) later gave the general formula [@Hald1990, pp. 75–76, 202].
   The present name was in use by 1936 [@Gonin1936].
 - **Fisher's exact test.** [Ronald Fisher](people.qmd#fisher) published the test in 1934, in the fifth edition of *Statistical Methods for Research Workers*.
-  In the same year, @Yates1934 published the test and credited Fisher with the idea.
+  In the same year, [Frank Yates](people.qmd#yates) published the test and credited Fisher with the idea [@Yates1934].
   The name Fisher–Irwin test is also used, because [Joseph Irwin](people.qmd#irwin) published the test too, apparently independently.
 - **Further reading.** @JohnsonKempKotz2005 gives a comprehensive account.

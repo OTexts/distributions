@@ -230,7 +230,7 @@ $$
 - $1 - \Phi(z) \approx \phi(z)/z$ for large $z$
 
 If $Z \sim \text{N}(0, 1)$, then $\text{erf}(z) = \text{P}(\lvert Z\rvert \le z\sqrt{2})$ for $z \ge 0$.
-The **Faddeeva function**, $w(z) = e^{-z^2}\text{erfc}(-iz)$ for a complex number $z$, appears in the density of the [Voigt distribution](cauchy.qmd#voigt).
+The **Faddeeva function**, $w(z) = e^{-z^2}\text{erfc}(-iz)$ for a complex number $z$, appears in the density of the [Voigt distribution](cauchy.qmd#voigt), and is named after [Vera Faddeeva](people.qmd#faddeeva).
 
 **In R.** There is no error function in base R, but `pnorm()` gives the same results.
 

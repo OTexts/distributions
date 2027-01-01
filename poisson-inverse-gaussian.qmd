@@ -284,7 +284,7 @@ $$
   \text{E}[\Lambda \mid X = x] = \frac{(x + 1)f(x + 1)}{f(x)}.
 $$ {#eq-pig-update}
 This is also the expected value of another count from the same individual.
-The equation is known as Robbins' formula, and holds whatever the distribution of $\Lambda$, if $f$ is the mass function of the resulting mixture [@EfronHastie2016, p. 77].
+The equation is known as Robbins' formula, after [Herbert Robbins](people.qmd#robbins), and holds whatever the distribution of $\Lambda$, if $f$ is the mass function of the resulting mixture [@EfronHastie2016, p. 77].
 For the Poisson-Inverse Gaussian, the distribution of $\Lambda$ given $X = x$ is [Generalised Inverse Gaussian](inverse-gaussian.qmd#generalised).
 
 **Exponential family.** If $\omega$ is known, the Poisson-Inverse Gaussian distribution is a member of the [exponential family](families.qmd#exponential-family), with natural parameter $\log(\lambda/\omega)$ and sufficient statistic $x$.
