@@ -46,7 +46,7 @@ Knowing how the data arose often reduces the choice to one or two distributions.
   {#tbl-choosing-support}
 
 A distribution with the wrong support can still be a useful approximation.
-Heights are always positive, but the probability that a fitted Normal distribution gives to negative heights is negligible.
+For example, heights of people are always positive, but a Normal distribution can be a good approximation, and the probability that a fitted Normal distribution gives to negative heights is negligible.
 If only part of the range can be observed, a [truncated distribution](truncated.qmd) may be needed.
 
 ### Shape {#shape}
@@ -55,9 +55,9 @@ A histogram, or a [kernel density estimate](from-data.qmd#kernel), shows the num
 Several peaks suggest that groups have been combined, so model each group separately if the groups are known, and use a [mixture](mixtures.qmd) otherwise.
 Some summary statistics separate the common distributions.
 
-- **Counts.** The variance is equal to the mean for a Poisson distribution, smaller for a Binomial, and larger for a Negative Binomial.
+- **Counts.** The variance is equal to the mean for a Poisson distribution, smaller than the mean for a Binomial, and larger than the mean for a Negative Binomial.
 - **Positive values.** The [coefficient of variation](univariate.qmd#moments) is 1 for an Exponential distribution.
-  For a Gamma or Weibull distribution, a value below 1 means that the shape is more than 1.
+  For a Gamma or Weibull distribution, a coefficient of variation below 1 means that the shape is greater than 1.
 - **Logarithms.** If the logarithms of the data have a symmetric histogram, a Lognormal distribution is a candidate.
 - **Tails.** Let $S(x)$ be the proportion of observations above $x$.
   For an Exponential distribution, $\log S(x)$ is approximately a straight line when plotted against $x$.
@@ -86,15 +86,18 @@ fit_lognormal <- function(x) {
   y <- log(x)
   dist_lognormal(mean(y), sqrt(mean((y - mean(y))^2)))
 }
-shape <- uniroot(
-  \(a) log(a) - digamma(a) - log(mean(rain)) + mean(log(rain)),
-  c(0.1, 10)
-)$root
-fits <- c(
-  Exponential = dist_exponential(1 / mean(rain)),
-  Gamma = dist_gamma(shape, shape / mean(rain)),
-  Lognormal = fit_lognormal(rain)
-)
+fit_all <- function(x) {
+  shape <- uniroot(
+    \(a) log(a) - digamma(a) - log(mean(x)) + mean(log(x)),
+    c(0.1, 10)
+  )$root
+  c(
+    Exponential = dist_exponential(1 / mean(x)),
+    Gamma = dist_gamma(shape, shape / mean(x)),
+    Lognormal = fit_lognormal(x)
+  )
+}
+fits <- fit_all(rain)
 ```
 
 ## QQ plots {#qq-plots}
@@ -157,14 +160,16 @@ qqPatterns({Plot, Inputs})
   Skewness to the left gives a curve that is below the line at both ends.
 - Long tails give points below the line on the left and above it on the right.
   Short tails do the opposite.
-- Two separate groups give two nearly straight sections joined by a steep one.
+- Two separate groups give a piecewise linear curve with two nearly straight sections joined by a steep connecting section.
+  The slope of each section is about the standard deviation of that group.
 - Even for a sample from a Normal distribution, the points at each end vary a lot.
   Repeated samples show how much variation to expect.
 
-The variation can be added to the plot.
+The sampling variation can be added to the plot.
 If the distribution is correct and its parameters are known, $F(X_{(i)}) \sim \text{Beta}(i, n + 1 - i)$, so $X_{(i)}$ is between the quantiles of $X$ at the 0.025 and 0.975 quantiles of this Beta distribution with probability 0.95.
 @fig-rain-qq uses these limits for the rainfall data.
-The parameters are estimated from the same data, which brings the points closer to the line, so the probability for each point is then more than 0.95.
+These limits assume that the parameters are known, but here the distributions have been fitted to the same data.
+A fitted distribution is usually closer to the data than the true distribution is, so the probability that each point is inside the band is usually greater than 0.95.
 The limits apply to each point separately, and it is common for a few of the points in a sample to be outside the band when the parameters are known.
 
 ```{r}
@@ -236,7 +241,7 @@ Compare the observed and expected number of observations at each value instead, 
 ## Tests of fit {#tests}
 
 A goodness of fit test gives a p-value for the hypothesis that the data come from a particular distribution, or from some member of a family of distributions.
-A large p-value does not show that the distribution is correct.
+A large p-value does not show that the distribution is correct, but a small p-value is evidence that the data did not come from that distribution.
 In small samples, the tests rarely detect the wrong distribution, and in large samples, they reject any distribution that is only approximately right, even when it is good enough to use.
 A test is therefore most useful alongside a graph that shows the size and type of any departure.
 
@@ -287,10 +292,8 @@ The test is named after [Andrei Kolmogorov](people.qmd#kolmogorov), whose axioms
 
 ### Estimated parameters {#estimated-parameters}
 
-If the parameters are estimated from the same data, the fitted cdf is closer to the empirical cdf than the true one usually is.
+If the parameters are estimated from the same data, the fitted cdf is usually closer to the empirical cdf than the true cdf is.
 The Kolmogorov distribution then gives p-values that are far too large.
-For a Normal distribution with estimated mean and variance, the 0.95 quantile of $\sqrt{n}\,D_n$ is about 0.89 rather than 1.36 in large samples.
-This version is called the **Lilliefors test**, after [Hubert Lilliefors](people.qmd#lilliefors), who published a table of the quantiles found by simulation [@Lilliefors1967].
 
 A **parametric bootstrap** gives an approximately valid p-value for most distributions, in large samples [@StuteEtAl1993; @GenestRemillard2008].
 Simulate samples from the fitted distribution, estimate the parameters again from each one, and find the proportion with a statistic at least as large as the one observed.
@@ -366,6 +369,9 @@ ggplot() +
   )
 ```
 
+For a Normal distribution, the distribution of $D_n$ depends on $n$ but not on the true mean and variance, so the bootstrap is exact apart from simulation error.
+The **Lilliefors test** uses a table of quantiles found by simulation in this way, published by [Hubert Lilliefors](people.qmd#lilliefors) [@Lilliefors1967].
+
 ### Other tests {#other-tests}
 
 The Kolmogorov statistic is not sensitive to differences in the tails, where both cdfs are close to 0 or 1.
@@ -425,11 +431,17 @@ The Exponential and Gamma distributions are almost equal, and both are much bett
 
 - Only differences in AIC have a meaning.
   A difference of less than about 2 is too small to separate two distributions, and a difference of more than about 10 is strong evidence [@BurnhamAnderson2004].
-- The smallest AIC can belong to a distribution that fits badly, if the others are worse, so a QQ plot is still needed.
+- The AIC ranks the distributions that are compared, but does not show whether any of them fits well.
+  For example, if the data have two separate peaks, one of the Exponential, Gamma and Lognormal distributions will still have the smallest AIC, although none of them can have two peaks.
+  Use a QQ plot to check the fit of the distribution with the smallest AIC.
 - The log-likelihoods must be for the same data, and on the same scale.
   If a Normal distribution is fitted to $\log x_i$, subtract $\sum_i\log x_i$ from its log-likelihood to compare it with distributions fitted to $x_i$, or use a Lognormal distribution instead.
 - A density cannot be compared with a mass function.
 - The **Bayesian information criterion**, $\text{BIC} = -2\ell(\hat\theta) + q\log n$, has a larger penalty when $n \ge 8$, and so prefers simpler distributions [@Schwarz1978].
+  The BIC is sometimes preferred because it is **consistent**: if the data come from one of the distributions being compared, the probability of choosing the correct distribution tends to 1 as $n$ increases.
+  The AIC is not consistent, because the probability of choosing a distribution with unnecessary parameters does not tend to 0.
+  However, consistency is of little practical value, because real data rarely come from exactly one of the distributions being compared.
+  The aim is usually to find a good approximation, and the AIC is designed for that purpose [@BurnhamAnderson2004].
 - When one distribution is a special case of another, such as the Exponential and the Gamma, a [likelihood ratio test](estimation.qmd#confidence-intervals) can also be used.
 - The penalty of 2 for each parameter relies on the [standard theory](estimation.qmd#failures), which fails when a parameter is at the edge of its possible values.
 
@@ -476,29 +488,50 @@ ggplot(data.frame(x), aes(sample = x)) +
 ## After choosing {#after}
 
 When the same data are used to choose a distribution and to estimate its parameters, standard errors and intervals ignore the uncertainty about the choice, and are too optimistic.
-The effect is largest for extreme quantiles, because distributions that agree over the range of the data can differ greatly beyond that range.
+The effect is often largest for extreme quantiles, where there are few or no observations to show which distribution is best.
+
+To include this uncertainty, choose the distribution again for each bootstrap sample.
+Here are two 95% bootstrap intervals for the 0.999 quantile of the February rainfall, one using only the Exponential distribution, and the other using the distribution with the smallest AIC for each sample.
 
 ```{r}
-#| label: extreme-quantiles
+#| label: bootstrap-choice
 
-quantile(fits, 0.999)
+boot <- replicate(1000, {
+  x <- sample(rain, replace = TRUE)
+  fits <- fit_all(x)
+  aic <- -2 * log_likelihood(fits, list(x)) + 2 * c(1, 2, 2)
+  q <- quantile(fits, 0.999)
+  c(exponential = q[[1]], chosen = q[[which.min(aic)]])
+})
+apply(boot, 1, quantile, c(0.025, 0.975))
 ```
 
 ```{r}
-#| label: extreme-numbers
+#| label: bootstrap-choice-check
 #| include: false
 
+widths <- apply(boot, 1, \(q) diff(quantile(q, c(0.025, 0.975))))
 stopifnot(
-  max(quantile(fits, 0.5)) / min(quantile(fits, 0.5)) < 1.25,
-  quantile(fits, 0.999)[3] > 3 * max(quantile(fits, 0.999)[1:2])
+  which.min(aic) == 1,
+  widths["chosen"] > 1.1 * widths["exponential"],
+  mean(boot["chosen", ] != boot["exponential", ]) > 0.2
 )
 ```
 
-The three medians are within 25% of each other, but the 0.999 quantile of the Lognormal distribution is more than three times as large as the others.
-If the results depend on such a quantile, report them for each distribution that fits, or use methods designed for the tail, such as the [Generalised Pareto distribution](generalised-pareto.qmd).
+The first interval assumes an Exponential distribution, which has the smallest AIC for these data.
+The second is wider, because the distribution is chosen again for each bootstrap sample, and the Gamma distribution is often chosen instead.
+Neither interval allows for the possibility that none of the three distributions is suitable so far beyond the data.
+If the results depend on such a quantile, use methods designed for the tail, such as the [Generalised Pareto distribution](generalised-pareto.qmd).
 
 If no standard distribution fits, the data can be used directly, as described in [Distributions from data](from-data.qmd).
 
 ## Further reading {#further-reading}
 
-@DAgostinoStephens1986 covers graphical methods and tests of fit in detail, with tables for many distributions whose parameters are estimated.
+@BurnhamAnderson2002 is the standard reference on choosing models with the AIC, and explains how to base inference on several models rather than only the best one.
+@ClaeskensHjort2008 is more mathematical, with the AIC in Chapter 2, the BIC in Chapter 3, a comparison of the two in Chapter 4, and averaging over several models in Chapter 7.
+
+@Thas2010 covers goodness of fit, including graphical methods and tests, with an emphasis on finding out how a distribution fails to fit, and with examples in R.
+@BujaEtAl2009 proposes a way to judge whether a pattern in a graph is real, by hiding the plot of the data among plots of simulated data sets.
+The same idea can be used with a QQ plot.
+
+@DelignetteMullerDutang2015 describes the **fitdistrplus** package for R, which fits distributions to data, including censored data, and compares the fits using graphs, goodness of fit statistics and information criteria.
