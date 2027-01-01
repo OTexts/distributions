@@ -5,7 +5,7 @@
 // where spec comes from widget_data() in R/book.R.
 
 import { colours } from "./colours.js";
-import { binomialPmf, convolutions, dirichletLevels, dirichletLogPdf, distributions, dnorm, lgamma, multinomialPmf, noncentralFPdf, noncentralFUpper, normalMixtureSummary, pgamma, uniformSumPdf } from "./distributions.js";
+import { binomialPmf, convolutions, dirichletLevels, dirichletLogPdf, distributions, dnorm, lgamma, multinomialPmf, noncentralFPdf, noncentralFUpper, normalMixtureSummary, pgamma, variableSums } from "./distributions.js";
 import { themedPlot } from "./theme.js";
 
 const POINTS = 400;
@@ -761,41 +761,49 @@ const line = (Plot, data, stroke, strokeWidth = 2.5) =>
 // ---- Sums of independent variables approaching a Normal ----
 
 export function centralLimit({ Plot, Inputs }) {
-  // The density at z of the sum of n variables, after subtracting its mean and
-  // dividing by its standard deviation
-  const sums = {
-    Exponential(z, n) {
-      const sd = Math.sqrt(n);
-      return sd * distributions.gamma.pdf(n + z * sd, { shape: n, rate: 1 });
-    },
-    Uniform(z, n) {
-      const sd = Math.sqrt(n / 12);
-      return sd * uniformSumPdf(n / 2 + z * sd, n);
-    },
-  };
-  const type = Inputs.select(Object.keys(sums), { label: "Variables" });
-  const terms = Inputs.range([1, 20], { value: 3, step: 1, label: "Number n" });
+  const type = Inputs.select(Object.keys(variableSums), {
+    value: "Exponential",
+    label: "Variables",
+  });
+  const terms = Inputs.range([1, 50], { value: 3, step: 1, label: "Number n" });
   const xlim = [-4, 4];
 
   return figure([type, terms], (plots, summary) => {
     const n = terms.value;
+    const { mean, sd, pdf, discrete } = variableSums[type.value];
+    // Cauchy variables can't be standardised, so show their average
+    const average = Number.isNaN(sd);
+    const centre = average ? 0 : n * mean;
+    const scale = average ? n : sd * Math.sqrt(n);
     const { width, height } = plotSize(plots);
+    // Multiplying a probability by the scale makes it comparable with a density
+    const values = discrete
+      ? mass((s) => scale * pdf(s, n), xlim.map((z) => centre + z * scale))
+          .filter(({ y }) => y > 0) // only possible values
+          .map(({ x, y }) => ({ x: (x - centre) / scale, y }))
+      : curve((z) => scale * pdf(centre + z * scale, n), xlim);
+    const spacing = width / (10 * scale); // roughly, in pixels
+    const strokeWidth = Math.min(2.5, 0.4 * spacing);
+    const sum = discrete
+      ? [
+          Plot.ruleX(values, { x: "x", y1: 0, y2: "y", stroke: colours.curve, strokeWidth, clip: true }),
+          Plot.dot(values, { x: "x", y: "y", fill: colours.curve, r: 1.4 * strokeWidth, clip: true }),
+        ]
+      : [line(Plot, values, colours.curve)];
+    const name = `${average ? "Average" : "Sum"} of ${n} ${type.value} variable${n === 1 ? "" : "s"}`;
     plots.replaceChildren(
       themedPlot(Plot, {
         width,
         height,
-        ariaLabel: "Density of a standardised sum",
-        ariaDescription: `Sum of ${n} ${type.value} variables, and the standard Normal density`,
-        x: { domain: xlim, label: "Standardised sum z" },
-        y: { domain: [0, 1], label: "Density" },
-        marks: [
-          line(Plot, curve(dnorm, xlim), colours.reference, 1.5),
-          line(Plot, curve((z) => sums[type.value](z, n), xlim), colours.curve),
-        ],
+        ariaLabel: `Distribution of ${average ? "an average" : "a standardised sum"}`,
+        ariaDescription: `${name}, and the standard Normal density`,
+        x: { domain: xlim, label: average ? "Average" : "Standardised sum z" },
+        y: { domain: [0, 1], label: discrete ? "Scaled probability" : "Density" },
+        marks: [...sum, line(Plot, curve(dnorm, xlim), colours.reference, 1.5)],
       })
     );
     summary.replaceChildren(
-      item(lineKey(colours.curve), `Sum of ${n} ${type.value} variable${n === 1 ? "" : "s"}`),
+      item(lineKey(colours.curve), name),
       item(lineKey(colours.reference), "Normal")
     );
   });

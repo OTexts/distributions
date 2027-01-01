@@ -196,6 +196,19 @@ export function uniformSumPdf(x, n) {
   return sum;
 }
 
+// Density of the sum of n standard Laplace variables, which is the difference between two
+// Gamma(n, 1) variables. All the terms are positive, so no accuracy is lost
+function laplaceSumPdf(x, n) {
+  const y = Math.abs(x);
+  let sum = 0;
+  let term = Math.exp(lgamma(2 * n - 1) - 2 * lgamma(n) - (2 * n - 1) * Math.LN2 - y); // y^0
+  for (let j = 0; j < n; j++) {
+    sum += term;
+    term *= (2 * y * (n - 1 - j)) / ((j + 1) * (2 * n - 2 - j));
+  }
+  return sum;
+}
+
 // Pairs of independent variables X and Y, with the density of their sum
 export const convolutions = {
   "Gamma + Exponential": {
@@ -1443,4 +1456,46 @@ export const distributions = {
     mode: ({ lambda }) => countModes(lambda),
     sd: ({ lambda }) => Math.sqrt(lambda),
   },
+};
+
+// Variables with a known distribution for the sum of n of them: the mean and standard
+// deviation of each variable, and the density or mass function of the sum
+const sumOf = (name, parameters, total) => ({
+  mean: distributions[name].mean(parameters),
+  sd: distributions[name].sd(parameters),
+  pdf: (x, n) => distributions[name].pdf(x, total(n)),
+});
+const countsOf = (...args) => ({ ...sumOf(...args), discrete: true });
+export const variableSums = {
+  Uniform: { mean: 1 / 2, sd: Math.sqrt(1 / 12), pdf: uniformSumPdf },
+  Normal: sumOf("normal", { mu: 0, sigma: 1 }, (n) => ({ mu: 0, sigma: Math.sqrt(n) })),
+  Laplace: { mean: 0, sd: Math.SQRT2, pdf: laplaceSumPdf },
+  Exponential: sumOf("gamma", { shape: 1, rate: 1 }, (n) => ({ shape: n, rate: 1 })),
+  "Gamma(2, 1)": sumOf("gamma", { shape: 2, rate: 1 }, (n) => ({ shape: 2 * n, rate: 1 })),
+  "Chi-squared(1)": sumOf("chi-squared", { df: 1 }, (n) => ({ df: n })),
+  "Inverse Gaussian(1, 2)": sumOf("inverse-gaussian", { mean: 1, shape: 2 }, (n) => ({
+    mean: n,
+    shape: 2 * n * n,
+  })),
+  "Bernoulli(0.2)": countsOf("binomial", { size: 1, prob: 0.2 }, (n) => ({ size: n, prob: 0.2 })),
+  "Binomial(4, 0.5)": countsOf("binomial", { size: 4, prob: 0.5 }, (n) => ({
+    size: 4 * n,
+    prob: 0.5,
+  })),
+  "Poisson(1)": countsOf("poisson", { lambda: 1 }, (n) => ({ lambda: n })),
+  "Geometric(0.5)": countsOf("negative-binomial", { size: 1, prob: 0.5 }, (n) => ({
+    size: n,
+    prob: 0.5,
+  })),
+  "Negative Binomial(2, 0.6)": countsOf("negative-binomial", { size: 2, prob: 0.6 }, (n) => ({
+    size: 2 * n,
+    prob: 0.6,
+  })),
+  "Poisson-Inverse Gaussian(1, 1)": countsOf(
+    "poisson-inverse-gaussian",
+    { mean: 1, shape: 1 },
+    (n) => ({ mean: n, shape: n * n })
+  ),
+  // The mean and standard deviation don't exist
+  Cauchy: sumOf("cauchy", { location: 0, scale: 1 }, (n) => ({ location: 0, scale: n })),
 };

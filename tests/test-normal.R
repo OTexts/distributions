@@ -179,3 +179,87 @@ test_that("the prediction interval has the right coverage", {
   )
   expect_equal(coverage, 0.95, tolerance = 1e-6)
 })
+
+test_that("the JavaScript distributions of sums are correct", {
+  skip_if(Sys.which("node") == "", "node is not installed")
+  # The density or probabilities of the sum of n variables at x
+  js <- function(name, x, n) {
+    script <- sprintf(
+      "import { variableSums } from './js/distributions.js';
+      const { pdf, mean, sd } = variableSums['%s'];
+      console.log(JSON.stringify({ f: %s.map((x) => pdf(x, %d)), mean, sd }))",
+      name,
+      jsonlite::toJSON(x, digits = NA),
+      n
+    )
+    output <- withr::with_dir(
+      here::here(),
+      system2("node", c("--input-type=module", "-"), input = script, stdout = TRUE)
+    )
+    jsonlite::fromJSON(output)
+  }
+  variables <- list(
+    Uniform = dist_uniform(0, 1),
+    Normal = dist_normal(0, 1),
+    Laplace = dist_laplace(0, 1),
+    Exponential = dist_exponential(1),
+    "Gamma(2, 1)" = dist_gamma(2, 1),
+    "Chi-squared(1)" = dist_chisq(1),
+    "Inverse Gaussian(1, 2)" = dist_inverse_gaussian(1, 2),
+    "Bernoulli(0.2)" = dist_binomial(1, 0.2),
+    "Binomial(4, 0.5)" = dist_binomial(4, 0.5),
+    "Poisson(1)" = dist_poisson(1),
+    "Geometric(0.5)" = dist_geometric(0.5),
+    "Negative Binomial(2, 0.6)" = dist_negative_binomial(2, 0.6),
+    "Poisson-Inverse Gaussian(1, 1)" = dist_poisson_inverse_gaussian(1, 1),
+    Cauchy = dist_cauchy(0, 1)
+  )
+  # Characteristic functions of the continuous variables
+  cf <- list(
+    Uniform = \(t) ifelse(t == 0, 1, (exp(1i * t) - 1) / (1i * t)),
+    Normal = \(t) exp(-t^2 / 2) + 0i,
+    Laplace = \(t) 1 / (1 + t^2) + 0i,
+    Exponential = \(t) 1 / (1 - 1i * t),
+    "Gamma(2, 1)" = \(t) 1 / (1 - 1i * t)^2,
+    "Chi-squared(1)" = \(t) 1 / sqrt(1 - 2i * t),
+    "Inverse Gaussian(1, 2)" = \(t) exp(2 * (1 - sqrt(1 - 1i * t))),
+    Cauchy = \(t) exp(-abs(t)) + 0i
+  )
+  listed <- system2(
+    "node",
+    c("--input-type=module", "-"),
+    input = sprintf(
+      "import { variableSums } from '%s'; console.log(Object.keys(variableSums).join('\\n'))",
+      here::here("js/distributions.js")
+    ),
+    stdout = TRUE
+  )
+  expect_setequal(listed, names(variables))
+
+  for (name in names(variables)) {
+    dist <- variables[[name]]
+    one <- js(name, c(0.3, 1, 2), 1)
+    expect_equal(one$f[2:3], dens1(dist, c(1, 2)), tolerance = 1e-8, label = name)
+    if (name != "Cauchy") {
+      expect_equal(one$mean, mean(dist), tolerance = 1e-8, label = name)
+      expect_equal(one$sd, sqrt(variance(dist)), tolerance = 1e-8, label = name)
+    }
+    for (n in c(6, 50)) {
+      if (is.null(cf[[name]])) {
+        # Repeated convolution of the probabilities
+        x <- 0:150
+        f <- dens1(dist, x)
+        exact <- Reduce(\(a, b) sapply(x, \(s) sum(a[1:(s + 1)] * b[(s + 1):1])), rep(list(f), n))
+      } else {
+        centre <- if (name == "Cauchy") 0 else n * mean(dist)
+        scale <- if (name == "Cauchy") n else sqrt(n * variance(dist))
+        x <- centre + c(-1.5, -0.5, 0, 0.7, 2, 3) * scale
+        exact <- sapply(x, \(x) {
+          quad(\(t) Re(exp(-1i * t * x) * cf[[name]](t)^n), 0, 10) / pi +
+            quad(\(t) Re(exp(-1i * t * x) * cf[[name]](t)^n), 10, 400) / pi
+        })
+      }
+      expect_lt(max(abs(js(name, x, n)$f - exact)) / max(exact), 1e-5, label = paste(name, n))
+    }
+  }
+})

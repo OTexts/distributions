@@ -176,9 +176,10 @@ So the sum is approximately $\text{N}(n\mu, n\sigma^2)$, and the average is appr
 Versions of the theorem also hold for variables that are weakly dependent, or that have different distributions, provided that no single variable dominates the sum.
 A quantity that is the total of many small independent effects, such as an error of measurement, is therefore often close to Normal.
 
-@fig-normal-limit shows the exact density of $Z_n$ for two types of variable.
+@fig-normal-limit shows the exact distribution of $Z_n$ for variables whose sum has a [known distribution](families.qmd#sums).
 Sums of [Uniform](uniform.qmd) variables are already close to Normal when $n = 3$.
 [Exponential](exponential.qmd) variables are skewed, and need larger values of $n$.
+For variables on the integers, $Z_n$ is discrete with values $1/(\sigma\sqrt{n})$ apart, so each probability is multiplied by $\sigma\sqrt{n}$ to be comparable with the Normal density.
 
 ```{r}
 #| label: limit-code
@@ -205,7 +206,7 @@ ggplot() +
 ```{ojs}
 //| label: fig-normal-limit
 //| echo: false
-//| fig-cap: "Density of the standardised sum of $n$ independent variables (blue), and the standard Normal density (black)."
+//| fig-cap: "Density, or scaled probabilities, of the standardised sum of $n$ independent variables (blue), and the standard Normal density (black). For Cauchy variables, the density of the average is shown."
 
 centralLimit({Plot, Inputs})
 ```
@@ -216,7 +217,7 @@ For sums of Exponential variables, the largest difference is 0.042 when $n = 10$
 For 12 Uniform variables, the largest difference is 0.002.
 
 The central limit theorem does not apply if the variance is infinite.
-For example, the average of independent [Cauchy](cauchy.qmd) variables has the same Cauchy distribution for every $n$.
+For example, the average of independent [Cauchy](cauchy.qmd) variables has the same Cauchy distribution for every $n$, as shown in @fig-normal-limit.
 
 ::: {.callout-note collapse="true"}
 ## Derivation of the limit
