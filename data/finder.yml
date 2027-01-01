@@ -25,6 +25,16 @@ uses:
   tests: Tests and confidence intervals
   priors: Prior distributions
 
+# Distributions covered only in a general chapter, with the section. They are in the
+# index of names, but not the filtered list
+others:
+  Davies: quantile-functions.qmd#davies
+  Four-parameter kappa: quantile-functions.qmd#kappa
+  Generalised lambda: quantile-functions.qmd#generalised-lambda
+  Metalog: quantile-functions.qmd#metalog
+  Tukey lambda: quantile-functions.qmd#tukey-lambda
+  Wakeby: quantile-functions.qmd#wakeby
+
 distributions:
   # Real line
   normal:
@@ -93,10 +103,6 @@ distributions:
     shape: [symmetric, right, left]
     tails: [light, heavy]
     uses: [measurements, extremes]
-    variants:
-      Tukey lambda: quantile-functions
-      Generalised lambda: quantile-functions
-      Metalog: quantile-functions
   g-and-h:
     summary: Similar to the g-and-k, but the tails can be heavy enough for the mean and variance not to exist.
     shape: [symmetric, right, left]

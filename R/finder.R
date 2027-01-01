@@ -177,6 +177,11 @@ name_index <- function(entries = finder_data()) {
       )
     )
   })
+  others <- yaml::read_yaml(here::here("data/finder.yml"))$others
+  names$others <- list(
+    name = names(others),
+    text = paste0("[", names(others), "](", others, ")")
+  )
   text <- unlist(purrr::map(names, "text"), use.names = FALSE)
   key <- stringr::str_remove_all(unlist(purrr::map(names, "name")), "[^\\p{L} -]")
   knitr::asis_output(paste0("- ", text[stringr::str_order(key)], collapse = "\n"))

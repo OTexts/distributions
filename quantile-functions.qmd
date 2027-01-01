@@ -1,0 +1,551 @@
+# Distributions from quantile functions {#sec-quantile-functions .unnumbered}
+
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+```
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+A distribution is usually defined by its density or cdf, but it can also be defined by its [quantile function](univariate.qmd#quantiles), $Q(p)$.
+Quantile functions are easy to combine, so flexible families with separate parameters for the location, scale and each tail can be built from simple pieces.
+Simulation is also easy, because $Q(U)$ has the required distribution when $U \sim \text{Uniform}(0, 1)$.
+The disadvantage is that the cdf and density usually have no formula, and are found numerically.
+
+This chapter describes how to build these distributions, how to use them with **distributional**, and the best-known families.
+The [g-and-h and g-and-k distributions](g-and-k.qmd) are also defined by their quantile functions, and have their own chapter.
+To interpolate between a few known quantiles instead, see `dist_quantile()` in [Distributions from data](from-data.qmd).
+
+## Quantile functions {#valid}
+
+A function $Q$ on $(0, 1)$ is the quantile function of a distribution if it never decreases and is continuous from the left.
+Its limits at 0 and 1, which can be infinite, are the ends of the support, and $Q(\frac12)$ is the median.
+
+If $Q$ has a positive derivative, the distribution is continuous, with density
+$$
+  f\{Q(p)\} = \frac{1}{Q'(p)}.
+$$
+The derivative $Q'(p)$ is called the **quantile density function**.
+The density can be drawn without finding the cdf, by plotting $1/Q'(p)$ against $Q(p)$ for values of $p$ between 0 and 1.
+
+Expected values are integrals over $p$, when they exist:
+$$
+  \text{E}[g(X)] = \int_0^1 g\{Q(p)\}\,dp.
+$$
+The [L-moments](estimation.qmd#moments) are even simpler, because they are linear in $Q$ [@Hosking1990].
+The first is the mean, and the second, which measures the spread, is
+$$
+  \int_0^1 (2p - 1)\,Q(p)\,dp.
+$$
+
+## Combining quantile functions {#combining}
+
+The operations in @tbl-quantile-functions-rules give a new quantile function from quantile functions $Q$, $Q_1$ and $Q_2$ of continuous variables.
+
+| Quantile function   | Condition                                                    | Result                                   |
+| :--                 | :--                                                          | :--                                      |
+| $\mu + \sigma Q(p)$ | $\sigma > 0$                                                 | Changes the location and scale           |
+| $-Q(1 - p)$         |                                                              | Reflects the distribution around zero    |
+| $1/Q(1 - p)$        | $Q(p) > 0$                                                   | Distribution of the reciprocal           |
+| $Q_1(p) + Q_2(p)$   |                                                              | Combines the tails of both               |
+| $Q_1(p)\,Q_2(p)$    | $Q_1(p) > 0$ and $Q_2(p) > 0$                                | Combines the tails of both               |
+| $g\{Q(p)\}$         | $g$ increasing and continuous                                | [Transforms](transformed.qmd) the values |
+| $Q\{h(p)\}$         | $h$ increasing and continuous, with limits 0 at 0 and 1 at 1 | Changes the probabilities                |
+
+: Operations on quantile functions of continuous variables that give another quantile function.
+  {#tbl-quantile-functions-rules tbl-colwidths="[24,44,32]"}
+
+The sum $Q_1(p) + Q_2(p)$ is not the quantile function of the sum of two independent variables, which is a [convolution](convolved.qmd).
+It is the quantile function of $Q_1(U) + Q_2(U)$, where both variables are calculated from the same $U$.
+
+For example, the [Exponential distribution](exponential.qmd) with rate 1 has quantile function $-\log(1 - p)$, and its reflection has quantile function $\log p$.
+Their sum is $\log\{p/(1 - p)\}$, the quantile function of the standard [Logistic distribution](logistic.qmd).
+With different weights, $a > 0$ and $b > 0$, the sum
+$$
+  Q(p) = a\log p - b\log(1 - p)
+$$
+is a **skew logistic distribution**, where $a$ controls the lower tail and $b$ the upper tail.
+@fig-quantile-functions-sum shows the example with $a = 1$ and $b = 3$.
+
+```{r}
+#| label: fig-quantile-functions-sum
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.5
+#| fig-cap: >-
+#|   Quantile functions (left) and densities (right) of a reflected Exponential distribution (orange), an Exponential distribution with mean 3 (green), and the skew logistic distribution whose quantile function is the sum of the other two (blue).
+#| fig-alt: >-
+#|   On the left, the orange curve rises from below -4 to 0, and the green curve from 0 to above 12.
+#|   The blue curve follows the orange curve near p = 0 and the green curve near p = 1.
+#|   On the right, the orange density increases to 1 at zero, and the green density decreases from one third at zero.
+#|   The blue density is smooth, with a single peak just above 0 and a longer tail on the right.
+
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+
+p <- plogis(seq(-12, 12, by = 0.02))
+curves <- bind_rows(
+  "log p" = tibble(p, x = log(p), slope = 1 / p),
+  "−3 log(1 − p)" = tibble(p, x = -3 * log(1 - p), slope = 3 / (1 - p)),
+  "Sum" = tibble(p, x = log(p) - 3 * log(1 - p), slope = 1 / p + 3 / (1 - p)),
+  .id = "Q"
+) |>
+  mutate(Q = factor(Q, levels = unique(Q)))
+colours <- scale_colour_manual(values = c("#E69F00", "#009E73", "#0072B2"))
+
+quantiles <- ggplot(curves, aes(p, x, colour = Q)) +
+  geom_line(linewidth = 0.8) +
+  coord_cartesian(ylim = c(-5, 14)) +
+  colours +
+  labs(x = "p", y = "Q(p)", colour = "Q(p)")
+densities <- ggplot(curves, aes(x, 1 / slope, colour = Q)) +
+  geom_line(linewidth = 0.8) +
+  coord_cartesian(xlim = c(-5, 14)) +
+  colours +
+  labs(x = "x", y = "Density f(x)", colour = "Q(p)")
+quantiles + densities + plot_layout(guides = "collect")
+```
+
+## Using distributional {#using}
+
+### Transforming a Uniform distribution {#uniform}
+
+Because $Q(U)$ has quantile function $Q$, the distribution can be created by [transforming](transformed.qmd#inverse) a [Uniform distribution](uniform.qmd).
+`dist_transformed()` also needs the inverse of $Q$, which is the cdf.
+If the cdf has no formula, this function finds it for any continuous $Q$.
+
+```{r}
+#| label: find-cdf
+
+find_cdf <- function(Q) {
+  function(x) {
+    p <- numeric(length(x))
+    for (step in 2^-(1:53)) {
+      p <- p + step * (Q(p + step) <= x)
+    }
+    p
+  }
+}
+```
+
+It uses bisection, which finds $p$ one binary digit at a time.
+It works for a vector `x`, and for infinite supports, because $Q$ is never calculated at 0 or 1.
+The function $Q$ must work on vectors too.
+
+The skew logistic distribution in @fig-quantile-functions-sum is created like this.
+
+```{r}
+#| label: skew-logistic
+
+Q <- \(p) log(p) - 3 * log(1 - p)
+dist <- dist_transformed(
+  dist_uniform(0, 1),
+  transform = Q,
+  inverse = find_cdf(Q)
+)
+quantile(dist, c(0.1, 0.5, 0.9))
+cdf(dist, 0)
+density(dist, 0)
+generate(dist, 3)
+```
+
+The quantiles are exact, and the cdf and density are very accurate except [far into the tails](#tails).
+The mean and variance can be found by integrating $Q(p)$ and $Q(p)^2$.
+
+```{r}
+#| label: moments
+
+first <- integrate(Q, 0, 1)$value
+second <- integrate(\(p) Q(p)^2, 0, 1)$value
+c(mean = first, variance = second - first^2)
+```
+
+These functions can be tried in this editable example, which uses a [Tukey lambda distribution](#tukey-lambda).
+
+```{ojs}
+//| label: js-runtime
+//| echo: false
+//| output: false
+
+// Live R cells need Quarto's Observable runtime, which is only included in a
+// page with an ojs cell
+null
+```
+
+```{webr, live-example}
+#| echo: true
+find_cdf <- function(Q) {
+  function(x) {
+    p <- numeric(length(x))
+    for (step in 2^-(1:53)) p <- p + step * (Q(p + step) <= x)
+    p
+  }
+}
+lambda <- -0.2
+Q <- \(p) (p^lambda - (1 - p)^lambda) / lambda
+dist <- dist_transformed(dist_uniform(0, 1), Q, find_cdf(Q))
+quantile(dist, c(0.05, 0.5, 0.95))
+cdf(dist, 2)
+density(dist, 0)
+```
+
+### A new type of distribution {#new-type}
+
+The transformed distribution is always printed as `t(U(0, 1))`.
+Giving it [its own type](special-cases.qmd#new-types) allows each distribution to have a name, and its mean and variance to be found from these integrals.
+The methods below work for any continuous quantile function.
+Each one receives a vector of distributions, and the points `p`, `q` or `at`, and returns one value for each distribution.
+
+```{r}
+#| label: new-type
+
+dist_from_q <- function(Q, name) {
+  if (is.function(Q)) {
+    Q <- list(Q)
+  }
+  new_dist(Q = Q, name = name, class = "dist_from_q")
+}
+format.dist_from_q <- function(x, ...) x[["name"]]
+quantile.dist_from_q <- function(x, p, ..., tail = "lower") {
+  p <- if (tail == "lower") p else 1 - p
+  purrr::map2_dbl(x[["Q"]], p, \(Q, p) Q(p))
+}
+cdf.dist_from_q <- function(x, q, ..., tail = "lower") {
+  p <- purrr::map2_dbl(x[["Q"]], q, \(Q, q) find_cdf(Q)(q))
+  if (tail == "lower") p else 1 - p
+}
+density.dist_from_q <- function(x, at, ...) {
+  purrr::map2_dbl(x[["Q"]], at, \(Q, at) {
+    numDeriv::grad(find_cdf(Q), at)
+  })
+}
+moment <- function(Q, r) {
+  tryCatch(integrate(\(p) Q(p)^r, 0, 1)$value, error = \(e) NA_real_)
+}
+mean.dist_from_q <- function(x, ...) {
+  purrr::map_dbl(x[["Q"]], moment, r = 1)
+}
+variance.dist_from_q <- function(x, ...) {
+  purrr::map_dbl(x[["Q"]], moment, r = 2) - mean(x)^2
+}
+```
+
+A list of quantile functions gives a vector of distributions, which can be used like any other.
+
+```{r}
+#| label: new-vector
+
+skew_logistic <- function(a, b) {
+  dist_from_q(
+    purrr::map2(a, b, \(a, b) \(p) a * log(p) - b * log(1 - p)),
+    name = paste0("SL(", a, ", ", b, ")")
+  )
+}
+dist <- skew_logistic(a = 1, b = 2:4)
+dist
+mean(dist)
+variance(dist)
+cdf(dist, 0)
+```
+
+## Families {#families}
+
+@tbl-quantile-functions-families lists the best-known families.
+None of them has a constructor in **distributional**, but all can be created with either method above.
+
+| Family                                    | Parameters | Support                   | Main use                                |
+| :--                                       | :-:        | :--                       | :--                                     |
+| [Tukey lambda](#tukey-lambda)             |     1      | Real line or an interval  | Simulating symmetric data               |
+| [Generalised lambda](#generalised-lambda) |     4      | Depends on the parameters | Simulation, and fitting skewed data     |
+| [Metalog](#metalog)                       | 2 or more  | Chosen by the user        | Fitting data, or quantiles from experts |
+| [Wakeby](#wakeby)                         |     5      | Above a lower limit       | Floods and heavy rain                   |
+| [Four-parameter kappa](#kappa)            |     4      | Depends on the parameters | Floods and heavy rain                   |
+| [Davies](#davies)                         |     3      | Positive values           | Positive, skewed data                   |
+
+: Families of distributions defined by their quantile functions.
+  {#tbl-quantile-functions-families tbl-colwidths="[25,13,28,34]"}
+
+### Tukey lambda {#tukey-lambda}
+
+This symmetric family, proposed by [John Tukey](people.qmd#tukey) [@Tukey1962], has quantile function
+$$
+  Q(p) = \frac{p^\lambda - (1 - p)^\lambda}{\lambda}
+$$
+if $\lambda \ne 0$, and $Q(p) = \log\{p/(1 - p)\}$ if $\lambda = 0$, which is the standard [Logistic distribution](logistic.qmd).
+@fig-tukey-lambda shows six examples.
+
+- If $\lambda < 0$, the tails follow a power law, and $\text{E}\lvert X\rvert^r$ is finite only if $r < -1/\lambda$.
+  @HastingsMostellerTukeyWinsor1947 had already used these distributions, apart from scale, as examples with long tails, with tables for $\lambda = -0.1$.
+- If $\lambda > 0$, the values are between $-1/\lambda$ and $1/\lambda$.
+- If $\lambda = 0.14$, the distribution is close to $\text{N}(0, 2.11)$.
+- If $\lambda = 1$ or $\lambda = 2$, the distribution is [Uniform](uniform.qmd).
+  Between these values, the density is lowest in the middle.
+
+```{r}
+#| label: fig-tukey-lambda
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.6
+#| fig-cap: "Density of the Tukey lambda distribution for six values of $\\lambda$."
+#| fig-alt: >-
+#|   Six panels of symmetric densities.
+#|   For lambda of -0.5, 0 and 0.14 the density is bell-shaped, with tails that become lighter as lambda increases.
+#|   For lambda of 1 it is flat between -1 and 1.
+#|   For lambda of 1.5 it is U-shaped between -0.67 and 0.67.
+#|   For lambda of 4 it has a tall rounded peak between -0.25 and 0.25, and does not fall to zero at the ends.
+
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+
+expand_grid(
+  lambda = c(-0.5, 0, 0.14, 1, 1.5, 4),
+  p = plogis(seq(-20, 20, by = 0.05))
+) |>
+  mutate(
+    x = if_else(lambda == 0, qlogis(p), (p^lambda - (1 - p)^lambda) / lambda),
+    density = 1 / (p^(lambda - 1) + (1 - p)^(lambda - 1))
+  ) |>
+  filter(abs(x) <= 6) |>
+  ggplot(aes(x = x, y = density)) +
+  geom_line(colour = "#0072B2", linewidth = 1) +
+  expand_limits(y = 0) +
+  facet_wrap(
+    vars(lambda),
+    scales = "free",
+    labeller = label_bquote(lambda == .(lambda))
+  ) +
+  labs(x = "x", y = "Density f(x)")
+```
+
+### Generalised lambda {#generalised-lambda}
+
+The Tukey lambda distribution can be made skewed in several ways.
+@RambergSchmeiser1974 used
+$$
+  Q(p) = \lambda_1 + \frac{p^{\lambda_3} - (1 - p)^{\lambda_4}}{\lambda_2},
+$$
+which is not an increasing function for every choice of the parameters.
+@FreimerKolliaMudholkarLin1988 changed this to
+$$
+  Q(p)
+  = \lambda_1
+    + \frac{1}{\lambda_2}\left\{ \frac{p^{\lambda_3} - 1}{\lambda_3} - \frac{(1 - p)^{\lambda_4} - 1}{\lambda_4} \right\},
+$$
+which is increasing for every $\lambda_3$ and $\lambda_4$ if $\lambda_2 > 0$, with logarithms replacing the powers when $\lambda_3 = 0$ or $\lambda_4 = 0$.
+If both are 0, it is a Logistic distribution.
+
+### Metalog {#metalog}
+
+The quantile function of the metalog distribution [@Keelin2016] is a Logistic quantile function with extra terms.
+Let $\ell = \log\{p/(1 - p)\}$.
+With four terms,
+$$
+  Q(p) = a_1 + a_2\ell + a_3(p - \tfrac12)\ell + a_4(p - \tfrac12),
+$$
+and more terms use higher powers of $p - \frac12$.
+The coefficients can be estimated by [linear regression](#estimation), because $Q(p)$ is linear in them, but the result is not always an increasing function.
+If $\log(X - c)$ or $\log\{(X - c)/(d - X)\}$ has a metalog distribution, the values of $X$ are in $(c, \infty)$ or $(c, d)$.
+
+### Wakeby {#wakeby}
+
+The Wakeby distribution was proposed for river floods by @Houghton1978.
+Its quantile function is usually written as
+$$
+  Q(p) = \xi + \frac{\alpha}{\beta}\left\{ 1 - (1 - p)^\beta \right\}
+         + \frac{\gamma}{\delta}\left\{ (1 - p)^{-\delta} - 1 \right\},
+$$
+where $\xi$ is the lower limit, with logarithms replacing the powers when $\beta = 0$ or $\delta = 0$.
+It is increasing if $\beta + \delta > 0$, $\gamma \ge 0$ and $\alpha + \gamma \ge 0$, with $\alpha$ and $\gamma$ not both 0.
+
+If $\beta$ and $\delta$ are positive, the first term in braces approaches a limit as $p$ increases, so $\alpha$ and $\beta$ mainly affect the lower values, and $\gamma$ and $\delta$ control the upper tail.
+The upper tail and the rest of the distribution can therefore have quite different shapes.
+If $\alpha = 0$, it is a [Generalised Pareto distribution](generalised-pareto.qmd) with shape $\delta$ and scale $\gamma$, moved to start at $\xi$.
+If $\gamma > 0$ and $\delta > 0$, the upper tail follows a power law, and the mean is finite only if $\delta < 1$.
+
+### Four-parameter kappa {#kappa}
+
+The quantile function of the four-parameter kappa distribution [@Hosking1994] is
+$$
+  Q(p) = \xi + \frac{\alpha}{k}\left\{ 1 - \left( \frac{1 - p^h}{h} \right)^k \right\}
+$$
+for $\alpha > 0$, or its limit if $h$ or $k$ is 0.
+Unlike the other families in @tbl-quantile-functions-families, it has a formula for the cdf for all values of the parameters.
+Several other distributions are special cases:
+
+- $h = 1$ gives the [Generalised Pareto](generalised-pareto.qmd) with shape $-k$.
+- $h = 0$ gives the [Generalised Extreme Value](generalised-extreme-value.qmd) with shape $-k$.
+- $h = -1$ gives the [Logistic](logistic.qmd) if $k = 0$, and a shifted [Log-logistic](burr.qmd#log-logistic) if $k < 0$.
+
+### Davies {#davies}
+
+The Davies distribution [@HankinLee2006] has quantile function
+$$
+  Q(p) = \frac{Cp^{\lambda_1}}{(1 - p)^{\lambda_2}}, \qquad C > 0,
+$$
+where $\lambda_1 \ge 0$ and $\lambda_2 \ge 0$ are not both 0.
+It is the product of the quantile functions of a power of a Uniform variable and a [Pareto](pareto.qmd#type-i) variable.
+If $\lambda_1 = \lambda_2$, it is [Log-logistic](burr.qmd#log-logistic), and if $\lambda_1 = 0$, it is [Pareto type I](pareto.qmd#type-i) with lower limit $C$ and shape $1/\lambda_2$.
+If $r\lambda_2 < 1$, then $\text{E}[X^r] = C^r\,\text{B}(1 + r\lambda_1, 1 - r\lambda_2)$ for $r > 0$, where $\text{B}$ is the beta function.
+
+## Estimation {#estimation}
+
+General methods are described in [Estimation](estimation.qmd).
+
+**Least squares.** Let $x_{(1)} \le \dots \le x_{(n)}$ be the observations in order, and $p_i = (i - 0.5)/n$.
+The parameters are chosen to minimise
+$$
+  \sum_{i=1}^n \left\{ x_{(i)} - Q(p_i) \right\}^2.
+$$
+If $Q$ is linear in its parameters, as for the metalog and skew logistic distributions, this is a linear regression.
+The observations in order are correlated, and have different variances, so the standard errors from the regression are wrong.
+
+**Matching quantiles or L-moments.** Both need only $Q$, and not the density.
+L-moments are linear in the location and scale parameters, which makes the equations simpler than for ordinary moments.
+
+**Maximum likelihood.** The log-likelihood is $-\sum_i \log Q'(u_i)$, where $u_i$ is the solution of $Q(u_i) = x_i$.
+Every evaluation needs the solution of $n$ equations.
+
+With any method, the fitted function must be checked to ensure that it is increasing, unless the parameters are restricted to valid values.
+
+## Example: rain on wet days {#example}
+
+The file [`melbourne_daily_rain.csv`](data/melbourne_daily_rain.csv) contains the rainfall in millimetres on each day from 1981 to 2010 at the Melbourne Regional Office [@GHCN2012; @GHCNdaily].
+A metalog distribution with four terms is fitted to the logarithms of the amounts on days with at least 1 mm, so that the fitted distribution has only positive values.
+
+```{r}
+#| label: fit-metalog
+#| message: false
+
+library(dplyr)
+library(readr)
+
+wet_days <- read_csv("data/melbourne_daily_rain.csv") |>
+  filter(rain >= 1) |>
+  arrange(rain) |>
+  mutate(
+    p = (row_number() - 0.5) / n(),
+    logit = qlogis(p),
+    centred = p - 0.5
+  )
+fit <- lm(
+  log(rain) ~ logit + I(centred * logit) + centred,
+  data = wet_days
+)
+a <- unname(coef(fit))
+a
+
+Q_metalog <- function(p) {
+  logit <- qlogis(p)
+  centred <- p - 0.5
+  exp(a[1] + a[2] * logit + a[3] * centred * logit + a[4] * centred)
+}
+# Check that it is increasing
+all(diff(Q_metalog(plogis(seq(-15, 15, by = 0.01)))) > 0)
+```
+
+It is compared with a [Lognormal distribution](lognormal.qmd), which has only two parameters.
+
+```{r}
+#| label: compare
+
+fits <- c(
+  dist_from_q(Q_metalog, "Metalog"),
+  dist_lognormal(mean(log(wet_days$rain)), sd(log(wet_days$rain)))
+)
+quantile(fits, 0.99)
+quantile(wet_days$rain, 0.99)
+mean(fits)
+mean(wet_days$rain)
+```
+
+```{r}
+#| label: rain-numbers
+#| include: false
+
+# Root mean squared error of the quantiles, on the logarithmic scale
+error <- purrr::map_dbl(1:2, \(i) {
+  sqrt(mean((log(wet_days$rain) - log(quantile(fits[i], wet_days$p)[[1]]))^2))
+})
+at_99 <- abs(quantile(fits, 0.99) - quantile(wet_days$rain, 0.99))
+below <- cdf(fits, 1)
+# With six terms
+six <- lm(
+  log(rain) ~ logit +
+    I(centred * logit) +
+    centred +
+    I(centred^2) +
+    I(centred^2 * logit),
+  data = wet_days
+)
+grid <- tibble(logit = seq(-15, 15, by = 0.01), centred = plogis(logit) - 0.5)
+stopifnot(
+  error[1] < error[2] / 3,
+  at_99[1] < at_99[2],
+  abs(mean(fits[1]) / mean(wet_days$rain) - 1) < 0.02,
+  below[1] > 0,
+  below[1] < below[2],
+  # The Lognormal quantiles are too small in the upper tail
+  with(filter(wet_days, p > 0.75), all(quantile(fits[2], p)[[1]] < rain)),
+  any(diff(predict(six, grid)) < 0)
+)
+```
+
+@fig-wet-days shows the fitted quantiles on a logarithmic scale.
+
+```{r}
+#| label: fig-wet-days
+#| code-fold: true
+#| message: false
+#| fig-asp: 0.6
+#| fig-cap: "Rainfall on wet days in Melbourne, 1981–2010 (black points), against the proportion of wet days with more rain, with the quantiles of the fitted metalog (blue) and Lognormal (orange) distributions."
+#| fig-alt: >-
+#|   Both axes are logarithmic, with the proportion decreasing from 1 on the left to less than 0.001 on the right.
+#|   The points rise from 1 mm to 113 mm, in steps at the lower end.
+#|   The blue curve follows the points closely.
+#|   The orange curve is below the points at the left, above them in the middle, and below them again on the right.
+
+library(ggplot2)
+
+curves <- tibble(
+  p = plogis(seq(-9, 9, by = 0.02)),
+  Metalog = quantile(fits[1], p)[[1]],
+  Lognormal = quantile(fits[2], p)[[1]]
+) |>
+  tidyr::pivot_longer(-p, names_to = "Distribution", values_to = "rain")
+ggplot(wet_days, aes(1 - p, rain)) +
+  geom_point(size = 0.8) +
+  geom_line(aes(colour = Distribution), data = curves, linewidth = 0.8) +
+  scale_x_continuous(
+    transform = c("log10", "reverse"),
+    breaks = 10^(0:-4),
+    labels = c("1", "0.1", "0.01", "0.001", "0.0001")
+  ) +
+  scale_y_log10() +
+  scale_colour_manual(values = c(Metalog = "#0072B2", Lognormal = "#E69F00")) +
+  coord_cartesian(xlim = c(1, 1e-4), ylim = c(0.5, 200)) +
+  labs(x = "Proportion of wet days with more rain", y = "Rainfall (mm)")
+```
+
+The metalog follows the data more closely, as expected with two extra parameters.
+Neither distribution allows for the lower limit of 1 mm: the metalog has probability `{r} sprintf("%.3f", below[1])` below 1 mm, and the Lognormal `{r} sprintf("%.3f", below[2])`.
+Adding terms does not always help: with six, the fitted function decreases in places, so is not a quantile function.
+
+## Notes {#notes}
+
+- [**Names.**]{#name} "Metalog" is short for "metalogistic".
+  The Wakeby distribution is named after Wakeby Pond, on Cape Cod in Massachusetts.
+  The four-parameter kappa distribution extends an earlier kappa distribution with three parameters [@Hosking1994].
+- **Crossing quantiles.** Estimated quantiles can also fail to increase with $p$ in quantile regression, where each quantile is usually estimated separately.
+- [**Numerical care.**]{#tails} The cdf found by bisection has an error of about $10^{-16}$, so a tail probability that is not much larger than this is inaccurate, in either tail.
+  The density is calculated from differences in the cdf, and becomes inaccurate where the tail probability is below about $10^{-10}$.
+  At a finite end of the support, the density can be half the correct value.
+
+## Further reading {#further-reading}
+
+@Gilchrist2000 is a book on building, fitting and checking models using quantile functions.
+@NairSankaranBalakrishnan2013 covers quantile functions in the analysis of lifetimes, and Chapter 3 is on families defined in this way.
+@Keelin2016 gives a detailed account of the metalog distribution.

@@ -26,7 +26,8 @@ They have been used for environmental measurements, financial returns and insura
 We refer to a g-and-k distribution with location $A$, scale $B > 0$, skewness parameter $g$ and tail parameter $k$ as $\text{g-and-k}(A, B, g, k)$.
 We refer to a g-and-h distribution with location $A$, scale $B > 0$, skewness parameter $g$ and tail parameter $h \ge 0$ as $\text{g-and-h}(A, B, g, h)$.
 The second is also called the **generalised g-and-h distribution**, because it differs from the [original version](#tukey-g-and-h).
-The Tukey lambda, generalised lambda and metalog distributions are [also defined by their quantile functions](#quantile-functions).
+
+Other families defined in this way, such as the Tukey lambda, generalised lambda, metalog and Wakeby, are described in [Distributions from quantile functions](quantile-functions.qmd).
 
 ## Density
 
@@ -306,12 +307,9 @@ If $\lvert g\rvert$ is large and the tail parameter is close to 0, the density h
 **Simulation.** Because $X = T(Z)$, simulating values is much faster than calculating the density.
 For this reason, the distributions are often used to test methods of inference based on simulation.
 
-## Other quantile functions {#quantile-functions}
+## Tukey g-and-h distribution {#tukey-g-and-h}
 
-Any increasing function $Q$ on $(0, 1)$ is the quantile function of a distribution, with density $f\{Q(p)\} = 1/Q'(p)$ if $Q$ is differentiable and $Q'(p) > 0$.
-None of the families in this section is in **distributional**.
-
-[**Tukey g-and-h.**]{#tukey-g-and-h} The original g-and-h distribution, proposed by Tukey, uses a different skewness factor:
+The original g-and-h distribution, proposed by Tukey, uses a different skewness factor:
 $$
   X = A + B\,\frac{e^{gZ} - 1}{g}\,e^{hZ^2/2}, \qquad Z \sim \text{N}(0, 1),
 $$
@@ -319,84 +317,6 @@ for $g \ne 0$, with $X = A + BZe^{hZ^2/2}$ if $g = 0$.
 If $h = 0$ and $g > 0$, then $X$ has a [Lognormal distribution](lognormal.qmd) moved to start at $A - B/g$.
 Papers and software do not always say which version is meant, and the same value of $g$ gives different distributions in the two versions.
 
-**Tukey lambda.** This symmetric family [@Tukey1962] has quantile function
-$$
-  Q(p) = \frac{p^\lambda - (1 - p)^\lambda}{\lambda}
-$$
-if $\lambda \ne 0$, and $Q(p) = \log\{p/(1 - p)\}$ if $\lambda = 0$, which is the standard [Logistic distribution](logistic.qmd).
-@fig-tukey-lambda shows six examples.
-
-- If $\lambda < 0$, the tails follow a power law, and $\text{E}\lvert X\rvert^r$ is finite only if $r < -1/\lambda$.
-  @HastingsMostellerTukeyWinsor1947 had already used the case $\lambda = -0.1$, apart from scale, as an example with long tails.
-- If $\lambda > 0$, the values are between $-1/\lambda$ and $1/\lambda$.
-- If $\lambda = 0.14$, the distribution is close to $\text{N}(0, 2.11)$.
-- If $\lambda = 1$ or $\lambda = 2$, the distribution is [Uniform](uniform.qmd).
-  Between these values, the density is lowest in the middle.
-
-```{r}
-#| label: fig-tukey-lambda
-#| code-fold: true
-#| message: false
-#| fig-asp: 0.6
-#| fig-cap: "Density of the Tukey lambda distribution for six values of $\\lambda$."
-#| fig-alt: >-
-#|   Six panels of symmetric densities.
-#|   For lambda of -0.5, 0 and 0.14 the density is bell-shaped, with tails that become lighter as lambda increases.
-#|   For lambda of 1 it is flat between -1 and 1.
-#|   For lambda of 1.5 it is U-shaped between -0.67 and 0.67.
-#|   For lambda of 4 it has a tall rounded peak between -0.25 and 0.25, and does not fall to zero at the ends.
-
-library(dplyr)
-library(ggplot2)
-library(tidyr)
-
-expand_grid(
-  lambda = c(-0.5, 0, 0.14, 1, 1.5, 4),
-  p = plogis(seq(-20, 20, by = 0.05))
-) |>
-  mutate(
-    x = if_else(lambda == 0, qlogis(p), (p^lambda - (1 - p)^lambda) / lambda),
-    density = 1 / (p^(lambda - 1) + (1 - p)^(lambda - 1))
-  ) |>
-  filter(abs(x) <= 6) |>
-  ggplot(aes(x = x, y = density)) +
-  geom_line(colour = "#0072B2", linewidth = 1) +
-  expand_limits(y = 0) +
-  facet_wrap(
-    vars(lambda),
-    scales = "free",
-    labeller = label_bquote(lambda == .(lambda))
-  ) +
-  labs(x = "x", y = "Density f(x)")
-```
-
-**Generalised lambda.** The Tukey lambda distribution can be made skewed in several ways.
-@RambergSchmeiser1974 used
-$$
-  Q(p) = \lambda_1 + \frac{p^{\lambda_3} - (1 - p)^{\lambda_4}}{\lambda_2},
-$$
-which is not an increasing function for every choice of the parameters.
-@FreimerKolliaMudholkarLin1988 changed this to
-$$
-  Q(p)
-  = \lambda_1
-    + \frac{1}{\lambda_2}\left\{ \frac{p^{\lambda_3} - 1}{\lambda_3} - \frac{(1 - p)^{\lambda_4} - 1}{\lambda_4} \right\},
-$$
-which is increasing for every $\lambda_3$ and $\lambda_4$ if $\lambda_2 > 0$, with logarithms replacing the powers when $\lambda_3 = 0$ or $\lambda_4 = 0$.
-
-**Metalog.** The quantile function of the metalog distribution [@Keelin2016] is a [Logistic](logistic.qmd) quantile function with extra terms.
-Let $\ell = \log\{p/(1 - p)\}$.
-With four terms,
-$$
-  Q(p) = a_1 + a_2\ell + a_3(p - \tfrac12)\ell + a_4(p - \tfrac12),
-$$
-and more terms use higher powers of $p - \frac12$.
-The coefficients can be estimated by linear regression, because $Q(p)$ is linear in them, but the result is not always an increasing function.
-If $\log(X - a)$ or $\log\{(X - a)/(b - X)\}$ has a metalog distribution, the values of $X$ are in $(a, \infty)$ or $(a, b)$.
-
-# Standard error of the mean, from an autoregression, relative to independent widths
-ar_fit <- ar(width)
-se_ratio <- sqrt(ar_fit$var.pred / var(width)) / (1 - sum(ar_fit$ar))
 ## Related distributions
 
 In @tbl-g-and-k-related, $X \sim \text{g-and-k}(A, B, g, k)$.
@@ -474,6 +394,9 @@ low <- c(mean(width < 0.4), cdf(fits, 0.4))
 skewness <- mean((width - mean(width))^3) / mean((width - mean(width))^2)^1.5
 fitted <- parameters(fits[2])
 bottom <- quantile(fits[2], 0.001)
+# Standard error of the mean, from an autoregression, relative to independent widths
+ar_fit <- ar(width)
+se_ratio <- sqrt(ar_fit$var.pred / var(width)) / (1 - sum(ar_fit$ar))
 stopifnot(
   length(width) == 7980,
   abs(mean(width) - 1) < 0.01,
@@ -543,10 +466,8 @@ The fitted distribution is still a good estimate of the distribution over the wh
 - [**Name.**]{#name} The letters are the names of the parameters.
   [John Tukey](people.qmd#tukey) proposed the original g-and-h distribution in 1977 [@Prangle2020].
   According to @Prangle2020, the g-and-k and generalised g-and-h distributions were first used by @HaynesMacGillivrayMengersen1997.
-  "Metalog" is short for "metalogistic".
 - **Numerical care.** The **gk** package solves $T(z) = x$ with an error of up to about $10^{-5}$, so `cdf()` and `density()` have similar errors, and are slow for long vectors.
 
 ## Further reading {#further-reading}
 
 @Prangle2020 describes the **gk** package and the properties of the two distributions.
-@Keelin2016 gives a detailed account of the metalog distribution.

@@ -76,6 +76,7 @@ book:
     - part: "Building distributions"
       chapters:
         - transformed.qmd
+        - quantile-functions.qmd
         - truncated.qmd
         - inflated.qmd
         - mixtures.qmd

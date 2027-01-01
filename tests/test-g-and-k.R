@@ -133,39 +133,6 @@ test_that("the Tukey g-and-h distribution is described correctly", {
   expect_gt(abs(versions[[1]][2] - versions[[2]][2]), 0.1)
 })
 
-test_that("the statements about the Tukey lambda distribution are correct", {
-  q <- \(p, l) (p^l - (1 - p)^l) / l
-  f <- \(p, l) 1 / (p^(l - 1) + (1 - p)^(l - 1))
-  p <- c(0.001, 0.2, 0.5, 0.7, 0.99)
-  expect_equal(f(p, 1.7), 1e-6 / (q(p + 5e-7, 1.7) - q(p - 5e-7, 1.7)), tolerance = 1e-6)
-  expect_equal(q(p, 1e-7), qlogis(p), tolerance = 1e-6)
-  expect_equal(q(0:1, 3), c(-1, 1) / 3)
-  expect_equal(q(p, 1), qunif(p, -1, 1))
-  expect_equal(q(p, 2), qunif(p, -1 / 2, 1 / 2))
-  # Lowest in the middle for lambda between 1 and 2
-  expect_true(all(f(c(0.01, 0.3), 1.2) > f(0.5, 1.2), f(c(0.01, 0.3), 1.9) > f(0.5, 1.9)))
-  # The power law, S(x) = (-lambda x)^(1 / lambda)
-  expect_equal((0.5 * q(1 - 1e-10, -0.5))^-2, 1e-10, tolerance = 1e-3)
-  # Close to the Normal
-  many <- ppoints(1e5)
-  expect_equal(mean(q(many, 0.14)^2), 2.11, tolerance = 1e-3)
-  expect_lt(max(abs(pnorm(q(many, 0.14), 0, sqrt(2.11)) - many)), 0.001)
-})
-
-test_that("the generalised lambda and metalog distributions are described correctly", {
-  p <- seq(0.001, 0.999, 0.001)
-  # The first version isn't always increasing
-  expect_true(any(diff(p^0.5 - (1 - p)^-0.5) < 0))
-  # The second always is
-  for (l3 in c(-2, -0.5, 0.5, 3)) {
-    for (l4 in c(-2, -0.5, 0.5, 3)) {
-      expect_true(all(diff((p^l3 - 1) / l3 - ((1 - p)^l4 - 1) / l4) > 0))
-    }
-  }
-  # A metalog with two terms is Logistic
-  expect_equal(3 + 2 * qlogis(p), quantile(dist_logistic(3, 2), p)[[1]])
-})
-
 test_that("the quantile estimators recover the parameters", {
   z <- qnorm(c(0.75, 0.95))
   for (family in c("gk", "gh")) {

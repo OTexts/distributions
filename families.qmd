@@ -12,13 +12,14 @@ Some are built from simpler distributions by an operation such as adding or tran
 @tbl-families-operations lists the operations.
 The relationships of each distribution are listed in its own chapter.
 
-| Operation                                      | Function in **distributional**      | Details                        |
-| :----------------------------------            | :------------------------           | :-------------------           |
-| Shift, scale or transform a variable           | Arithmetic, or `dist_transformed()` | [Transformed](transformed.qmd) |
-| Keep only the values in an interval            | `dist_truncated()`                  | [Truncated](truncated.qmd)     |
-| Add extra probability at one value             | `dist_inflated()`                   | [Inflated](inflated.qmd)       |
-| Choose at random between several distributions | `dist_mixture()`                    | [Mixtures](mixtures.qmd)       |
-| Add independent variables                      | `dist_convolved()`                  | [Convolved](convolved.qmd)     |
+| Operation                                      | Function in **distributional**      | Details                                      |
+| :----------------------------------            | :------------------------           | :-------------------                         |
+| Shift, scale or transform a variable           | Arithmetic, or `dist_transformed()` | [Transformed](transformed.qmd)               |
+| Define the quantiles                           | `dist_transformed()`                | [Quantile functions](quantile-functions.qmd) |
+| Keep only the values in an interval            | `dist_truncated()`                  | [Truncated](truncated.qmd)                   |
+| Add extra probability at one value             | `dist_inflated()`                   | [Inflated](inflated.qmd)                     |
+| Choose at random between several distributions | `dist_mixture()`                    | [Mixtures](mixtures.qmd)                     |
+| Add independent variables                      | `dist_convolved()`                  | [Convolved](convolved.qmd)                   |
 
 : Operations that create new distributions.
   {#tbl-families-operations}

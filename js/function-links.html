@@ -40,11 +40,17 @@
   // a variable whose name starts with "dist", or a call to a constructor
   const shared = ["density", "family", "mean", "median", "quantile"];
 
+  // Constructors written in the chapter itself have no help page
+  const isLocal = (name) =>
+    document.querySelector("main").textContent.includes(`${name} <- function`);
+
   // `after` is the code which follows the name of the function
   function url(name, after) {
     if (!/^\s*\(/.test(after)) return;
     if (shared.includes(name) && !/^\s*\(\s*(dist|\))/.test(after)) return;
-    const page = Object.hasOwn(pages, name) ? pages[name] : /^dist_\w+$/.test(name) && name;
+    const page = Object.hasOwn(pages, name)
+      ? pages[name]
+      : /^dist_\w+$/.test(name) && !isLocal(name) && name;
     return page && `${site}${page}.html`;
   }
 

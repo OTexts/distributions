@@ -30,6 +30,18 @@ test_that("variants are covered in the section given", {
   }
 })
 
+test_that("distributions covered only in a general chapter have a section", {
+  others <- unlist(yaml::read_yaml(here::here("data/finder.yml"))$others)
+  for (name in names(others)) {
+    target <- strsplit(others[[name]], "#")[[1]]
+    chapter <- readLines(here::here(target[1]))
+    expect_true(
+      any(grepl(paste0("{#", target[2], "}"), chapter, fixed = TRUE)),
+      label = name
+    )
+  }
+})
+
 test_that("links from the look-up pages go to sections that exist", {
   # In chapters that have been written
   pages <- c(

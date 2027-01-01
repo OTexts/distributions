@@ -56,6 +56,7 @@ pareto
 phase-type
 poisson
 poisson-inverse-gaussian
+quantile-functions
 rayleigh
 skellam
 skew-normal

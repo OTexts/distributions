@@ -1051,7 +1051,7 @@ tukey:
   lived: 1915–2000
   who: American statistician
   text: >-
-    Proposed the g-and-h distribution, and the intervals for all pairs of means based on the Studentised Range.
+    Proposed the Tukey lambda and g-and-h distributions, and the intervals for all pairs of means based on the Studentised Range.
   wikipedia: John_Tukey
 tweedie:
   name: Maurice Tweedie
