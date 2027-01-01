@@ -2,6 +2,9 @@
 # surname, with a first name if it is shared.
 #
 # - name: in full, as the person is known. surname: for sorting, if it isn't the last word.
+#   People are sorted by the name used on its own in English, so "de" or "von" is part of the
+#   surname for De Moivre, de Finetti, de Haan and von Mises, but not for Fermat, Montmort or
+#   Bortkiewicz.
 # - lived: years of birth and death, left out if neither is known. who: nationality and field.
 # - text: the connection with this book, in a sentence or two.
 # - history: documented conduct or treatment that a reader should know about, with a citation
