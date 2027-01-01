@@ -269,7 +269,7 @@ If the rates differ, the sum does not have a Gamma distribution.
 Consequently, for any positive integer $m$, the sum of $m$ independent $\text{Gamma}(\alpha/m, \beta)$ variables has the same distribution as $X$, so the distribution is infinitely divisible.
 
 **Proportions.** If $X$ and $Y$ are independent Gamma variables with the same rate, then the proportion $X/(X + Y)$ is independent of the total $X + Y$.
-Only Gamma variables have this property, among independent positive variables that are not constant [@Lukacs1955].
+[Eugene Lukacs](people.qmd#lukacs) showed that only Gamma variables have this property, among independent positive variables that are not constant [@Lukacs1955].
 
 **Integer shape.** The cdf has a closed form when $\alpha$ is an integer (the Erlang distribution):
 $$

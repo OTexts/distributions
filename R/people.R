@@ -53,7 +53,17 @@ people_list <- function(people = people_data(), links = people_links()) {
     })
     paste(
       c(
-        paste0("[**", p$name, "**]{#", id, "} (", p$lived, "). ", p$who, "."),
+        paste0(
+          "[**",
+          p$name,
+          "**]{#",
+          id,
+          "}",
+          if (!is.null(p$lived)) paste0(" (", p$lived, ")"),
+          ". ",
+          p$who,
+          "."
+        ),
         p$text,
         p$history,
         if (length(see) > 0) paste0("Mentioned in: ", toString(see), "."),

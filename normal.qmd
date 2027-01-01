@@ -259,7 +259,7 @@ $$
   \frac{(n - 1)S^2}{\sigma^2} \sim \chi^2_{n-1}.
 $$
 These results lead to the [Student's *t*](student-t.qmd) and [F](f.qmd) distributions.
-Among variables that are not constant, only Normal variables have a sample mean and variance that are independent [@Lukacs1942].
+[Eugene Lukacs](people.qmd#lukacs) showed that, among variables that are not constant, only Normal variables have a sample mean and variance that are independent [@Lukacs1942].
 
 **Maximum entropy.** Of all distributions on the real line with a given variance, the Normal has the largest entropy [@Shannon1948continued].
 

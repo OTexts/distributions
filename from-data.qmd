@@ -175,7 +175,7 @@ The endpoints are the observations with ranks `{r} r` and `{r} s + 1`, and the c
 
 ### Bootstrap samples {#bootstrap}
 
-`generate()` samples from the observations with replacement, which is the basis of the **bootstrap** [@Efron1979].
+`generate()` samples from the observations with replacement, which is the basis of the **bootstrap**, introduced by [Bradley Efron](people.qmd#efron) [@Efron1979].
 The variation of a statistic between bootstrap samples of size $n$ estimates its variation between samples from the true distribution.
 For example, this is a standard error for the median.
 

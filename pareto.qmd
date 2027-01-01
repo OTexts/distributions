@@ -468,7 +468,7 @@ A straight line on such a graph does not show that the distribution is Pareto.
 
 - [**Name.**]{#name} The distribution is named after [Vilfredo Pareto](people.qmd#pareto), who plotted the number of people with incomes above $x$ on logarithmic scales, using tax records from several countries, and found lines that were nearly straight, with similar slopes [@Pareto1897, pp. 304–306].
   This is type I. He also proposed replacing $x$ by $x + a$, for the distribution of wealth, so the more general version is his too.
-  Type II with a minimum of 0 is named after K. S. Lomax, who used it for the lifetimes of businesses, because he expected their hazard to decrease [@Lomax1954].
+  Type II with a minimum of 0 is named after [K. S. Lomax](people.qmd#lomax), who used it for the lifetimes of businesses, because he expected their hazard to decrease [@Lomax1954].
 - **Large shapes.** In version `{r} packageVersion("distributional")` of **distributional**, the mean and variance are wrong or missing if the shape is more than about 170, because the gamma functions used to calculate them overflow.
   The formulas in [Key facts](#key-facts) are accurate.
 - **Types III and IV.** The other types raise $(x - \mu)/\sigma$ to a power.

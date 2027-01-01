@@ -2,7 +2,7 @@
 # surname, with a first name if it is shared.
 #
 # - name: in full, as the person is known. surname: for sorting, if it isn't the last word.
-# - lived: years of birth and death. who: nationality and field.
+# - lived: years of birth and death, left out if neither is known. who: nationality and field.
 # - text: the connection with this book, in a sentence or two.
 # - history: documented conduct or treatment that a reader should know about, with a citation
 #   to a reliable source, not Wikipedia. Optional.
@@ -322,6 +322,19 @@ edgeworth:
   text: >-
     Wrote down the general Multivariate Normal distribution for correlated measurements, and anticipated some of the theory of maximum likelihood.
   wikipedia: Francis_Ysidro_Edgeworth
+efron:
+  name: Bradley Efron
+  lived: born 1938
+  who: American statistician
+  text: >-
+    Introduced the bootstrap in 1979.
+  wikipedia: Bradley_Efron
+eggenberger:
+  name: Florian Eggenberger
+  lived: born 1895
+  who: Swiss mathematician who worked for a reinsurance company
+  text: >-
+    Studied an urn model with his doctoral supervisor, George Pólya, which lead to the Negative Binomial distribution.
 erlang:
   name: Agner Krarup Erlang
   lived: 1878–1929
@@ -559,6 +572,11 @@ jeffreys:
   text: >-
     Proposed a general rule for choosing a prior distribution.
   wikipedia: Harold_Jeffreys
+jenkinson:
+  name: Arthur Jenkinson
+  who: Meteorologist at the UK Meteorological Office
+  text: >-
+    Brought the Generalised Extreme Value distribution into use in meteorology in 1955.
 jensen:
   name: Johan Jensen
   lived: 1859–1925
@@ -566,6 +584,13 @@ jensen:
   text: >-
     Published Jensen's inequality in 1906.
   wikipedia: Johan_Jensen_(mathematician)
+jorgensen:
+  name: Bent Jørgensen
+  lived: 1954–2015
+  who: Danish statistician
+  text: >-
+    Developed exponential dispersion models, including the family now named after Maurice Tweedie.
+  wikipedia: Bent_Jørgensen_(statistician)
 kaplan:
   name: Edward Kaplan
   lived: 1920–2006
@@ -677,6 +702,11 @@ lincoln:
   text: >-
     Used the Lincoln–Petersen estimate of the size of a population.
   wikipedia: Frederick_Charles_Lincoln
+lomax:
+  name: K. S. Lomax
+  who: Statistician at the University of Manchester
+  text: >-
+    Used the version of the Pareto distribution that is now named after him, for the lifetimes of businesses.
 lorentz:
   name: Hendrik Lorentz
   lived: 1853–1928
@@ -684,6 +714,15 @@ lorentz:
   text: >-
     Studied spectral lines, for which the Cauchy curve is called Lorentzian.
   wikipedia: Hendrik_Lorentz
+lukacs:
+  name: Eugene Lukacs
+  lived: 1906–1987
+  who: Hungarian-American statistician
+  text: >-
+    Showed that only Normal variables have a sample mean and variance that are independent, and found a similar property of the Gamma distribution.
+  history: >-
+    Lukacs was from a Jewish family, and left Austria for the United States after the Nazis took over the country in 1938 [@MacTutorLukacs].
+  wikipedia: Eugene_Lukacs
 luroth:
   name: Jacob Lüroth
   lived: 1844–1910

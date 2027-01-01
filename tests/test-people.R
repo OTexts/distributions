@@ -10,8 +10,10 @@ test_that("entries are complete", {
     p <- people[[id]]
     expect_match(id, "^[a-z-]+$")
     expect_in(names(p), fields)
-    expect_in(c("name", "lived", "who", "text"), names(p))
-    expect_match(p$lived, "^(c\\. )?\\d{4}–\\d{4}$|^(born|died) \\d{4}$", label = id)
+    expect_in(c("name", "who", "text"), names(p))
+    if (!is.null(p$lived)) {
+      expect_match(p$lived, "^(c\\. )?\\d{4}–\\d{4}$|^(born|died) \\d{4}$", label = id)
+    }
     expect_match(p$text, "\\.$", label = id)
   }
   expect_equal(anyDuplicated(names(people)), 0)
