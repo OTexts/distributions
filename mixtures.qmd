@@ -407,12 +407,19 @@ gain <- log_likelihood(fit, list(wait)) - log_likelihood(single, list(wait))
 short <- faithful$eruptions < 3
 agree <- sum((rho[1, ] > 0.5) == short)
 lag1 <- acf(wait, plot = FALSE)$acf[2]
+# Standard error of the proportion of short waits, from an autoregression, relative to
+# independent waits
+is_short <- as.numeric(rho[1, ] > 0.5)
+ar_fit <- ar(is_short)
+se_ratio <- sqrt(ar_fit$var.pred / var(is_short)) / (1 - sum(ar_fit$ar))
 f <- \(x) density(fit, x)[[1]]
 stopifnot(
   n == 272,
   gain > 60,
   agree > 0.97 * n,
   lag1 < -0.5,
+  se_ratio > 0.5,
+  se_ratio < 0.7,
   # The standard deviations are equal to one decimal place
   round(sigma[1], 1) == round(sigma[2], 1),
   # The means are more than four standard deviations apart
@@ -468,7 +475,9 @@ ggplot() +
 
 The components correspond to two types of eruption, because the wait tends to be short after a short eruption.
 The lengths of the eruptions were not used in the fit, but if each wait is assigned to its more probable component, `{r} agree` of the `{r} n` agree with whether the eruption lasted less than 3 minutes.
-The mixture does not describe the order of the waiting times, which are not independent: the correlation between successive values is $`{r} I(sprintf("%.2f", lag1))`$.
+Successive waiting times are correlated, with a lag 1 autocorrelation of $`{r} I(sprintf("%.2f", lag1))`$, because short and long waits tend to alternate.
+The likelihood used here assumes that they are independent, so standard errors based on it would be wrong.
+The alternation makes the proportion of short waits less variable, and the standard error of the estimated weight is about `{r} sprintf("%.1f", se_ratio)` times what it would be for independent waits.
 
 ## Notes
 

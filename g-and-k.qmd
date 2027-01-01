@@ -394,6 +394,9 @@ and more terms use higher powers of $p - \frac12$.
 The coefficients can be estimated by linear regression, because $Q(p)$ is linear in them, but the result is not always an increasing function.
 If $\log(X - a)$ or $\log\{(X - a)/(b - X)\}$ has a metalog distribution, the values of $X$ are in $(a, \infty)$ or $(a, b)$.
 
+# Standard error of the mean, from an autoregression, relative to independent widths
+ar_fit <- ar(width)
+se_ratio <- sqrt(ar_fit$var.pred / var(width)) / (1 - sum(ar_fit$ar))
 ## Related distributions
 
 In @tbl-g-and-k-related, $X \sim \text{g-and-k}(A, B, g, k)$.
@@ -486,7 +489,9 @@ stopifnot(
   cdf(fits[2], 0) > 0.001,
   cdf(fits[2], 0) < 0.01,
   # The rings of successive years are correlated
-  acf(width, plot = FALSE)$acf[2] > 0.2
+  acf(width, plot = FALSE)$acf[2] > 0.2,
+  se_ratio > 1.5,
+  se_ratio < 2
 )
 ```
 
@@ -530,7 +535,8 @@ ggplot() +
 
 The proportion of rings with a width less than 0.4 is `{r} sprintf("%.1f", 100 * low[1])`%, which compares with `{r} sprintf("%.1f", 100 * low[3])`% for the g-and-k distribution and `{r} sprintf("%.1f", 100 * low[2])`% for the Normal.
 A width cannot be negative, but the fitted g-and-k distribution has probability `{r} sprintf("%.3f", cdf(fits[2], 0))` below zero.
-The widths of successive rings are correlated, so the distribution describes the whole period, not the next year given the last.
+The widths of successive rings are correlated, with a lag 1 autocorrelation of `{r} sprintf("%.2f", acf(width, plot = FALSE)$acf[2])`.
+The fitted distribution is still a good estimate of the distribution over the whole period, but it is less precise than if the widths were independent.
 
 ## Notes
 
