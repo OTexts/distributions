@@ -461,6 +461,8 @@ The proportion of rings with a width less than 0.4 is `{r} sprintf("%.1f", 100 *
 A width cannot be negative, but the fitted g-and-k distribution has probability `{r} sprintf("%.3f", cdf(fits[2], 0))` below zero.
 The widths of successive rings are correlated, with a lag 1 autocorrelation of `{r} sprintf("%.2f", acf(width, plot = FALSE)$acf[2])`.
 The fitted distribution is still a good estimate of the distribution over the whole period, but it is less precise than if the widths were independent.
+The matching quantile method of estimation used here does not require independence, but the likelihood given above does.
+Maximising that likelihood would still give good estimates from a long series such as this, but the usual standard errors would be wrong.
 
 ## Notes
 
