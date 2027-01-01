@@ -233,7 +233,7 @@ For the smallest of many values, apply the results to $-X$.
 
 ## Properties
 
-**Maximum.** If the largest of $n$ independent variables with the same distribution, for every $n$, has that distribution apart from a change of location and scale, the distribution is called **max-stable**.
+**Maximum.** A distribution is called **max-stable** if, for every $n$, the largest of $n$ independent variables with that distribution has the same distribution apart from a change of location and scale.
 The Generalised Extreme Value distributions are the only max-stable distributions, apart from constants.
 So if annual maxima are GEV and independent, the maxima over ten years are also GEV with the same shape.
 
@@ -246,7 +246,7 @@ If $\xi = 0$, both tails are light.
 [**Return levels.**]{#return-level} The $T$-year **return level** of annual maxima is the $1 - 1/T$ quantile, $x_T = Q(1 - 1/T)$.
 The probability that it is exceeded in any year is $1/T$, so the average time between years when it is exceeded is $T$, called the **return period**.
 If years are independent, the probability of at least one such year in the next $T$ is $1 - (1 - 1/T)^T$, which is about 63% for large $T$.
-A 100-year flood is therefore more likely than not to happen in 100 years, but could happen twice in a decade.
+A 100-year flood is therefore more likely than not to happen in 100 years, and the probability that it happens in at least two of those years is about 26%.
 As $T$ increases, $x_T$ increases like $T^\xi$ if $\xi > 0$, like $\log T$ if $\xi = 0$, and approaches the upper limit if $\xi < 0$.
 
 ## Fréchet distribution {#frechet}
@@ -286,8 +286,9 @@ Let $x_1,\dots,x_n$ be independent observations, usually the maxima of blocks of
 General methods are described in [Estimation](estimation.qmd).
 
 **Block length.** Longer blocks make the GEV approximation better, but leave fewer maxima.
-A whole number of years also avoids the effect of seasons.
-An alternative is to use [all the values above a threshold](generalised-pareto.qmd#threshold).
+If the data are a time series with a seasonal pattern, each block should cover a whole number of seasonal periods, so that all the maxima have the same distribution.
+
+An alternative to block maxima is to use [all the values above a threshold](generalised-pareto.qmd#threshold).
 
 **Maximum likelihood.** The estimates have to be found numerically, as in this function.
 
@@ -442,8 +443,8 @@ These calculations assume that the distribution has not changed over the `{r} nr
 
 ## Notes
 
-- [**Name.**]{#name} The "extreme value" is the largest or smallest of a set, and "generalised" refers to the combination of the three types in one formula.
-  [Arthur Jenkinson](people.qmd#jenkinson) introduced this formula to meteorologists [@Jenkinson1955], and is often given the credit, but [Richard von Mises](people.qmd#von-mises) had proposed it in 1936 [@vonMises1936].
+- [**Name.**]{#name} The "extreme value" is the largest or smallest of a set, and "generalised" refers to the combination of the three types in one distribution.
+  [Arthur Jenkinson](people.qmd#jenkinson) introduced this distribution to meteorologists [@Jenkinson1955], and is often given the credit, but [Richard von Mises](people.qmd#von-mises) had proposed it in 1936 [@vonMises1936].
 - **Fréchet.** The Fréchet distribution is named after [Maurice Fréchet](people.qmd#frechet), who is best known for his work on abstract spaces.
   @Frechet1927 found the limit that has his name a year before @FisherTippett1928 found all three.
 - **The limit theorem.** [Ronald Fisher](people.qmd#fisher) and [Leonard Tippett](people.qmd#tippett) identified the three types [@FisherTippett1928].
