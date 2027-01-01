@@ -9,8 +9,8 @@ source("before-each-chapter.R")
 
 {{< include _extensions/r-wasm/live/_knitr.qmd >}}
 
-The [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package for R stores probability distributions as vectors, which can be used in the same way as other vectors in R. This chapter describes the functions that apply to these distributional objects.
-Functions to create a specific distribution (e.g., a Poisson or Normal distribution) are described in the corresponding chapter on that distribution.
+The [**distributional**](https://pkg.mitchelloharawild.com/distributional/) package for R stores probability distributions as vectors, which can be used in the same way as other vectors in R. This chapter describes the functions that apply to these distributional vectors.
+The function that creates a specific distribution, such as a Poisson or Normal distribution, is described in the chapter on that distribution.
 
 ## Installing the package {#installing}
 
@@ -322,7 +322,7 @@ With **distributional**, the same code works for almost any univariate distribut
 ## Try it out {#live}
 
 Some of the functions in this chapter are used here.
-The code can be edited and [run in the browser](using.qmd#live), and the distributions can be replaced by others.
+The code can be edited and [run in the browser](using.qmd#live), and works with other distributions too.
 The first time the code is run, it will take a few seconds to download R and the required packages.
 
 ```{ojs}

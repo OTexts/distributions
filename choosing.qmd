@@ -46,7 +46,7 @@ Knowing how the data arose often reduces the choice to one or two distributions.
   {#tbl-choosing-support}
 
 A distribution with the wrong support can still be a useful approximation.
-For example, heights of people are always positive, but a Normal distribution can be a good approximation, and the probability that a fitted Normal distribution gives to negative heights is negligible.
+For example, heights of people are always positive, but a fitted Normal distribution gives negligible probability to negative heights.
 If only part of the range can be observed, a [truncated distribution](truncated.qmd) may be needed.
 
 ### Shape {#shape}
@@ -67,7 +67,7 @@ Some summary statistics separate the common distributions.
 
 ### Example {#example}
 
-The examples in this chapter use the total rainfall in Melbourne each February, in millimetres, from the data described in the [Gamma chapter](gamma.qmd).
+The examples in this chapter use the total rainfall in Melbourne each February, in millimetres, from the data described in the [Gamma chapter](gamma.qmd#example).
 The totals are positive and skewed to the right, so three distributions are fitted by [maximum likelihood](estimation.qmd#maximum-likelihood).
 
 ```{r}
@@ -167,8 +167,7 @@ qqPatterns({Plot, Inputs})
 
 The sampling variation can be added to the plot.
 If the distribution is correct and its parameters are known, $F(X_{(i)}) \sim \text{Beta}(i, n + 1 - i)$, so $X_{(i)}$ is between the quantiles of $X$ at the 0.025 and 0.975 quantiles of this Beta distribution with probability 0.95.
-@fig-rain-qq uses these limits for the rainfall data.
-These limits assume that the parameters are known, but here the distributions have been fitted to the same data.
+@fig-rain-qq uses these limits for the rainfall data, although here the parameters have been estimated from the same data.
 A fitted distribution is usually closer to the data than the true distribution is, so the probability that each point is inside the band is usually greater than 0.95.
 The limits apply to each point separately, and it is common for a few of the points in a sample to be outside the band when the parameters are known.
 
@@ -285,7 +284,8 @@ for $x > 0$.
 - Without the absolute value, the largest value of $\sqrt{n}\{\hat{F}(x) - F(x)\}$ has a simpler limit, with survival function $e^{-2x^2}$.
   This is a [Weibull distribution](weibull.qmd#rayleigh) with shape 2 and scale $1/\sqrt{2}$, also called a Rayleigh distribution.
 
-The test is available as `ks.test()` in R. For a discrete distribution, these limits give p-values that are too large.
+The test is available as `ks.test()` in R.
+For a discrete distribution, these limits give p-values that are too large.
 
 The test is named after [Andrei Kolmogorov](people.qmd#kolmogorov), whose axioms are the foundation of probability theory.
 [Nikolai Smirnov](people.qmd#smirnov) found the corresponding distribution for comparing two samples in 1939, and later published a table [@Smirnov1948], so the name Kolmogorov–Smirnov is used for both tests.
@@ -384,7 +384,7 @@ The **Cramér–von Mises** statistic leaves out the denominator.
 Both can replace $D_n$ in the parametric bootstrap.
 For the fitted Lognormal distribution, the p-value from the Anderson–Darling statistic is less than 0.001, because the poor fit is mostly in the tails.
 
-The statistic is named after [Theodore Anderson](people.qmd#anderson) and [Donald Darling](people.qmd#darling).
+The Anderson–Darling statistic is named after [Theodore Anderson](people.qmd#anderson) and [Donald Darling](people.qmd#darling).
 [Harald Cramér](people.qmd#cramer) and [Richard von Mises](people.qmd#von-mises) proposed similar statistics around 1930.
 
 For a Normal distribution, the **Shapiro–Wilk** test [@ShapiroWilk1965], available as `shapiro.test()`, compares two estimates of the variance, one of which is based on the slope of a QQ plot.
@@ -393,7 +393,8 @@ The authors were [Samuel Shapiro](people.qmd#shapiro) and [Martin Wilk](people.q
 
 ## Comparing distributions {#aic}
 
-Several distributions often pass the checks above, and the one with the highest likelihood is not always the best choice, because extra parameters usually improve the fit to the data used for estimation, whether or not they are needed.
+Several distributions often pass the checks above.
+The one with the highest likelihood is not always the best choice, because extra parameters usually improve the fit to the data used for estimation, whether or not they are needed.
 **Akaike's information criterion** allows for this by adding a penalty for each parameter:
 $$
   \text{AIC} = -2\ell(\hat\theta) + 2q,
@@ -432,7 +433,7 @@ The Exponential and Gamma distributions are almost equal, and both are much bett
 - Only differences in AIC have a meaning.
   A difference of less than about 2 is too small to separate two distributions, and a difference of more than about 10 is strong evidence [@BurnhamAnderson2004].
 - The AIC ranks the distributions that are compared, but does not show whether any of them fits well.
-  For example, if the data have two separate peaks, one of the Exponential, Gamma and Lognormal distributions will still have the smallest AIC, although none of them can have two peaks.
+  If the data have two separate peaks, for example, one of the Exponential, Gamma and Lognormal distributions will still have the smallest AIC, although none of them can have two peaks.
   Use a QQ plot to check the fit of the distribution with the smallest AIC.
 - The log-likelihoods must be for the same data, and on the same scale.
   If a Normal distribution is fitted to $\log x_i$, subtract $\sum_i\log x_i$ from its log-likelihood to compare it with distributions fitted to $x_i$, or use a Lognormal distribution instead.
@@ -527,7 +528,7 @@ If no standard distribution fits, the data can be used directly, as described in
 
 ## Further reading {#further-reading}
 
-@BurnhamAnderson2002 is the standard reference on choosing models with the AIC, and explains how to base inference on several models rather than only the best one.
+@BurnhamAnderson2002 is the standard reference on choosing models with the AIC, and explains how to base inference on several models rather than only the best model.
 @ClaeskensHjort2008 is more mathematical, with the AIC in Chapter 2, the BIC in Chapter 3, a comparison of the two in Chapter 4, and averaging over several models in Chapter 7.
 
 @Thas2010 covers goodness of fit, including graphical methods and tests, with an emphasis on finding out how a distribution fails to fit, and with examples in R.

@@ -232,7 +232,7 @@ Vectors have no natural order, so there is no single definition of a multivariat
 Three choices are described here.
 
 **Marginal quantiles** are the $p$ quantiles of each variable separately.
-If the variables are continuous, the probability that they are all less than their marginal $p$ quantiles is at most $p$, and is only $p^k$ if they are independent.
+If the variables are continuous, the probability that they are all less than their marginal $p$ quantiles is at most $p$, and is $p^k$ if they are independent.
 
 The **equicoordinate quantile** is the single value $q$ for which
 $$
@@ -358,7 +358,8 @@ A multivariate [Poisson distribution](poisson.qmd), for example, can mean any of
 
 The name alone does not say which version is meant.
 
-An exception is the [Multivariate Normal](multivariate-normal.qmd) distribution, which always refers to the same distribution, even though other joint distributions can have Normal marginal distributions, such as the one on the right of @fig-uncorrelated.
+An exception is the [Multivariate Normal](multivariate-normal.qmd) distribution.
+The name has only one meaning, even though other joint distributions can have Normal marginal distributions, such as the one on the right of @fig-uncorrelated.
 
 ## Using distributional {#using}
 
@@ -408,4 +409,4 @@ The [Dirichlet](dirichlet.qmd) and [Multinomial](multinomial.qmd) have only marg
 
 ## Further reading {#further-reading}
 
-@KotzBalakrishnanJohnson2000 covers continuous multivariate distributions, and @JohnsonKotzBalakrishnan1997 covers discrete ones.
+@KotzBalakrishnanJohnson2000 covers continuous multivariate distributions, and @JohnsonKotzBalakrishnan1997 covers discrete multivariate distributions.

@@ -7,7 +7,7 @@
 source("before-each-chapter.R")
 ```
 
-This chapter defines the key properties of each distribution, along with the terms used to describe distributions throughout the book.
+This chapter defines the properties given for each distribution, and the terms used to describe distributions throughout the book.
 It covers univariate distributions (i.e., of a single variable); joint distributions, covariance and correlation are in [Multivariate distributions](multivariate.qmd).
 
 ## Random variables and support {#support}
@@ -511,7 +511,7 @@ The **characteristic function** is
 $$
   \varphi(t) = \text{E}[e^{itX}], \qquad\text{where } i = \sqrt{-1}.
 $$
-Every distribution has a characteristic function, defined for all real $t$, and no two distributions have the same one.
+Every distribution has a characteristic function, defined for all real $t$, and no two distributions have the same characteristic function.
 When the mgf is finite around zero, $\varphi(t) = M(it)$.
 Otherwise, the moments and cumulants that exist can still be found from the characteristic function.
 The $r$th derivative of $\varphi(t)$ at zero is $i^r\,\text{E}[X^r]$, and the $r$th derivative of $\log\varphi(t)$ at zero is $i^r\kappa_r$.

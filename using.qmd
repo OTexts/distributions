@@ -11,7 +11,7 @@ commit <- suppressWarnings(
 year <- substr(c(commit, format(Sys.Date()))[1], 1, 4)
 ```
 
-This is a reference book, so the chapters can largely be read in any order, although some of the introduction chapters are needed to understand the later chapters.
+This is a reference book, so the chapters can largely be read in any order, although the later chapters use ideas from the introduction.
 You will need a knowledge of basic probability and statistics, including the concepts of random variables, probability distributions, and statistical inference.
 A useful introductory textbook is @EvansRosenthal2024, which is [free online](https://utstat.utoronto.ca/mikevans/jeffrosenthal/).
 @DevoreBerkCarlton2021 covers similar material, with more on statistical methods.

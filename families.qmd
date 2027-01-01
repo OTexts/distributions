@@ -9,8 +9,8 @@ source("before-each-chapter.R")
 
 Most of the distributions in this book are related to each other.
 Some are built from simpler distributions by an operation such as adding or transforming variables, some are limits of others, and some belong to a general family with shared properties.
+@tbl-families-operations lists the operations.
 The relationships of each distribution are listed in its own chapter.
-The operations are listed in @tbl-families-operations.
 
 | Operation                                      | Function in **distributional**      | Details                        |
 | :----------------------------------            | :------------------------           | :-------------------           |
@@ -498,7 +498,7 @@ purrr::map2(names(dists), dists, \(name, dist) {
   labs(x = "x", y = "x f(x) / f(x - 1)", colour = NULL)
 ```
 
-The class is named after Harry Panjer, a Canadian actuary, who used it to calculate [compound distributions](#sums) without convolutions [@Panjer1981].
+The class is named after Harry Panjer, who used it to calculate [compound distributions](#sums) without convolutions [@Panjer1981].
 If the count $N$ is in the class, and each $Y_i$ is a positive integer with mass function $g$, then $\text{P}(S = 0) = \text{P}(N = 0)$, and for $s = 1, 2, \dots$
 $$
   \text{P}(S = s)

@@ -376,7 +376,7 @@ Three general methods give intervals with approximately the right coverage.
   A 95% interval contains the values of $\theta$ where the profile log-likelihood is within 1.92 of its maximum.
   This limit is half the 0.95 quantile of a [Chi-squared distribution](chi-squared.qmd) with 1 degree of freedom [@Wilks1938].
   More generally, the **likelihood ratio statistic** is twice the decrease in the maximised log-likelihood when $q$ parameters are fixed at their true values, and has approximately a Chi-squared distribution with $q$ degrees of freedom in large samples.
-  These intervals need not be symmetric, and do not depend on the choice of parameter.
+  Profile likelihood intervals need not be symmetric, and do not depend on the choice of parameter.
 - **Parametric bootstrap intervals** use samples of size $n$ simulated from the fitted distribution with `generate()`.
   The parameters are estimated from each sample, and the variation in the estimates replaces the Normal approximation.
 
