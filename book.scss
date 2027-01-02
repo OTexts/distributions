@@ -1,4 +1,7 @@
 /*-- scss:defaults --*/
+// The cosmo theme downloads Source Sans Pro, which is not used, before showing the page
+$web-font-path: false;
+
 // The navy and gold of the distributional sticker, also used in R/front-page.R
 $theme-main: #1c2a3d;
 $theme-yellow: #e7ae47;
