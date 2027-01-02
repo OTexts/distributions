@@ -208,3 +208,24 @@ test_that("the JavaScript is accurate for shapes near 0 and at the limits", {
     expect_equal(output[[i]]$pdf, dgev(x, 0, 1, shape), tolerance = 1e-10)
   }
 })
+
+test_that("a power of the cdf, as for a stationary time series, has the same shape", {
+  x <- c(0.5, 2, 4)
+  theta <- 0.6
+  for (shape in c(-0.3, 0.2)) {
+    expect_equal(
+      pgev(x, 1, 2, shape)^theta,
+      pgev(x, 1 + 2 * (theta^shape - 1) / shape, 2 * theta^shape, shape)
+    )
+  }
+})
+
+test_that("the function in the chapter can give a shape less than -1 in a small sample", {
+  source_chunk("generalised-extreme-value", "fit-gev")
+  shape <- \(n, seed) {
+    set.seed(seed)
+    parameters(fit_gev(generate(dist_gev(0, 1, -0.2), n)[[1]]))$shape
+  }
+  expect_true(any(sapply(1:20, \(seed) shape(10, seed)) < -1))
+  expect_equal(shape(1000, 1), -0.2, tolerance = 0.2)
+})

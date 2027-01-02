@@ -10,7 +10,7 @@ ojs_define(spec = widget_data("generalised-extreme-value"))
 
 {{< include _extensions/r-wasm/live/_knitr.qmd >}}
 
-The Generalised Extreme Value (GEV) distribution describes the largest of many independent values, such as the highest river level or the heaviest daily rainfall in each year.
+The Generalised Extreme Value (GEV) distribution describes the largest of many values, such as the highest river level or the heaviest daily rainfall in each year.
 It is used to estimate the size of rare events, including those larger than any yet observed.
 We refer to a Generalised Extreme Value distribution with location $\mu$, scale $\sigma > 0$ and shape $\xi$ as $\text{GEV}(\mu, \sigma, \xi)$.
 The [Gumbel](gumbel.qmd) ($\xi = 0$), [Fréchet](#frechet) ($\xi > 0$) and [reversed Weibull](#reversed-weibull) ($\xi < 0$) distributions are special cases, also called types I, II and III.
@@ -145,6 +145,7 @@ The conversions are in @tbl-generalised-extreme-value-parameters.
 | **extRemes**       | `devd(x, loc, scale, shape)`       | Shape $\xi$                                         |
 | **ismev**          | `gev.fit(xdat)`                    | Estimates $\mu$, $\sigma$ and $\xi$                 |
 | MATLAB             | `gevpdf(x, k, sigma, mu)`          | Shape $k = \xi$                                     |
+| Stan               | `frechet(alpha, sigma)`            | Fréchet, with $m = 0$, shape $\alpha$ and scale $s$ |
 | SciPy              | `genextreme(c, loc=, scale=)`      | Shape $c = -\xi$                                    |
 | SciPy              | `invweibull(c, loc=, scale=)`      | Fréchet, with shape $c = \alpha$                    |
 
@@ -163,6 +164,7 @@ This is the **Fisher–Tippett–Gnedenko theorem** [@FisherTippett1928; @Gneden
 
 The theorem has the same role for maxima as the central limit theorem for sums.
 The values of $a_n$ and $b_n$ affect only the location and scale of the limit, so in practice they are not needed: the location and scale are estimated from the data.
+Daily rainfalls and river levels are not independent, but many stationary time series have the same limit as independent values, apart from a change of location and scale [@Coles2001, Chapter 5].
 
 @fig-gev-maxima shows how closely the limit is approached, with the constants chosen so that the limit is $\text{GEV}(0, 1, \xi)$: $b_n$ is the $1 - 1/n$ quantile and $a_n = 1/\{nf(b_n)\}$, where $f$ is the density of each value.
 
@@ -235,7 +237,7 @@ For the smallest of many values, apply the results to $-X$.
 
 **Maximum.** A distribution is called **max-stable** if, for every $n$, the largest of $n$ independent variables with that distribution has the same distribution apart from a change of location and scale.
 The Generalised Extreme Value distributions are the only max-stable distributions, apart from constants.
-So if annual maxima are GEV and independent, the maxima over ten years are also GEV with the same shape.
+So if annual maxima are independent with the same GEV distribution, the maxima over ten years are also GEV with the same shape.
 
 **Moments.** If $\xi > 0$, $\text{E}[X^r]$ is finite only for positive integers $r < 1/\xi$.
 If $\xi \le 0$, all positive integer moments are finite.
@@ -317,6 +319,7 @@ The support depends on the parameters, so the [standard theory](estimation.qmd#s
 It applies if $\xi > -\frac12$ [@Smith1985; @BucherSegers2017], which is usually true in practice.
 If $\xi < -1$ is allowed, the [likelihood is unbounded](estimation.qmd#unbounded), because the density is infinite at the upper limit.
 The estimate used is therefore a local maximum with $\xi > -1$.
+An estimate of $\xi$ less than $-1$, which this function can give when $n$ is small, is not a maximum and should not be used.
 
 **Probability-weighted moments.** These estimates are quick to calculate, and @HoskingWallisWood1985 found that they compared favourably with maximum likelihood in small and moderate samples.
 Let $x_{(1)} \le \dots \le x_{(n)}$ be the ordered observations, and
