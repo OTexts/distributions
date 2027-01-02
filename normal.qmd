@@ -369,6 +369,19 @@ $$
   \sigma\sqrt{2/\pi}\,e^{-\mu^2/(2\sigma^2)} + \mu\{1 - 2\Phi(-\mu/\sigma)\}.
 $$
 The variance is $\mu^2 + \sigma^2$ minus the square of the mean.
+Create a folded Normal distribution as a [mixture](mixtures.qmd) of $X$ truncated to positive values and $-X$ truncated to positive values, weighted by the probabilities that $X$ is positive and negative.
+
+```{r}
+#| label: folded-normal
+
+dist <- dist_normal(1, 2)
+folded_normal <- dist_mixture(
+  dist_truncated(dist, lower = 0),
+  dist_truncated(-dist, lower = 0),
+  weights = c(cdf(dist, 0, tail = "upper"), cdf(dist, 0))
+)
+mean(folded_normal)
+```
 
 **Truncated Normal.** If only values between $a$ and $b$ are possible, the density is divided by the probability of that interval.
 With $z_a = (a - \mu)/\sigma$ and $z_b = (b - \mu)/\sigma$, let
@@ -380,13 +393,31 @@ $$
   \sigma^2\left\{ 1 + \frac{z_a\phi(z_a) - z_b\phi(z_b)}{\Phi(z_b) - \Phi(z_a)} - \delta^2 \right\}.
 $$
 If $a$ or $b$ is infinite, the terms containing it are zero in both numerators.
-See [Truncated distributions](truncated.qmd).
+
+Create a truncated Normal distribution with `dist_truncated()`, described in [Truncated distributions](truncated.qmd).
+
+```{r}
+#| label: truncated-normal
+
+truncated_normal <- dist_truncated(dist_normal(1, 2), lower = 0, upper = 3)
+mean(truncated_normal)
+```
 
 **Exponentially modified Gaussian.** The sum of $X$ and an independent $\text{Exponential}(\beta)$ variable is skewed to the right, with mean $\mu + 1/\beta$, variance $\sigma^2 + 1/\beta^2$ and density
 $$
   \beta\exp\left\{ -\beta(x - \mu) + \tfrac12\beta^2\sigma^2 \right\} \Phi\left( \frac{x - \mu}{\sigma} - \beta\sigma \right).
 $$
 This distribution is used for reaction times and for the shapes of peaks in chromatography.
+Create one by adding the two distributions, which gives a [convolution](convolved.qmd).
+The mean and variance are exact, while the density, cdf and quantiles are calculated numerically.
+
+```{r}
+#| label: exponentially-modified
+
+modified_normal <- dist_normal(1, 2) + dist_exponential(rate = 0.5)
+mean(modified_normal)
+density(modified_normal, 3)
+```
 
 The [Skew-Normal distribution](skew-normal.qmd) and the [Generalised Normal distribution](generalised-normal.qmd) add a shape parameter in other ways.
 

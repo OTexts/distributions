@@ -105,6 +105,33 @@ test_that("the variances of the variants are correct", {
   expect_equal(moment(2) - moment(1)^2, sigma^2 + 1 / 0.8^2)
 })
 
+test_that("the variants can be constructed with distributional", {
+  sigma <- 2
+  for (mu in c(-3, 0, 1, 5)) {
+    dist <- dist_normal(mu, sigma)
+    folded <- dist_mixture(
+      dist_truncated(dist, lower = 0),
+      dist_truncated(-dist, lower = 0),
+      weights = c(cdf(dist, 0, tail = "upper"), cdf(dist, 0))
+    )
+    x <- c(0.5, 1, 3, 8)
+    expect_equal(dens1(folded, x), dnorm(x, mu, sigma) + dnorm(x, -mu, sigma))
+    m <- sigma *
+      sqrt(2 / pi) *
+      exp(-mu^2 / (2 * sigma^2)) +
+      mu * (1 - 2 * pnorm(-mu / sigma))
+    expect_equal(mean(folded), m)
+    expect_equal(variance(folded), mu^2 + sigma^2 - m^2)
+
+    modified <- dist + dist_exponential(rate = 0.5)
+    x <- mu + c(-4, 0, 2, 6)
+    exact <- 0.5 * exp(-0.5 * (x - mu) + 0.5) * pnorm((x - mu) / sigma - 1)
+    expect_equal(dens1(modified, x), exact, tolerance = 1e-4)
+    expect_equal(mean(modified), mu + 2)
+    expect_equal(variance(modified), sigma^2 + 4)
+  }
+})
+
 test_that("the Box-Muller transform gives independent Normal variables", {
   # The joint characteristic function, integrated over the unit square
   joint <- \(s, t) {
