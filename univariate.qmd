@@ -681,5 +681,5 @@ Families of distributions built from a location and a scale are discussed furthe
 ## Further reading {#further-reading}
 
 Chapters 2 and 3 of @EvansRosenthal2024 introduce random variables, distributions and expectation.
-Chapters 4, 5 and 7 of @Ross2014 cover the same topics with many worked examples.
+Chapters 4, 5 and 7 of @Ross2019 cover the same topics with many worked examples.
 Chapter 5 of @GrimmettStirzaker2020 has more on generating functions and characteristic functions.

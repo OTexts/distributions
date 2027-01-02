@@ -638,7 +638,7 @@ These are common exceptions.
 
 ## Further reading {#further-reading}
 
-@CasellaBerger2002 introduces statistical inference, with estimators in Chapter 7, confidence intervals in Chapter 9 and large samples in Chapter 10.
+@CasellaBerger2024 introduces statistical inference, with estimators in Chapter 7, confidence intervals in Chapter 9 and large samples in Chapter 10.
 @Davison2003 covers likelihood and Bayesian methods, including non-regular models, with many examples.
 @EfronHastie2016 covers most of the topics in this chapter from a modern, computational point of view: frequentist, Bayesian and likelihood inference in Chapters 2–4, exponential families in Chapter 5, censored data and the EM algorithm in Chapter 9, the bootstrap in Chapters 10 and 11, and prior distributions and Markov chain Monte Carlo in Chapter 13.
 @BoosStefanski2013 is more advanced, with likelihoods for censored data in Section 2.2 and parameters on a boundary in Section 3.6.

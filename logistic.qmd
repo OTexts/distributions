@@ -457,7 +457,7 @@ The fitted probabilities differ by less than 0.025 in every group, and both dist
 ## Notes
 
 - [**Name.**]{#name} The distribution is named after its cdf.
-  [Pierre François Verhulst](people.qmd#verhulst) used the curve in 1838 to describe the growth of populations, and called it *logistique* in a later paper [@Verhulst1845], without explaining why [@Cramer2002].
+  [Pierre François Verhulst](people.qmd#verhulst) used the curve in 1838 to describe the growth of populations, and called it *logistique* in a later paper [@Verhulst1845], without explaining why [@Cramer2004].
   [Joseph Berkson](people.qmd#berkson) proposed the logistic function in place of the [Normal](normal.qmd) cdf for the analysis of biological assays, and invented the word **logit** for the log odds [@Berkson1944].
 - **Scale and standard deviation.** A common mistake is to use the standard deviation of the data as $\sigma$, which gives a distribution that is 81% too wide.
 - **Coefficients.** Coefficients from logistic regression are usually about 1.6 to 1.8 times those from probit regression on the same data, because the logistic function is close to $\Phi(z/1.7)$.
