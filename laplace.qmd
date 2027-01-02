@@ -57,7 +57,7 @@ ggplot() +
 //| label: js-import
 //| echo: false
 
-import {explorer} from "./js/widgets.js"
+import {explorer, asymmetricLaplace} from "./js/widgets.js"
 ```
 
 ```{ojs}
@@ -212,29 +212,46 @@ The location is the mode, and also the $\tau$ quantile, because $\text{P}(X \le 
 If $\tau = \frac12$, the distribution is $\text{Laplace}(\mu, 2\sigma)$.
 
 ```{r}
-#| label: fig-laplace-asymmetric
+#| label: asymmetric-code
 #| code-fold: true
-#| message: false
-#| fig-asp: 0.5
-#| fig-cap: "Densities of asymmetric Laplace distributions with $\\mu = 0$ and variance 1."
-#| fig-alt: >-
-#|   Three density curves, each with a sharp peak at zero.
-#|   For tau = 0.2, the density falls quickly to the left of zero and slowly to the right.
-#|   For tau = 0.5, the density is symmetric.
-#|   For tau = 0.8, the density is the mirror image of the curve for tau = 0.2.
+#| output: false
 
-library(dplyr)
 library(ggplot2)
-library(tidyr)
 
-expand_grid(tau = c(0.2, 0.5, 0.8), x = seq(-5, 5, by = 0.01)) |>
-  mutate(
-    sigma = tau * (1 - tau) / sqrt(1 - 2 * tau + 2 * tau^2),
-    density = tau * (1 - tau) / sigma * exp(-x * (tau - (x <= 0)) / sigma)
-  ) |>
-  ggplot(aes(x = x, y = density, colour = factor(tau))) +
-  geom_line(linewidth = 1) +
-  labs(x = "x", y = "Density f(x)", colour = "τ")
+tau <- 0.2
+f <- function(x, tau) {
+  # With this scale, the variance is 1
+  sigma <- tau * (1 - tau) / sqrt(1 - 2 * tau + 2 * tau^2)
+  tau * (1 - tau) / sigma * exp(-x * (tau - (x <= 0)) / sigma)
+}
+ggplot() +
+  stat_function(
+    fun = \(x) f(x, tau),
+    geom = "area",
+    xlim = c(-5, 0),
+    n = 201,
+    fill = "#56B4E9"
+  ) +
+  geom_function(fun = \(x) f(x, 0.5), n = 401) +
+  geom_function(
+    fun = \(x) f(x, tau),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  xlim(-5, 5) +
+  ylim(0, 1) +
+  labs(x = "x", y = "Density f(x)")
+```
+
+```{ojs}
+//| label: fig-laplace-asymmetric
+//| echo: false
+//| fig-cap: >-
+//|   Density of the asymmetric Laplace distribution with $\mu = 0$ and variance 1 (blue), and of the Laplace distribution with the same mode and variance (black).
+//|   The shaded area is $\text{P}(X \le \mu) = \tau$.
+
+asymmetricLaplace({Plot, Inputs})
 ```
 
 If $X$ has this distribution, then

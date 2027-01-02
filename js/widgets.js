@@ -2342,6 +2342,46 @@ export function skewedDensities({ Plot, Inputs }) {
   });
 }
 
+// ---- An asymmetric Laplace density, compared with the symmetric one ----
+
+export function asymmetricLaplace({ Plot, Inputs }) {
+  const asymmetry = Inputs.range([0.05, 0.95], { value: 0.2, step: 0.01, label: "Asymmetry τ" });
+  const xlim = [-5, 5];
+  // Only the shape changes, because the variance is always 1
+  const scale = (tau) => (tau * (1 - tau)) / Math.sqrt(1 - 2 * tau + 2 * tau * tau);
+  const density = (tau) => {
+    const sigma = scale(tau);
+    return (x) => ((tau * (1 - tau)) / sigma) * Math.exp((-x * (x <= 0 ? tau - 1 : tau)) / sigma);
+  };
+
+  return figure([asymmetry], (plots, summary) => {
+    const tau = asymmetry.value;
+    const f = density(tau);
+    const { width, height } = plotSize(plots);
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Density of an asymmetric Laplace distribution",
+        ariaDescription: `Asymmetric Laplace density with location 0, variance 1 and τ = ${tau}, with the area below 0 shaded, and the symmetric Laplace density with variance 1`,
+        x: { domain: xlim, label: "x" },
+        y: { domain: [0, 1], label: "Density f(x)" },
+        marks: [
+          Plot.areaY(curve(f, [xlim[0], 0]), { x: "x", y: "y", fill: colours.area }),
+          line(Plot, curve(density(0.5), xlim), colours.reference, 1.5),
+          line(Plot, curve(f, xlim), colours.curve),
+        ],
+      })
+    );
+    summary.replaceChildren(
+      item(lineKey(colours.reference), "τ = 0.5"),
+      item(lineKey(colours.curve), `τ = ${tau}`),
+      item(`Scale σ = ${format(scale(tau))}`),
+      item(`Mean ${format((1 - 2 * tau) / Math.sqrt(1 - 2 * tau + 2 * tau * tau))}`)
+    );
+  });
+}
+
 // ---- QQ plots of samples from different distributions, against a Normal ----
 
 export function qqPatterns({ Plot, Inputs }) {

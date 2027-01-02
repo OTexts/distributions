@@ -61,6 +61,11 @@ test_that("results for the asymmetric Laplace distribution are correct", {
     expect_equal(integral(\(x) x), m)
     expect_equal(integral(\(x) (x - m)^2), v, tolerance = 1e-6)
 
+    # The scale used in the figure, for a variance of 1, and the height of the peak
+    figure_sigma <- tau * (1 - tau) / sqrt(1 - 2 * tau + 2 * tau^2)
+    expect_equal(v * (figure_sigma / sigma)^2, 1)
+    expect_lt(tau * (1 - tau) / figure_sigma, 1)
+
     # The function in the chapter
     X <- dist_mixture(
       mu - dist_exponential((1 - tau) / sigma),
