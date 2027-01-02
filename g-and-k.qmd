@@ -39,7 +39,7 @@ $$
          \end{cases}
 $$
 and $c$ is a constant, almost always 0.8.
-Because $T$ is increasing, the density of $X$ at $x = T(z)$ is $f(x) = \phi(z)/T\,'(z)$, where $\phi$ is the standard Normal density.
+Because $T$ is increasing for [valid parameters](#valid), the density of $X$ at $x = T(z)$ is $f(x) = \phi(z)/T\,'(z)$, where $\phi$ is the standard Normal density.
 For the g-and-k distribution,
 $$
   T\,'(z)
@@ -181,7 +181,7 @@ dist_gk(A = 0, B = 1, g = 0.5, k = 0.2)
 dist_gh(A = 0, B = 1, g = 0.5, h = 0.2)
 ```
 
-The parameters are not checked, so `dist_gk()` also accepts values for which there is [no such distribution](#valid).
+Only $B$ is checked, so both functions accept values of the other parameters for which there is [no such distribution](#valid).
 
 The functions that apply to every distribution are described in [The distributional package](distributional.qmd).
 Some are used in this editable example.
@@ -220,7 +220,7 @@ Both are close to 1 when $Z$ is small, so the centre of the distribution stays c
 
 - The skewness factor, $1 + c\tanh(\frac12 gz)$, increases from $1 - c$ to $1 + c$ if $g > 0$.
   With $c = 0.8$, the right tail is stretched by up to 1.8, and the left tail is shrunk to as little as 0.2 of its length.
-- The tail factor, $(1 + z^2)^k$ or $e^{hz^2/2}$, stretches both tails equally.
+- The tail factor, $(1 + z^2)^k$ or $e^{hz^2/2}$, stretches both tails equally, or shrinks them if $k < 0$.
 
 @fig-transformations shows $T(z)$ for the g-and-k distribution.
 Where a curve is steeper than the line for the Normal distribution, the values are spread out, and where it is flatter, they are closer together.
@@ -267,7 +267,7 @@ draw <- function(data, parameter) {
 
 ## Properties
 
-[**Valid parameters.**]{#valid} The function $T$ must be increasing to be a quantile function.
+[**Valid parameters.**]{#valid} The function $T$ must be increasing, because the quantile function is $Q(p) = T\{\Phi^{-1}(p)\}$, where $\Phi$ is the standard Normal cdf.
 If $c$ is between 0 and about 0.83, this is true of both distributions for every $g$ if the tail parameter is at least 0 [@Prangle2020], which is why $c = 0.8$ is the usual choice.
 If $h < 0$ or $k < -\frac12$, $T(z)$ is not increasing for large $\lvert z\rvert$.
 For $-\frac12 < k < 0$, whether $T$ is increasing depends on $g$ too.
@@ -291,7 +291,7 @@ $$
 for $h < \frac12$ and $h < \frac14$ respectively.
 The variance of the g-and-k distribution when $g = 0$ is $4B^2$ if $k = \frac12$, and $22B^2$ if $k = 1$.
 
-[**Quantiles.**]{#quantile-ratios} Let $z_p = \Phi^{-1}(p)$, where $\Phi$ is the standard Normal cdf.
+[**Quantiles.**]{#quantile-ratios} Let $z_p = \Phi^{-1}(p)$.
 For any $p > \frac12$, the quantiles of both distributions satisfy
 $$
   \frac{Q(p) + Q(1 - p) - 2Q(\frac12)}{Q(p) - Q(1 - p)}
@@ -364,9 +364,12 @@ fit_gk <- function(x) {
 }
 ```
 
+The estimates are not restricted to [valid parameters](#valid), so they should be checked with `gk::isValid(g, k)`.
+They are invalid for about 40% of samples of size 100 from a Normal distribution, and 2% of samples of size 1000.
+
 **Maximum likelihood.** The log-likelihood of independent observations $x_1,\dots,x_n$ is $\sum_i \{\log\phi(z_i) - \log T\,'(z_i)\}$, where $T(z_i) = x_i$.
 It can be [maximised numerically](estimation.qmd#numerical-fitting), but every evaluation needs the solution of $n$ equations.
-@RaynerMacGillivray2002 studies the estimates for both distributions.
+@RaynerMacGillivray2002 studies the estimates for both distributions, and finds that samples much larger than 100 are needed for reliable estimates.
 
 **Bayesian inference.** Approximate Bayesian computation avoids the likelihood by simulating data for many values of the parameters, and keeping the values for which the simulated and observed data are similar [@Prangle2020].
 
@@ -430,7 +433,7 @@ stopifnot(
 #| fig-alt: >-
 #|   A histogram of ring widths from 0 to 1.9, with its peak near 1.1 and a longer tail on the left.
 #|   The blue g-and-k curve follows the bars closely.
-#|   The black Normal curve has a lower peak, further to the left, and is above the bars on both sides of the peak.
+#|   The black Normal curve has a lower peak, further to the left, and is above the bars from about 0.5 to 0.9, and again above about 1.4.
 
 library(ggplot2)
 
@@ -468,8 +471,9 @@ Maximising that likelihood would still give good estimates from a long series su
 
 - [**Name.**]{#name} The letters are the names of the parameters.
   [John Tukey](people.qmd#tukey) proposed the original g-and-h distribution in 1977 [@Prangle2020].
-  According to @Prangle2020, the g-and-k and generalised g-and-h distributions were first used by @HaynesMacGillivrayMengersen1997.
-- **Numerical care.** The **gk** package solves $T(z) = x$ with an error of up to about $10^{-5}$, so `cdf()` and `density()` have similar errors, and are slow for long vectors.
+  According to @Prangle2020, the g-and-k and generalised g-and-h distributions were first used by @HaynesMacGillivrayMengersen1997, who credit both to an unpublished paper by Helen MacGillivray and W. H. Cannon.
+- **Numerical care.** The **gk** package solves $T(z) = x$ with an error of up to about $5 \times 10^{-5}$, so `cdf()` has an error of up to about $2 \times 10^{-5}$.
+  The error of `density()` can be larger where the density is steep, and both functions are slow for long vectors.
 
 ## Further reading {#further-reading}
 

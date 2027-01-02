@@ -44,6 +44,9 @@ test_that("the statements about valid parameters are correct", {
   expect_false(valid_k(1, -0.2))
   # Invalid parameters are accepted. If this fails, change "Using distributional"
   expect_no_error(dist_gk(0, 1, 1, -0.2))
+  expect_no_error(dist_gh(0, 1, 1, -0.2))
+  expect_error(dist_gk(0, 0, 1, 0.2), "strictly positive")
+  expect_error(dist_gh(0, 0, 1, 0.2), "strictly positive")
 })
 
 test_that("the tails are as described", {
@@ -155,4 +158,37 @@ test_that("the faults described in the notes are still there", {
   error <- max(abs(cdf(dist, transform_k(z, 0.5, 0.2))[[1]] - pnorm(z)))
   expect_lt(error, 2e-5)
   expect_gt(error, 1e-8)
+  # The error in z, and a larger error in the density near a tall peak
+  z <- seq(-5, 5, 0.25)
+  parameters <- tidyr::expand_grid(
+    g = c(-3, -1, 0.2, 2),
+    k = c(0, 0.3, 1),
+    B = c(0.1, 1, 20)
+  )
+  errors <- purrr::pmap_dbl(parameters, \(g, k, B) {
+    max(
+      abs(gk::pgk(B * transform_k(z, g, k), 0, B, g, k, zscale = TRUE) - z),
+      abs(gk::pgh(B * transform_h(z, g, k), 0, B, g, k, zscale = TRUE) - z)
+    )
+  })
+  expect_lt(max(errors), 5.5e-5)
+  expect_gt(max(errors), 2e-5)
+  z <- seq(-4, 4, 0.02)
+  f <- density(dist_gk(0, 1, 2, 0), transform_k(z, 2, 0))[[1]]
+  expect_gt(max(abs(f - dnorm(z) / slope_k(z, 2, 0))), 5e-5)
+})
+
+test_that("fits to Normal samples are invalid as often as described", {
+  source_chunk("g-and-k", "fit-gk")
+  set.seed(1)
+  invalid <- \(n) {
+    mean(
+      !replicate(100, {
+        fit <- parameters(fit_gk(rnorm(n)))
+        gk::isValid(fit$g, fit$k)
+      })
+    )
+  }
+  expect_equal(invalid(100), 0.38, tolerance = 0.3)
+  expect_lt(invalid(1000), 0.08)
 })
