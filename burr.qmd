@@ -247,7 +247,7 @@ The tails are exchanged by the reciprocal.
 The right tail of the Dagum distribution depends only on $\gamma$, and the left tail on $\alpha\gamma$.
 If $\alpha = 1$, both distributions are Log-logistic.
 
-**distributional** has no constructor for this distribution, but the reciprocal of a Burr distribution can be used, with the scale of the Dagum distribution as the `rate`.
+**distributional** has no pre-defined constructor for this distribution, but the reciprocal of a Burr distribution can be used, with the scale of the Dagum distribution as the `rate`.
 The cdf, density and quantiles are exact.
 
 ```{r}
@@ -257,8 +257,16 @@ dagum <- 1 / dist_burr(shape1 = 1.5, shape2 = 4, rate = 9)
 quantile(dagum, p = c(0.1, 0.5, 0.9))
 ```
 
-Burr and Dagum distributions are both members of a family with four parameters, the **Generalised Beta distribution of the second kind** [@McDonald1984], in which $(X/\sigma)^\gamma$ has any [Beta prime](beta-prime.qmd) distribution.
-It is $\text{Beta}'(1, \alpha)$ for a Burr distribution, and $\text{Beta}'(\alpha, 1)$ for a Dagum distribution.
+The Burr and Dagum distributions are both special cases of the **Generalised Beta distribution of the second kind** [@McDonald1984], which has the density
+$$
+  f(x)
+  = \frac{\gamma}{\sigma\,\text{B}(a, b)}\,\frac{(x/\sigma)^{a\gamma-1}}{\{1 + (x/\sigma)^\gamma\}^{a+b}},
+  \qquad
+  x > 0,
+$$
+where $\text{B}(a, b)$ is the [beta function](special-functions.qmd#beta).
+The Burr distribution has $a = 1$ and $b = \alpha$, and the Dagum distribution has $a = \alpha$ and $b = 1$.
+With both $a$ and $b$ free, the left tail depends on $a\gamma$ and the right tail on $b\gamma$.
 
 ## Related distributions
 
@@ -293,8 +301,9 @@ For the Log-logistic distribution, [fit a Logistic distribution](logistic.qmd#es
 ## Example: wages in Belgium
 
 The `Bwages` data from the **Ecdat** package [@Ecdat] contain the gross hourly wages, in euros, of a sample of people in Belgium in 1994.
-The function below fits a Burr distribution.
-It is applied to the reciprocals of the wages to fit a Dagum distribution, and a Lognormal distribution is fitted for comparison.
+We fit three distributions to the wages: a Burr, a Dagum and, for comparison, a Lognormal.
+The function `fit_burr()` finds the maximum likelihood estimates for a Burr distribution.
+Applying `fit_burr()` to the reciprocals of the wages, and taking the reciprocal of the result, gives the fitted Dagum distribution.
 
 ```{r}
 #| label: wages

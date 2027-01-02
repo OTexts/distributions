@@ -151,3 +151,20 @@ test_that("the mean and variance fail for large shapes", {
   expect_true(is.nan(suppressWarnings(variance(dist_burr(175, 3)))))
   expect_error(skewness(dist_burr(3, 3)), "no applicable method")
 })
+
+test_that("the Generalised Beta density of the second kind includes both distributions", {
+  gb2 <- \(x, a, b, g, s) {
+    g / (s * beta(a, b)) * (x / s)^(a * g - 1) / (1 + (x / s)^g)^(a + b)
+  }
+  a <- 1.6
+  g <- 4.6
+  s <- 1.8
+  x <- c(0.4, 1.8, 6)
+  expect_equal(gb2(x, 1, a, g, s), dens1(dist_burr(a, g, scale = s), x))
+  expect_equal(gb2(x, a, 1, g, s), dens1(1 / dist_burr(a, g, rate = s), x))
+  expect_equal(quad(\(x) gb2(x, 1.3, 2.1, g, s), 0, Inf), 1, tolerance = 1e-6)
+  # The power of x in each tail
+  slope <- \(x) log(gb2(2 * x, 1.3, 2.1, g, s) / gb2(x, 1.3, 2.1, g, s)) / log(2)
+  expect_equal(slope(1e-4), 1.3 * g - 1, tolerance = 1e-5)
+  expect_equal(slope(1e4), -2.1 * g - 1, tolerance = 1e-5)
+})
