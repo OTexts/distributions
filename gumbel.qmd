@@ -18,7 +18,8 @@ ojs_define(spec = widget_data("gumbel"))
 
 {{< include _extensions/r-wasm/live/_knitr.qmd >}}
 
-The Gumbel distribution describes the largest of many independent values, such as the highest flood level or the largest earthquake in a year, when large values are increasingly rare in roughly the way that they are for an [Exponential](exponential.qmd) or [Normal](normal.qmd) distribution.
+The Gumbel distribution describes the largest of many values, such as the highest flood level or the largest earthquake in a year.
+It is suitable when the distribution of the individual values has a right tail like that of an [Exponential](exponential.qmd) or [Normal](normal.qmd) distribution.
 It is also the distribution of the random part of a score in many models of choices.
 We refer to a Gumbel distribution with location $\mu$ and scale $\sigma > 0$ as $\text{Gumbel}(\mu, \sigma)$.
 Other names are the **type I extreme value**, **double exponential** and **log-Weibull** distribution, and sometimes just the **extreme value distribution**.

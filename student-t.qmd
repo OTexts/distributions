@@ -10,7 +10,7 @@ ojs_define(spec = widget_data("student-t"))
 
 {{< include _extensions/r-wasm/live/_knitr.qmd >}}
 
-Student's *t* distribution is symmetric and bell-shaped like the [Normal](normal.qmd), but extreme values are more common.
+Student's *t* distribution is a version of the [Normal](normal.qmd) with heavier tails, which become lighter as the degrees of freedom increase.
 Tests and confidence intervals for the mean of a Normal distribution use the *t* distribution when the variance is unknown.
 The *t* distribution is also a model for data with occasional extreme values, such as financial returns.
 We refer to a Student's *t* distribution with $\nu > 0$ degrees of freedom, location $\mu$ and scale $\sigma > 0$ as $t_\nu(\mu, \sigma^2)$.
