@@ -490,7 +490,7 @@ stopifnot(
 ```
 
 The estimated location is `{r} sprintf("%.2f", estimates[1])`, and the estimated scale is `{r} sprintf("%.2f", estimates[2])`, each with a standard error of about `{r} sprintf("%.2f", error)`.
-@fig-surplus shows that the Cauchy distribution matches the sharp peak, but the Normal distribution does not.
+@fig-surplus shows that the Cauchy distribution matches the sharp peak much better than the Normal distribution does.
 The Normal distribution has to be wide enough to include the few very large changes, so its density is too low in the centre and too high on either side.
 
 ```{r}
@@ -500,9 +500,9 @@ The Normal distribution has to be wide enough to include the few very large chan
 #| fig-asp: 0.5
 #| fig-cap: "Histogram of the yearly changes in the US federal surplus, 1930–2025, with the fitted Cauchy (blue) and Normal (black) densities."
 #| fig-alt: >-
-#|   A histogram with a tall narrow peak at zero, and a few isolated bars as far as -14 and 14.
-#|   The Cauchy density follows the peak closely.
-#|   The Normal density is less than half as high at zero, and above most of the bars between about 2 and 8 on both sides.
+#|   A histogram with a tall narrow peak at zero, and a few isolated bars as far as -15 and 14.
+#|   The Cauchy density has a similar narrow peak, which is higher than the tallest bar.
+#|   The Normal density is less than half as high as the Cauchy density at zero, and above most of the bars between about 2 and 8 on both sides.
 
 library(ggplot2)
 

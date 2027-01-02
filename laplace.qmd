@@ -160,7 +160,7 @@ The density is symmetric about zero, so $Y_1 - Y_2 \sim \text{Laplace}(0, 1/\bet
 
 **Random variance.** A Normal variable whose variance has an Exponential distribution is a Laplace variable, as shown in @tbl-laplace-related.
 For example, the position of a Brownian motion that starts at zero has a Laplace distribution after an independent Exponential time.
-Mixing small and large variances gives both the sharp peak and the heavy tails.
+Mixing small and large variances gives both a sharp peak and heavier tails than the Normal.
 
 **Random number of terms.** Let $Y_1, Y_2, \dots$ be independent variables with the same distribution, with mean zero and finite variance $\omega^2 > 0$, and let $N$ be the number of trials up to and including the first success, when each trial has probability $p$ of success.
 If $N$ is independent of the $Y_i$, then $\sqrt{p}\,\sum_{i=1}^N Y_i$ converges to $\text{Laplace}(0, \omega/\sqrt2)$ as $p \to 0$.

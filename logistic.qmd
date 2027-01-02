@@ -273,7 +273,7 @@ The largest difference between the cdf of $\text{Logistic}(0, 1)$ and $\Phi(z/1.
 [Student's *t* distribution](student-t.qmd) with 9 degrees of freedom has the same excess kurtosis as the Logistic, and with equal means and variances the largest difference between the two cdfs is 0.005.
 
 **Sums.** The sum of two independent Logistic variables is never Logistic, because the excess kurtosis of the sum is less than $\frac65$.
-However, the Logistic distribution is [infinitely divisible](families.qmd#infinite-divisibility), because a Logistic variable is a sum of independent [Laplace](laplace.qmd) variables, which are infinitely divisible.
+However, the Logistic distribution is [infinitely divisible](families.qmd#infinite-divisibility), because a Logistic variable is an infinite sum of independent [Laplace](laplace.qmd) variables, which are infinitely divisible.
 
 ## Generalised and half versions {#variations}
 
@@ -462,7 +462,7 @@ The fitted probabilities differ by less than 0.025 in every group, and both dist
 - **Scale and standard deviation.** A common mistake is to use the standard deviation of the data as $\sigma$, which gives a distribution that is 81% too wide.
 - **Coefficients.** Coefficients from logistic regression are usually about 1.6 to 1.8 times those from probit regression on the same data, because the logistic function is close to $\Phi(z/1.7)$.
 - [**Numerical care.**]{#numerical-care} In software without a function for the cdf, calculate it as $1/(1 + e^{-z})$, where $z = (x - \mu)/\sigma$, because $e^z/(1 + e^z)$ overflows for large $z$.
-- **Similar names.** A [Log-logistic](burr.qmd#log-logistic) variable is the exponential of a Logistic variable, but a [Logit-Normal](beta.qmd) variable, also called logistic-normal, is the logistic function of a Normal variable.
+- **Similar names.** A [Log-logistic](burr.qmd#log-logistic) variable is the exponential of a Logistic variable, but a [Logit-Normal](beta.qmd#variations) variable, also called Logistic-Normal, is the logistic function of a Normal variable.
 
 ## Further reading {#further-reading}
 
