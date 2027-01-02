@@ -405,6 +405,7 @@ fit_student_t <- function(x) {
   If $\mu$ equals one of $n$ distinct observations and $\nu < 1/(n - 1)$, the likelihood tends to infinity as $\sigma \to 0$ [@FernandezSteel1999].
   Such small values of $\nu$ are rarely sensible, so a local maximum with larger $\nu$ is used instead.
 - If the data have lighter tails than a Normal distribution, the likelihood can keep increasing as $\nu \to \infty$, and there is [no finite estimate](estimation.qmd#no-estimate).
+  The function `fit_student_t()` then returns a very large value of $\nu$.
 - Large values of $\nu$ are hard to tell apart, so the estimate of $\nu$ is imprecise unless the sample is large or the tails are heavy.
 
 The [Fisher information](estimation.qmd#fisher-information) matrix for $(\mu, \sigma, \nu)$ from one observation has elements

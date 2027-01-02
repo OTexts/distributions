@@ -181,6 +181,18 @@ test_that("the estimation results are correct", {
   expect_equal(variance(X) * (7 - 2) / 7, 1.7^2)
 })
 
+test_that("the fitting function gives a very large df for light tails", {
+  x <- qunif(ppoints(20))
+  make_dist <- \(par) dist_student_t(exp(par[1]), par[2], exp(par[3]))
+  fit <- optim(
+    c(log(5), median(x), log(mad(x))),
+    \(par) -log_likelihood(make_dist(par), list(x)),
+    control = list(reltol = 1e-12)
+  )
+  expect_identical(fit$convergence, 0L)
+  expect_gt(exp(fit$par[1]), 1e6)
+})
+
 test_that("dependence makes the estimates for the DAX returns less precise", {
   x <- 100 * diff(log(as.numeric(EuStockMarkets[, "DAX"])))
   fit <- optim(
