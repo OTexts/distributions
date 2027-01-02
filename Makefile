@@ -74,6 +74,7 @@ $(call mention,planned-chapters): data/planned-chapters.txt
 .tests/g-and-k: data/distributions/g-and-h.yml
 .tests/people: R/people.R data/people.yml references.bib _quarto.yml
 .tests/names: names.lua $(CHAPTERS) $(DATA)
+.tests/format-comments: format-comments.lua
 .tests/live: _extensions/r-wasm/live/resources/live-runtime.js
 .tests/multivariate-t: data/distributions/student-t.yml
 

@@ -127,6 +127,7 @@ format:
       - names.lua # before links.lua, which removes links to unwritten chapters
       - links.lua
       - sidebar.lua
+      - format-comments.lua
       - live
 
 webr:
