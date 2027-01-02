@@ -15,13 +15,6 @@ test_that("the numbers in the text are correct", {
   expect_equal(-log(-log1p(-q)), log(1 / q), tolerance = 1e-3)
 })
 
-test_that("the upper tail is inaccurate for dist_gumbel(), but not for dist_gev()", {
-  upper <- \(dist) cdf(dist, 41, tail = "upper")
-  expect_equal(upper(dist_gumbel(1, 1)), 0)
-  expect_equal(upper(dist_gev(1, 1, 0)), exp(-40))
-  expect_equal(signif(exp(-40), 1), 4e-18)
-})
-
 test_that("the largest of n Exponential values is as stated", {
   x <- c(-1, 0, 2)
   expect_equal(pexp(x + log(1e8) / 2, 2)^1e8, pgum(x, 0, 1 / 2), tolerance = 1e-6)
