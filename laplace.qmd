@@ -167,10 +167,10 @@ If $N$ is independent of the $Y_i$, then $\sqrt{p}\,\sum_{i=1}^N Y_i$ converges 
 This is the equivalent of the [central limit theorem](normal.qmd#where-it-comes-from) for a [Geometric](geometric.qmd) number of terms.
 
 ::: {.callout-note collapse="true"}
-## Derivation of the limit
+## Derivation of the limit for a random number of terms
 
-Let $\varphi$ be the characteristic function of $Y_i$.
-Averaging over $N$, which equals $n$ with probability $p(1 - p)^{n-1}$, the characteristic function of the scaled sum is
+To show that $\sqrt{p}\,\sum_{i=1}^N Y_i$ converges to $\text{Laplace}(0, \omega/\sqrt2)$, let $\varphi$ be the characteristic function of $Y_i$.
+Averaging over $N$, which equals $n$ with probability $p(1 - p)^{n-1}$, the characteristic function of $\sqrt{p}\,\sum_{i=1}^N Y_i$ is
 $$
   \sum_{n=1}^\infty p(1 - p)^{n-1}\varphi(\sqrt{p}\,t)^n
   = \frac{p\,\varphi(\sqrt{p}\,t)}{1 - (1 - p)\varphi(\sqrt{p}\,t)}.
