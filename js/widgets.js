@@ -3235,12 +3235,16 @@ export function dirichletDensity({ Plot, Inputs }) {
     const total = alpha.reduce((a, b) => a + b);
     const uniform = alpha.every((a) => a === 1);
     const levels = dirichletLevels(alpha, LEVELS);
+    // The log density, without calculating its constant for every pixel
+    const constant = dirichletLogPdf([1, 1, 1], alpha);
+    const logDensity = (x) =>
+      constant + x.reduce((sum, value, i) => sum + (alpha[i] - 1) * Math.log(value), 0);
     const fill = (h, v) => {
       const x3 = v / top;
       const x2 = h - x3 / 2;
       const x = [1 - x2 - x3, x2, x3];
       if (Math.min(...x) <= 0) return undefined;
-      const density = dirichletLogPdf(x, alpha);
+      const density = logDensity(x);
       return uniform ? blues[2] : blues[levels.findIndex((level) => density >= level)];
     };
     const mean = alpha.map((a) => a / total);
@@ -3262,7 +3266,7 @@ export function dirichletDensity({ Plot, Inputs }) {
         color: { type: "identity" },
         marks: [
           Plot.line([...corners, corners[0]], { x: "x", y: "y", fill: "#EBEBEB" }),
-          Plot.raster({ fill, x1: 0, x2: 1, y1: 0, y2: top, pixelSize: 0.5 }),
+          Plot.raster({ fill, x1: 0, x2: 1, y1: 0, y2: top, pixelSize: 1 }),
           grid.map((line) =>
             Plot.line(line, { x: "x", y: "y", stroke: "white", strokeOpacity: 0.6, strokeWidth: 1 })
           ),
