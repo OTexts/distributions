@@ -10,15 +10,24 @@ source("R/lookup.R")
 distributions <- book_distributions()
 ```
 
-@tbl-software-names gives the name of each distribution, and of its parameters, in **distributional**, base R, [SciPy](https://docs.scipy.org/doc/scipy/reference/stats.html), [Stan](https://mc-stan.org/docs/functions-reference/) and Wikipedia.
+This page gives the name of each distribution, and of its parameters, in **distributional**, base R, [SciPy](https://docs.scipy.org/doc/scipy/reference/stats.html), [Stan](https://mc-stan.org/docs/functions-reference/) and Wikipedia.
 The value after each argument is written with the symbols used in this book.
 For example, `scale` = $1/\beta$ means that the argument `scale` is the reciprocal of the rate $\beta$.
 
-::: {.wide-table .sortable}
+"None" means that there is no function for the distribution, although it might be possible to use another one.
+The Parameterisations section of most chapters covers more software, and other parameters.
+
+- In base R, the first letter of a function can be changed to `d` for the density or probability mass function, `p` for the cdf, `q` for quantiles or `r` for random numbers.
+- In SciPy, the names are in `scipy.stats`.
+  All the univariate distributions there also have a location, `loc`, and the continuous ones a `scale`, which are 0 and 1 unless given.
+- In Stan, the names are those used in a distribution statement, such as `y ~ normal(mu, sigma)`.
+  The function for the log density has the suffix `_lpdf`, or `_lpmf` if the distribution is discrete.
+- In Wikipedia, the symbols are those in the English article, which might have changed since they were checked in December 2026.
+
+::: {.sortable}
 ```{r}
-#| label: tbl-software-names
+#| label: software-table
 #| echo: false
-#| tbl-cap: "Names of distributions and parameters in software."
 
 software_table(distributions)
 ```
@@ -32,13 +41,3 @@ software_table(distributions)
 import {sortableTables} from "./js/lookup.js"
 sortableTables()
 ```
-
-"None" means that there is no function for the distribution, although it might be possible to use another one.
-The Parameterisations section of most chapters covers more software, and other parameters.
-
-- In base R, the first letter of a function can be changed to `d` for the density or probability mass function, `p` for the cdf, `q` for quantiles or `r` for random numbers.
-- In SciPy, the names are in `scipy.stats`.
-  All the univariate distributions there also have a location, `loc`, and the continuous ones a `scale`, which are 0 and 1 unless given.
-- In Stan, the names are those used in a distribution statement, such as `y ~ normal(mu, sigma)`.
-  The function for the log density has the suffix `_lpdf`, or `_lpmf` if the distribution is discrete.
-- In Wikipedia, the symbols are those in the English article, which might have changed since they were checked in December 2026.

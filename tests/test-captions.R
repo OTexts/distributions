@@ -26,8 +26,8 @@ test_that("written tables have a caption and a label", {
 
 test_that("tables and figures made by code have a caption and a label", {
   makes_table <- "kable\\(|key_facts\\(|related_distributions\\(|_table\\("
-  # The only table on the data index is almost the whole page, so it needs neither
-  for (chapter in setdiff(names(text), "data-index.qmd")) {
+  # The only table on these pages is almost the whole page, so it needs neither
+  for (chapter in setdiff(names(text), c("data-index.qmd", "software-names.qmd"))) {
     all <- paste(text[[chapter]], collapse = "\n")
     chunks <- stringr::str_extract_all(all, "(?ms)^```\\{(r|ojs)\\}.*?^```$")[[1]]
     for (chunk in chunks) {

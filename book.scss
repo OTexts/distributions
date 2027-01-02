@@ -406,8 +406,7 @@ nav[role="doc-toc"] .nav-link,
 }
 
 // Quarto makes the output of a cell scroll, and then nothing inside it can be sticky
-.cell-output-display:has(.map-panel),
-.wide-table .cell-output-display {
+.cell-output-display:has(.map-panel) {
   overflow: visible;
 }
 
@@ -466,44 +465,14 @@ figure.quarto-float-tbl figcaption.quarto-float-caption {
   text-align: left;
 }
 
-// Property tables and software names (R/lookup.R), which are wider than a phone
-.wide-table {
-  max-height: 80vh;
-  overflow: auto;
-  margin-bottom: 1.5rem;
-
-  // The theme makes captioned tables scroll, and then the headings aren't sticky
-  figure.quarto-float-tbl > div {
-    overflow: visible;
-  }
-
-  table {
-    width: auto;
-    min-width: 100%;
-    margin: 0;
-    font-size: 0.9rem;
-  }
-
-  thead th {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: #fff;
-  }
-
-  // Keep the names in view
-  tr > :first-child {
-    position: sticky;
-    left: 0;
-    z-index: 1;
-    background: #fff;
-  }
-
-  thead tr > :first-child {
-    z-index: 3;
-  }
+// Keep the names in view when a wide table scrolls sideways on a narrow screen
+.sortable tr > :first-child {
+  position: sticky;
+  left: -1px; // cover the border, where the other columns would show
+  z-index: 1;
 }
 
+// The headings of sortable tables (js/lookup.js)
 .sort-button {
   padding: 0;
   border: 0;

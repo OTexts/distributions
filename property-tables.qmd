@@ -35,7 +35,7 @@ The [skewness](univariate.qmd#skewness-kurtosis) is "none" if the distribution i
 It depends on the parameters if more than one value is given, and so do the [tails](univariate.qmd#tails).
 For a multivariate distribution, they are those of the [marginal distributions](multivariate.qmd#marginal).
 
-::: {.wide-table .sortable}
+::: {.sortable}
 ```{r}
 #| label: tbl-property-tables-summary
 #| echo: false
@@ -49,7 +49,7 @@ summary_table(distributions)
 
 The parameters of each distribution are named in @tbl-notation-distributions of [Notation](notation.qmd#distributions).
 
-::: {.wide-table .sortable}
+::: {.sortable}
 ```{r}
 #| label: tbl-property-tables-density
 #| echo: false
@@ -61,7 +61,7 @@ density_table(distributions)
 
 ## Cumulative distribution and quantile functions {#cdf}
 
-::: {.wide-table .sortable}
+::: {.sortable}
 ```{r}
 #| label: tbl-property-tables-cdf
 #| echo: false
@@ -73,7 +73,7 @@ fact_table(univariate, c("cdf", "quantile"))
 
 ## Mean, median and mode {#averages}
 
-::: {.wide-table .sortable}
+::: {.sortable}
 ```{r}
 #| label: tbl-property-tables-averages
 #| echo: false
@@ -85,7 +85,7 @@ fact_table(univariate, c("mean", "median", "mode"))
 
 ## Variance, skewness and kurtosis {#moments}
 
-::: {.wide-table .sortable}
+::: {.sortable}
 ```{r}
 #| label: tbl-property-tables-moments
 #| echo: false
@@ -97,7 +97,7 @@ fact_table(univariate, c("variance", "skewness", "kurtosis"))
 
 ## Entropy and generating functions {#generating-functions}
 
-::: {.wide-table .sortable}
+::: {.sortable}
 ```{r}
 #| label: tbl-property-tables-generating-functions
 #| echo: false
@@ -109,7 +109,7 @@ fact_table(univariate, c("entropy", "mgf", "cf"))
 
 ## Multivariate distributions {#multivariate}
 
-::: {.wide-table .sortable}
+::: {.sortable}
 ```{r}
 #| label: tbl-property-tables-multivariate
 #| echo: false
