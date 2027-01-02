@@ -154,10 +154,8 @@ The second form is common in medical statistics, because the hazard is proportio
 
 If $E \sim \text{Exponential}(1)$, then $\sigma E^{1/\alpha} \sim \text{Weibull}(\alpha, \sigma)$, because
 $$
-  \begin{aligned}
-    \text{P}(\sigma E^{1/\alpha} > x) & = \text{P}\{E > (x/\sigma)^\alpha\} \\
-                                      & = e^{-(x/\sigma)^\alpha}.
-  \end{aligned}
+  \text{P}(\sigma E^{1/\alpha} > x) = \text{P}\{E > (x/\sigma)^\alpha\}
+                                    = e^{-(x/\sigma)^\alpha}.
 $$
 With $E = -\log U$, where $U$ is [Uniform](uniform.qmd) on $(0, 1)$, this gives a simple way to generate random values, by the [inverse transform method](uniform.qmd#inverse-transform).
 
@@ -169,11 +167,9 @@ A chain breaks when its weakest link does.
 Suppose a chain has $m$ links with independent strengths, each with cdf $F(x) \approx cx^\alpha$ for small positive $x$, where $c > 0$.
 If $Y$ is the strength of the chain, then
 $$
-  \begin{aligned}
-    \text{P}(Y > x) & = \{1 - F(x)\}^m          \\
-                    & \approx (1 - cx^\alpha)^m \\
-                    & \approx e^{-mcx^\alpha}.
-  \end{aligned}
+  \text{P}(Y > x) = \{1 - F(x)\}^m
+                  \approx (1 - cx^\alpha)^m
+                  \approx e^{-mcx^\alpha}.
 $$
 So the chain has approximately a Weibull strength, with shape $\alpha$ and scale $(mc)^{-1/\alpha}$, whatever the rest of the distribution of the links looks like.
 More precisely, $m^{1/\alpha}Y$ converges to $\text{Weibull}(\alpha, c^{-1/\alpha})$ as $m \to \infty$.

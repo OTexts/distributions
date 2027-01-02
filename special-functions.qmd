@@ -152,10 +152,8 @@ data.frame(
 
 The **beta function** is
 $$
-  \begin{aligned}
-    \text{B}(a, b) & = \int_0^1 t^{a-1}(1 - t)^{b-1}\,dt           \\
-                   & = \frac{\Gamma(a)\,\Gamma(b)}{\Gamma(a + b)}.
-  \end{aligned}
+  \text{B}(a, b) = \int_0^1 t^{a-1}(1 - t)^{b-1}\,dt
+                 = \frac{\Gamma(a)\,\Gamma(b)}{\Gamma(a + b)}.
 $$
 
 - $\text{B}(a, b) = \text{B}(b, a)$
@@ -178,10 +176,8 @@ The logarithm of $\text{B}(\boldsymbol{\alpha})$ is `sum(lgamma(alpha)) - lgamma
 The **binomial coefficient** is the number of ways to choose $x$ objects from $n$.
 Gamma functions extend the definition to values of $n$ that are not integers, as needed for the [Negative Binomial distribution](negative-binomial.qmd):
 $$
-  \begin{aligned}
-    \binom{n}{x} & = \frac{n!}{x!\,(n - x)!}                                 \\
-                 & = \frac{\Gamma(n + 1)}{\Gamma(x + 1)\,\Gamma(n - x + 1)}.
-  \end{aligned}
+  \binom{n}{x} = \frac{n!}{x!\,(n - x)!}
+               = \frac{\Gamma(n + 1)}{\Gamma(x + 1)\,\Gamma(n - x + 1)}.
 $$
 For integers $1 \le x \le n$, it is related to the beta function by
 $$

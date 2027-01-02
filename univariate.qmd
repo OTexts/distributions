@@ -359,10 +359,8 @@ ggplot() +
 
 The **variance** is the mean squared distance from the mean, and the **standard deviation** $\sigma$ is its square root:
 $$
-  \begin{aligned}
-    \sigma^2 = \text{Var}(X) & = \text{E}[(X - \mu)^2]  \\
-                             & = \text{E}[X^2] - \mu^2.
-  \end{aligned}
+  \sigma^2 = \text{Var}(X) = \text{E}[(X - \mu)^2]
+                           = \text{E}[X^2] - \mu^2.
 $$
 The standard deviation has the same units as $X$.
 

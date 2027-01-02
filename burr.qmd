@@ -144,10 +144,8 @@ Suppose that the lifetime of an item has a [Weibull](weibull.qmd) distribution w
 Given $B = b$, the survival function is $\exp\{-b(x/\sigma)^\gamma\}$.
 If $B$ has a [Gamma](gamma.qmd) distribution with shape $\alpha$ and rate 1, the lifetime of a randomly chosen item has a [mixture distribution](mixtures.qmd#continuous) with survival function
 $$
-  \begin{aligned}
-    S(x) & = \text{E}\left[ e^{-B(x/\sigma)^\gamma} \right]                         \\
-         & = \left\{ 1 + \left( \frac{x}{\sigma} \right)^\gamma \right\}^{-\alpha},
-  \end{aligned}
+  S(x) = \text{E}\left[ e^{-B(x/\sigma)^\gamma} \right]
+       = \left\{ 1 + \left( \frac{x}{\sigma} \right)^\gamma \right\}^{-\alpha},
 $$
 which is $\text{Burr}(\alpha, \gamma, \sigma)$.
 The case $\gamma = 1$, a mixture of [Exponential](exponential.qmd) distributions, gives the [Pareto distribution](pareto.qmd#where-it-comes-from).

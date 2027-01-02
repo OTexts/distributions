@@ -169,11 +169,8 @@ If the lifetimes of a group of items are Exponential, but the items have differe
 When the rates have a [Gamma](gamma.qmd) distribution with shape $\alpha$ and rate $\sigma$, the mixture is $\text{Pareto}(\alpha, \sigma)$.
 The survival function is the average of the Exponential survival functions,
 $$
-  \begin{aligned}
-    S(x) & = \int_0^\infty e^{-bx}\,
-    \frac{\sigma^\alpha b^{\alpha-1}e^{-\sigma b}}{\Gamma(\alpha)}\,db \\
-         & = \left( \frac{\sigma}{\sigma + x} \right)^\alpha,
-  \end{aligned}
+  S(x) = \int_0^\infty e^{-bx}\, \frac{\sigma^\alpha b^{\alpha-1}e^{-\sigma b}}{\Gamma(\alpha)}\,db
+       = \left( \frac{\sigma}{\sigma + x} \right)^\alpha,
 $$
 because the integral is the [moment generating function](gamma.qmd#key-facts) of the Gamma distribution at $-x$.
 @Harris1968 used this argument for service times in a queue.

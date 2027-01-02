@@ -142,10 +142,8 @@ The conversions are in @tbl-exponential-parameters.
 Suppose events occur independently, one at a time, at a constant average rate of $\beta$ per unit of time.
 The number of events in the next $x$ units of time has a [Poisson distribution](poisson.qmd#poisson-process) with mean $\beta x$, so the probability of waiting longer than $x$ for the first event is
 $$
-  \begin{aligned}
-    \text{P}(X > x) & = \text{P}(\text{no events by time } x) \\
-                    & = e^{-\beta x}.
-  \end{aligned}
+  \text{P}(X > x) = \text{P}(\text{no events by time } x)
+                  = e^{-\beta x}.
 $$
 This is the survival function of an $\text{Exponential}(\beta)$ distribution.
 The same argument applies after each event, so the times between events are also Exponential, and independent of each other.

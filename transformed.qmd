@@ -162,10 +162,8 @@ Rounding down an [Exponential](exponential.qmd) variable gives a [Geometric](geo
 
 The mean of $Y$ can be found from the distribution of $X$ in either of two ways:
 $$
-  \begin{aligned}
-    \text{E}[g(X)] & = \int_{-\infty}^\infty g(x)f_X(x)\,dx \\
-                   & = \int_0^1 g\{Q_X(p)\}\,dp.
-  \end{aligned}
+  \text{E}[g(X)] = \int_{-\infty}^\infty g(x)f_X(x)\,dx
+                 = \int_0^1 g\{Q_X(p)\}\,dp.
 $$
 The first integral becomes a sum if $X$ is discrete, and the second is valid for any $X$, because $Q_X(U)$ has the same distribution as $X$ when $U$ is [Uniform](uniform.qmd) on $(0, 1)$.
 Neither needs the density of $Y$, or a monotonic $g$.

@@ -158,17 +158,13 @@ Then for a high threshold $u$, the excess $X - u$ given $X > u$ has approximatel
 To see why, let $\text{GEV}(\mu, \sigma, \xi)$ be the approximate distribution of the largest of $n$ values, where $\xi \ne 0$.
 For large $x$, $\log F(x) \approx F(x) - 1$, so
 $$
-  \begin{aligned}
-    1 - F(x) & \approx -\frac{1}{n}\log F(x)^n                                               \\
-             & \approx \frac{1}{n}\left\{ 1 + \frac{\xi(x - \mu)}{\sigma} \right\}^{-1/\xi},
-  \end{aligned}
+  1 - F(x) \approx -\frac{1}{n}\log F(x)^n
+           \approx \frac{1}{n}\left\{ 1 + \frac{\xi(x - \mu)}{\sigma} \right\}^{-1/\xi},
 $$
 and therefore
 $$
-  \begin{aligned}
-    \text{P}(X > u + y \mid X > u) & = \frac{1 - F(u + y)}{1 - F(u)}                             \\
-                                   & \approx \left( 1 + \frac{\xi y}{\sigma_u} \right)^{-1/\xi},
-  \end{aligned}
+  \text{P}(X > u + y \mid X > u) = \frac{1 - F(u + y)}{1 - F(u)}
+                                 \approx \left( 1 + \frac{\xi y}{\sigma_u} \right)^{-1/\xi},
 $$
 where $\sigma_u = \sigma + \xi(u - \mu)$.
 The scale depends on the threshold, but the shape does not.
