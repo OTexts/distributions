@@ -191,9 +191,3 @@ test_that("the JavaScript functions are accurate in the tails", {
   expect_equal(output[[1]]$cdf[1] * 1e12, pcauchy(x[1], 2, 3) * 1e12)
   expect_equal(output[[1]]$quantile / 1e12, qcauchy(p, 2, 3) / 1e12)
 })
-
-test_that("the upper tail is accurate only when computed by symmetry", {
-  X <- dist_cauchy(1.5, 0.6)
-  expect_equal(1 - cdf1(X, 1e17), 0)
-  expect_equal(cdf1(X, 2 * 1.5 - 1e17) * 1e17, 0.6 / pi)
-})

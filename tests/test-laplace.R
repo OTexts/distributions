@@ -150,10 +150,6 @@ test_that("the Bayesian results are correct", {
 })
 
 test_that("the notes are correct", {
-  X <- dist_laplace(1, 2)
-  expect_gt(1 - cdf(X, 1 + 2 * 36), 0)
-  expect_identical(1 - cdf(X, 1 + 2 * 38), 0)
-  expect_equal(cdf(X, 2 * 1 - (1 + 2 * 38)), exp(-38) / 2)
   # The densities of a value released for two data sets differ by a factor of at most
   # exp(epsilon) when their statistics differ by 3
   epsilon <- 0.4

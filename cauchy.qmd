@@ -570,7 +570,6 @@ All three models treat the changes as independent, but the large changes tend to
   Her English translator, [John Colson](people.qmd#colson), confused this word with the Italian for "witch", and the curve is still called the witch of Agnesi.
 - **Averages are not always better.** Taking the mean of repeated measurements is not safe if each one is a ratio whose denominator can be close to zero.
   The ratio of the means, or the median of the ratios, is better.
-- [**Numerical care.**]{#numerical-care} For large $x$, `1 - cdf(dist, x)` loses accuracy and is eventually zero, but `cdf(dist, x, tail = "upper")` is accurate.
 - **Several variables.** The [Multivariate *t* distribution](multivariate-t.qmd) with 1 degree of freedom is a multivariate Cauchy distribution.
 
 ## Further reading {#further-reading}

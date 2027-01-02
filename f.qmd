@@ -516,8 +516,7 @@ The mean weight is `{r} sprintf("%.2f", group_means["ctrl"])` for the control gr
   He presented the [$z$ distribution](#fisher-z) at a congress in 1924 as a family that includes the Normal, [Chi-squared](chi-squared.qmd) and [Student's *t*](student-t.qmd) distributions as special cases, and used it in the analysis of variance [@Fisher1928].
 - **One tail or two.** The analysis of variance uses only the upper tail, because differences between the true means make the statistic larger.
   A test that two variances are equal uses both tails.
-- [**Numerical care.**]{#numerical-care} For large $x$, `1 - cdf(dist, x)` loses accuracy and is eventually zero, but `cdf(dist, x, tail = "upper")` is accurate.
-  For the noncentral distribution, neither is accurate when the probability is less than about $10^{-8}$.
+- [**Numerical care.**]{#numerical-care} For the noncentral distribution, upper tail probabilities less than about $10^{-8}$ are inaccurate, even with `tail = "upper"`.
 - **Pairs of means.** The [Studentised Range distribution](studentised-range.qmd) is used to compare all pairs of group means after an analysis of variance.
 
 ## Further reading {#further-reading}

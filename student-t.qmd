@@ -527,7 +527,6 @@ The fit treats the returns as independent, but large changes tend to be followed
   When $\nu = 3$, the standard deviation is $\sqrt3 \approx 1.73$ times the scale.
 - **Large samples.** The [Normal distribution](normal.qmd) is often used in place of $t_\nu$ when $\nu$ is more than about 30.
   The relative error is largest in the tails: when $\nu = 30$, the probability of a value outside $\pm1.96$ is 0.059, not 0.05.
-- [**Numerical care.**]{#numerical-care} For large $x$, `1 - cdf(dist, x)` loses accuracy and is eventually zero, but `cdf(dist, x, tail = "upper")` is accurate.
 - **Several variables.** The [Multivariate *t* distribution](multivariate-t.qmd) extends the distribution to vectors.
 
 ## Further reading {#further-reading}

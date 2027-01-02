@@ -39,9 +39,6 @@ test_that("properties of the shape and tails are correct", {
   expect_equal(f(x) / (1 - cdf1(X, x)), cdf1(X, x) / 1.7) # hazard
   expect_equal(round(c(pi / sqrt(3), 100 * (pi / sqrt(3) - 1))), c(2, 81))
   expect_equal(round(pi / sqrt(3), 3), 1.814)
-  # The probability in the note on numerical care is rounded to zero
-  expect_gt(1 - plogis(36), 0)
-  expect_identical(1 - plogis(37), 0)
 })
 
 test_that("results for the generalised Logistic are correct", {

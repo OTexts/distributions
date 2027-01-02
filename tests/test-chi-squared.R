@@ -192,13 +192,3 @@ test_that("the estimators of the degrees of freedom are correct", {
   df <- 10^seq(-3, 4, by = 0.25)
   expect_true(all(4 / trigamma(df / 2) < 2 * df))
 })
-
-test_that("the upper tail is accurate where 1 - cdf is not", {
-  X <- dist_chisq(3)
-  expect_identical(1 - cdf1(X, 100), 0)
-  expect_equal(
-    cdf(X, 100, tail = "upper") / pchisq(100, 3, lower.tail = FALSE),
-    1,
-    tolerance = 1e-10
-  )
-})

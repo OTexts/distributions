@@ -528,7 +528,6 @@ This penguin has the longest bill of its species, `{r} sprintf("%.0f", largest$b
   [Ronald Fisher](people.qmd#fisher) corrected the test for contingency tables [@Fisher1922a].
 - **Small expected values.** Pearson's statistic is discrete, so the Chi-squared approximation is poor when the expected values are small.
 - **Upper tail.** Tests usually use only the upper tail, because a small sum of squares shows a good fit.
-- [**Numerical care.**]{#numerical-care} For large $x$, `1 - cdf(dist, x)` loses accuracy and is eventually zero, but `cdf(dist, x, tail = "upper")` is accurate.
 
 ## Further reading {#further-reading}
 
