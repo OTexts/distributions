@@ -276,17 +276,25 @@ test_that("the JavaScript distributions of sums are correct", {
         # Repeated convolution of the probabilities
         x <- 0:150
         f <- dens1(dist, x)
-        exact <- Reduce(\(a, b) sapply(x, \(s) sum(a[1:(s + 1)] * b[(s + 1):1])), rep(list(f), n))
+        exact <- Reduce(
+          \(a, b) sapply(x, \(s) sum(a[1:(s + 1)] * b[(s + 1):1])),
+          rep(list(f), n)
+        )
       } else {
         centre <- if (name == "Cauchy") 0 else n * mean(dist)
         scale <- if (name == "Cauchy") n else sqrt(n * variance(dist))
         x <- centre + c(-1.5, -0.5, 0, 0.7, 2, 3) * scale
         exact <- sapply(x, \(x) {
-          quad(\(t) Re(exp(-1i * t * x) * cf[[name]](t)^n), 0, 10) / pi +
+          quad(\(t) Re(exp(-1i * t * x) * cf[[name]](t)^n), 0, 10) /
+            pi +
             quad(\(t) Re(exp(-1i * t * x) * cf[[name]](t)^n), 10, 400) / pi
         })
       }
-      expect_lt(max(abs(js(name, x, n)$f - exact)) / max(exact), 1e-5, label = paste(name, n))
+      expect_lt(
+        max(abs(js(name, x, n)$f - exact)) / max(exact),
+        1e-5,
+        label = paste(name, n)
+      )
     }
   }
 })
