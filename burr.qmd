@@ -127,7 +127,7 @@ Software uses the same parameters, but in different orders and under different n
 
 | Software           | Burr                                    | Dagum                                  | Log-logistic                 |
 | :--                | :--                                     | :--                                    | :--                          |
-| **distributional** | `dist_burr(shape1, shape2, scale)`      | None                                   | `dist_burr(1, shape, scale)` |
+| **distributional** | `dist_burr(shape1, shape2, scale)`      | `1 / dist_burr(shape1, shape2, rate)`  | `dist_burr(1, shape, scale)` |
 | **actuar**         | `dburr(x, shape1, shape2, scale)`       | `dinvburr(x, shape1, shape2, scale)`   | `dllogis(x, shape, scale)`   |
 | **VGAM**           | `dsinmad(x, scale, shape1.a, shape3.q)` | `ddagum(x, scale, shape1.a, shape2.p)` | `dfisk(x, scale, shape1.a)`  |
 | SciPy              | `burr12(c, d, loc, scale)`              | `burr(c, d, loc, scale)`               | `fisk(c, loc, scale)`        |
@@ -135,6 +135,7 @@ Software uses the same parameters, but in different orders and under different n
 : Functions for the Burr, Dagum and Log-logistic distributions in common software.
   {#tbl-burr-software tbl-colwidths="[16,29,30,25]"}
 
+In **distributional**, the `rate` is the scale $\sigma$ of the Dagum distribution.
 In **VGAM**, `shape1.a` is $\gamma$, while `shape3.q` and `shape2.p` are $\alpha$.
 In SciPy, `c` is $\gamma$ and `d` is $\alpha$.
 
