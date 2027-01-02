@@ -382,7 +382,7 @@ It is greater than any magnitude in the 50 years of data.
 - [**Name.**]{#name} The distribution is named after [Emil Julius Gumbel](people.qmd#gumbel), who did not discover it.
   @FisherTippett1928 derived it as one of the three possible limits for the largest of many values.
   @Gumbel1935 credited their work, and developed the methods and applications over the next 25 years, especially for floods [@Gumbel1941; @Gumbel1958].
-- **Earlier uses.** The lifetime distribution proposed by [Benjamin Gompertz](people.qmd#gompertz) in 1825 is a truncated Gumbel distribution for minima.
+- **Earlier use.** The lifetime distribution proposed by [Benjamin Gompertz](people.qmd#gompertz) in 1825 [@Gompertz1825] is a truncated Gumbel distribution for minima.
 - **Type I.** The numbering of the three types of extreme value distribution is unrelated to the type I and type II [Pareto distributions](pareto.qmd).
 
 ## Further reading {#further-reading}

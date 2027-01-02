@@ -346,7 +346,7 @@ The identity follows from integration by parts, and is named after [Charles Stei
 @Stein1981 uses the identity to estimate the accuracy of estimators of a Normal mean.
 
 **Generating random values.** If $U_1$ and $U_2$ are independent [Uniform](uniform.qmd) variables on $(0, 1)$, and $R = \sqrt{-2\log U_1}$, then $R\cos(2\pi U_2)$ and $R\sin(2\pi U_2)$ are independent $\text{N}(0, 1)$ variables.
-This is the Box–Muller transform [@BoxMuller1958], named after [George Box](people.qmd#box) and [Mervin Muller](people.qmd#muller), although [Raymond Paley](people.qmd#paley) and [Norbert Wiener](people.qmd#wiener) gave the result in 1934.
+This is the Box–Muller transform [@BoxMuller1958], named after [George Box](people.qmd#box) and [Mervin Muller](people.qmd#muller), although [Raymond Paley](people.qmd#paley) and [Norbert Wiener](people.qmd#wiener) gave the result in 1934 [@PaleyWiener1934, pp. 146–147].
 By default, R uses [inverse transform sampling](uniform.qmd#inverse-transform) instead.
 
 ## Folded, truncated and skewed versions {#variations}
