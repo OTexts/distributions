@@ -111,13 +111,20 @@ fact_table(univariate, c("entropy", "mgf", "cf"))
 
 ::: {.sortable}
 ```{r}
-#| label: tbl-property-tables-multivariate
+#| label: tbl-property-tables-multivariate-moments
 #| echo: false
-#| tbl-cap: "Properties of multivariate distributions."
+#| tbl-cap: "Means, modes and covariances of multivariate distributions."
 
-fact_table(
-  multivariate,
-  c("mean", "mode", "covariance", "marginal", "conditional", "entropy")
-)
+fact_table(multivariate, c("mean", "mode", "covariance"))
+```
+:::
+
+::: {.sortable}
+```{r}
+#| label: tbl-property-tables-multivariate-marginals
+#| echo: false
+#| tbl-cap: "Marginal and conditional distributions, and entropy, of multivariate distributions."
+
+fact_table(multivariate, c("marginal", "conditional", "entropy"))
 ```
 :::
