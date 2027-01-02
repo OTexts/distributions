@@ -58,7 +58,7 @@ ggplot() +
 //| label: js-import
 //| echo: false
 
-import {explorer, binaryThreshold} from "./js/widgets.js"
+import {explorer, binaryThreshold, generalisedLogistic} from "./js/widgets.js"
 ```
 
 ```{ojs}
@@ -288,35 +288,38 @@ The shape $\alpha$ controls the left tail and $\beta$ the right tail, with large
 In samples of size $n$ from $\text{Logistic}(0, 1)$, the $k$th smallest value has this distribution with $\alpha = k$ and $\beta = n - k + 1$.
 
 ```{r}
-#| label: fig-generalised-logistic
+#| label: generalised-logistic-code
 #| code-fold: true
-#| fig-asp: 0.55
-#| fig-cap: >-
-#|   Densities of generalised Logistic distributions.
-#|   The case α = β = 1 is the standard Logistic distribution.
-#| fig-alt: >-
-#|   Four densities.
-#|   Three are symmetric about zero, with α = β.
-#|   The lowest and widest has α = β = 0.5, the standard Logistic is higher, and the highest and narrowest has α = β = 3.
-#|   The fourth, with α = 3 and β = 1, has its peak near z = 1 and a longer tail on the right.
+#| output: false
 
 library(ggplot2)
 
-shapes <- data.frame(alpha = c(0.5, 1, 3, 3), beta = c(0.5, 1, 3, 1))
-purrr::pmap(shapes, \(alpha, beta) {
-  z <- seq(-8, 8, length.out = 401)
+alpha <- 3
+beta <- 1
+f <- function(z, alpha, beta) {
+  # The density of a transformed Beta variable
   y <- plogis(z)
-  data.frame(
-    z,
-    # The density of a transformed Beta variable
-    density = density(dist_beta(alpha, beta), y)[[1]] * y * (1 - y),
-    shapes = paste0("α = ", alpha, ", β = ", beta)
-  )
-}) |>
-  purrr::list_rbind() |>
-  ggplot(aes(z, density, colour = shapes)) +
-  geom_line(linewidth = 0.8) +
-  labs(x = "z", y = "Density", colour = NULL)
+  density(dist_beta(alpha, beta), y)[[1]] * y * (1 - y)
+}
+ggplot() +
+  geom_function(fun = \(z) f(z, 1, 1), n = 401) +
+  geom_function(
+    fun = \(z) f(z, alpha, beta),
+    n = 401,
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  xlim(-10, 10) +
+  ylim(0, 0.65) +
+  labs(x = "z", y = "Density f(z)")
+```
+
+```{ojs}
+//| label: fig-generalised-logistic
+//| echo: false
+//| fig-cap: "Density of the generalised Logistic distribution (blue), and of the standard Logistic distribution, for which $\\alpha = \\beta = 1$ (black)."
+
+generalisedLogistic({Plot, Inputs})
 ```
 
 Special cases are often numbered [@JohnsonKotzBalakrishnan1995].

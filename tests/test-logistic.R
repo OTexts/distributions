@@ -53,6 +53,13 @@ test_that("results for the generalised Logistic are correct", {
     expect_equal(m, digamma(a) - digamma(b), tolerance = 1e-6)
     expect_equal(v, trigamma(a) + trigamma(b), tolerance = 1e-6)
   }
+  # The formula used in the figure, and the height of its axis
+  y <- plogis(z)
+  expect_equal(dbeta(y, 2.3, 4) * y * (1 - y), generalised(z, 2.3, 4))
+  peaks <- outer(seq(0.5, 5, 0.1), seq(0.5, 5, 0.1), \(a, b) {
+    generalised(log(a / b), a, b)
+  })
+  expect_lt(max(peaks), 0.65)
   # Type I
   expect_equal(pbeta(plogis(z), 2.3, 1), (1 + exp(-z))^(-2.3))
   # Order statistics

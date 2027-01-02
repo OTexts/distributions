@@ -2288,6 +2288,43 @@ export function binaryThreshold({ Plot, Inputs }) {
   });
 }
 
+// ---- A generalised Logistic density, compared with the standard Logistic ----
+
+export function generalisedLogistic({ Plot, Inputs }) {
+  const left = Inputs.range([0.5, 5], { value: 3, step: 0.1, label: "Left shape α" });
+  const right = Inputs.range([0.5, 5], { value: 1, step: 0.1, label: "Right shape β" });
+  const xlim = [-10, 10];
+  const standard = { location: 0, scale: 1 };
+
+  return figure([left, right], (plots, summary) => {
+    const [alpha, beta] = [left.value, right.value];
+    // The density of a transformed Beta variable
+    const f = (z) => {
+      const y = distributions.logistic.cdf(z, standard);
+      return distributions.beta.pdf(y, { shape1: alpha, shape2: beta }) * y * (1 - y);
+    };
+    const { width, height } = plotSize(plots);
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Density of a generalised Logistic distribution",
+        ariaDescription: `Generalised Logistic density with α = ${alpha} and β = ${beta}, and the standard Logistic density`,
+        x: { domain: xlim, label: "z" },
+        y: { domain: [0, 0.65], label: "Density f(z)" },
+        marks: [
+          line(Plot, curve((z) => distributions.logistic.pdf(z, standard), xlim), colours.reference, 1.5),
+          line(Plot, curve(f, xlim), colours.curve),
+        ],
+      })
+    );
+    summary.replaceChildren(
+      item(lineKey(colours.reference), "α = 1, β = 1"),
+      item(lineKey(colours.curve), `α = ${alpha}, β = ${beta}`)
+    );
+  });
+}
+
 // A symmetric density f, and two ways to skew it
 export function skewedDensities({ Plot, Inputs }) {
   const standard = { mu: 0, sigma: 1 };
