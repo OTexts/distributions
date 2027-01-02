@@ -73,6 +73,6 @@ Please cite the book as:
 > *The Interactive Encyclopedia of Probability Distributions*.
 > OTexts: Melbourne, Australia.
 > <https://OTexts.com/distributions>.
-> Accessed on \[date\].
+> Accessed on []{#current-date}.
 
 Errors and suggestions can be reported on [GitHub](https://github.com/OTexts/distributions/issues).
