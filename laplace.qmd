@@ -75,15 +75,15 @@ explorer({Plot, Inputs}, spec)
 - The **scale** $\sigma$ is the average distance from $\mu$, not the standard deviation, which is $\sigma\sqrt2$.
   The height of the peak is $1/(2\sigma)$.
 
-@tbl-laplace-tails gives the probability of a value more than $k$ standard deviations from the mean.
-For the Laplace distribution, this is $e^{-k\sqrt2}$.
+@tbl-laplace-tails gives the probability of a value more than $c$ standard deviations from the mean.
+For the Laplace distribution, this is $e^{-c\sqrt2}$.
 
-| $k$     | 1     | 2     | 3      | 4       | 5         |
+| $c$     | 1     | 2     | 3      | 4       | 5         |
 | :------ | ----: | ----: | -----: | ------: | --------: |
 | Laplace | 0.243 | 0.059 | 0.0144 |  0.0035 |   0.00085 |
 | Normal  | 0.317 | 0.046 | 0.0027 | 0.00006 | 0.0000006 |
 
-: Probability of a value more than $k$ standard deviations from the mean, for the Laplace and Normal distributions.
+: Probability of a value more than $c$ standard deviations from the mean, for the Laplace and Normal distributions.
   {#tbl-laplace-tails}
 
 ## Key facts
@@ -181,11 +181,11 @@ The limit is therefore $1/(1 + \frac12\omega^2t^2)$, which is the characteristic
 
 ## Properties
 
-**Distance from the centre.** Because $\lvert X - \mu\rvert$ is Exponential with mean $\sigma$, $\text{P}(\lvert X - \mu\rvert > c) = e^{-c/\sigma}$ for $c \ge 0$.
+**Distance from the centre.** Because $\lvert X - \mu\rvert$ is Exponential with mean $\sigma$, $\text{P}(\lvert X - \mu\rvert > y) = e^{-y/\sigma}$ for $y \ge 0$.
 The quartiles are $\mu \pm \sigma\log 2$.
 
 **Tails.** The tails are [light](univariate.qmd#tails), but decrease more slowly than those of the Normal.
-Beyond $\mu$, the distribution [lacks memory](exponential.qmd#memoryless): if $c \ge \mu$ and $y \ge 0$, then $\text{P}(X > c + y \mid X > c) = e^{-y/\sigma}$.
+Beyond $\mu$, the distribution [lacks memory](exponential.qmd#memoryless): if $x \ge \mu$ and $y \ge 0$, then $\text{P}(X > x + y \mid X > x) = e^{-y/\sigma}$.
 
 **Central moments.** The odd central moments are zero, and $\text{E}[(X - \mu)^r] = r!\,\sigma^r$ for $r = 2, 4, 6, \dots$
 
