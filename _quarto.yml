@@ -114,6 +114,9 @@ format:
   otexts-html:
     toc-depth: 2
     code-summary: "R code for this figure" # shown when code-fold is true
+    html-math-method:
+      method: katex
+      url: "https://cdn.jsdelivr.net/npm/katex@0.19.8/dist/" # browsers keep a fixed version for longer
     number-sections: false # chapters will be added over time
     theme:
       light: [book.scss]
