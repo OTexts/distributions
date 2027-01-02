@@ -146,10 +146,10 @@ The coefficient of variation is called the **aperiodicity** in models of earthqu
 | Software           | Function                                | Uses                                            |
 | :--                | :--                                     | :--                                             |
 | **distributional** | `dist_inverse_gaussian(mean, shape)`    | Mean and shape                                  |
-| **actuar**         | `dinvgauss(x, mean, shape, dispersion)` | Mean and shape, or `dispersion = ` by name      |
-| **statmod**        | `dinvgauss(x, mean, shape, dispersion)` | Mean and shape, or `dispersion = ` by name      |
+| **actuar**         | `dinvgauss(x, mean, shape, dispersion)` | Mean and shape, or `dispersion` by name         |
+| **statmod**        | `dinvgauss(x, mean, shape, dispersion)` | Mean and shape, or `dispersion` by name         |
 | Base R             | `glm(family = inverse.gaussian())`      | Mean, and dispersion $1/\lambda$                |
-| SciPy              | `invgauss(mu, scale=)`                  | `mu` is $\mu/\lambda$, and `scale` is $\lambda$ |
+| SciPy              | `invgauss(mu, loc, scale)`              | `mu` is $\mu/\lambda$, and `scale` is $\lambda$ |
 | NumPy              | `Generator.wald(mean, scale)`           | Mean, and shape although it is called `scale`   |
 
 : Functions for the Inverse Gaussian distribution in common software.

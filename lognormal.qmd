@@ -142,7 +142,7 @@ Most software takes $\mu$ and $\sigma$, under various names, but JAGS takes the 
 | Base R             | `dlnorm(x, meanlog, sdlog)`                       | $\mu$, $\sigma$                   |
 | Stan               | `lognormal(mu, sigma)`                            | $\mu$, $\sigma$                   |
 | JAGS               | `dlnorm(mu, tau)`                                 | $\mu$, $1/\sigma^2$               |
-| SciPy              | `lognorm(s, scale=)`                              | `s` $= \sigma$, `scale` $= e^\mu$ |
+| SciPy              | `lognorm(s, loc, scale)`                          | `s` $= \sigma$, `scale` $= e^\mu$ |
 | Excel              | `LOGNORM.DIST(x, mean, standard_dev, cumulative)` | $\mu$, $\sigma$                   |
 
 : Functions for the Lognormal distribution in common software.

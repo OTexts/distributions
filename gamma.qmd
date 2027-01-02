@@ -137,10 +137,10 @@ Software also varies in how the distribution is parameterised, as shown in @tbl-
 
 | Software           | Function                          | Uses                                |
 | :--                | :--                               | :--                                 |
-| **distributional** | `dist_gamma(shape, rate)`         | Rate, or `scale = ` by name         |
-| Base R             | `dgamma(x, shape, rate)`          | Rate, or `scale = ` by name         |
+| **distributional** | `dist_gamma(shape, rate)`         | Rate, or `scale` by name            |
+| Base R             | `dgamma(x, shape, rate)`          | Rate, or `scale` by name            |
 | Stan               | `gamma(alpha, beta)`              | Rate                                |
-| SciPy              | `gamma(a, scale=)`                | Scale                               |
+| SciPy              | `gamma(a, loc, scale)`            | Scale                               |
 | Excel              | `GAMMA.DIST(x, alpha, beta, ...)` | Scale, although it is called `beta` |
 
 : Functions for the Gamma distribution in common software.

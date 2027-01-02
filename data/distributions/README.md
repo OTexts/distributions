@@ -21,7 +21,6 @@ Each supplies the key facts table, the interactive figures, the table of related
 - `parameters`: `title` is an optional name for the slider, in place of `name`.
   `range` limits the slider only: any allowed value can be typed in the box beside it.
   `type` gives the allowed values: `positive` (the default), `real`, `probability`, `count` or `power` (between 1 and 2).
-- `usage`: optional code for the constructor in the key facts, if an argument has to be named.
 - `valid`: an optional R expression for a restriction on the parameters jointly, such as `min < max`.
 - `axes`: optional limits, `xlim` and `ylim`, for a figure that starts with fixed axes.
   Use these if the distribution would otherwise look the same whatever the parameters.

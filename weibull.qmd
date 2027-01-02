@@ -140,7 +140,7 @@ The second form is common in medical statistics, because the hazard is proportio
 | Base R             | `dweibull(x, shape, scale)`         | Shape and scale                                          |
 | Stan               | `weibull(alpha, sigma)`             | Shape and scale                                          |
 | JAGS               | `dweib(v, lambda)`                  | Shape, then the multiplier $b$                           |
-| SciPy              | `weibull_min(c, scale=)`            | Shape and scale                                          |
+| SciPy              | `weibull_min(c, loc, scale)`        | Shape and scale                                          |
 | NumPy              | `Generator.weibull(a)`              | Shape, with a scale of 1                                 |
 | Excel              | `WEIBULL.DIST(x, alpha, beta, ...)` | Shape, then scale                                        |
 | **survival**       | `survreg(dist = "weibull")`         | The intercept is $\log\sigma$, and `scale` is $1/\alpha$ |

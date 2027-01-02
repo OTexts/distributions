@@ -146,8 +146,8 @@ The conversions are in @tbl-generalised-extreme-value-parameters.
 | **ismev**          | `gev.fit(xdat)`                    | Estimates $\mu$, $\sigma$ and $\xi$                 |
 | MATLAB             | `gevpdf(x, k, sigma, mu)`          | Shape $k = \xi$                                     |
 | Stan               | `frechet(alpha, sigma)`            | Fréchet, with $m = 0$, shape $\alpha$ and scale $s$ |
-| SciPy              | `genextreme(c, loc=, scale=)`      | Shape $c = -\xi$                                    |
-| SciPy              | `invweibull(c, loc=, scale=)`      | Fréchet, with shape $c = \alpha$                    |
+| SciPy              | `genextreme(c, loc, scale)`        | Shape $c = -\xi$                                    |
+| SciPy              | `invweibull(c, loc, scale)`        | Fréchet, with shape $c = \alpha$                    |
 
 : Functions for the Generalised Extreme Value distribution in common software.
   {#tbl-generalised-extreme-value-software}

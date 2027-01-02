@@ -158,11 +158,11 @@ Most software uses $\mu$, $\phi$ and $p$, but in different orders, as shown in @
 | :--                | :--                                     | :--                                  |
 | **distributional** | `dist_tweedie(mean, dispersion, power)` | None                                 |
 | **tweedieDistr**   | `dtweedie(x, mean, dispersion, power)`  | None                                 |
-| **tweedie**        | `dtweedie(y, mu=, phi=, power=)`        | `tweedie_profile()`, to estimate $p$ |
+| **tweedie**        | `dtweedie(y, mu, phi, power)`           | `tweedie_profile()`, to estimate $p$ |
 | **mgcv**           | `ldTweedie(y, mu, p, phi)`              | `tw()`, which also estimates $p$     |
 | **statmod**        | None                                    | `tweedie(var.power)`                 |
-| scikit-learn       | None                                    | `TweedieRegressor(power=)`           |
-| statsmodels        | None                                    | `families.Tweedie(var_power=)`       |
+| scikit-learn       | None                                    | `TweedieRegressor(power)`            |
+| statsmodels        | None                                    | `families.Tweedie(var_power)`        |
 
 : Functions for the Tweedie distribution in common software.
   {#tbl-tweedie-software tbl-colwidths="[20,43,37]"}

@@ -155,7 +155,7 @@ Software differs in which type it calls "Pareto", as shown in @tbl-pareto-softwa
 | **distributional** | None                      | `dist_pareto(shape, scale)`         |
 | **actuar**         | `dpareto1(x, shape, min)` | `dpareto(x, shape, scale)`          |
 | Stan               | `pareto(y_min, alpha)`    | `pareto_type_2(mu, lambda, alpha)`  |
-| SciPy              | `pareto(b, scale=)`       | `lomax(c, scale=)`                  |
+| SciPy              | `pareto(b, loc, scale)`   | `lomax(c, loc, scale)`              |
 | NumPy              | None                      | `Generator.pareto(a)`, with scale 1 |
 
 : Functions for the Pareto distributions in common software.

@@ -125,12 +125,12 @@ generate(dist, 5)
 Software uses the same parameters, but in different orders and under different names, as shown in @tbl-burr-software.
 "Burr" can mean either this distribution or the Dagum distribution, which is Burr's type III.
 
-| Software           | Burr                                    | Dagum                                  | Log-logistic                  |
-| :--                | :--                                     | :--                                    | :--                           |
-| **distributional** | `dist_burr(shape1, shape2, scale=)`     | None                                   | `dist_burr(1, shape, scale=)` |
-| **actuar**         | `dburr(x, shape1, shape2, scale=)`      | `dinvburr(x, shape1, shape2, scale=)`  | `dllogis(x, shape, scale=)`   |
-| **VGAM**           | `dsinmad(x, scale, shape1.a, shape3.q)` | `ddagum(x, scale, shape1.a, shape2.p)` | `dfisk(x, scale, shape1.a)`   |
-| SciPy              | `burr12(c, d, scale=)`                  | `burr(c, d, scale=)`                   | `fisk(c, scale=)`             |
+| Software           | Burr                                    | Dagum                                  | Log-logistic                 |
+| :--                | :--                                     | :--                                    | :--                          |
+| **distributional** | `dist_burr(shape1, shape2, scale)`      | None                                   | `dist_burr(1, shape, scale)` |
+| **actuar**         | `dburr(x, shape1, shape2, scale)`       | `dinvburr(x, shape1, shape2, scale)`   | `dllogis(x, shape, scale)`   |
+| **VGAM**           | `dsinmad(x, scale, shape1.a, shape3.q)` | `ddagum(x, scale, shape1.a, shape2.p)` | `dfisk(x, scale, shape1.a)`  |
+| SciPy              | `burr12(c, d, loc, scale)`              | `burr(c, d, loc, scale)`               | `fisk(c, loc, scale)`        |
 
 : Functions for the Burr, Dagum and Log-logistic distributions in common software.
   {#tbl-burr-software tbl-colwidths="[16,29,30,25]"}

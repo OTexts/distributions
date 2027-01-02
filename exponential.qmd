@@ -128,7 +128,7 @@ The conversions are in @tbl-exponential-parameters.
 | **distributional** | `dist_exponential(rate)`            | Rate       |
 | Base R             | `dexp(x, rate)`                     | Rate       |
 | Stan               | `exponential(beta)`                 | Rate       |
-| SciPy              | `expon(scale=)`                     | Scale      |
+| SciPy              | `expon(loc, scale)`                 | Scale      |
 | NumPy              | `random.exponential(scale)`         | Scale      |
 | Excel              | `EXPON.DIST(x, lambda, cumulative)` | Rate       |
 

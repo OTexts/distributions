@@ -5,7 +5,6 @@ title: Inverse Gamma distribution
 aliases: [Inverted Gamma distribution, Reciprocal Gamma distribution]
 part: Univariate continuous
 constructor: dist_inverse_gamma
-usage: dist_inverse_gamma(shape, scale = )
 notation: '\text{Inverse Gamma}(\alpha, \beta)'
 parameters:
   - name: shape

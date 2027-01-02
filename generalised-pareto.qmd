@@ -134,15 +134,15 @@ The conversions are in @tbl-generalised-pareto-parameters.
 
 @tbl-generalised-pareto-software lists the functions in common software.
 
-| Software           | Function                                              | Uses                                                                 |
-| :--                | :--                                                   | :--                                                                  |
-| **distributional** | `dist_gpd(location, scale, shape)`                    | Shape $\xi$                                                          |
-| **evd**            | `dgpd(x, loc, scale, shape)`                          | Shape $\xi$                                                          |
-| **extRemes**       | `devd(x, scale =, shape =, threshold =, type = "GP")` | Shape $\xi$                                                          |
-| **ismev**          | `gpd.fit(xdat, threshold)`                            | Estimates $\sigma$ and $\xi$                                         |
-| SciPy              | `genpareto(c, loc=, scale=)`                          | Shape $c = \xi$, the opposite sign to SciPy's `genextreme`           |
-| MATLAB             | `gppdf(x, k, sigma, theta)`                           | Shape $k = \xi$, and location $\theta$                               |
-| Stan               | `pareto_type_2(mu, lambda, alpha)`                    | Only for $\xi > 0$, with $\lambda = \sigma/\xi$ and $\alpha = 1/\xi$ |
+| Software           | Function                                        | Uses                                                                 |
+| :--                | :--                                             | :--                                                                  |
+| **distributional** | `dist_gpd(location, scale, shape)`              | Shape $\xi$                                                          |
+| **evd**            | `dgpd(x, loc, scale, shape)`                    | Shape $\xi$                                                          |
+| **extRemes**       | `devd(x, scale, shape, threshold, type = "GP")` | Shape $\xi$                                                          |
+| **ismev**          | `gpd.fit(xdat, threshold)`                      | Estimates $\sigma$ and $\xi$                                         |
+| SciPy              | `genpareto(c, loc, scale)`                      | Shape $c = \xi$, the opposite sign to SciPy's `genextreme`           |
+| MATLAB             | `gppdf(x, k, sigma, theta)`                     | Shape $k = \xi$, and location $\theta$                               |
+| Stan               | `pareto_type_2(mu, lambda, alpha)`              | Only for $\xi > 0$, with $\lambda = \sigma/\xi$ and $\alpha = 1/\xi$ |
 
 : Functions for the Generalised Pareto distribution in common software.
   {#tbl-generalised-pareto-software}

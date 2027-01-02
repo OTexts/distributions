@@ -143,7 +143,7 @@ Some software has the distribution for maxima described here, and some has the r
 | **actuar**         | `dgumbel(x, alpha, scale)`     | Location and scale                           |
 | **evd**            | `dgumbel(x, loc, scale)`       | Location and scale                           |
 | Stan               | `gumbel(mu, beta)`             | Location and scale                           |
-| SciPy              | `gumbel_r(loc=, scale=)`       | Location and scale; `gumbel_l` is for minima |
+| SciPy              | `gumbel_r(loc, scale)`         | Location and scale; `gumbel_l` is for minima |
 | NumPy              | `Generator.gumbel(loc, scale)` | Location and scale                           |
 | MATLAB             | `evpdf(x, mu, sigma)`          | Location and scale, for minima               |
 

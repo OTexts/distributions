@@ -138,9 +138,9 @@ The others are then the [log odds](multinomial.qmd#parameterisations) relative t
 | Base R             | `sample(x, size, TRUE, prob)`      | Probabilities, rescaled | Values in `x`              |
 | Stan               | `categorical(theta)`               | Probabilities           | $1,\dots,k$                |
 | Stan               | `categorical_logit(beta)`          | Log weights             | $1,\dots,k$                |
-| NumPy              | `Generator.choice(a, p=)`          | Probabilities           | $0,\dots,a - 1$, or labels |
+| NumPy              | `Generator.choice(a, p)`           | Probabilities           | $0,\dots,a - 1$, or labels |
 | PyTorch            | `Categorical(probs)`               | Probabilities, rescaled | $0,\dots,k - 1$            |
-| PyTorch            | `Categorical(logits=)`             | Log weights             | $0,\dots,k - 1$            |
+| PyTorch            | `Categorical(logits)`              | Log weights             | $0,\dots,k - 1$            |
 
 : Functions for the Categorical distribution in common software.
   {#tbl-categorical-software tbl-colwidths="[18,36,24,22]"}
