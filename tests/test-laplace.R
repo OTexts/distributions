@@ -157,3 +157,17 @@ test_that("the notes are correct", {
   ratio <- dens1(dist_laplace(0, 3 / epsilon), x) / dens1(dist_laplace(3, 3 / epsilon), x)
   expect_equal(range(ratio), exp(c(-1, 1) * epsilon))
 })
+
+test_that("dependence has the effect described on the estimates for the gilgai data", {
+  x <- diff(log(MASS::gilgais$c80))
+  # The ratio of the standard error to its value for independent changes, from
+  # the autocorrelations of the influence function
+  ratio <- \(u, lags) {
+    rho <- acf(u, lags, plot = FALSE)$acf[-1]
+    sqrt(1 + 2 * sum((1 - seq_len(lags) / (lags + 1)) * rho))
+  }
+  for (lags in c(10, 15, 20)) {
+    expect_equal(ratio(sign(x - median(x)), lags), 0.8, tolerance = 0.1)
+    expect_equal(ratio(abs(x - median(x)), lags), 1.2, tolerance = 0.1)
+  }
+})

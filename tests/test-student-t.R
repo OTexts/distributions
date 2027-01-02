@@ -181,6 +181,36 @@ test_that("the estimation results are correct", {
   expect_equal(variance(X) * (7 - 2) / 7, 1.7^2)
 })
 
+test_that("dependence makes the estimates for the DAX returns less precise", {
+  x <- 100 * diff(log(as.numeric(EuStockMarkets[, "DAX"])))
+  fit <- optim(
+    c(mean(x), sd(x), 5),
+    \(par) -sum(dt((x - par[1]) / par[2], par[3], log = TRUE) - log(par[2])),
+    hessian = TRUE,
+    control = list(reltol = 1e-14)
+  )
+  sigma <- fit$par[2]
+  df <- fit$par[3]
+  z2 <- ((x - fit$par[1]) / sigma)^2
+  score <- cbind(
+    (df + 1) * (x - fit$par[1]) / (sigma^2 * (df + z2)),
+    -1 / sigma + (df + 1) * z2 / (sigma * (df + z2)),
+    (digamma((df + 1) / 2) - digamma(df / 2) - 1 / df - log1p(z2 / df)) /
+      2 +
+      (df + 1) * z2 / (2 * df * (df + z2))
+  )
+  # The ratio of each standard error to its value for independent returns,
+  # from the autocorrelations of the influence function
+  influence <- score %*% solve(fit$hessian)
+  for (lags in c(20, 100)) {
+    ratio <- apply(influence, 2, \(u) {
+      rho <- acf(u, lags, plot = FALSE)$acf[-1]
+      sqrt(1 + 2 * sum((1 - seq_len(lags) / (lags + 1)) * rho))
+    })
+    expect_true(all(ratio[2:3] > 1.2))
+  }
+})
+
 test_that("the posterior and predictive distributions are correct", {
   y <- c(1.2, 0.4, 2.5, 1.9)
   n <- length(y)

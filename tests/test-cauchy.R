@@ -191,3 +191,20 @@ test_that("the JavaScript functions are accurate in the tails", {
   expect_equal(output[[1]]$cdf[1] * 1e12, pcauchy(x[1], 2, 3) * 1e12)
   expect_equal(output[[1]]$quantile / 1e12, qcauchy(p, 2, 3) / 1e12)
 })
+
+test_that("dependence has the effect described on the estimates for the US surplus", {
+  x <- diff(read.csv("../data/us_surplus.csv")$surplus)
+  z <- (x - 0.043) / 0.967 # the maximum likelihood estimates
+  expect_equal(sum(z / (1 + z^2)), 0, tolerance = 0.05)
+  expect_equal(mean(z^2 / (1 + z^2)), 0.5, tolerance = 1e-3)
+  # The ratio of the standard error to its value for independent changes, from
+  # the autocorrelations of the influence function
+  ratio <- \(u, lags) {
+    rho <- acf(u, lags, plot = FALSE)$acf[-1]
+    sqrt(1 + 2 * sum((1 - seq_len(lags) / (lags + 1)) * rho))
+  }
+  for (lags in c(8, 10, 12)) {
+    expect_equal(ratio(z / (1 + z^2), lags), 1, tolerance = 0.1)
+    expect_equal(ratio(z^2 / (1 + z^2), lags), 4 / 3, tolerance = 0.1)
+  }
+})

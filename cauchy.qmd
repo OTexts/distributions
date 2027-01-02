@@ -454,6 +454,7 @@ estimates <- c(fitted$location, fitted$scale)
 error <- fitted$scale * sqrt(2 / n)
 outside <- \(k) unname(n * (cdf(fits, -k) + cdf(fits, k, tail = "upper")))
 extreme <- budget$year[abs(changes) > 10]
+size_correlation <- acf(abs(changes), lag.max = 1, plot = FALSE)$acf[2]
 # The degrees of freedom of a t distribution
 fit_t <- optim(
   c(estimates[1], log(estimates[2]), 0),
@@ -484,7 +485,7 @@ stopifnot(
   df > 1.5,
   df < 2,
   # Large changes occur close together
-  acf(abs(changes), lag.max = 1, plot = FALSE)$acf[2] > 2 / sqrt(n),
+  size_correlation > 2 / sqrt(n),
   fit_t$convergence == 0
 )
 ```
@@ -558,7 +559,8 @@ The changes of more than 10% were in 1943 and 1946, during and after the Second 
 The Normal tails are much too light, with only `{r} sprintf("%.1f", outside(10)[1])` changes of this size expected.
 The Cauchy tails are too heavy, with `{r} sprintf("%.0f", outside(20)[2])` changes of more than 20% expected, when there were none.
 A [Student's *t* distribution](student-t.qmd#maximum-likelihood) fitted to the same data has `{r} sprintf("%.1f", df)` degrees of freedom, which is a compromise.
-All three models treat the changes as independent, but the large changes tend to occur close together.
+All three models treat the changes as independent, but the large changes tend to occur close together: the sizes of successive changes have a correlation of `{r} sprintf("%.2f", size_correlation)`.
+This makes the estimated scale of the Cauchy distribution less precise, with a standard error about a third larger than for independent changes, but has little effect on the location.
 
 ## Notes
 

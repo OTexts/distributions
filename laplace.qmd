@@ -420,6 +420,8 @@ excess <- mean((change - mean(change))^4) /
   3
 limit <- 3 * sd(change)
 outside <- sum(abs(change - mean(change)) > limit)
+autocorrelation <- acf(change, lag.max = 2, plot = FALSE)$acf[2:3]
+sizes <- acf(abs(change - centre), lag.max = 2, plot = FALSE)$acf[2:3]
 expected <- n *
   (cdf(fits, mean(change) - limit) +
     cdf(fits, mean(change) + limit, tail = "upper"))
@@ -433,8 +435,9 @@ stopifnot(
   # The largest fall is much further from the centre than the largest rise
   max(abs(change)) == -min(change),
   # Neighbouring changes are weakly correlated
-  acf(change, lag.max = 2, plot = FALSE)$acf[2:3] < 0,
-  acf(change, lag.max = 2, plot = FALSE)$acf[2:3] > -0.25
+  autocorrelation < 0,
+  autocorrelation > -0.25,
+  sizes > 0
 )
 ```
 
@@ -475,7 +478,8 @@ ggplot() +
 ```
 
 Neighbouring changes have a measurement in common, so the changes are not independent.
-The estimates are still reasonable, but standard errors calculated as if the changes were independent would be only approximate.
+Their autocorrelation is $`{r} I(sprintf("%.2f", autocorrelation[1]))`$ at lag 1 and $`{r} I(sprintf("%.2f", autocorrelation[2]))`$ at lag 2, which makes the estimated location more precise: the standard error is about 20% smaller than for independent changes.
+However, the distances of neighbouring changes from the centre are positively correlated, so the standard error of the scale is about 20% larger.
 
 ## Notes
 

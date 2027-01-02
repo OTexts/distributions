@@ -513,7 +513,7 @@ tibble(name = names(fits), dist = fits) |>
 ```
 
 The *t* distribution fits much better in the tails, although the largest fall, of `{r} sprintf("%.1f", -min(returns))`%, is still more extreme than expected, and the largest rises are smaller than expected.
-The fit treats the returns as independent, but large changes tend to be followed by more large changes, so the distribution describes the returns over the whole period, not on a particular day.
+The fit treats the returns as independent, but large changes tend to be followed by more large changes, so the estimates of $\nu$ and $\sigma$ are less precise than they would be from independent returns.
 
 ## Notes
 
