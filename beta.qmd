@@ -465,7 +465,7 @@ In January, more afternoons have humidity near 0.5 than the fitted distribution 
 - [**Name.**]{#name} The distribution is named after the beta function $\text{B}(\alpha, \beta)$ in its density.
   [Corrado Gini](people.qmd#gini) used the name in 1911.
   [Thomas Bayes](people.qmd#bayes) had already found the distribution as the posterior for an unknown probability, in an essay published after his death [@Bayes1763].
-  An older name is Type I, from the family of curves defined by @Pearson1895.
+  An older name is Type I, from the [family of curves](families.qmd#pearson-system) defined by @Pearson1895.
   Another name is the Beta distribution of the first kind, where the second kind is the [Beta prime distribution](beta-prime.qmd).
 - [**Zeros and ones.**]{#zeros} The Beta distribution gives no probability to 0 or 1.
   If the data include these values, model them separately with an [inflated distribution](inflated.qmd).

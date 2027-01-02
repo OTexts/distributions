@@ -522,8 +522,8 @@ The observed proportions were `{r} sprintf("%.2f", observed[["Feb"]])` and `{r} 
 ## Notes
 
 - [**Name.**]{#name} The distribution is named after the gamma function $\Gamma(\alpha)$ in its density.
-  The name became standard in the 1930s and 1940s; until then it was usually known as Type III, from the family of curves defined by @Pearson1895.
-  A Gamma distribution with an added location parameter is still called a **Pearson type III** distribution.
+  The name became standard in the 1930s and 1940s; until then it was usually known as Type III, from the [family of curves](families.qmd#pearson-system) defined by @Pearson1895.
+  A Gamma distribution with an added location parameter is still called a [**Pearson type III**](families.qmd#pearson-system) distribution.
   The name Erlang refers to [Agner Krarup Erlang](people.qmd#erlang) of the Copenhagen Telephone Company, who studied waiting times in telephone networks by dividing them into Exponential stages.
   The Gamma distribution was already known, so Erlang applied the distribution rather than discovering it.
 - [**Zeros.**]{#zeros} The Gamma distribution gives no probability to zero.

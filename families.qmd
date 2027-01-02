@@ -422,6 +422,121 @@ The variance function is also used in **generalised linear models**, where the m
 The name "exponential family" has been common since about 1950.
 It refers to the exponential function in the density, not to the [Exponential distribution](exponential.qmd).
 
+## Pearson system {#pearson-system}
+
+The **Pearson system** contains the continuous distributions with a density that satisfies
+$$
+  \frac{f'(x)}{f(x)} = \frac{b_0 + b_1 x}{c_0 + c_1 x + c_2 x^2}
+$$
+on the support, where any finite end point of the support is a root of the denominator.
+The family is closed under changes of location and scale, and under reflection.
+Many of the distributions in this book are members, and the roots of the denominator show how they are related.
+[Karl Pearson](people.qmd#pearson-karl) numbered the types listed in @tbl-families-pearson.
+The Normal distribution is also a member, but has no number.
+
+| Type | Distribution                                                         | Real roots of the denominator             | Special case of |
+| :--  | :--                                                                  | :--                                       | :--             |
+| I    | [Beta](beta.qmd)                                                     | Two, with the support between them        |                 |
+| II   | [Beta](beta.qmd) with equal shapes                                   | Two, with the support between them        | I               |
+| III  | [Gamma](gamma.qmd)                                                   | One, with $c_2 = 0$                       |                 |
+| IV   | Skewed version of Student's *t*                                      | None                                      |                 |
+| V    | [Inverse Gamma](inverse-gamma.qmd)                                   | One, repeated                             |                 |
+| VI   | [Beta prime](beta-prime.qmd)                                         | Two, with the support on one side of both |                 |
+| VII  | [Student's *t*](student-t.qmd)                                       | None                                      | IV              |
+| VIII | [Beta](beta.qmd) with one shape equal to 1 and the other less than 1 | Two, with the support between them        | I               |
+| IX   | [Beta](beta.qmd) with one shape equal to 1 and the other more than 1 | Two, with the support between them        | I               |
+| X    | [Exponential](exponential.qmd)                                       | One, with $c_2 = 0$                       | III             |
+| XI   | [Pareto type I](pareto.qmd#type-i)                                   | Two, with the support on one side of both | VI              |
+| XII  | [Beta](beta.qmd) with shapes that add to 2                           | Two, with the support between them        | I               |
+|      | [Normal](normal.qmd)                                                 | None, with $c_1 = c_2 = 0$                |                 |
+
+: Distributions in the Pearson system, apart from changes of location and scale, and reflection.
+  {#tbl-families-pearson}
+
+The [Uniform](uniform.qmd) distribution is of type II, and the [*F*](f.qmd) and [Pareto type II](pareto.qmd) distributions are of type VI.
+
+Type IV has a density proportional to $(1 + x^2)^{-\alpha}e^{\lambda\arctan x}$, where $\alpha > \frac12$.
+When $\lambda = 0$, this is Student's *t* with $2\alpha - 1$ degrees of freedom, apart from scale.
+Type IV is rarely used because its normalising constant and cdf are complicated.
+
+**Skewness and kurtosis.** The type is determined by the [skewness](univariate.qmd#skewness-kurtosis) $\gamma_1$ and excess kurtosis $\gamma_2$, if they are finite, as shown in @fig-pearson.
+Every distribution has $\gamma_2 \ge \gamma_1^2 - 2$, with equality only if it has just two possible values.
+For any values of $\gamma_1$ and $\gamma_2$ above this limit, the system has exactly one distribution with a given mean and variance.
+The Gamma distributions are on the line $\gamma_2 = \frac32\gamma_1^2$, with Beta distributions below the line and Beta prime distributions just above.
+
+```{r}
+#| label: fig-pearson
+#| code-fold: true
+#| fig-asp: 0.7
+#| fig-cap: >-
+#|   The type in the Pearson system for each squared skewness and excess kurtosis.
+#|   Types I (Beta), IV and VI (Beta prime) are regions, and the other types shown are lines.
+#| fig-alt: >-
+#|   A plot of excess kurtosis, from -3 to 12, against squared skewness, from 0 to 5, divided into four regions.
+#|   No distribution is possible below a line from -2 at the left to 3 at the right.
+#|   The region above it, for type I, is bounded above by the line for the Gamma distribution, from 0 to 7.5.
+#|   The narrower region for type VI is between this line and the curve for the Inverse Gamma distribution, which also starts at 0 but rises to 12.
+#|   Type IV is above the curve.
+#|   At zero skewness, the symmetric Beta distributions are below 0 and Student's t is above 0.
+#|   Points mark the Uniform at -1.2 and the Normal at 0, both with zero skewness, and the Exponential on the Gamma line at 6, with squared skewness 4.
+
+library(ggplot2)
+
+shape <- seq(7, 1000, by = 0.1)
+types <- c(
+  "II: symmetric Beta",
+  "III: Gamma",
+  "V: Inverse Gamma",
+  "VII: Student's t"
+)
+curves <- rbind(
+  data.frame(type = types[1], x = 0, y = c(-2, 0)),
+  data.frame(type = types[2], x = c(0, 5), y = c(0, 7.5)),
+  data.frame(
+    type = types[3],
+    x = c(16 * (shape - 2) / (shape - 3)^2, 0),
+    y = c(6 * (5 * shape - 11) / ((shape - 3) * (shape - 4)), 0)
+  ),
+  data.frame(type = types[4], x = 0, y = c(0, 12))
+)
+regions <- data.frame(
+  x = c(1.5, 3, 4.3, 3.5),
+  y = c(8, 2.6, 7.9, -1),
+  label = c("Type IV", "Type I", "Type VI", "Not possible")
+)
+members <- data.frame(
+  x = c(0, 0, 4),
+  y = c(-1.2, 0, 6),
+  label = c("Uniform", "Normal", "Exponential")
+)
+ggplot(curves, aes(x, y)) +
+  annotate("segment", x = 0, y = -2, xend = 5, yend = 3) +
+  geom_path(aes(colour = type), linewidth = 1) +
+  geom_point(data = members, size = 2) +
+  geom_text(aes(label = label), data = regions) +
+  geom_text(
+    aes(label = label),
+    data = members,
+    hjust = c(-0.2, -0.2, -0.1),
+    vjust = c(0, 1.2, 1.5)
+  ) +
+  coord_cartesian(xlim = c(0, 5), ylim = c(-3, 12)) +
+  labs(x = "Squared skewness", y = "Excess kurtosis", colour = NULL)
+```
+
+Distributions outside the system can have the same skewness and kurtosis as a member.
+For example, the [Logistic distribution](logistic.qmd) and Student's *t* with 9 degrees of freedom both have $\gamma_1 = 0$ and $\gamma_2 = 1.2$.
+
+**Fitting.** Pearson chose the type and estimated the parameters by matching the first four [sample moments](estimation.qmd#sample-moments).
+The fit can be poor because the sample skewness and kurtosis are so variable.
+The variance of the sample kurtosis depends on the eighth moment, which is infinite for members of the system with $\gamma_2 \ge \frac{15}{8}\gamma_1^2 + \frac32$.
+@Pearson1916 doubted that four moments were enough to describe distributions beyond this line.
+The system is now more useful for showing how the distributions are related than for choosing a distribution.
+
+**Name.** @Pearson1895 described types I to IV, and used type V for the Normal distribution.
+@Pearson1901 gave that number to the Inverse Gamma distribution and added type VI, after finding data that did not fit the earlier types.
+Types VIII to XII were added by @Pearson1916.
+
 ## Power series distributions {#power-series}
 
 A **power series distribution** has a mass function on $0, 1, 2, \dots$ of the form
@@ -541,6 +656,7 @@ Other books go further on particular topics:
 - **Sums and limits.** Chapter 5 of @GrimmettStirzaker2020 uses generating functions and characteristic functions to study sums and their limits, and Section 8.7 covers stable distributions.
 - **Maxima and minima.** Chapter 3 of @Coles2001 explains the limiting distributions of extremes.
 - **Mixtures.** Chapter 1 of @FruhwirthSchnatter2006 describes the properties of finite mixtures.
+- **Pearson system.** Section 4 of Chapter 12 of @JohnsonKotzBalakrishnan1994 gives the densities of all these types, and describes other systems of distributions.
 - **Skewing.** @AzzaliniCapitanio2014 develops Azzalini's method, including multivariate versions.
 - **Power series distributions and the Panjer class.** Chapter 2 of @JohnsonKempKotz2005 covers these and other families of discrete distributions, and Chapter 9 covers random sums of counts.
 - **Infinite divisibility.** @SteutelVanHarn2003 is devoted to this topic, and Section 8.6 of @GrimmettStirzaker2020 introduces Lévy processes.

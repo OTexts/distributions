@@ -15,7 +15,7 @@ Tests and confidence intervals for the mean of a Normal distribution use the *t*
 The *t* distribution is also a model for data with occasional extreme values, such as financial returns.
 We refer to a Student's *t* distribution with $\nu > 0$ degrees of freedom, location $\mu$ and scale $\sigma > 0$ as $t_\nu(\mu, \sigma^2)$.
 The **standard** *t* distribution, $t_\nu(0, 1)$, is written as $t_\nu$, and many books and programs provide only this version.
-Other names are the *t* distribution, the location-scale *t* distribution, and the [Pearson type VII distribution](#name).
+Other names are the *t* distribution, the location-scale *t* distribution, and the [Pearson type VII distribution](families.qmd#pearson-system).
 
 ## Density
 
@@ -522,7 +522,7 @@ The fit treats the returns as independent, but large changes tend to be followed
   [Jacob Lüroth](people.qmd#luroth) had obtained the distribution in 1876, as what would now be called a posterior distribution [@PfanzaglSheynin1996].
   Gosset's statistic was $z = t/\sqrt{n - 1}$.
   The change to $t$ came from correspondence in 1922 with [Ronald Fisher](people.qmd#fisher), who seems to have suggested the new form, while Gosset chose the letter [@Eisenhart1979].
-  Pearson type VII is the name of the same family of curves in the system of [Karl Pearson](people.qmd#pearson-karl).
+  Pearson type VII is the name of the same family of curves in the [system](families.qmd#pearson-system) of [Karl Pearson](people.qmd#pearson-karl).
 - **Scale and standard deviation.** A common mistake is to use the standard deviation of the data as $\sigma$.
   When $\nu = 3$, the standard deviation is $\sqrt3 \approx 1.73$ times the scale.
 - **Large samples.** The [Normal distribution](normal.qmd) is often used in place of $t_\nu$ when $\nu$ is more than about 30.

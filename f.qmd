@@ -514,6 +514,7 @@ The mean weight is `{r} sprintf("%.2f", group_means["ctrl"])` for the control gr
 - [**Name.**]{#name} [George Snedecor](people.qmd#snedecor) tabulated the variance ratio and introduced the letter F [@Snedecor1934], apparently as a compliment to [Ronald Fisher](people.qmd#fisher).
   Fisher had found the distribution earlier, but in terms of $z = \tfrac12\log F$.
   He presented the [$z$ distribution](#fisher-z) at a congress in 1924 as a family that includes the Normal, [Chi-squared](chi-squared.qmd) and [Student's *t*](student-t.qmd) distributions as special cases, and used it in the analysis of variance [@Fisher1928].
+  Apart from scale, the distribution is Type VI in the [family of curves](families.qmd#pearson-system) defined by [Karl Pearson](people.qmd#pearson-karl), who added this type in 1901 [@Pearson1901].
 - **One tail or two.** The analysis of variance uses only the upper tail, because differences between the true means make the statistic larger.
   A test that two variances are equal uses both tails.
 - [**Numerical care.**]{#numerical-care} For the noncentral distribution, upper tail probabilities less than about $10^{-8}$ are inaccurate, even with `tail = "upper"`.

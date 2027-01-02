@@ -851,7 +851,7 @@ pearson-karl:
   lived: 1857–1936
   who: English statistician
   text: >-
-    Introduced the Chi-squared test, the method of moments and the Pearson family of curves.
+    Introduced the Chi-squared test, the method of moments and the [Pearson family of curves](families.qmd#pearson-system).
   history: >-
     Pearson was the first Galton Professor of Eugenics, from 1911 to 1933.
     He claimed that civilisation had been produced only by "the struggle of race with race" [@Pearson1905, p. 21], and used a study of Jewish children in London to argue against immigration [@PearsonMoul1925; @DelzellPoliak2013].

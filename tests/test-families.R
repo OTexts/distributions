@@ -520,6 +520,138 @@ test_that("the hyperbolic secant family has a quadratic variance function", {
   expect_equal(moment(2) - moment(1)^2, 1 + moment(1)^2, tolerance = 1e-6)
 })
 
+# ---- Pearson system ----
+
+# The derivative of the log density
+score <- function(dist, x, h = 1e-5) {
+  (log_dens1(dist, x + h) - log_dens1(dist, x - h)) / (2 * h)
+}
+
+test_that("the members of the Pearson system satisfy the equation", {
+  check <- function(dist, x, b, c) {
+    expected <- (b[1] + b[2] * x) / (c[1] + c[2] * x + c[3] * x^2)
+    expect_equal(score(dist, x), expected, tolerance = 1e-6)
+  }
+  x <- c(0.2, 0.5, 0.9)
+  check(dist_normal(1, 2), x, c(1, -1), c(4, 0, 0))
+  check(dist_gamma(2.5, 3), x, c(1.5, -3), c(0, 1, 0))
+  check(dist_exponential(3), x, c(0, -3), c(0, 1, 0))
+  check(dist_beta(2.5, 4), x, c(1.5, -4.5), c(0, 1, -1))
+  check(dist_uniform(0, 1), x, c(0, 0), c(0, 1, -1))
+  # Shapes that add to 2, so the numerator is constant (type XII)
+  check(dist_beta(0.5, 1.5), x, c(-0.5, 0), c(0, 1, -1))
+  # One shape equal to 1, and the other less or more than 1 (types VIII and IX)
+  check(dist_beta(0.4, 1), x, c(-0.6, 0.6), c(0, 1, -1))
+  check(dist_beta(3, 1), x, c(2, -2), c(0, 1, -1))
+  check(dist_inverse_gamma(2.5, scale = 3), x, c(3, -3.5), c(0, 0, 1))
+  # Beta prime with shapes 2 and 3, multiplied by 3/2, with roots 0 and -3/2
+  check(dist_f(4, 6), x, c(1.5, -4), c(0, 1.5, 1))
+  # Pareto type II with shape 2.5 and scale 1, with roots 0 and -1
+  check(dist_pareto(2.5, 1), x, c(0, -3.5), c(0, 1, 1))
+  # Pareto type I with shape 2.5 and minimum 1, with roots 0 and 1 (type XI)
+  y <- x + 1
+  expect_equal(
+    score(dist_pareto(2.5, 1), y - 1),
+    -3.5 * (y - 1) / (y * (y - 1)),
+    tolerance = 1e-6
+  )
+  # Type IV with lambda = 0 and alpha = 3, where x = t / sqrt(nu)
+  check(dist_student_t(5, 0, 1 / sqrt(5)), x, c(0, -6), c(1, 0, 1))
+})
+
+# Squared skewness and excess kurtosis
+shape_of <- function(dist) c(skewness(dist)^2, kurtosis(dist))
+
+# Less than 0 for type I, 0 to 1 for type IV, 1 for type V and more than 1 for type VI
+criterion <- function(s, k) s * (k + 6)^2 / (4 * (4 * k + 12 - 3 * s) * (2 * k - 3 * s))
+
+test_that("skewness and kurtosis determine the Pearson type", {
+  for (shape in c(0.5, 1, 7)) {
+    s <- shape_of(dist_gamma(shape, 2))
+    expect_equal(s[2], 1.5 * s[1])
+  }
+  for (shape in c(4.5, 6, 20)) {
+    s <- c(
+      16 * (shape - 2) / (shape - 3)^2,
+      6 * (5 * shape - 11) / ((shape - 3) * (shape - 4))
+    )
+    expect_equal(criterion(s[1], s[2]), 1)
+  }
+  for (shapes in list(c(0.3, 0.4), c(1, 5), c(3, 0.2), c(20, 30))) {
+    s <- shape_of(dist_beta(shapes[1], shapes[2]))
+    expect_lt(s[2], 1.5 * s[1])
+    expect_gt(s[2], s[1] - 2)
+  }
+  for (df in list(c(1, 9), c(5, 12), c(50, 30))) {
+    n <- df[1]
+    m <- df[2]
+    s <- (2 * n + m - 2)^2 * 8 * (m - 4) / ((m - 6)^2 * n * (n + m - 2))
+    k <- 12 *
+      (n * (5 * m - 22) * (n + m - 2) + (m - 4) * (m - 2)^2) /
+      (n * (m - 6) * (m - 8) * (n + m - 2))
+    expect_gt(k, 1.5 * s)
+    expect_gt(criterion(s, k), 1)
+  }
+  # Two values
+  for (p in c(0.1, 0.5)) {
+    s <- shape_of(dist_bernoulli(p))
+    expect_equal(s[2], s[1] - 2)
+  }
+  expect_equal(kurtosis(dist_logistic(0, 1)), 1.2)
+  expect_equal(6 / (9 - 4), 1.2) # Student's t with 9 degrees of freedom
+})
+
+test_that("the Pearson system has a member for each skewness and kurtosis", {
+  # Coefficients for mean 0 and variance 1, from Johnson, Kotz and Balakrishnan (1994,
+  # p. 22), with the scaled moments found by integrating the equation
+  moments <- function(s, k) {
+    b <- c(-sqrt(s) * (k + 6), -(10 * k + 12 - 12 * s))
+    c <- c(4 * k + 12 - 3 * s, sqrt(s) * (k + 6), 2 * k - 3 * s)
+    roots <- sort(Re(polyroot(c)[abs(Im(polyroot(c))) < 1e-8]))
+    lower <- max(roots[roots < 0], -Inf)
+    upper <- min(roots[roots > 0], Inf)
+    # Partial fractions for two real roots, otherwise arctan
+    log_f <- if (length(roots) == 2) {
+      m <- (b[1] + b[2] * roots) / (c[3] * (roots - rev(roots)))
+      \(x) m[1] * log(abs(x - roots[1])) + m[2] * log(abs(x - roots[2]))
+    } else {
+      d <- sqrt(4 * c[1] * c[3] - c[2]^2)
+      \(x) {
+        b[2] /
+          (2 * c[3]) *
+          log(c[1] + c[2] * x + c[3] * x^2) +
+          (2 * b[1] - b[2] * c[2] / c[3]) / d * atan((2 * c[3] * x + c[2]) / d)
+      }
+    }
+    m <- sapply(0:4, \(r) {
+      g <- \(x) x^r * exp(log_f(x) - log_f(0))
+      integrate(g, lower, 0, rel.tol = 1e-9, subdivisions = 2000)$value +
+        integrate(g, 0, upper, rel.tol = 1e-9, subdivisions = 2000)$value
+    })
+    m[-1] / m[1]
+  }
+  # Types I, I, VI, IV, VI and IV
+  points <- list(c(0.5, 0), c(2, 1.5), c(2, 3.5), c(1, 4), c(3, 5.5), c(0.3, 2))
+  kappa <- sapply(points, \(p) criterion(p[1], p[2]))
+  expect_equal(kappa < 0, c(TRUE, TRUE, FALSE, FALSE, FALSE, FALSE))
+  expect_equal(kappa > 1, c(FALSE, FALSE, TRUE, FALSE, TRUE, FALSE))
+  for (p in points) {
+    expect_equal(moments(p[1], p[2]), c(0, 1, sqrt(p[1]), p[2] + 3), tolerance = 1e-4)
+  }
+})
+
+test_that("the eighth moment is infinite beyond a line", {
+  # The density decreases like x^(-tail) for types IV, V and VI
+  tail <- function(s, k) (10 * k + 12 - 12 * s) / (2 * k - 3 * s)
+  for (s in c(0, 1, 3)) {
+    expect_equal(tail(s, 15 / 8 * s + 1.5), 9)
+    expect_gt(tail(s, 15 / 8 * s + 1.4), 9)
+    expect_lt(tail(s, 15 / 8 * s + 1.6), 9)
+    # The fourth moment is always finite
+    expect_gt(tail(s, 1e6), 5)
+  }
+})
+
 # ---- Power series and the Panjer class ----
 
 test_that("the table of power series distributions is correct", {

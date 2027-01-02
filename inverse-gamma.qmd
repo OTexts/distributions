@@ -441,7 +441,7 @@ The simple method used here ignores any changes in the variance within a block, 
 
 - [**Name.**]{#name} "Inverse" refers to the reciprocal of the variable, not to the inverse of a function.
   @RaiffaSchlaifer1961 called it the "inverted gamma" distribution.
-  It was already known by then: apart from a shift in location, it is Type V in the family of curves defined by [Karl Pearson](people.qmd#pearson-karl), who added this type in 1901 [@Pearson1901].
+  It was already known by then: apart from a shift in location, it is Type V in the [family of curves](families.qmd#pearson-system) defined by [Karl Pearson](people.qmd#pearson-karl), who added this type in 1901 [@Pearson1901].
 - [**Vague priors.**]{#vague-priors} $\text{Inverse Gamma}(c, c)$ with a small $c$, such as 0.001, has often been used as a prior for a variance about which little is known.
   @Gelman2006 showed that this is a poor choice for the variance between groups in a hierarchical model, because the results are sensitive to $c$ if that variance could be close to zero.
   He recommended priors for the standard deviation instead, such as a Uniform or [half-Cauchy](cauchy.qmd#half-cauchy) distribution.
