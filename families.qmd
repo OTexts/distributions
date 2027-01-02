@@ -632,6 +632,7 @@ These processes are named after [Paul Lévy](people.qmd#levy).
 - The [Normal](normal.qmd), [Cauchy](cauchy.qmd), [Gamma](gamma.qmd), [Chi-squared](chi-squared.qmd), [Inverse Gaussian](inverse-gaussian.qmd), [Poisson](poisson.qmd) and [Negative Binomial](negative-binomial.qmd) distributions are infinitely divisible.
   All follow from @tbl-families-sums.
 - The [Laplace distribution](laplace.qmd) is infinitely divisible, as the difference between two independent Exponential variables with the same rate.
+- The [Logistic](logistic.qmd) and [Gumbel](gumbel.qmd) distributions are infinitely divisible, as limits of sums of independent infinitely divisible variables: [Laplace](laplace.qmd) variables for the Logistic, and shifted [Exponential](exponential.qmd) variables for the Gumbel.
 - So are the [Lognormal](lognormal.qmd) [@Thorin1977] and [Student's *t*](student-t.qmd) [@Grosswald1976] distributions, but the proofs are much harder.
 - All compound Poisson distributions are infinitely divisible.
   Conversely, every infinitely divisible distribution is a limit of compound Poisson distributions [@MainardiRogosin2006].

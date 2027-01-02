@@ -739,6 +739,20 @@ test_that("a Laplace variable is the difference of two Exponential variables", {
   expect_equal((1 / (1 - 2i * t)) * (1 / (1 + 2i * t)), 1 / (1 + 4 * t^2) + 0i)
 })
 
+test_that("the Logistic and Gumbel distributions are limits of sums", {
+  k <- 1:1e5
+  for (t in c(0.3, 1, 2)) {
+    # Laplace(0, 1 / k) variables
+    expect_equal(prod(1 / (1 + t^2 / k^2)), pi * t / sinh(pi * t), tolerance = 1e-4)
+    # Exponential(k) variables, moved by -log(1 + 1 / k). The limit is the
+    # characteristic function of the Gumbel, with modulus sqrt(pi t / sinh(pi t))
+    sum_cf <- exp(sum(-log(1 - 1i * t / k) - 1i * t * log1p(1 / k)))
+    gumbel_cf <- integrate(\(x) cos(t * x) * exp(-x - exp(-x)), -5, 50)$value +
+      1i * integrate(\(x) sin(t * x) * exp(-x - exp(-x)), -5, 50)$value
+    expect_equal(sum_cf, gumbel_cf, tolerance = 1e-4)
+  }
+})
+
 test_that("the excess kurtosis of a sum is that of each variable divided by n", {
   expect_equal(kurtosis(dist_binomial(7, 0.5)), kurtosis(dist_binomial(1, 0.5)) / 7)
   expect_equal(kurtosis(dist_binomial(1, 0.5)), -2)
