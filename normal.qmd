@@ -13,7 +13,7 @@ ojs_define(spec = widget_data("normal"), specs = comparison_spec())
 {{< include _extensions/r-wasm/live/_knitr.qmd >}}
 
 The Normal distribution describes quantities that vary symmetrically about an average, with large differences from the average being rare.
-Sums and averages of many independent variables are approximately Normal, which makes the distribution central to statistical inference.
+Sums and averages of many independent variables are usually approximately Normal, which makes the distribution central to statistical inference.
 It is also the usual model for the errors in a linear regression.
 We refer to a Normal distribution with mean $\mu$ and variance $\sigma^2 > 0$ as $\text{N}(\mu, \sigma^2)$.
 Another common name is the [Gaussian distribution](#name).
@@ -139,7 +139,7 @@ generate(dist, 5)
 
 ## Parameterisations
 
-The mean is always one of the parameters, but the second parameter can be the standard deviation, the variance or the precision.
+The mean is usually one of the parameters, but the second parameter can be the standard deviation, the variance or the precision.
 The conversions are in @tbl-normal-parameters.
 
 | Parameters                                   | Conversion to standard deviation $\sigma$ | Mean                | Variance       |
@@ -269,7 +269,7 @@ ggplot() +
 centralLimit({Plot, Inputs})
 ```
 
-By the **Berry–Esseen theorem**, the largest difference between the cdf of $Z_n$ and $\Phi$ is at most a constant multiple of $\text{E}|Y - \mu|^3/(\sigma^3\sqrt{n})$, where the constant is the same for all distributions [@Berry1941].
+By the **Berry–Esseen theorem**, the largest difference between the cdf of $Z_n$ and $\Phi$ is at most a constant multiple of $\text{E}|Y_i - \mu|^3/(\sigma^3\sqrt{n})$, where the constant is the same for all distributions [@Berry1941].
 The theorem was proved independently by [Andrew Berry](people.qmd#berry) and [Carl-Gustav Esseen](people.qmd#esseen).
 For sums of Exponential variables, the largest difference is 0.042 when $n = 10$, and 0.030 when $n = 20$.
 For 12 Uniform variables, the largest difference is 0.002.
@@ -300,9 +300,9 @@ $$
 $$
 If the variables are dependent, a linear combination is still Normal when they have a [Multivariate Normal distribution](multivariate-normal.qmd), but not in general.
 Conversely, if the sum of two independent variables is Normal, both variables must be Normal or constant [@Cramer1936].
-For any positive integer $n$, the sum of $n$ independent $\text{N}(\mu/n, \sigma^2/n)$ variables has the same distribution as $X$, so the distribution is [infinitely divisible](families.qmd#infinite-divisibility).
+For any positive integer $n$, the sum of $n$ independent $\text{N}(\mu/n, \sigma^2/n)$ variables is $\text{N}(\mu, \sigma^2)$, so the distribution is [infinitely divisible](families.qmd#infinite-divisibility).
 
-**Central moments.** The odd central moments are zero.
+**Central moments.** If $X \sim \text{N}(\mu, \sigma^2)$, the odd central moments are zero.
 The even ones are
 $$
   \text{E}[(X - \mu)^r] = (r - 1)(r - 3)\cdots 3 \cdot 1 \cdot \sigma^r, \qquad r = 2,
@@ -318,7 +318,8 @@ $$
   \frac{(n - 1)S^2}{\sigma^2} \sim \chi^2_{n-1}.
 $$
 These results lead to the [Student's *t*](student-t.qmd) and [F](f.qmd) distributions.
-[Eugene Lukacs](people.qmd#lukacs) showed that, among variables that are not constant, only Normal variables have a sample mean and variance that are independent [@Lukacs1942].
+@Geary1936 was the first to show that, among variables that are not constant, only Normal variables have a sample mean and variance that are independent.
+[Eugene Lukacs](people.qmd#lukacs) gave another proof, using characteristic functions [@Lukacs1942].
 
 **Maximum entropy.** Of all distributions on the real line with a given variance, the Normal has the largest entropy [@Shannon1948continued].
 
@@ -468,7 +469,7 @@ $$
     \sigma^2: & \quad \left( \frac{(n - 1)s^2}{\chi^2_{n-1,1-\alpha/2}},\; \frac{(n - 1)s^2}{\chi^2_{n-1,\alpha/2}} \right)
   \end{aligned}
 $$
-The interval for $\mu$ remains approximately correct in large samples from other distributions, but the interval for $\sigma^2$ does not.
+The interval for $\mu$ remains approximately correct in large samples from any distribution with a finite variance, but the interval for $\sigma^2$ does not unless the excess kurtosis is zero.
 
 A [prediction interval](student-t.qmd#where-it-comes-from) for a new observation is $\bar{x} \pm t_{n-1,1-\alpha/2}\,s\sqrt{1 + 1/n}$.
 This interval is wider than the one for $\mu$, because it allows for the variation of the new observation as well as the error in $\bar{x}$.
@@ -557,6 +558,7 @@ The fit is close, but other body measurements can be noticeably skewed, especial
   The word was used for this distribution, apparently independently, by [Charles Peirce](people.qmd#peirce) in 1873, and by [Wilhelm Lexis](people.qmd#lexis) and [Francis Galton](people.qmd#galton) in 1877 [@KruskalStigler1997].
   The name Gaussian refers to [Carl Friedrich Gauss](people.qmd#gauss), who derived the distribution in 1809 as a model for errors of observation.
   Gauss was not the first: [Abraham De Moivre](people.qmd#de-moivre) found the curve in 1733 as an approximation to the [Binomial distribution](binomial.qmd).
+  In 1810, [Pierre-Simon Laplace](people.qmd#laplace) published an early version of the central limit theorem, which others later used to explain why errors of observation are often close to Normal.
   @Stigler1986 gives a detailed history.
 - **Standard deviation or variance.** A common mistake is to give software a variance in place of a standard deviation.
   $\text{N}(10, 4)$ is `dist_normal(10, 2)`.
@@ -569,4 +571,4 @@ The fit is close, but other body measurements can be noticeably skewed, especial
 
 Chapter 13 of @JohnsonKotzBalakrishnan1994 gives a comprehensive account.
 @AhsanullahKibriaShakil2014 covers the Normal and Student's *t* distributions, including sums, products, ratios and characterisations.
-@AzzaliniCapitanio2014 is a book on the skew-normal distribution and its extensions.
+@AzzaliniCapitanio2014 is a book on the Skew-Normal distribution and its extensions.

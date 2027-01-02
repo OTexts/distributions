@@ -298,3 +298,14 @@ test_that("the JavaScript distributions of sums are correct", {
     }
   }
 })
+
+test_that("the interval for the variance needs an excess kurtosis of zero in large samples", {
+  # s^2 has variance sigma^4 (kurtosis / n + 2 / (n - 1)), checked for Bernoulli(0.5) variables,
+  # where the excess kurtosis is -2
+  n <- 6
+  s2 <- \(y) n / (n - 1) * (y / n) * (1 - y / n)
+  p <- dbinom(0:n, n, 0.5)
+  m <- sum(s2(0:n) * p)
+  expect_equal(m, 1 / 4)
+  expect_equal(sum((s2(0:n) - m)^2 * p), (-2 / n + 2 / (n - 1)) / 16)
+})
