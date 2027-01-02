@@ -325,10 +325,8 @@ Other distributions with the same name are not special cases, including one used
 
 [**Hyperbolic secant.**]{#hyperbolic-secant} A generalised Logistic variable with $\alpha = \beta = \frac12$, divided by $\pi$, has the hyperbolic secant distribution, with density
 $$
-  \begin{aligned}
-    f(x) & = \tfrac12\,\text{sech}\left( \frac{\pi x}{2} \right) \\
-         & = \frac{1}{e^{\pi x/2} + e^{-\pi x/2}}.
-  \end{aligned}
+  f(x) = \tfrac12\,\text{sech}\left( \frac{\pi x}{2} \right)
+       = \frac{1}{e^{\pi x/2} + e^{-\pi x/2}}.
 $$
 The mean is 0, the variance is 1 and the excess kurtosis is 2.
 The characteristic function, $\text{sech}(t)$, has the same form as the density.
