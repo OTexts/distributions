@@ -1854,6 +1854,50 @@ export function blockMaxima({ Plot, Inputs }) {
   });
 }
 
+// ---- The largest of n Exponential values, moving to the right as n increases ----
+
+export function exponentialMaxima({ Plot, Inputs }) {
+  // Logarithmic, so that the density moves at a constant speed
+  const size = Inputs.range([1, 1000], {
+    value: 10,
+    label: "Number of values n",
+    transform: Math.log,
+    format: Math.round,
+  });
+  const slider = size.querySelector("input[type=range]");
+  // Fixed, to show the density moving
+  const xlim = [-2, 12];
+
+  return figure([size], (plots, summary) => {
+    const n = Math.round(size.value);
+    // Otherwise the browser gives log n
+    slider.title = n;
+    slider.setAttribute("aria-valuetext", n);
+    const location = Math.log(n);
+    const exact = (x) => (x < 0 ? 0 : n * Math.exp(-x) * (1 - Math.exp(-x)) ** (n - 1));
+    const limit = (x) => n * Math.exp(-x - n * Math.exp(-x));
+    const { width, height } = plotSize(plots);
+    plots.replaceChildren(
+      themedPlot(Plot, {
+        width,
+        height,
+        ariaLabel: "Density of the largest value",
+        ariaDescription: `Density of the largest of ${n} Exponential values with rate 1, and the Gumbel density with location ${format(location)} and scale 1`,
+        x: { domain: xlim, label: "Largest value" },
+        y: { domain: [0, 1], label: "Density" },
+        marks: [
+          line(Plot, curve(exact, xlim), colours.reference, 1.5),
+          line(Plot, curve(limit, xlim), colours.curve),
+        ],
+      })
+    );
+    summary.replaceChildren(
+      item(lineKey(colours.reference), "Exact"),
+      item(lineKey(colours.curve), `Gumbel(${format(location)}, 1)`)
+    );
+  });
+}
+
 // ---- Values above a threshold, approaching a Generalised Pareto distribution ----
 
 export function thresholdExcess({ Plot, Inputs }) {

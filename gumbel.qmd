@@ -68,7 +68,7 @@ ggplot() +
 //| label: js-import
 //| echo: false
 
-import {explorer} from "./js/widgets.js"
+import {explorer, exponentialMaxima} from "./js/widgets.js"
 ```
 
 ```{ojs}
@@ -161,36 +161,41 @@ $$
 as $n \to \infty$, which is the cdf of $\text{Gumbel}(0, 1/\beta)$.
 So the largest value is approximately $\text{Gumbel}(\log(n)/\beta, 1/\beta)$ when $n$ is large.
 
-@fig-gumbel-maxima shows the exact density of the largest value for four sample sizes, when $\beta = 1$.
-Each time $n$ is multiplied by 10, the density moves to the right by about $\log 10 \approx 2.3$.
-The spread hardly changes.
+@fig-gumbel-maxima shows the exact density of the largest value when $\beta = 1$, and the Gumbel approximation.
+Each time $n$ is multiplied by 10, the approximation moves to the right by $\log 10 \approx 2.3$, with no change in shape or spread.
 
 ```{r}
-#| label: fig-gumbel-maxima
+#| label: maxima-code
 #| code-fold: true
-#| fig-asp: 0.55
-#| fig-cap: "Density of the largest of $n$ independent Exponential(1) values (colours), and its Gumbel approximation (black)."
-#| fig-alt: >-
-#|   Four pairs of curves.
-#|   For n = 1 the exact density falls from 1 at zero, and the Gumbel density is quite different, with a peak at zero.
-#|   For n = 10 the two curves are close, with a peak near 2.3.
-#|   For n = 100 and 1000 they can't be told apart, with the same shape and peaks near 4.6 and 6.9.
+#| output: false
 
 library(ggplot2)
 
-curves <- expand.grid(x = seq(0, 12, by = 0.02), n = 10^(0:3)) |>
-  transform(
-    exact = n * exp(-x) * (1 - exp(-x))^(n - 1),
-    gumbel = n * exp(-x - n * exp(-x)),
-    n = factor(n)
-  )
-ggplot(curves, aes(x = x, group = n)) +
-  geom_line(aes(y = exact, colour = n), linewidth = 1.5) +
-  geom_line(aes(y = gumbel), colour = "#000000", linewidth = 0.4) +
-  scale_colour_manual(
-    values = c("#CC79A7", "#009E73", "#E69F00", "#56B4E9")
+n <- 10
+value <- dist_exponential(1)
+exact <- function(x) {
+  n * density(value, x)[[1]] * cdf(value, x)[[1]]^(n - 1)
+}
+ggplot() +
+  geom_function(aes(colour = "Exact"), fun = exact, n = 401) +
+  geom_function(
+    aes(colour = "Gumbel"),
+    fun = \(x) density(dist_gumbel(log(n), 1), x)[[1]],
+    n = 401,
+    linewidth = 1
   ) +
-  labs(x = "Largest value", y = "Density", colour = "n")
+  scale_colour_manual(values = c(Exact = "#000000", Gumbel = "#0072B2")) +
+  xlim(-2, 12) +
+  ylim(0, 1) +
+  labs(x = "Largest value", y = "Density", colour = NULL)
+```
+
+```{ojs}
+//| label: fig-gumbel-maxima
+//| echo: false
+//| fig-cap: "Density of the largest of $n$ independent Exponential(1) values (black), and its Gumbel approximation (blue)."
+
+exponentialMaxima({Plot, Inputs})
 ```
 
 The Gumbel is also the limiting distribution of the largest of many Normal, [Gamma](gamma.qmd), [Lognormal](lognormal.qmd) or [Logistic](logistic.qmd) values, after subtracting one sequence of constants and dividing by another.
