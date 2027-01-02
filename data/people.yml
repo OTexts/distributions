@@ -266,7 +266,7 @@ de-finetti:
   lived: 1906–1985
   who: Italian statistician and actuary
   text: >-
-    Began the theory of infinitely divisible distributions in 1929.
+    Began the theory of [infinitely divisible](families.qmd#infinite-divisibility) distributions in 1929.
   history: >-
     De Finetti was an enthusiastic Fascist as a young man, and described himself as a "faithful Blackshirt" at the end of an essay on probability published in 1931 [@deFinetti1989].
     After the fall of Fascism he sympathised with left-wing movements [@LijoiPrunster2011].

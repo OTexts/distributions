@@ -276,7 +276,7 @@ For the Negative Binomial distribution with the same mean and variance, the rati
 
 **Sums.** The sum of independent Poisson-Inverse Gaussian variables with means $\mu_i$ and shapes $\lambda_i$ has the same type of distribution if $\lambda_i/\mu_i^2$ is the same for all of them.
 The means are then added, and so are the values of $\sqrt{\lambda_i}$.
-Consequently, for any positive integer $n$, the sum of $n$ independent $\text{Poisson-Inverse Gaussian}(\mu/n, \lambda/n^2)$ variables has the same distribution as $X$, so the distribution is infinitely divisible.
+Consequently, for any positive integer $n$, the sum of $n$ independent $\text{Poisson-Inverse Gaussian}(\mu/n, \lambda/n^2)$ variables has the same distribution as $X$, so the distribution is [infinitely divisible](families.qmd#infinite-divisibility).
 
 **Updating the Poisson mean.** Let $\Lambda$ be the Poisson mean for one individual, whose count is $x$.
 The expected value of $\Lambda$ given this count is

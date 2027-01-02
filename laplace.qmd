@@ -190,7 +190,7 @@ Beyond $\mu$, the distribution [lacks memory](exponential.qmd#memoryless): if $c
 **Central moments.** The odd central moments are zero, and $\text{E}[(X - \mu)^r] = r!\,\sigma^r$ for $r = 2, 4, 6, \dots$
 
 **Sums.** The sum of two independent Laplace variables does not have a Laplace distribution.
-However, the distribution is infinitely divisible: for any positive integer $n$, $X$ has the same distribution as the sum of $n$ independent variables $\mu/n + G_1 - G_2$, where $G_1$ and $G_2$ are independent $\text{Gamma}(1/n, 1/\sigma)$ variables.
+However, the distribution is [infinitely divisible](families.qmd#infinite-divisibility): for any positive integer $n$, $X$ has the same distribution as the sum of $n$ independent variables $\mu/n + G_1 - G_2$, where $G_1$ and $G_2$ are independent $\text{Gamma}(1/n, 1/\sigma)$ variables.
 
 **Maximum entropy.** Of all continuous distributions on the real line with the same value of $\text{E}\lvert X - \mu\rvert$, for a given $\mu$, the Laplace distribution with location $\mu$ has the largest entropy.
 

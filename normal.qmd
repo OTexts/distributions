@@ -300,7 +300,7 @@ $$
 $$
 If the variables are dependent, a linear combination is still Normal when they have a [Multivariate Normal distribution](multivariate-normal.qmd), but not in general.
 Conversely, if the sum of two independent variables is Normal, both variables must be Normal or constant [@Cramer1936].
-For any positive integer $n$, the sum of $n$ independent $\text{N}(\mu/n, \sigma^2/n)$ variables has the same distribution as $X$, so the distribution is infinitely divisible.
+For any positive integer $n$, the sum of $n$ independent $\text{N}(\mu/n, \sigma^2/n)$ variables has the same distribution as $X$, so the distribution is [infinitely divisible](families.qmd#infinite-divisibility).
 
 **Central moments.** The odd central moments are zero.
 The even ones are

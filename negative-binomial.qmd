@@ -276,7 +276,7 @@ $$
 starting from $f(0) = p^n$.
 
 **Sums.** The sum of independent Negative Binomial variables with the *same probability* is another Negative Binomial variable, with size equal to the sum of their sizes.
-Consequently, for any positive integer $m$, the sum of $m$ independent $\text{Negative Binomial}(n/m, p)$ variables has the same distribution as $X$, so the distribution is infinitely divisible.
+Consequently, for any positive integer $m$, the sum of $m$ independent $\text{Negative Binomial}(n/m, p)$ variables has the same distribution as $X$, so the distribution is [infinitely divisible](families.qmd#infinite-divisibility).
 Variables with the same size but different means do not have this property.
 
 **Zeros.** The probability of zero is $\{n/(n + \mu)\}^n$, which is more than the Poisson probability $e^{-\mu}$ with the same mean when $p < 1$.

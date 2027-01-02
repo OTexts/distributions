@@ -289,7 +289,7 @@ The probabilities therefore increase while $x < \lambda$, and decrease once $x >
 **Median.** The median is equal to $\lambda$ when $\lambda$ is an integer.
 
 **Sums.** The sum of independent Poisson variables is another Poisson variable, with mean equal to the sum of their means.
-For any positive integer $n$, the sum of $n$ independent $\text{Poisson}(\lambda/n)$ variables has a $\text{Poisson}(\lambda)$ distribution, which is therefore infinitely divisible.
+For any positive integer $n$, the sum of $n$ independent $\text{Poisson}(\lambda/n)$ variables has a $\text{Poisson}(\lambda)$ distribution, which is therefore [infinitely divisible](families.qmd#infinite-divisibility).
 Conversely, if the sum of two independent variables has a Poisson distribution, and neither variable is constant, both variables must have Poisson distributions, apart from a constant added to one and subtracted from the other [@Raikov1937].
 
 **Thinning.** Suppose each event is recorded with probability $p$, independently of the others.

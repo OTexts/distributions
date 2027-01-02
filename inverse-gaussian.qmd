@@ -343,7 +343,7 @@ $$
   {#tbl-inverse-gaussian-generalised}
 
 The reciprocal of a Generalised Inverse Gaussian variable is in the same family, with $p$ replaced by $-p$, and $\psi$ and $\chi$ exchanged.
-All these distributions are infinitely divisible [@BarndorffNielsenHalgreen1977].
+All these distributions are [infinitely divisible](families.qmd#infinite-divisibility) [@BarndorffNielsenHalgreen1977].
 Their main use is as [mixing distributions](mixtures.qmd): if the variance of a Normal variable has a Generalised Inverse Gaussian distribution, and its mean is a linear function of the variance, the result is a [Generalised Hyperbolic distribution](generalised-hyperbolic.qmd).
 There is no constructor in **distributional**, but the **GIGrvg** package has `dgig(x, lambda, chi, psi)` and `rgig(n, lambda, chi, psi)`, where `lambda` is $p$.
 

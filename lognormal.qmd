@@ -327,7 +327,7 @@ $$
 
 **Sums.** The sum of independent Lognormal variables is not Lognormal, and its density has no known closed form.
 A common approximation is a Lognormal distribution with the same mean and variance as the sum [@Fenton1960].
-The Lognormal distribution is infinitely divisible [@Thorin1977].
+The Lognormal distribution is [infinitely divisible](families.qmd#infinite-divisibility) [@Thorin1977].
 
 **Exponential family.** The Lognormal is a member of the [exponential family](families.qmd#exponential-family), with natural parameters $\mu/\sigma^2$ and $-1/(2\sigma^2)$, and sufficient statistics $\log x$ and $(\log x)^2$.
 

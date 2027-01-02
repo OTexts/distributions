@@ -311,7 +311,7 @@ $$
 
 **Sums.** The sum of independent *t* variables does not have a *t* distribution in general.
 The [Cauchy distribution](cauchy.qmd), with $\nu = 1$, is an exception.
-The distribution is infinitely divisible for every $\nu$ [@Grosswald1976].
+The distribution is [infinitely divisible](families.qmd#infinite-divisibility) for every $\nu$ [@Grosswald1976].
 
 **Scale mixture.** A *t* variable is [Normal](normal.qmd) with a random variance, which has an [Inverse Gamma distribution](inverse-gamma.qmd), as shown in @tbl-student-t-related.
 This form is used for simulation and for [estimating](#maximum-likelihood) $\mu$ and $\sigma$.

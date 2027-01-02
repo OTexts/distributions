@@ -273,7 +273,7 @@ The largest difference between the cdf of $\text{Logistic}(0, 1)$ and $\Phi(z/1.
 [Student's *t* distribution](student-t.qmd) with 9 degrees of freedom has the same excess kurtosis as the Logistic, and with equal means and variances the largest difference between the two cdfs is 0.005.
 
 **Sums.** The sum of two independent Logistic variables is never Logistic, because the excess kurtosis of the sum is less than $\frac65$.
-However, the Logistic distribution is infinitely divisible, because a Logistic variable is a sum of independent [Laplace](laplace.qmd) variables, which are infinitely divisible.
+However, the Logistic distribution is [infinitely divisible](families.qmd#infinite-divisibility), because a Logistic variable is a sum of independent [Laplace](laplace.qmd) variables, which are infinitely divisible.
 
 ## Generalised and half versions {#variations}
 
