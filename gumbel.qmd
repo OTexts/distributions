@@ -79,7 +79,8 @@ import {explorer} from "./js/widgets.js"
 explorer({Plot, Inputs}, spec)
 ```
 
-The **location** $\mu$ is the mode, and the $e^{-1} \approx 0.368$ quantile.
+The **location** $\mu$ is the mode, not the mean.
+For every $\sigma$, the probability of a value less than $\mu$ is $e^{-1} \approx 0.368$.
 The **scale** $\sigma$ controls the spread.
 Neither affects the shape of the density, which is always skewed to the right.
 
