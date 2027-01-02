@@ -280,6 +280,9 @@ variance(dist)
 cdf(dist, 10)
 ```
 
+Both Exponential distributions include their end point, so at $x = \mu$ the mixture adds the densities of the two sides, giving $2h$ rather than $h$.
+The value of a density at a single point has no effect on probabilities or moments, but it does affect a likelihood if $\mu$ is equal to an observation, so use the formula for $f(x)$ to calculate likelihoods.
+
 The asymmetric Laplace distribution is used in **quantile regression**.
 For independent observations $x_1,\dots,x_n$ and a fixed $\tau$, the likelihood is largest when $\mu$ is a sample $\tau$ quantile, so letting $\mu$ depend on predictors gives estimates of conditional quantiles.
 Bayesian quantile regression uses this likelihood even when the data do not have an asymmetric Laplace distribution [@YuMoyeed2001].

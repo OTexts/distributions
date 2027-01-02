@@ -75,6 +75,8 @@ test_that("results for the asymmetric Laplace distribution are correct", {
     x <- c(-1, 1.2, 2, 5)
     expect_equal(dens1(X, x), f(x))
     expect_equal(c(mean(X), variance(X), cdf(X, mu)), c(m, v, tau))
+    # Both sides include mu
+    expect_equal(dens1(X, mu), 2 * f(mu))
 
     # The difference of two Exponential variables
     difference <- sapply(x - mu, \(z) {
