@@ -130,6 +130,7 @@ format:
       - names.lua # before links.lua, which removes links to unwritten chapters
       - links.lua
       - sidebar.lua
+      - preload.lua
       - format-comments.lua
       - live
 

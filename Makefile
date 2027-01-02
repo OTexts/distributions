@@ -7,7 +7,7 @@
 # make deploy   make html, then upload the book to otexts.com
 # make clean    remove the rendered book and caches
 
-.PHONY: all test test-all tests-passed html no-book preview update deploy clean
+.PHONY: all test test-all tests-passed html no-book always preview update deploy clean
 
 all: test html
 
@@ -77,6 +77,10 @@ $(call mention,planned-chapters): data/planned-chapters.txt
 .tests/format-comments: format-comments.lua
 .tests/live: _extensions/r-wasm/live/resources/live-runtime.js
 .tests/multivariate-t: data/distributions/student-t.yml
+# This also uses a file in Quarto, which can be updated at any time, so always run it
+.tests/preload: always
+
+always:
 
 # ---- The book ----
 
