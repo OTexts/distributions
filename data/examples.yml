@@ -1,0 +1,145 @@
+# The data sets in data-index.qmd, in the order of the table.
+#
+# - data: what the data are, in a few words.
+# - source: one of
+#     file: a file in this folder
+#     object: a data set in R, with its `package` if it doesn't come with R itself
+#   and neither if the values are written in the code of the chapter.
+# - described: the section which describes the data in most detail.
+# - used: any other sections which use the data.
+#
+# tests/test-data-index.R checks that the sections exist, that every chapter which uses a file
+# or object is listed, and that every section called "Example" is listed.
+
+- data: Admissions to graduate study at Berkeley, 1973
+  object: UCBAdmissions
+  described: hypergeometric.qmd#berkeley
+- data: Age at first menstruation in Warsaw, 1965
+  object: menarche
+  package: MASS
+  described: logistic.qmd#example-age-at-first-menstruation
+- data: Alpha particles emitted by polonium
+  described: poisson.qmd#example-alpha-particles
+- data: Areas of islands and continents
+  object: islands
+  described: pareto.qmd#example-areas-of-islands-and-continents
+- data: Car insurance claims in Switzerland, 1961
+  described: poisson-inverse-gaussian.qmd#claims
+- data: Chest measurements of Scottish militiamen
+  described: normal.qmd#example-chest-measurements-of-soldiers
+- data: Chloride in gilgai soil in New South Wales
+  object: gilgais
+  package: MASS
+  described: laplace.qmd#example
+- data: Deaths in the Prussian army from horse kicks, falls and drowning, 1875–1907
+  object: hkdeaths
+  package: Horsekicks
+  described: poisson.qmd#prussian-army
+  used: [negative-binomial.qmd#drownings, inflated.qmd#example]
+- data: Dice thrown by Weldon
+  described: binomial.qmd#dice
+- data: Earthquakes at Parkfield, California, 1857–2004
+  described: inverse-gaussian.qmd#example
+- data: Earthquakes of magnitude 7 or more, 1976–2025
+  file: earthquakes.csv
+  described: exponential.qmd#example-times-between-large-earthquakes
+  used:
+    - gumbel.qmd#example-the-largest-earthquake-each-year
+    - uniform.qmd#example-times-of-day-of-earthquakes
+- data: Eruptions of Old Faithful
+  object: faithful
+  described: mixtures.qmd#example
+  used:
+    - from-data.qmd#sample
+    - from-data.qmd#ecdf
+    - from-data.qmd#sample-quantiles
+    - from-data.qmd#kernel
+- data: Growth rings of bristlecone pines
+  object: treering
+  described: g-and-k.qmd#example-tree-rings
+- data: House prices in Windsor, Canada, 1987
+  object: Housing
+  package: Ecdat
+  described: lognormal.qmd#example-house-prices
+- data: Humidity in Melbourne each afternoon, 2000–2013
+  file: melbourne_humidity.csv
+  described: beta.qmd#example-humidity-in-melbourne
+- data: Lynx trapped in Canada each year, 1821–1934
+  object: lynx
+  described: transformed.qmd#example
+- data: Moths caught in a light trap, 1933–1936
+  described: logarithmic.qmd#moths
+- data: Offspring of water fleas exposed to a herbicide
+  object: nitrofen
+  package: boot
+  described: inflated.qmd#example
+- data: Peas grown by Mendel
+  described: multinomial.qmd#example-mendels-peas
+- data: Penguins near Palmer Station, Antarctica
+  object: penguins
+  described: chi-squared.qmd#example-unusual-penguins
+  used:
+    - categorical.qmd#example-penguin-species
+    - multivariate-normal.qmd#example-penguins
+- data: Plant growth under two treatments and a control
+  object: PlantGrowth
+  described: f.qmd#example-plant-growth
+- data: Rainfall in Melbourne each day, 1981–2010
+  file: melbourne_daily_rain.csv
+  described: geometric.qmd#dry-spells
+  used:
+    - generalised-pareto.qmd#example-heavy-rain-in-melbourne
+    - tweedie.qmd#example
+    - quantile-functions.qmd#example
+    - inflated.qmd#rain
+    - convolved.qmd#example
+- data: Rainfall in Melbourne each month, 1855–2010
+  file: melbourne_rain.csv
+  described: gamma.qmd#example
+  used:
+    - estimation.qmd#sample-moments
+    - estimation.qmd#sample-quantiles
+    - estimation.qmd#maximum-likelihood
+    - estimation.qmd#numerical-fitting
+    - estimation.qmd#delta-method
+    - estimation.qmd#confidence-intervals
+    - estimation.qmd#censoring
+    - choosing.qmd#example
+    - choosing.qmd#qq-plots
+    - choosing.qmd#estimated-parameters
+    - choosing.qmd#aic
+    - choosing.qmd#after
+    - dirichlet.qmd#example-rainfall-through-the-year
+- data: Rainfall in Melbourne on the wettest day of each year, 1856–2010
+  file: melbourne_max_rain.csv
+  described: generalised-extreme-value.qmd#example
+  used: [generalised-pareto.qmd#example-heavy-rain-in-melbourne]
+- data: Remission from leukaemia in a clinical trial
+  object: gehan
+  package: MASS
+  described: from-data.qmd#remission
+- data: Share indices in Europe each day, 1991–1998
+  object: EuStockMarkets
+  described: student-t.qmd#example-daily-returns-of-a-share-index
+  used: [multivariate-t.qmd#example-daily-returns-of-two-share-indices]
+- data: Share returns for the S&P 500 index each day, 1981–1991
+  object: SP500
+  package: Ecdat
+  described: inverse-gamma.qmd#example-the-changing-variance-of-share-returns
+- data: US budget balance each year, 1929–2025
+  file: us_surplus.csv
+  described: cauchy.qmd#example-changes-in-the-us-budget-balance
+- data: Wages in Belgium, 1994
+  object: Bwages
+  package: Ecdat
+  described: burr.qmd#example-wages-in-belgium
+- data: Weights of cats
+  object: cats
+  package: MASS
+  described: truncated.qmd#example
+- data: Weights of chicks given different feeds
+  object: chickwts
+  described: studentised-range.qmd#example-chicken-feeds
+- data: Wind speeds in New York, 1973
+  object: airquality
+  described: weibull.qmd#example-wind-speeds-in-new-york

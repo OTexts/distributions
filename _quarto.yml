@@ -91,6 +91,7 @@ book:
         - property-tables.qmd
         - software-names.qmd
         - function-index.qmd
+        - data-index.qmd
         - notation.qmd
         - special-functions.qmd
         - people.qmd

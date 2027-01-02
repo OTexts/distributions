@@ -24,6 +24,7 @@ If you don't know the name, try the [distribution finder](finder.qmd) to look up
 The [relationship map](relationship-map.qmd) shows which distributions are related.
 The [property tables](property-tables.qmd) show the formulas for all the distributions side by side, including their densities, cdfs, means and variances.
 The table of [software names](software-names.qmd) gives the function and arguments for each distribution in R, SciPy and Stan, and how the arguments are related to the parameters used in this book.
+The [data index](data-index.qmd) lists the data used in the examples.
 
 ## Conventions {#conventions}
 

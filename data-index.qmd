@@ -1,0 +1,34 @@
+# Data index {#sec-data-index .unnumbered}
+
+```{r}
+#| label: setup
+#| include: false
+
+source("before-each-chapter.R")
+source("R/people.R")
+source("R/data-index.R")
+```
+
+This page lists the data used in the examples, with links to the sections that use them.
+Where data are used in more than one place, "Described in" gives the section with the most detail about them.
+The CSV files can be downloaded from the links in the table.
+Data "in R" are in the **datasets** package, which is always loaded.
+The `penguins` data were added in R 4.5.0.
+
+::: {.sortable}
+```{r}
+#| label: data-table
+#| echo: false
+
+example_table()
+```
+:::
+
+```{ojs}
+//| label: js-tables
+//| echo: false
+//| output: false
+
+import {sortableTables} from "./js/lookup.js"
+sortableTables()
+```

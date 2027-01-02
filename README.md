@@ -39,6 +39,7 @@ The interactive figures use JavaScript modules, so view the book with `make prev
 3. Run `make test`, which compares every formula with **distributional** and with numerical integration or summation, and the JavaScript with **distributional**.
    The tests use the R version of each formula (`r`), so also check by eye that the displayed version (`tex`) matches it.
 4. Add entries to `data/finder.yml`, for the distribution finder, and `data/software.yml`, for the software names.
+   Add any new data, or new use of the same data, to `data/examples.yml`, for the data index.
    The other look-up pages come from the data files (`R/lookup.R`, `js/lookup.js`).
 5. Write the chapter, using `gamma.qmd` as the model, or `poisson.qmd` for a discrete distribution, or `multivariate-normal.qmd` for a multivariate one.
    Chapters planned for the first two waves already have a file, and are listed in `_quarto.yml`; for a later one, add both.
