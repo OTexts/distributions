@@ -333,31 +333,20 @@ largest_fit
 #| label: largest-numbers
 #| include: false
 
-magnitude <- read_csv("data/earthquakes.csv", show_col_types = FALSE)$magnitude
-par <- parameters(largest_fit)
-# Magnitudes are rounded to 0.1, so 7 or more means 6.95 or more
-model_scale <- mean(magnitude) - 6.95
-model <- dist_gumbel(
-  6.95 + model_scale * log(length(magnitude) / nrow(largest)),
-  model_scale
-)
-expected <- length(magnitude) * exp(-(8.45 - 6.95) / model_scale)
-observed <- sum(magnitude >= 8.45)
+high <- quantile(largest_fit, 0.99)
 stopifnot(
   nrow(largest) == 50,
-  is.numeric(par$s),
-  par$s < 0.9 * model_scale,
-  observed < expected / 2,
-  # Statements about the plot
-  max(largest$magnitude) < quantile(largest_fit, 0.99),
-  tail(largest$magnitude, 10) < quantile(model, tail(largest$p, 10))[[1]]
+  # Almost all of the magnitudes are rounded, and most of the points are in rows
+  mean(abs(largest$magnitude - round(largest$magnitude, 1)) < 1e-8) > 0.9,
+  mean(largest$magnitude %in% largest$magnitude[duplicated(largest$magnitude)]) > 0.8,
+  max(largest$magnitude) < high
 )
 ```
 
 If $p = F(x)$, then $-\log(-\log p) = (x - \mu)/\sigma$, so a graph of the ordered observations against $-\log(-\log p)$ is a straight line for a Gumbel distribution, with slope $\sigma$ and intercept $\mu$.
 This graph is called a **Gumbel plot**.
 In @fig-gumbel-plot, $p$ is $(i - 0.5)/n$ for the $i$th smallest of the $n$ observations.
-The black line uses the magnitudes of all `{r} length(magnitude)` earthquakes rather than only the largest in each year, with $1/\beta$ estimated by their mean less 6.95, because the magnitudes were rounded to one decimal place.
+Almost all of the magnitudes are rounded to one decimal place, so most of the points lie in horizontal rows, each containing the years with the same largest magnitude.
 
 ```{r}
 #| label: fig-gumbel-plot
@@ -365,23 +354,14 @@ The black line uses the magnitudes of all `{r} length(magnitude)` earthquakes ra
 #| fig-asp: 0.65
 #| fig-cap: >-
 #|   Gumbel plot of the largest earthquake magnitude in each year, 1976–2025 (points).
-#|   The blue line is the Gumbel distribution fitted to these values by maximum likelihood, and the black line is the Gumbel distribution implied by Exponential magnitudes for all the earthquakes.
+#|   The line is the Gumbel distribution fitted by maximum likelihood.
 #| fig-alt: >-
 #|   Scatterplot of 50 magnitudes from 7.3 to 9.1 against minus log of minus log p, from about minus 1.5 to 4.6.
-#|   The points increase in short horizontal steps, and are close to the blue line, although the largest is well below it.
-#|   The black line is steeper, and is above all of the points on the right.
+#|   The points increase in short horizontal steps, and are close to the line, although the largest is well below it.
 
 library(ggplot2)
 
-quakes <- read_csv("data/earthquakes.csv", show_col_types = FALSE)
-implied_scale <- mean(quakes$magnitude) - 6.95
-implied_location <- 6.95 + implied_scale * log(nrow(quakes) / nrow(largest))
 ggplot(largest, aes(x = -log(-log(p)), y = magnitude)) +
-  geom_abline(
-    slope = implied_scale,
-    intercept = implied_location,
-    colour = "#000000"
-  ) +
   geom_abline(
     slope = parameters(largest_fit)$s,
     intercept = parameters(largest_fit)$a,
@@ -393,9 +373,8 @@ ggplot(largest, aes(x = -log(-log(p)), y = magnitude)) +
 ```
 
 The Gumbel distribution fits the annual maxima well.
-However, the estimated scale is `{r} sprintf("%.2f", par$s)`, compared with `{r} sprintf("%.2f", model_scale)` from the magnitudes of all the earthquakes.
-The Exponential model predicts too many of the greatest earthquakes: about `{r} round(expected)` of magnitude 8.5 or more in the 50 years, when there were `{r} observed`.
-Extrapolating from the many smaller events would therefore overstate the risk, and the annual maxima are a better guide to the extremes here.
+The 0.99 quantile of the fitted distribution is `{r} sprintf("%.1f", high)`, which is the estimated 100-year [return level](generalised-extreme-value.qmd#return-level).
+It is greater than any magnitude in the 50 years of data.
 
 ## Notes
 
