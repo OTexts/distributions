@@ -203,7 +203,7 @@ The general result is in the chapter on the [Generalised Extreme Value distribut
 
 ### A random number of values {#poisson}
 
-Suppose events occur in a [Poisson process](exponential.qmd), with $\lambda$ per year on average, and their sizes above some threshold are independent $\text{Exponential}(\beta)$ variables.
+Suppose events occur in a [Poisson process](poisson.qmd#poisson-process), with $\lambda$ per year on average, and their sizes above some threshold are independent $\text{Exponential}(\beta)$ variables.
 The number of events in a year with sizes greater than $x > 0$ has a [Poisson distribution](poisson.qmd) with mean $\lambda e^{-\beta x}$, and the largest is no more than $x$ if there are none of these events.
 So the largest size $M$ in a year satisfies
 $$
@@ -299,7 +299,7 @@ $$
   \end{aligned}
 $$
 The standard errors are therefore about $1.05\sigma/\sqrt{n}$ and $0.78\sigma/\sqrt{n}$.
-The estimated scale is too small on average, by about 7% when $n = 10$ and 1.5% when $n = 50$.
+The estimated scale is too small on average, by about 8% when $n = 10$ and 1.5% when $n = 50$.
 
 **Method of moments.** The estimates are $\tilde\sigma = s\sqrt{6}/\pi$ and $\tilde\mu = \bar{x} - \gamma\tilde\sigma$.
 The variance of $\tilde\sigma$ is approximately $1.1\sigma^2/n$, so the maximum likelihood estimate needs only about 55% as many observations for the same precision.

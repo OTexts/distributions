@@ -79,7 +79,7 @@ test_that("the maximum likelihood estimates are correct", {
   expect_equal(s, mean(x) - sum(x * exp(-x / s)) / sum(exp(-x / s)))
   # The bias
   bias <- \(n) withr::with_seed(1, 1 - mean(replicate(5000, fit(-log(rexp(n)))[2])))
-  expect_equal(bias(10), 0.07, tolerance = 0.1)
+  expect_equal(bias(10), 0.077, tolerance = 0.1)
   expect_equal(bias(50), 0.015, tolerance = 0.2)
 })
 
